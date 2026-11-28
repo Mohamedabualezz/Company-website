@@ -1,0 +1,188 @@
+<div class="request-detail-page">
+  <!-- Top Navigation & Back Button -->
+  <div class="detail-top-nav">
+    <button type="button" class="btn-back" (click)="goBack()">
+      ← Back to Project Requests
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-panel">
+      <div class="spinner"></div>
+      <span>Loading project request specifications...</span>
+    </div>
+  }
+
+  <!-- Error Banner -->
+  @if (errorMessage()) {
+    <div class="error-banner">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> {{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="goBack()">Return to List</button>
+    </div>
+  }
+
+  <!-- Success Banner -->
+  @if (successMessage()) {
+    <div class="success-banner">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><polyline points="20 6 9 17 4 12"></polyline></svg> {{ successMessage() }}</span>
+    </div>
+  }
+
+  <!-- Main Request Detail Content -->
+  @if (!isLoading() && request(); as req) {
+    <!-- Page Header Card -->
+    <div class="header-card">
+      <div class="header-titles">
+        <div class="ref-row">
+          <span class="ref-badge">{{ req.referenceNumber }}</span>
+          <span class="status-badge" [attr.data-status]="req.status">{{ req.status }}</span>
+          @if (req.isReturningClient) {
+            <span class="client-pill returning">Returning Client</span>
+          } @else {
+            <span class="client-pill new">New Client</span>
+          }
+        </div>
+        <p class="submission-subtitle">
+          Submitted on <strong>{{ req.createdAtUtc | date:'medium' }}</strong>
+          @if (req.updatedAtUtc) {
+            &bull; Last updated: {{ req.updatedAtUtc | date:'short' }}
+          }
+        </p>
+      </div>
+
+      <div class="header-actions">
+        @if (req.clientId) {
+          <button type="button" class="btn-client-profile" (click)="viewClientProfile(req.clientId)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            View Client Profile & History &rarr;
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="details-grid-layout">
+      <!-- Left Column: Client Info & Status Management -->
+      <div class="main-column">
+        <!-- Client Information Card -->
+        <div class="content-card">
+          <div class="card-header-flex">
+            <h2 class="card-title">Client Information</h2>
+            @if (req.isReturningClient) {
+              <span class="client-status-indicator returning">Returning Client</span>
+            } @else {
+              <span class="client-status-indicator new">New Client</span>
+            }
+          </div>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Full Name</span>
+              <span class="info-value">{{ req.fullName }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Company / Organization</span>
+              <span class="info-value">{{ req.companyName || 'Not specified' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Email Address</span>
+              <a [href]="'mailto:' + req.email" class="info-link" dir="ltr">{{ req.email }}</a>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Phone</span>
+              <a [href]="'tel:' + req.phone" class="info-link" dir="ltr">{{ req.phone || 'Not provided' }}</a>
+            </div>
+          </div>
+
+          @if (req.clientId) {
+            <div class="client-link-box">
+              <p class="client-link-hint">Linked to client profile with full request history and internal notes.</p>
+              <button type="button" class="btn-link-action" (click)="viewClientProfile(req.clientId)">
+                Open Client Profile &rarr;
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- Requested Service Card -->
+        <div class="content-card">
+          <h2 class="card-title">Requested Service</h2>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Service</span>
+              <span class="info-value font-highlight">{{ formatProjectType(req.projectType) }}</span>
+            </div>
+            @if (req.projectScope && req.projectScope !== formatProjectType(req.projectType)) {
+              <div class="info-item">
+                <span class="info-label">Custom Scope</span>
+                <span class="info-value">{{ req.projectScope }}</span>
+              </div>
+            }
+            <div class="info-item">
+              <span class="info-label">Submission Date</span>
+              <span class="info-value">{{ req.createdAtUtc | date:'medium' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Requested Features Card (only shown if custom details exist) -->
+        @if (req.selectedFeatures.length > 0) {
+          <div class="content-card">
+            <h2 class="card-title">Specified Details</h2>
+            <div class="feature-tags-list">
+              @for (feat of req.selectedFeatures; track feat) {
+                <span class="feature-tag">{{ feat }}</span>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Project Description & Narrative -->
+        <div class="content-card">
+          <h2 class="card-title">Project Narrative &amp; Requirements</h2>
+          <div class="description-text-box">
+            {{ req.projectDescription }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Status Lifecycle Management -->
+      <div class="side-column">
+        <div class="content-card status-card">
+          <h2 class="card-title">Lifecycle Status Management</h2>
+          <p class="status-desc">Update the operational review state of this independent inquiry. Customer submissions and reference numbers remain immutable.</p>
+
+          <div class="status-action-list">
+            @for (st of availableStatuses; track st) {
+              <button
+                type="button"
+                class="btn-status-choice"
+                [class.current]="req.status === st"
+                [disabled]="isUpdatingStatus() || req.status === st"
+                (click)="updateStatus(st)"
+              >
+                <div class="status-radio-indicator">
+                  @if (req.status === st) {
+                    <span class="dot"></span>
+                  }
+                </div>
+                <div class="status-choice-text">
+                  <span class="status-choice-name">{{ st }}</span>
+                  <span class="status-choice-desc">
+                    @switch (st) {
+                      @case ('New') { Newly received, awaiting initial founder review }
+                      @case ('InReview') { Currently undergoing engineering scoping }
+                      @case ('Contacted') { Client has been contacted with inquiry follow-up }
+                      @case ('Archived') { Archived or completed requirement }
+                    }
+                  </span>
+                </div>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

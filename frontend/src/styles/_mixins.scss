@@ -1,0 +1,167 @@
+@use './variables' as *;
+
+// --- Granular Responsive Viewport Mixins ---
+@mixin mobile-small {
+  @media (max-width: 375px) {
+    @content;
+  }
+}
+
+@mixin mobile-standard {
+  @media (max-width: 430px) {
+    @content;
+  }
+}
+
+@mixin mobile-large {
+  @media (max-width: 600px) {
+    @content;
+  }
+}
+
+@mixin mobile {
+  @media (max-width: 768px) {
+    @content;
+  }
+}
+
+@mixin mobile-only {
+  @media (max-width: 768px) {
+    @content;
+  }
+}
+
+@mixin tablet-portrait {
+  @media (min-width: 601px) and (max-width: 768px) {
+    @content;
+  }
+}
+
+@mixin tablet-landscape {
+  @media (min-width: 769px) and (max-width: 1024px) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (min-width: 601px) and (max-width: 1024px) {
+    @content;
+  }
+}
+
+@mixin tablet-up {
+  @media (min-width: 769px) {
+    @content;
+  }
+}
+
+@mixin laptop-up {
+  @media (min-width: 1025px) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: 1025px) and (max-width: 1440px) {
+    @content;
+  }
+}
+
+@mixin desktop-up {
+  @media (min-width: 1025px) {
+    @content;
+  }
+}
+
+@mixin desktop-wide {
+  @media (min-width: 1441px) {
+    @content;
+  }
+}
+
+@mixin desktop-ultrawide {
+  @media (min-width: 1921px) {
+    @content;
+  }
+}
+
+// --- Reduced Motion Support ---
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+// --- Layout Helpers ---
+@mixin container {
+  width: 100%;
+  max-width: 1320px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: $space-4;
+  padding-right: $space-4;
+  box-sizing: border-box;
+
+  @include mobile-small {
+    padding-left: $space-3;
+    padding-right: $space-3;
+  }
+
+  @include tablet-up {
+    padding-left: $space-6;
+    padding-right: $space-6;
+  }
+
+  @include laptop-up {
+    padding-left: $space-8;
+    padding-right: $space-8;
+  }
+
+  @include desktop-wide {
+    max-width: 1440px;
+  }
+
+  @include desktop-ultrawide {
+    max-width: 1600px;
+  }
+}
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// --- Card Surface ---
+@mixin card-surface {
+  background-color: $color-bg-primary;
+  border: 1px solid $color-border-subtle;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  transition: transform $duration-normal $ease-out-expo, border-color $duration-normal ease, box-shadow $duration-normal $ease-out-expo, background-color $duration-normal ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: $color-border-hover;
+    box-shadow: $shadow-card-hover;
+  }
+
+  @include reduced-motion {
+    transition: none !important;
+    &:hover {
+      transform: none !important;
+    }
+  }
+}
+
+// --- Focus Ring ---
+@mixin focus-ring {
+  outline: 2px solid $color-dark-muted-blue;
+  outline-offset: 2px;
+}

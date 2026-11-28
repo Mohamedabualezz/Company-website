@@ -1,0 +1,78 @@
+<div class="admin-login-page">
+  <div class="login-card-container">
+    <div class="brand-header">
+      <a routerLink="/" class="brand-logo" aria-label="Return to INVOX Homepage">
+        <div class="logo-mark">
+          <svg viewBox="0 0 38 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="logo-svg">
+            <path d="M4 26L14 6H20L10 26H4Z" fill="#111111" />
+            <path d="M17 26L27 6H33L23 26H17Z" fill="#111111" />
+            <circle cx="31" cy="7" r="3.5" fill="#3B82F6" />
+          </svg>
+        </div>
+        <span class="brand-name">INVOX</span>
+      </a>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="error-banner" role="alert">
+        <span class="error-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        </span>
+        <span class="error-text">{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" novalidate>
+      <div class="form-group">
+        <label for="founder-email" class="form-label">Email</label>
+        <div class="input-wrapper">
+          <input
+            id="founder-email"
+            type="email"
+            formControlName="email"
+            class="form-input"
+            [class.is-invalid]="isFieldInvalid('email')"
+            autocomplete="email"
+          />
+        </div>
+        @if (isFieldInvalid('email')) {
+          <span class="field-error">Please enter a valid email address.</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="founder-password" class="form-label">Password</label>
+        <div class="input-wrapper">
+          <input
+            id="founder-password"
+            type="password"
+            formControlName="password"
+            class="form-input"
+            [class.is-invalid]="isFieldInvalid('password')"
+            autocomplete="current-password"
+          />
+        </div>
+        @if (isFieldInvalid('password')) {
+          <span class="field-error">Password is required.</span>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="btn-submit"
+        [disabled]="isLoading()"
+      >
+        @if (isLoading()) {
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Signing in...</span>
+        } @else {
+          <span>Sign In</span>
+        }
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <a routerLink="/" class="back-link">Return to Public Website</a>
+    </div>
+  </div>
+</div>

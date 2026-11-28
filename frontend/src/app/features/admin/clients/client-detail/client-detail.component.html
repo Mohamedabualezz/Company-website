@@ -1,0 +1,283 @@
+<div class="client-detail-page">
+  <!-- Top Navigation & Actions -->
+  <div class="detail-top-nav">
+    <button type="button" class="btn-back" (click)="goBack()">
+      ← Back to Clients List
+    </button>
+    @if (!isLoading() && client()) {
+      <div class="top-actions">
+        <button type="button" class="btn-outline" (click)="openEditModal()">Edit Client</button>
+        <button type="button" class="btn-danger-outline" (click)="openDeleteModal()">Delete</button>
+      </div>
+    }
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-panel">
+      <div class="spinner"></div>
+      <span>Loading client profile...</span>
+    </div>
+  }
+
+  <!-- Error Banner -->
+  @if (errorMessage()) {
+    <div class="error-banner">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> {{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="goBack()">Return to Clients</button>
+    </div>
+  }
+
+  <!-- Action Success Banner -->
+  @if (actionSuccessMessage()) {
+    <div class="success-banner">
+      <span>{{ actionSuccessMessage() }}</span>
+    </div>
+  }
+
+  <!-- Client Profile Content -->
+  @if (!isLoading() && client(); as c) {
+    <!-- Duplicate Phone Alert (Only shown when legacy duplicates exist) -->
+    @if (duplicatePhoneClients().length > 0) {
+      <div class="duplicate-alert-card">
+        <div class="dup-header">
+          <strong>Duplicate Phone Detected</strong>
+          <span>Another profile shares the phone number <code dir="ltr">{{ c.phone }}</code>. Merge to combine their request history here:</span>
+        </div>
+        <div class="dup-list">
+          @for (dup of duplicatePhoneClients(); track dup.id) {
+            <div class="dup-row">
+              <div class="dup-info">
+                <strong>{{ dup.fullName }}</strong>
+                <span dir="ltr">{{ dup.email }}</span>
+                <span>({{ dup.totalRequests }} {{ dup.totalRequests === 1 ? 'request' : 'requests' }})</span>
+              </div>
+              <button type="button" class="btn-merge" [disabled]="isMerging()" (click)="mergeIntoCurrent(dup)">
+                {{ isMerging() ? 'Merging...' : 'Merge Into This Profile' }}
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Profile Header Card -->
+    <div class="profile-header-card">
+      <div class="profile-main">
+        <div class="client-avatar">
+          {{ c.fullName.charAt(0) || 'C' }}
+        </div>
+        <div class="profile-titles">
+          <div class="title-row">
+            <h1 class="client-title">{{ c.fullName }}</h1>
+            <span class="client-badge" [class.returning]="c.isReturning" [class.new-client]="!c.isReturning">
+              {{ c.clientType }}
+            </span>
+          </div>
+          @if (c.companyName) {
+            <p class="company-subtitle">{{ c.companyName }}</p>
+          }
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="stat-box">
+          <span class="stat-label">Total Requests</span>
+          <strong class="stat-value">{{ c.totalRequests }}</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Client Since</span>
+          <strong class="stat-value">{{ c.createdAtUtc | date:'mediumDate' }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <!-- Left Column: Contact & Request History -->
+      <div class="main-column">
+        <!-- Contact Card (Simplified, non-repetitive) -->
+        <div class="content-card">
+          <h2 class="card-title">Contact Details</h2>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Email Address</span>
+              <a [href]="'mailto:' + c.email" class="info-link" dir="ltr">{{ c.email }}</a>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Phone / WhatsApp</span>
+              <div class="phone-actions">
+                <a [href]="'tel:' + c.phone" class="info-link" dir="ltr">{{ c.phone }}</a>
+                @if (getWhatsAppUrl(c.phone); as waUrl) {
+                  <a [href]="waUrl" target="_blank" rel="noopener noreferrer" class="wa-chip">WhatsApp ↗</a>
+                }
+              </div>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Registered</span>
+              <span class="info-value">{{ c.createdAtUtc | date:'medium' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Request History Section -->
+        <div class="content-card">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title">Project Requests</h2>
+              <p class="card-subtitle">All inquiries submitted by this client</p>
+            </div>
+            <span class="count-pill">
+              <strong>{{ c.requests.length }}</strong> {{ c.requests.length === 1 ? 'request' : 'requests' }}
+            </span>
+          </div>
+
+          @if (c.requests.length === 0) {
+            <div class="empty-requests">
+              <p>No project requests found for this client.</p>
+            </div>
+          } @else {
+            <div class="requests-list">
+              @for (req of c.requests; track req.id) {
+                <div class="request-item-card">
+                  <div class="req-header">
+                    <div class="req-ref-box">
+                      <span class="req-ref">{{ req.referenceNumber }}</span>
+                      <span class="status-badge" [attr.data-status]="req.status">{{ req.status }}</span>
+                    </div>
+                    <span class="req-date">{{ req.createdAtUtc | date:'mediumDate' }}</span>
+                  </div>
+
+                  <div class="req-body">
+                    <div class="req-spec">
+                      <span class="spec-type">{{ formatProjectType(req.projectType) }}</span>
+                      @if (req.projectScope && req.projectScope !== formatProjectType(req.projectType)) {
+                        <span class="spec-scope">{{ req.projectScope }}</span>
+                      }
+                    </div>
+                    <button type="button" class="btn-open-request" (click)="openRequestDetails(req.id)">
+                      View Request &rarr;
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Right Column: Internal Client Notes -->
+      <div class="side-column">
+        <div class="content-card notes-card">
+          <div class="notes-header">
+            <h2 class="card-title">Internal Notes</h2>
+            <span class="internal-confidential-tag">Private</span>
+          </div>
+          <p class="notes-disclaimer">
+            Visible to founders only (never shown to clients).
+          </p>
+
+          <!-- Add Note Form -->
+          <div class="add-note-box">
+            @if (noteSuccessMessage()) {
+              <div class="note-success-banner">
+                <span>{{ noteSuccessMessage() }}</span>
+              </div>
+            }
+            @if (noteErrorMessage()) {
+              <div class="note-error-banner">
+                <span>{{ noteErrorMessage() }}</span>
+              </div>
+            }
+
+            <textarea
+              [(ngModel)]="newNoteContent"
+              rows="3"
+              placeholder="Add a note (e.g. call summary, budget, preferences)..."
+              class="note-textarea"
+              [disabled]="isAddingNote()"
+            ></textarea>
+
+            <div class="note-form-actions">
+              <button
+                type="button"
+                class="btn-save-note"
+                [disabled]="!newNoteContent.trim() || isAddingNote()"
+                (click)="submitNote()"
+              >
+                {{ isAddingNote() ? 'Saving...' : 'Add Note' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Existing Notes List -->
+          <div class="notes-history">
+            <h3 class="notes-history-title">History ({{ c.notes.length }})</h3>
+
+            @if (c.notes.length === 0) {
+              <div class="empty-notes">
+                <p>No internal notes yet.</p>
+              </div>
+            } @else {
+              <div class="notes-feed">
+                @for (note of c.notes; track note.id) {
+                  <div class="note-bubble">
+                    <div class="note-meta">
+                      <span class="note-author">{{ note.authorEmail || 'Founder' }}</span>
+                      <span class="note-time">{{ note.createdAtUtc | date:'short' }}</span>
+                    </div>
+                    <div class="note-content">{{ note.content }}</div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Edit Client Modal -->
+  @if (isEditModalOpen()) {
+    <div class="modal-backdrop" (click)="closeEditModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h3 class="modal-title">Edit Client Profile</h3>
+        @if (editError()) {
+          <div class="note-error-banner">{{ editError() }}</div>
+        }
+        <div class="modal-form">
+          <label class="modal-label">Full Name</label>
+          <input type="text" [(ngModel)]="editFullName" class="modal-input" />
+
+          <label class="modal-label">Phone Number</label>
+          <input type="tel" dir="ltr" [(ngModel)]="editPhone" class="modal-input" />
+
+          <label class="modal-label">Company / Organization (Optional)</label>
+          <input type="text" [(ngModel)]="editCompanyName" class="modal-input" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" (click)="closeEditModal()">Cancel</button>
+          <button type="button" class="btn-save" [disabled]="isSavingEdit()" (click)="saveEdit()">
+            {{ isSavingEdit() ? 'Saving...' : 'Save Changes' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  @if (isDeleteModalOpen()) {
+    <div class="modal-backdrop" (click)="closeDeleteModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h3 class="modal-title">Delete Client Profile?</h3>
+        <p class="modal-desc">
+          This removes the client profile and internal notes. Any submitted project requests remain preserved in Project Requests.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" (click)="closeDeleteModal()">Cancel</button>
+          <button type="button" class="btn-danger" [disabled]="isDeleting()" (click)="confirmDeleteClient()">
+            {{ isDeleting() ? 'Deleting...' : 'Confirm Delete' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

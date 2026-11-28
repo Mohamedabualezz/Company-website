@@ -1,0 +1,270 @@
+using Invox.Application.Common.Interfaces;
+using Invox.Application.Common.Models;
+using Invox.Application.Features.Admin.Clients.Dtos;
+using Invox.Application.Features.Admin.Clients.Services;
+using Invox.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace Invox.Infrastructure.Services;
+
+public class AdminClientService : IAdminClientService
+{
+    private readonly IApplicationDbContext _context;
+    private readonly ILogger<AdminClientService> _logger;
+
+    public AdminClientService(
+        IApplicationDbContext context,
+        ILogger<AdminClientService> logger)
+    {
+        _context = context;
+        _logger = logger;
+    }
+
+    public async Task<PagedResult<AdminClientListDto>> GetClientsAsync(
+        ClientFilterDto filter,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _context.Clients.AsNoTracking();
+
+        // 1. Keyword search (Name, Email, Phone, Company)
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var search = filter.Search.Trim().ToLower();
+            query = query.Where(c =>
+                c.FullName.ToLower().Contains(search) ||
+                c.Email.ToLower().Contains(search) ||
+                c.Phone.ToLower().Contains(search) ||
+                (c.CompanyName != null && c.CompanyName.ToLower().Contains(search)));
+        }
+
+        // 2. Client type filter (New vs Returning)
+        if (!string.IsNullOrWhiteSpace(filter.ClientType) && !string.Equals(filter.ClientType.Trim(), "All", StringComparison.OrdinalIgnoreCase))
+        {
+            var type = filter.ClientType.Trim();
+            if (string.Equals(type, "New", StringComparison.OrdinalIgnoreCase) || string.Equals(type, "New Client", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(c => c.ProjectRequests.Count() <= 1);
+            }
+            else if (string.Equals(type, "Returning", StringComparison.OrdinalIgnoreCase) || string.Equals(type, "Returning Client", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(c => c.ProjectRequests.Count() > 1);
+            }
+        }
+
+        // 3. Count
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        // 4. Sorting
+        query = string.Equals(filter.SortOrder, "asc", StringComparison.OrdinalIgnoreCase)
+            ? query.OrderBy(c => c.CreatedAtUtc)
+            : query.OrderByDescending(c => c.CreatedAtUtc);
+
+        // 5. Pagination
+        var items = await query
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .Select(c => new AdminClientListDto
+            {
+                Id = c.Id,
+                FullName = c.FullName,
+                Email = c.Email,
+                Phone = c.Phone,
+                CompanyName = c.CompanyName,
+                TotalRequests = c.ProjectRequests.Count(),
+                IsReturning = c.ProjectRequests.Count() > 1,
+                CreatedAtUtc = c.CreatedAtUtc,
+                LastRequestDateUtc = c.ProjectRequests
+                    .OrderByDescending(r => r.CreatedAtUtc)
+                    .Select(r => (DateTime?)r.CreatedAtUtc)
+                    .FirstOrDefault()
+            })
+            .ToListAsync(cancellationToken);
+
+        return new PagedResult<AdminClientListDto>(items, totalCount, filter.Page, filter.PageSize);
+    }
+
+    public async Task<AdminClientDetailDto?> GetClientByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var client = await _context.Clients
+            .AsNoTracking()
+            .Include(c => c.ProjectRequests)
+            .Include(c => c.Notes)
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+
+        if (client == null)
+        {
+            return null;
+        }
+
+        var totalRequests = client.ProjectRequests.Count;
+        var isReturning = totalRequests > 1;
+
+        var requests = client.ProjectRequests
+            .OrderByDescending(r => r.CreatedAtUtc)
+            .Select(r => new AdminClientRequestSummaryDto
+            {
+                Id = r.Id,
+                ReferenceNumber = r.ReferenceNumber,
+                ProjectType = r.ProjectType,
+                ProjectScope = r.ProjectScope,
+                Complexity = r.Complexity.ToString(),
+                Status = r.Status.ToString(),
+                IsReturningClient = r.IsReturningClient,
+                CreatedAtUtc = r.CreatedAtUtc
+            })
+            .ToList();
+
+        var notes = client.Notes
+            .OrderByDescending(n => n.CreatedAtUtc)
+            .Select(n => new AdminClientNoteDto
+            {
+                Id = n.Id,
+                ClientId = n.ClientId,
+                Content = n.Content,
+                AuthorEmail = n.AuthorEmail,
+                CreatedAtUtc = n.CreatedAtUtc
+            })
+            .ToList();
+
+        return new AdminClientDetailDto
+        {
+            Id = client.Id,
+            FullName = client.FullName,
+            Email = client.Email,
+            Phone = client.Phone,
+            CompanyName = client.CompanyName,
+            TotalRequests = totalRequests,
+            IsReturning = isReturning,
+            CreatedAtUtc = client.CreatedAtUtc,
+            Requests = requests,
+            Notes = notes
+        };
+    }
+
+    public async Task<AdminClientNoteDto?> AddNoteAsync(
+        Guid clientId,
+        CreateClientNoteDto dto,
+        string? authorEmail,
+        CancellationToken cancellationToken = default)
+    {
+        var client = await _context.Clients
+            .FirstOrDefaultAsync(c => c.Id == clientId, cancellationToken);
+
+        if (client == null)
+        {
+            return null;
+        }
+
+        var note = new ClientNote(clientId, dto.Content, authorEmail);
+        _context.ClientNotes.Add(note);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation("Added internal note {NoteId} to Client {ClientId} by {Author}.",
+            note.Id, clientId, authorEmail ?? "System");
+
+        return new AdminClientNoteDto
+        {
+            Id = note.Id,
+            ClientId = note.ClientId,
+            Content = note.Content,
+            AuthorEmail = note.AuthorEmail,
+            CreatedAtUtc = note.CreatedAtUtc
+        };
+    }
+
+    public async Task<AdminClientDetailDto?> UpdateClientAsync(
+        Guid id,
+        UpdateClientDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        var client = await _context.Clients
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+
+        if (client == null)
+        {
+            return null;
+        }
+
+        client.UpdateDetails(dto.FullName, dto.Phone, dto.CompanyName ?? string.Empty);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation("Updated client {ClientId} details.", id);
+        return await GetClientByIdAsync(id, cancellationToken);
+    }
+
+    public async Task<bool> DeleteClientAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var client = await _context.Clients
+            .Include(c => c.ProjectRequests)
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+
+        if (client == null)
+        {
+            return false;
+        }
+
+        _context.Clients.Remove(client);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation("Deleted client {ClientId} ({Email}).", id, client.Email);
+        return true;
+    }
+
+    public async Task<AdminClientDetailDto?> MergeClientsAsync(
+        Guid sourceClientId,
+        Guid targetClientId,
+        CancellationToken cancellationToken = default)
+    {
+        if (sourceClientId == targetClientId)
+        {
+            throw new ArgumentException("Source and target clients must be different.");
+        }
+
+        var source = await _context.Clients
+            .Include(c => c.ProjectRequests)
+            .Include(c => c.Notes)
+            .FirstOrDefaultAsync(c => c.Id == sourceClientId, cancellationToken);
+
+        var target = await _context.Clients
+            .Include(c => c.ProjectRequests)
+            .FirstOrDefaultAsync(c => c.Id == targetClientId, cancellationToken);
+
+        if (source == null || target == null)
+        {
+            return null;
+        }
+
+        // Re-link all requests from source to target and recompute chronological IsReturningClient flags
+        foreach (var req in source.ProjectRequests.ToList())
+        {
+            req.LinkToClient(target.Id, isReturningClient: true);
+        }
+
+        var allCombinedRequests = target.ProjectRequests
+            .Concat(source.ProjectRequests)
+            .OrderBy(r => r.CreatedAtUtc)
+            .ToList();
+
+        for (var i = 0; i < allCombinedRequests.Count; i++)
+        {
+            allCombinedRequests[i].LinkToClient(target.Id, isReturningClient: i > 0);
+        }
+
+        // Preserve any internal notes onto target client
+        foreach (var note in source.Notes.ToList())
+        {
+            _context.ClientNotes.Add(new ClientNote(target.Id, note.Content, note.AuthorEmail));
+        }
+
+        _context.Clients.Remove(source);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation("Merged duplicate client {SourceId} into {TargetId}.", sourceClientId, targetClientId);
+        return await GetClientByIdAsync(targetClientId, cancellationToken);
+    }
+}

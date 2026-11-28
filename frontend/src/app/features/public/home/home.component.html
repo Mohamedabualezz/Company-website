@@ -1,0 +1,210 @@
+<div class="home-page">
+  
+  <!-- ========================================================================= -->
+  <!-- 1. INVOX HERO SECTION                                                     -->
+  <!-- ========================================================================= -->
+  <app-home-hero></app-home-hero>
+
+  <!-- ========================================================================= -->
+  <!-- 2. TRUST INDICATORS BAR                                                   -->
+  <!-- ========================================================================= -->
+  <section class="trust-section">
+    <div class="container">
+      <div class="trust-card">
+        <!-- Laurel Wreath Trust Badge -->
+        <div class="trust-badge">
+          <div class="laurel-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" class="wreath-svg">
+              <path d="M7 16C7 11.0294 11.0294 7 16 7M7 16C7 20.9706 11.0294 25 16 25M7 16H3M25 16C25 11.0294 20.9706 7 16 7M25 16C25 20.9706 20.9706 25 16 25M25 16H29" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="trust-statement">
+            {{ loc.t('trust_statement') }}
+          </p>
+        </div>
+
+        <div class="trust-divider" aria-hidden="true"></div>
+
+        <!-- Metric Counters -->
+        <div class="trust-metrics">
+          @for (stat of trustStatistics(); track stat.labelEn) {
+            <div class="stat-col">
+              <span class="stat-num">{{ stat.value }}</span>
+              <span class="stat-label">{{ loc.isRtl() ? stat.labelAr : stat.labelEn }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 3. SERVICES OVERVIEW (3+2 Bento Capabilities Showcase)                    -->
+  <!-- ========================================================================= -->
+  <app-home-services></app-home-services>
+
+  <!-- ========================================================================= -->
+  <!-- 4. ENGINEERING METHODOLOGY (Alternating 5-Stage Roadmap)                  -->
+  <!-- ========================================================================= -->
+  <app-home-methodology></app-home-methodology>
+
+  <!-- ========================================================================= -->
+  <!-- 5. FEATURED PROJECTS (Portfolio Highlights)                               -->
+  <!-- ========================================================================= -->
+  <section class="projects-section section-padding">
+    <div class="container">
+      <div class="section-header-split">
+        <div class="header-left">
+          <span class="section-tag">{{ loc.t('portfolio_preview_tag') }}</span>
+          <h2 class="text-h2">{{ loc.t('portfolio_preview_title') }}</h2>
+        </div>
+        <div class="header-right">
+          <a routerLink="/projects" class="btn btn-secondary">
+            <span>{{ loc.t('portfolio_view_all') }}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="featured-grid">
+        @for (proj of featuredProjects(); track proj.id) {
+          <article class="project-showcase-card">
+            <!-- 75% Image Container -->
+            <a [routerLink]="['/projects', proj.slug]" class="card-media-link" [attr.aria-label]="proj.title">
+              <div class="card-media">
+                @if (proj.thumbnailUrl && !brokenImages()[proj.id]) {
+                  <img
+                    [src]="proj.thumbnailUrl"
+                    [alt]="proj.title"
+                    (error)="handleImageError(proj.id)"
+                    class="project-thumbnail-img"
+                    loading="lazy"
+                  />
+                } @else {
+                  <div class="media-artwork">
+                    <span class="artwork-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    </span>
+                    <span class="artwork-slug">{{ proj.slug }}</span>
+                  </div>
+                }
+              </div>
+            </a>
+
+            <!-- 25% Info Section -->
+            <div class="card-content">
+              <h3 class="project-title">
+                <a [routerLink]="['/projects', proj.slug]">{{ proj.title }}</a>
+              </h3>
+              <p class="project-summary">{{ proj.shortDescription || proj.description }}</p>
+              <div class="card-actions">
+                <a [routerLink]="['/projects', proj.slug]" class="link-detail">
+                  <span>{{ loc.t('projects_view_study') }}</span>
+                  <span class="arrow" aria-hidden="true">{{ loc.isRtl() ? '←' : '→' }}</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 7. ABOUT INVOX SECTION                                                    -->
+  <!-- ========================================================================= -->
+  <section class="about-section section-padding">
+    <div class="container">
+      <div class="about-card">
+        <div class="about-ambient-orb" aria-hidden="true"></div>
+
+        <div class="about-content">
+          <div class="about-top-grid">
+            <div class="about-narrative">
+              <span class="section-tag">{{ loc.isRtl() ? 'عن الشركة' : 'About INVOX' }}</span>
+              <h2 class="text-h2 about-heading">
+                {{ loc.isRtl() ? 'شريكك التقني لتحويل فكرتك إلى مشروع ناجح ينمو بثبات' : 'Your Technology Partner for Sustainable Business Growth' }}
+              </h2>
+              <p class="text-body-lg about-text">
+                {{ loc.isRtl() ? 'في إنفوكس (INVOX)، نركز على نجاح مشروعك قبل أي شيء — نبني معك حلولاً رقمية ذكية تضاعف مبيعاتك، توفر وقت فريقك، وتمنح عملاءك تجربة مريحة واحترافية تضعك دائماً في الصدارة.' : 'At INVOX, your business growth comes first. We create smart digital products that boost sales, save your team hours every day, and deliver a smooth customer experience that sets you apart.' }}
+              </p>
+            </div>
+
+            <div class="about-assurance-panel">
+              <div class="assurance-header">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span class="assurance-label">{{ loc.isRtl() ? 'التزامنا مع كل عميل' : 'Our Promise to Every Client' }}</span>
+              </div>
+              <div class="assurance-list">
+                @for (item of aboutAssurances; track item.icon) {
+                  <div class="assurance-row">
+                    <span class="assurance-icon" aria-hidden="true">
+                      @switch (item.icon) {
+                        @case ('target') {
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                        }
+                        @case ('clock') {
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        }
+                        @case ('shield') {
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                        }
+                      }
+                    </span>
+                    <span class="assurance-title">{{ loc.isRtl() ? item.titleAr : item.titleEn }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="about-pillars">
+            @for (pillar of aboutPillars; track pillar.num; let idx = $index) {
+              <div class="pillar-card" [style.--stagger]="idx">
+                <div class="pillar-accent-line" aria-hidden="true"></div>
+                <div class="pillar-header">
+                  <div class="pillar-icon-box" aria-hidden="true">
+                    @switch (pillar.icon) {
+                      @case ('compass') {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-lg"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+                      }
+                      @case ('trending') {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-lg"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                      }
+                      @case ('handshake') {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-lg"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                      }
+                    }
+                  </div>
+                  <span class="pillar-num">{{ pillar.num }}</span>
+                </div>
+                <h3 class="pillar-title">{{ loc.isRtl() ? pillar.titleAr : pillar.titleEn }}</h3>
+                <p class="pillar-desc">{{ loc.isRtl() ? pillar.descAr : pillar.descEn }}</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 8. BOTTOM CONVERSION BANNER                                               -->
+  <!-- ========================================================================= -->
+  <section class="conversion-banner-section">
+    <div class="container">
+      <div class="conversion-banner">
+        <div class="banner-glow-orb" aria-hidden="true"></div>
+        <div class="banner-text">
+          <h2 class="banner-title">{{ loc.t('cta_banner_title') }}</h2>
+          <p class="banner-sub">{{ loc.t('cta_banner_sub') }}</p>
+        </div>
+        <div class="banner-cta">
+          <a routerLink="/start-project" class="btn btn-banner">
+            <span>{{ loc.t('cta_banner_btn') }}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>

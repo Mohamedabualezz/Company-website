@@ -1,0 +1,261 @@
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AdminClientsService } from '../../../../core/services/admin-clients.service';
+import { AdminClientDetail, AdminClientListItem } from '../../../../core/models/admin.model';
+
+@Component({
+  selector: 'app-client-detail',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './client-detail.component.html',
+  styleUrl: './client-detail.component.scss'
+})
+export class ClientDetailComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly clientsService = inject(AdminClientsService);
+
+  readonly client = signal<AdminClientDetail | null>(null);
+  readonly duplicatePhoneClients = signal<AdminClientListItem[]>([]);
+  readonly isLoading = signal<boolean>(true);
+  readonly errorMessage = signal<string | null>(null);
+  readonly actionSuccessMessage = signal<string | null>(null);
+
+  // Note form state
+  newNoteContent = '';
+  readonly isAddingNote = signal<boolean>(false);
+  readonly noteSuccessMessage = signal<string | null>(null);
+  readonly noteErrorMessage = signal<string | null>(null);
+
+  // Edit modal state
+  readonly isEditModalOpen = signal<boolean>(false);
+  readonly isSavingEdit = signal<boolean>(false);
+  readonly editError = signal<string | null>(null);
+  editFullName = '';
+  editPhone = '';
+  editCompanyName = '';
+
+  // Delete / Merge state
+  readonly isDeleteModalOpen = signal<boolean>(false);
+  readonly isDeleting = signal<boolean>(false);
+  readonly isMerging = signal<boolean>(false);
+
+  private clientId: string | null = null;
+
+  ngOnInit(): void {
+    this.route.paramMap.subscribe(params => {
+      this.clientId = params.get('id');
+      if (this.clientId) {
+        this.loadClient(this.clientId);
+      } else {
+        this.errorMessage.set('Invalid client ID.');
+        this.isLoading.set(false);
+      }
+    });
+  }
+
+  loadClient(id: string): void {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    this.clientsService.getClientById(id).subscribe({
+      next: (detail) => {
+        this.client.set(detail);
+        this.isLoading.set(false);
+        this.findDuplicatePhoneClients(detail);
+      },
+      error: () => {
+        this.isLoading.set(false);
+        this.errorMessage.set('Failed to load client details. The client may not exist.');
+      }
+    });
+  }
+
+  private findDuplicatePhoneClients(detail: AdminClientDetail): void {
+    const targetNorm = this.normalizePhone(detail.phone);
+    if (targetNorm.length < 7) {
+      this.duplicatePhoneClients.set([]);
+      return;
+    }
+
+    this.clientsService.getClients({ page: 1, pageSize: 50 }).subscribe({
+      next: (res) => {
+        const matches = res.items.filter(
+          c => c.id !== detail.id && this.normalizePhone(c.phone) === targetNorm
+        );
+        this.duplicatePhoneClients.set(matches);
+      },
+      error: () => {
+        this.duplicatePhoneClients.set([]);
+      }
+    });
+  }
+
+  normalizePhone(phone?: string | null): string {
+    if (!phone) return '';
+    let digits = phone.replace(/\D/g, '');
+    if (digits.startsWith('00') && digits.length > 9) {
+      digits = digits.slice(2);
+    }
+    if (digits.length === 11 && digits.startsWith('01')) {
+      digits = '20' + digits.slice(1);
+    }
+    return digits;
+  }
+
+  getWhatsAppUrl(phone?: string | null): string | null {
+    const norm = this.normalizePhone(phone);
+    return norm.length >= 7 ? `https://wa.me/${norm}` : null;
+  }
+
+  openEditModal(): void {
+    const c = this.client();
+    if (!c) return;
+    this.editFullName = c.fullName;
+    this.editPhone = c.phone;
+    this.editCompanyName = c.companyName || '';
+    this.editError.set(null);
+    this.isEditModalOpen.set(true);
+  }
+
+  closeEditModal(): void {
+    this.isEditModalOpen.set(false);
+    this.editError.set(null);
+  }
+
+  saveEdit(): void {
+    if (!this.clientId) return;
+    const fullName = this.editFullName.trim();
+    const phone = this.editPhone.trim();
+    if (fullName.length < 2) {
+      this.editError.set('Full name must be at least 2 characters.');
+      return;
+    }
+    if (phone.length < 7) {
+      this.editError.set('Please enter a valid phone number.');
+      return;
+    }
+
+    this.isSavingEdit.set(true);
+    this.editError.set(null);
+
+    this.clientsService.updateClient(this.clientId, {
+      fullName,
+      phone,
+      companyName: this.editCompanyName.trim() || null
+    }).subscribe({
+      next: (updated) => {
+        this.isSavingEdit.set(false);
+        this.isEditModalOpen.set(false);
+        this.client.set(updated);
+        this.actionSuccessMessage.set('Client details updated.');
+        this.findDuplicatePhoneClients(updated);
+      },
+      error: (err) => {
+        this.isSavingEdit.set(false);
+        this.editError.set(err.error?.message || 'Failed to update client details.');
+      }
+    });
+  }
+
+  mergeIntoCurrent(sourceClient: AdminClientListItem): void {
+    if (!this.clientId || this.isMerging()) return;
+    this.isMerging.set(true);
+    this.errorMessage.set(null);
+    this.actionSuccessMessage.set(null);
+
+    this.clientsService.mergeClients(sourceClient.id, this.clientId).subscribe({
+      next: (updated) => {
+        this.isMerging.set(false);
+        this.client.set(updated);
+        this.actionSuccessMessage.set(`Merged "${sourceClient.fullName}" into this client profile.`);
+        this.findDuplicatePhoneClients(updated);
+      },
+      error: (err) => {
+        this.isMerging.set(false);
+        this.errorMessage.set(err.error?.message || 'Failed to merge duplicate client.');
+      }
+    });
+  }
+
+  openDeleteModal(): void {
+    this.isDeleteModalOpen.set(true);
+  }
+
+  closeDeleteModal(): void {
+    this.isDeleteModalOpen.set(false);
+  }
+
+  confirmDeleteClient(): void {
+    if (!this.clientId || this.isDeleting()) return;
+    this.isDeleting.set(true);
+
+    this.clientsService.deleteClient(this.clientId).subscribe({
+      next: () => {
+        this.isDeleting.set(false);
+        this.isDeleteModalOpen.set(false);
+        this.router.navigate(['/admin/clients']);
+      },
+      error: (err) => {
+        this.isDeleting.set(false);
+        this.isDeleteModalOpen.set(false);
+        this.errorMessage.set(err.error?.message || 'Failed to delete client.');
+      }
+    });
+  }
+
+  submitNote(): void {
+    const content = this.newNoteContent.trim();
+    if (!content || !this.clientId) {
+      return;
+    }
+
+    this.isAddingNote.set(true);
+    this.noteSuccessMessage.set(null);
+    this.noteErrorMessage.set(null);
+
+    this.clientsService.addNote(this.clientId, content).subscribe({
+      next: (newNote) => {
+        this.isAddingNote.set(false);
+        this.newNoteContent = '';
+        this.noteSuccessMessage.set('Internal note saved successfully.');
+
+        const current = this.client();
+        if (current) {
+          this.client.set({
+            ...current,
+            notes: [newNote, ...current.notes]
+          });
+        }
+      },
+      error: (err) => {
+        this.isAddingNote.set(false);
+        this.noteErrorMessage.set(err.error?.message || 'Failed to add internal note.');
+      }
+    });
+  }
+
+  openRequestDetails(requestId: string): void {
+    this.router.navigate(['/admin/project-requests', requestId]);
+  }
+
+  goBack(): void {
+    this.router.navigate(['/admin/clients']);
+  }
+
+  formatProjectType(type: string): string {
+    const mapping: Record<string, string> = {
+      'corporate-website': 'Corporate Website',
+      'landing-page': 'Landing Page',
+      'ecommerce-store': 'E-commerce Platform',
+      'mobile-app': 'Mobile Application',
+      'saas-platform': 'SaaS Platform',
+      'erp-system': 'ERP / Business System',
+      'custom-software': 'AI & Custom Software',
+      'other': 'Other / Custom Solution'
+    };
+    return mapping[type?.toLowerCase()] || type;
+  }
+}

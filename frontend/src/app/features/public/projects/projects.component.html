@@ -1,0 +1,116 @@
+<div class="projects-page">
+  <!-- Header -->
+  <section class="page-hero">
+    <div class="container text-center">
+      <span class="section-tag">{{ loc.t('projects_page_tag') }}</span>
+      <h1 class="text-h1 page-title">{{ loc.t('projects_page_title') }}</h1>
+      <p class="text-body-lg page-sub">
+        {{ loc.t('projects_page_sub') }}
+      </p>
+
+      <!-- Category Filter Pills -->
+      <div class="filter-pills">
+        <button type="button" class="pill" [class.active]="selectedCategory() === 'All'" (click)="setCategory('All')">{{ loc.t('projects_filter_all') }}</button>
+        <button type="button" class="pill" [class.active]="selectedCategory() === 'Web'" (click)="setCategory('Web')">{{ loc.t('projects_filter_web') }}</button>
+        <button type="button" class="pill" [class.active]="selectedCategory() === 'Mobile'" (click)="setCategory('Mobile')">{{ loc.t('projects_filter_mobile') }}</button>
+        <button type="button" class="pill" [class.active]="selectedCategory() === 'AI'" (click)="setCategory('AI')">{{ loc.t('projects_filter_ai') }}</button>
+        <button type="button" class="pill" [class.active]="selectedCategory() === 'SaaS'" (click)="setCategory('SaaS')">{{ loc.t('projects_filter_saas') }}</button>
+        <button type="button" class="pill" [class.active]="selectedCategory() === 'ERP'" (click)="setCategory('ERP')">{{ loc.t('projects_filter_erp') }}</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects Grid Section -->
+  <section class="projects-grid-section section-padding">
+    <div class="container">
+
+      <!-- Loading State -->
+      @if (isLoading()) {
+        <div class="state-container loading-state">
+          <div class="spinner"></div>
+          <p class="state-text">{{ loc.t('projects_loading') }}</p>
+        </div>
+      }
+
+      <!-- Error State with Retry -->
+      @else if (error()) {
+        <div class="state-container error-state">
+          <span class="state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-lg"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          </span>
+          <h2 class="state-title">{{ loc.isRtl() ? 'تعذر تحميل المشاريع' : 'Failed to Load Portfolio' }}</h2>
+          <p class="state-text">{{ error() }}</p>
+          <button type="button" class="btn btn-primary" (click)="loadProjects()">
+            <span>{{ loc.t('projects_retry') }}</span>
+          </button>
+        </div>
+      }
+
+      <!-- Empty State -->
+      @else if (projects().length === 0) {
+        <div class="state-container empty-state">
+          <span class="state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-lg"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          </span>
+          <h2 class="state-title">{{ loc.t('projects_empty_title') }}</h2>
+          <p class="state-text">{{ loc.t('projects_empty_desc') }}</p>
+          <button type="button" class="btn btn-secondary" (click)="setCategory('All')">{{ loc.t('projects_filter_all') }}</button>
+        </div>
+      }
+
+      <!-- Projects Grid -->
+      @else {
+        <div class="portfolio-grid projects-grid">
+          @for (project of projects(); track project.id) {
+            <article class="portfolio-card project-card">
+              <!-- 75% Large Showcase Image -->
+              <a [routerLink]="['/projects', project.slug]" class="portfolio-media-link card-media-link" tabindex="-1" aria-hidden="true">
+                <div class="card-media media-container">
+                  @if (project.thumbnailUrl && !brokenImages()[project.id]) {
+                    <img
+                      [src]="project.thumbnailUrl"
+                      [alt]="project.title"
+                      (error)="handleImageError(project.id)"
+                      class="project-thumbnail-img portfolio-img"
+                      loading="lazy"
+                    />
+                  } @else {
+                    <div class="media-artwork portfolio-fallback">
+                      <span class="artwork-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="ui-svg ui-svg-lg">
+                          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                          <line x1="8" y1="21" x2="16" y2="21"></line>
+                          <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                      </span>
+                      <span class="artwork-slug">{{ project.title }}</span>
+                    </div>
+                  }
+                </div>
+              </a>
+
+              <!-- 25% Project Info -->
+              <div class="portfolio-details card-content">
+                <h2 class="portfolio-title project-title">
+                  <a [routerLink]="['/projects', project.slug]">{{ project.title }}</a>
+                </h2>
+
+                <p class="portfolio-highlight project-summary">
+                  {{ project.shortDescription || project.description }}
+                </p>
+
+                <div class="card-actions">
+                  <a [routerLink]="['/projects', project.slug]" class="link-detail">
+                    <span>{{ loc.t('projects_view_study') }}</span>
+                    <span class="arrow" aria-hidden="true">{{ loc.isRtl() ? '←' : '→' }}</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+    </div>
+  </section>
+</div>

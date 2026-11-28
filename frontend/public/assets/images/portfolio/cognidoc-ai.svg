@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgAi" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#181714" />
+      <stop offset="100%" stop-color="#0E0D0B" />
+    </linearGradient>
+    <linearGradient id="amberGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#FCD34D" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" rx="16" fill="url(#bgAi)" stroke="#38301B" stroke-width="2"/>
+  
+  <!-- Neural Mesh Background -->
+  <g opacity="0.15" stroke="#FCD34D" stroke-width="1.2">
+    <line x1="160" y1="120" x2="260" y2="200"/>
+    <line x1="260" y1="200" x2="200" y2="300"/>
+    <line x1="640" y1="120" x2="540" y2="200"/>
+    <line x1="540" y1="200" x2="600" y2="300"/>
+    <circle cx="160" cy="120" r="4" fill="#F59E0B"/>
+    <circle cx="260" cy="200" r="4" fill="#F59E0B"/>
+    <circle cx="200" cy="300" r="4" fill="#F59E0B"/>
+    <circle cx="640" cy="120" r="4" fill="#F59E0B"/>
+    <circle cx="540" cy="200" r="4" fill="#F59E0B"/>
+    <circle cx="600" cy="300" r="4" fill="#F59E0B"/>
+  </g>
+
+  <!-- Central Card Panel -->
+  <rect x="220" y="80" width="360" height="240" rx="12" fill="#201C14" stroke="#483B1B" stroke-width="2"/>
+  
+  <!-- Top Bar -->
+  <rect x="220" y="80" width="360" height="32" rx="12" fill="#14110A"/>
+  <circle cx="240" cy="96" r="4" fill="#EF4444"/>
+  <circle cx="254" cy="96" r="4" fill="#F59E0B"/>
+  <circle cx="268" cy="96" r="4" fill="#10B981"/>
+  <text x="400" y="101" fill="#FDE68A" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">RAG Knowledge Engine • Vector Search</text>
+
+  <!-- AI Brain / Document Retrieval Node Visual -->
+  <g transform="translate(400, 190)">
+    <!-- Document Card -->
+    <rect x="-30" y="-35" width="60" height="75" rx="6" fill="#2E2614" stroke="url(#amberGlow)" stroke-width="2.5"/>
+    <line x1="-18" y1="-18" x2="18" y2="-18" stroke="#FDE68A" stroke-width="2" stroke-linecap="round"/>
+    <line x1="-18" y1="-6" x2="18" y2="-6" stroke="#FDE68A" stroke-width="2" stroke-linecap="round"/>
+    <line x1="-18" y1="6" x2="6" y2="6" stroke="#FDE68A" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="15" cy="18" r="16" fill="#18150D" stroke="#F47721" stroke-width="2"/>
+    <!-- Spark / Brain Core -->
+    <path d="M15 10 L18 16 L24 18 L18 20 L15 26 L12 20 L6 18 L12 16 Z" fill="#F47721"/>
+  </g>
+
+  <!-- Badges -->
+  <rect x="245" y="260" width="100" height="36" rx="6" fill="#2E2410"/>
+  <text x="295" y="282" fill="#FEF3C7" font-family="system-ui, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Vector Embeddings</text>
+
+  <rect x="455" y="260" width="100" height="36" rx="6" fill="#2E2410"/>
+  <text x="505" y="282" fill="#F59E0B" font-family="system-ui, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Instant Semantic</text>
+
+  <!-- Typography -->
+  <text x="400" y="375" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="22" font-weight="700" text-anchor="middle">CogniDoc AI Knowledge Engine</text>
+  <text x="400" y="405" fill="#FDE68A" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle">Python • FastAPI • Vector DB • LangChain • Angular</text>
+  
+  <rect x="330" y="425" width="140" height="26" rx="13" fill="#451A03" stroke="#78350F"/>
+  <text x="400" y="442" fill="#FEF3C7" font-family="system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">AI Solutions</text>
+</svg>

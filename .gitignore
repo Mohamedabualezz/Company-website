@@ -1,0 +1,24 @@
+# .NET build artifacts & secrets
+bin/
+obj/
+publish/
+deploy/monster-publish/
+deploy/backend-publish/
+deploy/frontend-publish/
+*.user
+*.suo
+EmailDrop/
+logs/
+appsettings.Production.json
+
+# Angular / Node artifacts
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/

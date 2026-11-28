@@ -1,0 +1,256 @@
+<div class="overview-container">
+  <!-- Page Header -->
+  <div class="overview-header">
+    <div class="header-titles">
+      <h1 class="page-title">Executive Operations Overview</h1>
+      <p class="page-subtitle">Real-time aggregate pipeline statistics and recent inbound client inquiries</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-refresh" (click)="loadMetrics()" [disabled]="isLoading()">
+        <span class="refresh-icon" [class.spinning]="isLoading()">↻</span>
+        <span>Refresh Metrics</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  @if (errorMessage()) {
+    <div class="error-panel">
+      <div class="error-content">
+        <span class="error-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        </span>
+        <span class="error-text">{{ errorMessage() }}</span>
+      </div>
+      <button type="button" class="btn-retry" (click)="loadMetrics()">Try Again</button>
+    </div>
+  }
+
+  <!-- Loading Skeleton State -->
+  @if (isLoading() && !metrics()) {
+    <div class="loading-grid">
+      <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]"></div>
+    </div>
+    <div class="loading-tables">
+      <div class="skeleton-table"></div>
+      <div class="skeleton-table"></div>
+    </div>
+  }
+
+  <!-- Loaded Metrics View -->
+  @if (metrics(); as m) {
+    <!-- 6 KPI Stat Cards -->
+    <div class="kpi-grid">
+      <!-- Total Project Requests -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Project Requests</span>
+          <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M9 12h6M9 16h6"></path></svg>
+          </span>
+        </div>
+        <div class="kpi-value">{{ m.totalProjectRequests }}</div>
+        <div class="kpi-meta">
+          <span class="badge badge-accent">{{ m.newProjectRequests }} New</span>
+          <span class="meta-desc">awaiting review</span>
+        </div>
+      </div>
+
+      <!-- New Project Requests -->
+      <div class="kpi-card highlight-accent">
+        <div class="kpi-top">
+          <span class="kpi-label">Pending Review</span>
+          <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          </span>
+        </div>
+        <div class="kpi-value text-accent">{{ m.newProjectRequests }}</div>
+        <div class="kpi-meta">
+          <span class="badge badge-neutral">{{ m.inReviewProjectRequests }} In Review</span>
+        </div>
+      </div>
+
+      <!-- Total Contact Inquiries -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Inquiries</span>
+          <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          </span>
+        </div>
+        <div class="kpi-value">{{ m.totalContactMessages }}</div>
+        <div class="kpi-meta">
+          <span class="badge badge-warning">{{ m.unreadContactMessages }} Unread</span>
+        </div>
+      </div>
+
+      <!-- Unread Contact Messages -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Unread Messages</span>
+          <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          </span>
+        </div>
+        <div class="kpi-value text-warning">{{ m.unreadContactMessages }}</div>
+        <div class="kpi-meta">
+          <a routerLink="/admin/contact-messages" class="kpi-link">View Messages →</a>
+        </div>
+      </div>
+
+      <!-- Published Portfolio Projects -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Live Case Studies</span>
+          <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path></svg>
+          </span>
+        </div>
+        <div class="kpi-value text-success">{{ m.publishedProjects }}</div>
+        <div class="kpi-meta">
+          <a routerLink="/admin/portfolio" class="kpi-link">Manage Portfolio →</a>
+        </div>
+      </div>
+
+      <!-- Unread Notifications (Isolated per founder) -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">My Unread Alerts</span>
+          <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          </span>
+        </div>
+        <div class="kpi-value">{{ m.unreadNotifications }}</div>
+        <div class="kpi-meta">
+          <a routerLink="/admin/notifications" class="kpi-link">Notifications Center →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dual Activity Grids -->
+    <div class="activity-section">
+      <!-- Recent Project Requests Panel -->
+      <div class="activity-panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title">Recent Project Requests</h2>
+            <span class="panel-subtitle">Latest inbound client specifications</span>
+          </div>
+          <a routerLink="/admin/project-requests" class="panel-action-link">View All Requests →</a>
+        </div>
+
+        @if (m.recentProjectRequests.length === 0) {
+          <div class="empty-state">
+            <span class="empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-empty"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            </span>
+            <p class="empty-text">No project requests recorded in database.</p>
+          </div>
+        } @else {
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ref #</th>
+                  <th>Client</th>
+                  <th>Type & Scope</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (req of m.recentProjectRequests; track req.id) {
+                  <tr class="clickable-row" (click)="openRequest(req.id)">
+                    <td>
+                      <span class="ref-badge">{{ req.referenceNumber }}</span>
+                    </td>
+                    <td>
+                      <div class="client-cell">
+                        <span class="client-name">{{ req.fullName }}</span>
+                        @if (req.companyName) {
+                          <span class="client-sub">{{ req.companyName }}</span>
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      <div class="scope-cell">
+                        <span class="project-type">{{ formatProjectType(req.projectType) }}</span>
+                        @if (req.projectScope && req.projectScope !== formatProjectType(req.projectType)) {
+                          <span class="scope-text">{{ req.projectScope }}</span>
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      <span class="status-badge" [attr.data-status]="req.status">
+                        {{ req.status }}
+                      </span>
+                    </td>
+                    <td class="date-cell">
+                      {{ req.createdAtUtc | date:'shortDate' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+
+      <!-- Recent Contact Messages Panel -->
+      <div class="activity-panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title">Recent Contact Inquiries</h2>
+            <span class="panel-subtitle">Direct messages from website contact form</span>
+          </div>
+          <a routerLink="/admin/contact-messages" class="panel-action-link">View All Messages →</a>
+        </div>
+
+        @if (m.recentContactMessages.length === 0) {
+          <div class="empty-state">
+            <span class="empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-empty"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            </span>
+            <p class="empty-text">No contact inquiries recorded in database.</p>
+          </div>
+        } @else {
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Sender</th>
+                  <th>Subject</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (msg of m.recentContactMessages; track msg.id) {
+                  <tr class="clickable-row" (click)="openMessage(msg.id)">
+                    <td>
+                      <div class="client-cell">
+                        <span class="client-name">{{ msg.fullName }}</span>
+                        <span class="client-sub" dir="ltr">{{ msg.email }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="subject-cell">{{ msg.subject }}</span>
+                    </td>
+                    <td>
+                      <span class="status-badge" [attr.data-status]="msg.status">
+                        {{ msg.status }}
+                      </span>
+                    </td>
+                    <td class="date-cell">
+                      {{ msg.createdAtUtc | date:'shortDate' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

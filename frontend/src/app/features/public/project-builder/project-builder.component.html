@@ -1,0 +1,455 @@
+<div class="project-request-page">
+  <div class="container">
+
+    @if (isSubmitted()) {
+      <!-- =================================================================== -->
+      <!-- SUCCESS CONFIRMATION STATE                                          -->
+      <!-- =================================================================== -->
+      <section class="confirmation-section" aria-live="polite">
+        <div class="confirmation-card">
+          <div class="conf-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xl">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+
+          <span class="conf-tag">{{ loc.t('builder_conf_tag') }}</span>
+          <h1 class="text-h1 conf-title">{{ loc.t('builder_conf_title') }}</h1>
+          <p class="text-body-lg conf-desc">
+            {{ loc.t('builder_conf_desc') }}
+          </p>
+
+          <!-- Reference Number Badge -->
+          <div class="ref-code-box">
+            <span class="ref-label">{{ loc.t('builder_conf_ref_label') }}</span>
+            <span class="ref-code">{{ submittedRef() }}</span>
+            <span class="ref-hint">{{ loc.t('builder_conf_ref_hint') }}</span>
+          </div>
+
+          <!-- Project Submission Summary Card -->
+          <div class="conf-summary-card">
+            <h2 class="summ-title">{{ loc.t('builder_conf_summ_title') }}</h2>
+            <div class="summ-grid">
+              <div class="summ-row">
+                <span class="label">{{ loc.isRtl() ? 'الخدمة المطلوبة:' : 'Selected Service:' }}</span>
+                <span class="val">{{ getSelectedServiceTitle() }}</span>
+              </div>
+              <div class="summ-row">
+                <span class="label">{{ loc.isRtl() ? 'الاسم بالكامل:' : 'Client Name:' }}</span>
+                <span class="val">{{ projectForm.get('fullName')?.value }}</span>
+              </div>
+              @if (projectForm.get('companyName')?.value) {
+                <div class="summ-row">
+                  <span class="label">{{ loc.isRtl() ? 'الشركة / المؤسسة:' : 'Company / Entity:' }}</span>
+                  <span class="val">{{ projectForm.get('companyName')?.value }}</span>
+                </div>
+              }
+              <div class="summ-row">
+                <span class="label">{{ loc.isRtl() ? 'البريد الإلكتروني:' : 'Email Address:' }}</span>
+                <span class="val" dir="ltr">{{ projectForm.get('email')?.value }}</span>
+              </div>
+              <div class="summ-row">
+                <span class="label">{{ loc.isRtl() ? 'رقم الهاتف / واتساب:' : 'Phone / WhatsApp:' }}</span>
+                <span class="val" dir="ltr">{{ projectForm.get('phone')?.value }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="conf-actions">
+            <a routerLink="/" class="btn btn-primary">
+              <span>{{ loc.t('builder_conf_home_btn') }}</span>
+            </a>
+            <a href="https://wa.me/201000913380" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp-direct">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-xs"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              </span>
+              <span>{{ loc.isRtl() ? 'متابعة عبر واتساب' : 'Follow Up on WhatsApp' }}</span>
+            </a>
+            <button type="button" class="btn btn-secondary" (click)="resetForm()">
+              {{ loc.t('builder_conf_another_btn') }}
+            </button>
+          </div>
+        </div>
+      </section>
+
+    } @else {
+
+      <!-- =================================================================== -->
+      <!-- UNIFIED DIRECT PROJECT REQUEST FORM                                 -->
+      <!-- =================================================================== -->
+      <section class="request-hero text-center">
+        <span class="section-tag">{{ loc.t('builder_page_tag') }}</span>
+        <h1 class="text-h1 page-title">{{ loc.t('builder_page_title') }}</h1>
+        <p class="text-body-lg page-sub">
+          {{ loc.t('builder_page_sub') }}
+        </p>
+      </section>
+
+      <!-- Global Error Banner -->
+      @if (submitError()) {
+        <div class="submit-error-banner" role="alert">
+          <span class="error-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          </span>
+          <span class="error-text">{{ submitError() }}</span>
+        </div>
+      }
+
+      <div class="request-layout-grid">
+        <!-- Main Form Column -->
+        <div class="form-container-card">
+          <form [formGroup]="projectForm" (ngSubmit)="onSubmit()" class="unified-project-form" novalidate>
+
+            <!-- ======================================================= -->
+            <!-- 1. SERVICE SELECTION SECTION                            -->
+            <!-- ======================================================= -->
+            <div class="form-section-block service-selection-block">
+              <div class="section-heading-row service-heading-row">
+                <h2 class="service-selection-title">
+                  {{ loc.t('builder_services_heading') }}
+                </h2>
+                <p class="service-selection-sub">
+                  {{ loc.t('builder_services_sub') }}
+                </p>
+              </div>
+
+              <!-- 6-Card Responsive Grid -->
+              <div class="service-cards-grid" role="radiogroup" [attr.aria-label]="loc.t('builder_services_heading')">
+                @for (svc of servicesList; track svc.id) {
+                  <div
+                    class="service-select-card"
+                    [class.selected]="selectedServiceSlug() === svc.slug"
+                    (click)="selectService(svc.slug)"
+                    (keydown.enter)="selectService(svc.slug)"
+                    (keydown.space)="selectService(svc.slug); $event.preventDefault()"
+                    tabindex="0"
+                    role="radio"
+                    [attr.aria-checked]="selectedServiceSlug() === svc.slug"
+                    [attr.aria-label]="loc.isRtl() ? svc.titleAr : svc.titleEn">
+
+                    <!-- Icon Box -->
+                    <div class="card-icon-box" aria-hidden="true">
+                      @switch (svc.icon) {
+                        @case ('code') {
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="service-svg">
+                            <polyline points="16 18 22 12 16 6"></polyline>
+                            <polyline points="8 6 2 12 8 18"></polyline>
+                          </svg>
+                        }
+                        @case ('mobile') {
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="service-svg">
+                            <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
+                            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                          </svg>
+                        }
+                        @case ('ai') {
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="service-svg">
+                            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                            <rect x="9" y="9" width="6" height="6"></rect>
+                            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+                          </svg>
+                        }
+                        @case ('cloud') {
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="service-svg">
+                            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                          </svg>
+                        }
+                        @case ('erp') {
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="service-svg">
+                            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                          </svg>
+                        }
+                        @case ('other') {
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="service-svg">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                          </svg>
+                        }
+                      }
+                    </div>
+
+                    <!-- Text Info -->
+                    <div class="card-text-col">
+                      <h3 class="card-title">{{ loc.isRtl() ? svc.titleAr : svc.titleEn }}</h3>
+                    </div>
+
+                    <!-- Selection Indicator (Radio / Check circle) -->
+                    <div class="card-indicator" aria-hidden="true">
+                      @if (selectedServiceSlug() === svc.slug) {
+                        <span class="indicator-active-circle">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="check-svg">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                          </svg>
+                        </span>
+                      } @else {
+                        <span class="indicator-inactive-circle"></span>
+                      }
+                    </div>
+
+                  </div>
+                }
+              </div>
+
+              <!-- Conditional "Specify Your Service (Optional)" block -->
+              @if (selectedServiceSlug() === 'other') {
+                <div class="other-service-container">
+                  <div class="other-service-header">
+                    <span class="other-icon-wrap" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs">
+                        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                      </svg>
+                    </span>
+                    <div class="other-title-wrap">
+                      <label for="other-service-input" class="other-label">
+                        {{ loc.t('builder_other_service_label') }}
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="other-input-wrap">
+                    <input
+                      id="other-service-input"
+                      type="text"
+                      [value]="otherServiceSpec()"
+                      (input)="updateOtherServiceSpec($any($event.target).value)"
+                      maxlength="128"
+                      class="form-control other-service-input" />
+                  </div>
+                </div>
+              }
+            </div>
+
+            <!-- Contact Information -->
+            <div class="form-section-block">
+              <div class="section-heading-row">
+                <h2 class="field-label required">
+                  {{ loc.isRtl() ? 'معلومات التواصل' : 'Contact Information' }}
+                </h2>
+              </div>
+
+              <div class="inputs-grid-2col">
+                <!-- Full Name -->
+                <div class="input-field-group">
+                  <label for="fullName" class="sub-label required">{{ loc.t('services_form_name_label') }}</label>
+                  <input
+                    id="fullName"
+                    type="text"
+                    formControlName="fullName"
+                    class="form-control"
+                    [class.is-invalid]="isFieldInvalid('fullName')" />
+                  @if (isFieldInvalid('fullName')) {
+                    <span class="field-error-text">
+                      {{ loc.isRtl() ? 'يرجى إدخال اسم صحيح (حرفين على الأقل).' : 'Please enter a valid full name (min 2 characters).' }}
+                    </span>
+                  }
+                </div>
+
+                <!-- Company Name (Optional) -->
+                <div class="input-field-group">
+                  <label for="companyName" class="sub-label">
+                    {{ loc.isRtl() ? 'اسم الشركة / المؤسسة (اختياري)' : 'Company / Organization (Optional)' }}
+                  </label>
+                  <input
+                    id="companyName"
+                    type="text"
+                    formControlName="companyName"
+                    class="form-control" />
+                </div>
+
+                <!-- Email Address -->
+                <div class="input-field-group">
+                  <label for="email" class="sub-label required">{{ loc.t('services_form_email_label') }}</label>
+                  <input
+                    id="email"
+                    type="email"
+                    dir="ltr"
+                    formControlName="email"
+                    class="form-control"
+                    [class.is-invalid]="isFieldInvalid('email')" />
+                  @if (isFieldInvalid('email')) {
+                    <span class="field-error-text">
+                      {{ loc.isRtl() ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email address.' }}
+                    </span>
+                  }
+                </div>
+
+                <!-- Phone / WhatsApp -->
+                <div class="input-field-group">
+                  <label for="phone" class="sub-label required">{{ loc.t('services_form_phone_label') }}</label>
+                  <input
+                    id="phone"
+                    type="tel"
+                    dir="ltr"
+                    formControlName="phone"
+                    class="form-control"
+                    [class.is-invalid]="isFieldInvalid('phone')" />
+                  @if (isFieldInvalid('phone')) {
+                    <span class="field-error-text">
+                      {{ loc.isRtl() ? 'يرجى إدخال رقم هاتف صالح (7 إلى 20 رقماً).' : 'Please enter a valid phone number (7 to 20 digits).' }}
+                    </span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Project Details & Requirements -->
+            <div class="form-section-block">
+              <div class="section-heading-row">
+                <label for="project-description" class="field-label required">
+                  {{ loc.isRtl() ? 'تفاصيل ومتطلبات المشروع' : 'Project Details & Requirements' }}
+                </label>
+              </div>
+
+              <div class="textarea-wrapper">
+                <textarea
+                  id="project-description"
+                  formControlName="description"
+                  rows="6"
+                  maxlength="4000"
+                  class="form-control textarea-field"
+                  [class.is-invalid]="isFieldInvalid('description')"></textarea>
+
+                <div class="textarea-meta-bar">
+                  <span class="char-hint">
+                    {{ loc.isRtl() ? 'الحد الأدنى 15 حرفاً.' : 'Min 15 characters required.' }}
+                  </span>
+                  <span class="char-counter" [class.warning]="descCharCount() > 3800">
+                    {{ descCharCount() }} / 4000
+                  </span>
+                </div>
+              </div>
+
+              @if (isFieldInvalid('description')) {
+                <span class="field-error-text">
+                  {{ loc.isRtl() ? 'يرجى كتابة وصف لا يقل عن 15 حرفاً لتوضيح متطلبات مشروعك.' : 'Please provide a project description of at least 15 characters.' }}
+                </span>
+              }
+            </div>
+
+            <!-- Submit CTA Block -->
+            <div class="form-action-block">
+              <button
+                type="submit"
+                [disabled]="isSubmitting()"
+                class="btn btn-primary btn-submit-request">
+                @if (isSubmitting()) {
+                  <span class="spinner-dot" aria-hidden="true"></span>
+                  <span>{{ loc.t('builder_submitting') }}</span>
+                } @else {
+                  <span>{{ loc.t('builder_btn_submit') }}</span>
+                }
+              </button>
+
+              <div class="guarantee-badge-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-xs" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                <span>
+                  {{ loc.isRtl() ? 'بياناتك مشفرة ومحمية باتفاقية سرية عدم إفصاح (NDA) • مراجعة فنية من الشركاء المؤسسين خلال 24 ساعة' : 'Your data is strictly confidential & protected under mutual NDA • Direct founder review within 24 hours' }}
+                </span>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Sidebar Column: Direct Reach & Guarantees -->
+        <aside class="request-sidebar">
+          
+          <!-- Direct Communication Block -->
+          <div class="direct-reach-card">
+            <span class="direct-tag">{{ loc.isRtl() ? 'تواصل فوري مباشر' : 'PREFER DIRECT CONTACT?' }}</span>
+            <h3 class="direct-title">{{ loc.isRtl() ? 'تحدث مباشرة مع فريقنا الهندسي' : 'Speak Directly with Our Engineering Partners' }}</h3>
+            <p class="direct-desc">
+              {{ loc.isRtl() ? 'إذا كنت تفضل المحادثة المباشرة لمناقشة أبعاد مشروعك التقني دون انتظار، تواصل معنا عبر القنوات التالية:' : 'If you prefer immediate correspondence to discuss your scope and architecture, reach us directly:' }}
+            </p>
+
+            <!-- Compact Icon-Only Direct Channels: WhatsApp -> Facebook -> Email -->
+            <div class="social-icon-row" role="group" [attr.aria-label]="loc.isRtl() ? 'قنوات التواصل المباشر' : 'Direct contact channels'">
+              <!-- 1. WhatsApp -->
+              <a
+                href="https://wa.me/201000913380"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-icon-btn social-whatsapp"
+                [attr.aria-label]="loc.isRtl() ? 'واتساب مباشر' : 'WhatsApp'"
+                [title]="loc.isRtl() ? 'واتساب' : 'WhatsApp'">
+                <svg viewBox="0 0 24 24" fill="currentColor" class="social-svg" aria-hidden="true">
+                  <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.53c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.12-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.13.17 1.75 2.67 4.24 3.75.59.26 1.05.41 1.41.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.12-.23-.19-.48-.31"/>
+                </svg>
+              </a>
+
+              <!-- 2. Facebook -->
+              <a
+                href="about:blank"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-icon-btn social-facebook"
+                [attr.aria-label]="loc.isRtl() ? 'فيسبوك إنفوكس' : 'Facebook'"
+                [title]="loc.isRtl() ? 'فيسبوك' : 'Facebook'">
+                <svg viewBox="0 0 24 24" fill="currentColor" class="social-svg" aria-hidden="true">
+                  <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
+                </svg>
+              </a>
+
+              <!-- 3. Instagram -->
+              <a
+                href="https://www.instagram.com/invox.eg?hvrq=MTAyZ3B6NnR1MHUxZQ=="
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-icon-btn social-instagram"
+                [attr.aria-label]="loc.isRtl() ? 'انستغرام إنفوكس' : 'Instagram'"
+                [title]="loc.isRtl() ? 'انستغرام' : 'Instagram'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="social-svg" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Why INVOX Engineering Card -->
+          <div class="value-prop-card">
+            <div class="value-prop-header">
+              <span class="value-prop-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+              </span>
+              <h4 class="value-prop-title">{{ loc.isRtl() ? 'ماذا تتوقع بعد إرسال طلبك؟' : 'What Happens Next?' }}</h4>
+            </div>
+            <ul class="value-steps-list">
+              <li class="value-step-item">
+                <span class="step-num">01</span>
+                <div class="step-content">
+                  <strong>{{ loc.isRtl() ? 'مراجعة معمارية أولية' : 'Architectural Review' }}</strong>
+                  <p>{{ loc.isRtl() ? 'دراسة تقنية تفصيلية لمتطلبات نظامك من قبل الشركاء المؤسسين خلال 24 ساعة.' : 'Direct evaluation of your tech stack, concurrency, and security by our technical partners within 24 hours.' }}</p>
+                </div>
+              </li>
+              <li class="value-step-item">
+                <span class="step-num">02</span>
+                <div class="step-content">
+                  <strong>{{ loc.isRtl() ? 'جلسة تشخيص فني' : 'Technical Scoping Call' }}</strong>
+                  <p>{{ loc.isRtl() ? 'جلسة نقاش مباشرة لتحديد النطاق بدقة واقتراح أفضل الحلول التقنية.' : 'A focused discovery call to finalize business goals, integration points, and target deliverables.' }}</p>
+                </div>
+              </li>
+              <li class="value-step-item">
+                <span class="step-num">03</span>
+                <div class="step-content">
+                  <strong>{{ loc.isRtl() ? 'مخطط تقني وعرض مالي' : 'Blueprint & Clear SLA' }}</strong>
+                  <p>{{ loc.isRtl() ? 'تسليم مخطط معماري مع جدول زمني دقيق وعرض تكلفة شفاف ومحدد.' : 'A detailed architecture blueprint, timeline milestones, and transparent enterprise pricing.' }}</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+        </aside>
+      </div>
+
+    }
+
+  </div>
+</div>

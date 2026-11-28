@@ -1,0 +1,364 @@
+<div class="visual-wrapper" [attr.data-service]="serviceId">
+
+  <!-- ========================================================================= -->
+  <!-- 1. WEB DEVELOPMENT VISUAL                                                 -->
+  <!-- ========================================================================= -->
+  @if (serviceId === 'web') {
+    <div class="browser-mockup">
+      <!-- Browser Top Bar -->
+      <div class="browser-header">
+        <div class="window-dots">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+        </div>
+        <div class="url-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="url-lock-icon"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <span class="url-text">invox.dev/enterprise-app</span>
+        </div>
+        <div class="status-indicator">
+          <span class="pulse-dot"></span>
+          <span class="status-text">LIVE</span>
+        </div>
+      </div>
+
+      <!-- Browser Viewport (Split: Code & Interface) -->
+      <div class="browser-body">
+        <!-- Left: Progressive Code Panel -->
+        <div class="code-stream-panel">
+          <div class="code-line"><span class="c-keyword">export</span> <span class="c-const">const</span> app = <span class="c-func">bootstrapApplication</span>();</div>
+          <div class="code-line indent-1"><span class="c-var">signals</span>: &#123; <span class="c-prop">state</span>: <span class="c-str">'reactive'</span> &#125;,</div>
+          <div class="code-line indent-1"><span class="c-var">render</span>: <span class="c-keyword">await</span> <span class="c-func">optimizeBundle</span>(),</div>
+          <div class="code-line indent-1"><span class="c-var">performance</span>: <span class="c-num">100</span>,</div>
+          <div class="code-line"><span class="c-keyword">const</span> deployment = <span class="c-func">publish</span>();</div>
+          <div class="typing-cursor"></div>
+        </div>
+
+        <!-- Right: Assembling UI Grid -->
+        <div class="rendered-ui-panel">
+          <div class="ui-header-bar">
+            <div class="ui-bar-title"></div>
+            <div class="ui-bar-actions"></div>
+          </div>
+          <div class="ui-metric-row">
+            <div class="ui-card metric-card">
+              <span class="card-caption">SYSTEM</span>
+              <span class="card-number">ACTIVE</span>
+              <div class="mini-bar-track"><div class="mini-bar-fill bar-fill-1"></div></div>
+            </div>
+            <div class="ui-card metric-card">
+              <span class="card-caption">STATUS</span>
+              <span class="card-number">OPTIMAL</span>
+              <div class="mini-bar-track"><div class="mini-bar-fill bar-fill-2"></div></div>
+            </div>
+          </div>
+          <div class="ui-card chart-card">
+            <div class="chart-bars">
+              <div class="chart-bar b1"></div>
+              <div class="chart-bar b2"></div>
+              <div class="chart-bar b3"></div>
+              <div class="chart-bar b4"></div>
+              <div class="chart-bar b5"></div>
+              <div class="chart-bar b6"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Deployment Badge -->
+      <div class="floating-chip web-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="chip-svg"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span>Production Built: 240ms FCP</span>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- 2. MOBILE APP DEVELOPMENT VISUAL                                          -->
+  <!-- ========================================================================= -->
+  @else if (serviceId === 'mobile') {
+    <div class="mobile-mockup-wrapper">
+      <div class="phone-frame">
+        <div class="phone-notch">
+          <div class="notch-camera"></div>
+          <div class="notch-speaker"></div>
+        </div>
+
+        <div class="phone-screen">
+          <!-- Top App Bar -->
+          <div class="app-topbar">
+            <div class="user-greeting">
+              <div class="avatar-dot"></div>
+              <div class="greeting-lines">
+                <span class="greet-sub">Welcome</span>
+                <span class="greet-title">Enterprise Mobile</span>
+              </div>
+            </div>
+            <div class="app-bell">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-xs"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            </div>
+          </div>
+
+          <!-- Sparkline Analytics Card -->
+          <div class="phone-card balance-card">
+            <div class="card-header-flex">
+              <span class="bal-label">Live Activity</span>
+              <span class="bal-badge">+24.8%</span>
+            </div>
+            <div class="bal-value">$84,920.00</div>
+            <svg class="sparkline-svg" viewBox="0 0 180 40" preserveAspectRatio="none">
+              <path class="sparkline-path" d="M0,35 Q30,10 60,25 T120,8 T180,20" fill="none" stroke="#3768A8" stroke-width="2.5" />
+            </svg>
+          </div>
+
+          <!-- Action Items -->
+          <div class="quick-actions-row">
+            <div class="action-btn-circle"><div class="inner-icon"></div></div>
+            <div class="action-btn-circle"><div class="inner-icon"></div></div>
+            <div class="action-btn-circle"><div class="inner-icon"></div></div>
+            <div class="action-btn-circle"><div class="inner-icon"></div></div>
+          </div>
+
+          <!-- Feed Items -->
+          <div class="phone-feed">
+            <div class="feed-item item-1">
+              <div class="item-square"></div>
+              <div class="item-lines"><div class="l-1"></div><div class="l-2"></div></div>
+            </div>
+            <div class="feed-item item-2">
+              <div class="item-square"></div>
+              <div class="item-lines"><div class="l-1"></div><div class="l-2"></div></div>
+            </div>
+          </div>
+
+          <!-- Bottom Tab Bar -->
+          <div class="phone-tabbar">
+            <div class="tab-item active"><span class="tab-icon"></span></div>
+            <div class="tab-item"><span class="tab-icon"></span></div>
+            <div class="tab-item"><span class="tab-icon"></span></div>
+            <div class="tab-item"><span class="tab-icon"></span></div>
+          </div>
+        </div>
+
+        <div class="phone-home-indicator"></div>
+      </div>
+
+      <!-- Floating Notification Card -->
+      <div class="floating-chip mobile-chip">
+        <div class="notif-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-xs"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        </div>
+        <div class="notif-text">
+          <span class="notif-title">Sync Complete</span>
+          <span class="notif-sub">Offline cache reconciled (60fps)</span>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- 3. AI SOLUTIONS VISUAL                                                     -->
+  <!-- ========================================================================= -->
+  @else if (serviceId === 'ai') {
+    <div class="ai-neural-wrapper">
+      <div class="neural-network-canvas">
+        <!-- SVG Connected Neural Paths -->
+        <svg class="neural-svg" viewBox="0 0 340 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Layer Connections -->
+          <line x1="40" y1="50" x2="140" y2="40" class="synapse s1" />
+          <line x1="40" y1="50" x2="140" y2="100" class="synapse s2" />
+          <line x1="40" y1="110" x2="140" y2="40" class="synapse s3" />
+          <line x1="40" y1="110" x2="140" y2="100" class="synapse s4" />
+          <line x1="40" y1="110" x2="140" y2="160" class="synapse s5" />
+          <line x1="40" y1="170" x2="140" y2="100" class="synapse s6" />
+          <line x1="40" y1="170" x2="140" y2="160" class="synapse s7" />
+
+          <line x1="140" y1="40" x2="240" y2="70" class="synapse s8" />
+          <line x1="140" y1="100" x2="240" y2="70" class="synapse s9" />
+          <line x1="140" y1="100" x2="240" y2="130" class="synapse s10" />
+          <line x1="140" y1="160" x2="240" y2="130" class="synapse s11" />
+
+          <line x1="240" y1="70" x2="310" y2="100" class="synapse s12" />
+          <line x1="240" y1="130" x2="310" y2="100" class="synapse s13" />
+
+          <!-- Nodes: Layer 1 (Input) -->
+          <circle cx="40" cy="50" r="7" class="node-circle node-in n1" />
+          <circle cx="40" cy="110" r="7" class="node-circle node-in n2" />
+          <circle cx="40" cy="170" r="7" class="node-circle node-in n3" />
+
+          <!-- Nodes: Layer 2 (Hidden Inference) -->
+          <circle cx="140" cy="40" r="8" class="node-circle node-hidden n4" />
+          <circle cx="140" cy="100" r="9" class="node-circle node-hidden n5 active-pulse" />
+          <circle cx="140" cy="160" r="8" class="node-circle node-hidden n6" />
+
+          <!-- Nodes: Layer 3 (Semantic Embeddings) -->
+          <circle cx="240" cy="70" r="9" class="node-circle node-embed n7 active-pulse" />
+          <circle cx="240" cy="130" r="8" class="node-circle node-embed n8" />
+
+          <!-- Node: Layer 4 (Validated Output) -->
+          <circle cx="310" cy="100" r="10" class="node-circle node-out n9" />
+        </svg>
+
+        <!-- Central Orbit Radar Ring -->
+        <div class="ai-core-radar">
+          <div class="radar-ring ring-1"></div>
+          <div class="radar-ring ring-2"></div>
+        </div>
+      </div>
+
+      <!-- Live Stream HUD Cards -->
+      <div class="ai-hud-grid">
+        <div class="hud-pill">
+          <span class="hud-tag">EMBEDDING</span>
+          <span class="hud-value">1536-dim · pgvector</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-tag">GROUNDING</span>
+          <span class="hud-value">100% Citation Verified</span>
+        </div>
+      </div>
+
+      <!-- Floating Inference Badge -->
+      <div class="floating-chip ai-chip">
+        <div class="ai-chip-core"></div>
+        <span>Inference Latency: 22ms · RAG Active</span>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- 4. SAAS DEVELOPMENT VISUAL                                                -->
+  <!-- ========================================================================= -->
+  @else if (serviceId === 'saas') {
+    <div class="saas-topology-wrapper">
+      <!-- Central Cloud Gateway -->
+      <div class="cloud-gateway">
+        <div class="gateway-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-md"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+        </div>
+        <div class="gateway-info">
+          <span class="gw-label">API CLOUD GATEWAY</span>
+          <span class="gw-status">Load Balanced · Strict RBAC</span>
+        </div>
+        <div class="gw-status-beacon"></div>
+      </div>
+
+      <!-- Connector Pulse Lines -->
+      <div class="saas-connectors">
+        <div class="connector-pipe pipe-left"></div>
+        <div class="connector-pipe pipe-center"></div>
+        <div class="connector-pipe pipe-right"></div>
+      </div>
+
+      <!-- 3 Tenant Micro-Pods -->
+      <div class="tenant-pods-grid">
+        <!-- Tenant A -->
+        <div class="tenant-pod pod-enterprise">
+          <div class="pod-header">
+            <span class="pod-dot dot-blue"></span>
+            <span class="pod-name">Tenant Alpha</span>
+          </div>
+          <div class="pod-schema">Isolated Schema</div>
+          <div class="pod-metric-bar"><div class="fill f-high"></div></div>
+        </div>
+
+        <!-- Tenant B -->
+        <div class="tenant-pod pod-growth">
+          <div class="pod-header">
+            <span class="pod-dot dot-gray"></span>
+            <span class="pod-name">Tenant Beta</span>
+          </div>
+          <div class="pod-schema">Shared Partition</div>
+          <div class="pod-metric-bar"><div class="fill f-med"></div></div>
+        </div>
+
+        <!-- Tenant C -->
+        <div class="tenant-pod pod-starter">
+          <div class="pod-header">
+            <span class="pod-dot dot-gray"></span>
+            <span class="pod-name">Tenant Gamma</span>
+          </div>
+          <div class="pod-schema">Pooled Tenancy</div>
+          <div class="pod-metric-bar"><div class="fill f-low"></div></div>
+        </div>
+      </div>
+
+      <!-- Floating SaaS Metrics Chip -->
+      <div class="floating-chip saas-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-xs"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        <span>High Availability Architecture · Automated Billing</span>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- 5. ERP & BUSINESS SYSTEMS VISUAL                                          -->
+  <!-- ========================================================================= -->
+  @else if (serviceId === 'erp') {
+    <div class="erp-dashboard-wrapper">
+      <!-- Top Operational Ribbon -->
+      <div class="erp-ribbon">
+        <div class="ribbon-item">
+          <span class="r-label">LEDGER STATUS</span>
+          <span class="r-val val-green">RECONCILED</span>
+        </div>
+        <div class="ribbon-item">
+          <span class="r-label">TRANSACTION QUEUE</span>
+          <span class="r-val">0 PENDING (ACID)</span>
+        </div>
+        <div class="ribbon-item">
+          <span class="r-label">INVENTORY SYNC</span>
+          <span class="r-val val-blue">REAL-TIME</span>
+        </div>
+      </div>
+
+      <!-- Operational Hub Grid -->
+      <div class="erp-hub-grid">
+        <!-- Module 1: Supply Chain -->
+        <div class="erp-module-card">
+          <div class="mod-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-sm"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+          </div>
+          <div class="mod-content">
+            <span class="mod-title">Procurement & Fleet</span>
+            <div class="mod-progress-track">
+              <div class="mod-progress-fill pf-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 2: Accounting & Invoicing -->
+        <div class="erp-module-card">
+          <div class="mod-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-sm"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          </div>
+          <div class="mod-content">
+            <span class="mod-title">Double-Entry Ledger</span>
+            <div class="mod-progress-track">
+              <div class="mod-progress-fill pf-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 3: Warehouse & Stock -->
+        <div class="erp-module-card">
+          <div class="mod-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-sm"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+          </div>
+          <div class="mod-content">
+            <span class="mod-title">Multi-Branch Inventory</span>
+            <div class="mod-progress-track">
+              <div class="mod-progress-fill pf-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Ledger Compliance Badge -->
+      <div class="floating-chip erp-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-xs"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <span>Audit Trail: Immutable Founder Records</span>
+      </div>
+    </div>
+  }
+</div>

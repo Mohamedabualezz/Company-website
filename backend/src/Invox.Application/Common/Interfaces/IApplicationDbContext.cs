@@ -1,0 +1,21 @@
+using Invox.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Invox.Application.Common.Interfaces;
+
+/// <summary>
+/// Abstraction for database context operations, enabling Clean Architecture separation.
+/// </summary>
+public interface IApplicationDbContext
+{
+    DbSet<Client> Clients { get; }
+    DbSet<ClientNote> ClientNotes { get; }
+    DbSet<ProjectRequest> ProjectRequests { get; }
+    DbSet<ContactMessage> ContactMessages { get; }
+    DbSet<PortfolioProject> PortfolioProjects { get; }
+    DbSet<Notification> Notifications { get; }
+    DbSet<NotificationRead> NotificationReads { get; }
+    DbSet<OutboxEmail> OutboxEmails { get; }
+
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}

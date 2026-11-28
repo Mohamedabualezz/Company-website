@@ -1,0 +1,115 @@
+import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
+import { loginGuard } from './core/guards/login.guard';
+
+export const routes: Routes = [
+  // --- Public Website Routes ---
+  {
+    path: '',
+    loadComponent: () => import('./features/public/home/home.component').then(m => m.HomeComponent),
+    title: 'INVOX – Custom Software Solutions for Your Business Growth'
+  },
+  {
+    path: 'services',
+    loadComponent: () => import('./features/public/services/services.component').then(m => m.ServicesComponent),
+    title: 'Services – INVOX'
+  },
+  {
+    path: 'projects',
+    loadComponent: () => import('./features/public/projects/projects.component').then(m => m.ProjectsComponent),
+    title: 'Projects & Case Studies – INVOX'
+  },
+  {
+    path: 'projects/:slug',
+    loadComponent: () => import('./features/public/projects/project-detail/project-detail.component').then(m => m.ProjectDetailComponent),
+    title: 'Technical Case Study – INVOX'
+  },
+  {
+    path: 'contact',
+    loadComponent: () => import('./features/public/contact/contact.component').then(m => m.ContactComponent),
+    title: 'Contact Engineering – INVOX'
+  },
+  {
+    path: 'start-project',
+    loadComponent: () => import('./features/public/project-builder/project-builder.component').then(m => m.ProjectBuilderComponent),
+    title: 'Start a Project – INVOX'
+  },
+
+  // --- Founder Admin Authentication ---
+  {
+    path: 'admin/login',
+    canActivate: [loginGuard],
+    loadComponent: () => import('./features/admin/login/login.component').then(m => m.LoginComponent),
+    title: 'Founder Sign In – INVOX Admin'
+  },
+  {
+    path: 'admin/change-password',
+    redirectTo: 'admin/settings',
+    pathMatch: 'full'
+  },
+
+  // --- Protected Founder Admin Dashboard ---
+  {
+    path: 'admin',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/admin/layout/admin-layout.component').then(m => m.AdminLayoutComponent),
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/admin/overview/overview.component').then(m => m.OverviewComponent),
+        title: 'Executive Overview – INVOX Founder Admin'
+      },
+      {
+        path: 'project-requests',
+        loadComponent: () => import('./features/admin/project-requests/project-requests.component').then(m => m.ProjectRequestsComponent),
+        title: 'Project Requests – INVOX Founder Admin'
+      },
+      {
+        path: 'project-requests/:id',
+        loadComponent: () => import('./features/admin/project-requests/project-request-detail/project-request-detail.component').then(m => m.ProjectRequestDetailComponent),
+        title: 'Project Request Inspection – INVOX Founder Admin'
+      },
+      {
+        path: 'clients',
+        loadComponent: () => import('./features/admin/clients/clients.component').then(m => m.ClientsComponent),
+        title: 'Client Management – INVOX Founder Admin'
+      },
+      {
+        path: 'clients/:id',
+        loadComponent: () => import('./features/admin/clients/client-detail/client-detail.component').then(m => m.ClientDetailComponent),
+        title: 'Client Profile & History – INVOX Founder Admin'
+      },
+      {
+        path: 'contact-messages',
+        loadComponent: () => import('./features/admin/contact-messages/contact-messages.component').then(m => m.ContactMessagesComponent),
+        title: 'Contact Messages – INVOX Founder Admin'
+      },
+      {
+        path: 'portfolio',
+        loadComponent: () => import('./features/admin/portfolio/portfolio-admin.component').then(m => m.PortfolioAdminComponent),
+        title: 'Portfolio Management – INVOX Founder Admin'
+      },
+      {
+        path: 'notifications',
+        loadComponent: () => import('./features/admin/notifications/notifications.component').then(m => m.NotificationsComponent),
+        title: 'Founder Notifications – INVOX Founder Admin'
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./features/admin/account-settings/account-settings.component').then(m => m.AccountSettingsComponent),
+        title: 'Account Settings – INVOX Founder Admin'
+      },
+      {
+        path: 'profile',
+        redirectTo: 'settings',
+        pathMatch: 'full'
+      }
+    ]
+  },
+
+  // Wildcard Fallback
+  {
+    path: '**',
+    redirectTo: ''
+  }
+];

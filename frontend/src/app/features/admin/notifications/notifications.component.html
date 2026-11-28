@@ -1,0 +1,168 @@
+<div class="notifications-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-titles">
+      <h1 class="page-title">Executive Notifications</h1>
+      <p class="page-subtitle">Personalized activity feed with isolated read tracking for each founder administrator</p>
+    </div>
+    @if (notificationsResult(); as res) {
+      <div class="count-pill">
+        <span>Total Alerts:</span>
+        <strong>{{ res.totalCount }}</strong>
+      </div>
+    }
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="toolbar-card">
+    <div class="filter-pills">
+      <button
+        type="button"
+        class="pill-btn"
+        [class.active]="!unreadOnlyFilter"
+        (click)="toggleUnreadFilter(false)"
+      >
+        All Notifications
+      </button>
+      <button
+        type="button"
+        class="pill-btn"
+        [class.active]="unreadOnlyFilter"
+        (click)="toggleUnreadFilter(true)"
+      >
+        Unread Only
+      </button>
+    </div>
+    <div class="isolation-notice">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Read status is private to your founder session</span>
+    </div>
+  </div>
+
+  <!-- Error Banner -->
+  @if (errorMessage()) {
+    <div class="error-banner">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> {{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="loadNotifications()">Retry</button>
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-panel">
+      <div class="spinner"></div>
+      <span>Loading notifications...</span>
+    </div>
+  }
+
+  <!-- Notifications List & Empty State -->
+  @if (!isLoading() && notificationsResult(); as result) {
+    @if (result.items.length === 0) {
+      <div class="empty-state-card">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-empty"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </div>
+        <h3 class="empty-title">No Notifications</h3>
+        <p class="empty-desc">
+          {{ unreadOnlyFilter ? 'You have caught up with all notifications.' : 'No alerts recorded in database.' }}
+        </p>
+      </div>
+    } @else {
+      <div class="notifications-list">
+        @for (item of result.items; track item.id) {
+          <div class="notification-card" [class.is-unread]="!item.isRead">
+            <div class="card-icon-wrap" [attr.data-type]="item.notificationType">
+              @if (item.notificationType.toLowerCase().includes('projectrequest')) {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M9 12h6M9 16h6"></path></svg>
+              } @else if (item.notificationType.toLowerCase().includes('contactmessage')) {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              }
+            </div>
+
+            <div class="card-content">
+              <div class="card-header-row">
+                <div class="title-with-type">
+                  <h3 class="notif-title">{{ item.title }}</h3>
+                  <span class="type-badge">{{ item.notificationType }}</span>
+                </div>
+                <div class="time-meta">
+                  <span class="created-time">{{ item.createdAtUtc | date:'medium' }}</span>
+                  <span class="read-status-badge" [class.unread]="!item.isRead">
+                    {{ item.isRead ? 'Read' : 'Unread' }}
+                  </span>
+                </div>
+              </div>
+
+              <p class="notif-message">{{ item.message }}</p>
+
+              <div class="card-footer-row">
+                <div class="read-info">
+                  @if (item.isRead && item.readAtUtc) {
+                    <span class="read-timestamp">Read on {{ item.readAtUtc | date:'short' }}</span>
+                  }
+                </div>
+
+                <div class="action-buttons">
+                  @if (!item.isRead) {
+                    <button
+                      type="button"
+                      class="btn-action-text"
+                      [disabled]="activeActionId() === item.id"
+                      (click)="markAsRead(item)"
+                    >
+                      {{ activeActionId() === item.id ? 'Updating...' : 'Mark as Read' }}
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn-action-text muted"
+                      [disabled]="activeActionId() === item.id"
+                      (click)="markAsUnread(item)"
+                    >
+                      {{ activeActionId() === item.id ? 'Updating...' : 'Mark as Unread' }}
+                    </button>
+                  }
+
+                  <button
+                    type="button"
+                    class="btn-navigate"
+                    (click)="navigateToRelated(item)"
+                  >
+                    <span>View Record</span>
+                    <span class="arrow">→</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Pagination Footer -->
+      <div class="pagination-footer">
+        <div class="pagination-info">
+          Showing Page <strong>{{ result.page }}</strong> of <strong>{{ result.totalPages || 1 }}</strong> ({{ result.totalCount }} total alerts)
+        </div>
+        <div class="pagination-buttons">
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="!result.hasPreviousPage"
+            (click)="goToPage(result.page - 1)"
+          >
+            ← Previous
+          </button>
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="!result.hasNextPage"
+            (click)="goToPage(result.page + 1)"
+          >
+            Next →
+          </button>
+        </div>
+      </div>
+    }
+  }
+</div>

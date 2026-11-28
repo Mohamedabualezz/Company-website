@@ -1,0 +1,70 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { HomeHeroComponent } from './home-hero.component';
+import { LocalizationService } from '../../../../../core/services/localization.service';
+import { ThemeService } from '../../../../../core/services/theme.service';
+
+describe('HomeHeroComponent', () => {
+  let component: HomeHeroComponent;
+  let fixture: ComponentFixture<HomeHeroComponent>;
+  let locService: LocalizationService;
+  let themeService: ThemeService;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [HomeHeroComponent],
+      providers: [provideRouter([])]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(HomeHeroComponent);
+    component = fixture.componentInstance;
+    locService = TestBed.inject(LocalizationService);
+    themeService = TestBed.inject(ThemeService);
+    fixture.detectChanges();
+  });
+
+  it('should create the cleaned home hero component', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should render the clean hero section layout, pitch, and guarantees', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.invox-hero-stage')).toBeTruthy();
+    expect(compiled.querySelector('.invox-hero-shell')).toBeTruthy();
+    expect(compiled.querySelector('.invox-hero-pitch')).toBeTruthy();
+    expect(compiled.querySelector('.invox-hero-heading')).toBeTruthy();
+    expect(compiled.querySelector('.invox-hero-lead')).toBeTruthy();
+    expect(compiled.querySelector('.invox-hero-btn-primary')).toBeTruthy();
+    const secondaryBtn = compiled.querySelector('.invox-hero-btn-secondary') as HTMLAnchorElement;
+    expect(secondaryBtn).toBeTruthy();
+    expect(secondaryBtn.getAttribute('href')).toContain('/projects');
+    expect(secondaryBtn.textContent).toContain('View Our Projects');
+
+    const guaranteeCards = compiled.querySelectorAll('.invox-guarantee-card');
+    expect(guaranteeCards.length).toBe(4);
+  });
+
+  it('should render the transparent laptop visual asset and confirm old CSS showcase is deleted', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.invox-laptop-image')).toBeTruthy();
+    expect(compiled.querySelector('.invox-hero-showcase')).toBeNull();
+    expect(compiled.querySelector('.invox-laptop-device')).toBeNull();
+    expect(compiled.querySelector('.invox-laptop-screen')).toBeNull();
+    expect(compiled.querySelector('.invox-screen-workspace')).toBeNull();
+    expect(compiled.querySelector('.invox-laptop-deck')).toBeNull();
+    expect(compiled.querySelector('.invox-device-ground-shadow')).toBeNull();
+  });
+
+  it('should support Arabic RTL mode and adapt direction naturally', () => {
+    locService.setLanguage('ar');
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const stage = compiled.querySelector('.invox-hero-stage');
+    expect(stage?.getAttribute('aria-label')).toBe('القسم الرئيسي - إنفوكس');
+
+    // Switch back to English
+    locService.setLanguage('en');
+    fixture.detectChanges();
+    expect(stage?.getAttribute('aria-label')).toBe('Home Hero Section - INVOX');
+  });
+});

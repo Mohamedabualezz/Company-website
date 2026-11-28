@@ -1,0 +1,563 @@
+<div class="portfolio-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-titles">
+      <h1 class="page-title">Portfolio Management</h1>
+      <p class="page-subtitle">Curate, publish, and structure technical engineering case studies displayed on the public site</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-create" (click)="openCreateModal()">
+        <span class="plus-icon">+</span>
+        <span>Create Case Study</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Global Success & Error Banners -->
+  @if (successMessage()) {
+    <div class="success-banner">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><polyline points="20 6 9 17 4 12"></polyline></svg> {{ successMessage() }}</span>
+      <button type="button" class="close-banner" (click)="successMessage.set(null)" aria-label="Close Notification">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+  }
+  @if (errorMessage()) {
+    <div class="error-banner">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> {{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="loadProjects()">Retry</button>
+    </div>
+  }
+
+  <!-- Toolbar Filters -->
+  <div class="toolbar-card">
+    <div class="search-box">
+      <span class="search-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      </span>
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearch()"
+        placeholder="Search case studies by title or slug..."
+        class="search-input"
+      />
+      @if (searchQuery) {
+        <button type="button" class="clear-search-btn" (click)="searchQuery = ''; onSearch()" aria-label="Clear Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      }
+      <button type="button" class="btn-search" (click)="onSearch()">Search</button>
+    </div>
+
+    <div class="filter-controls">
+      <!-- Category Filter Pills -->
+      <div class="category-pills">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="selectedCategory === 'All'"
+          (click)="onCategoryChange('All')"
+        >
+          All Categories
+        </button>
+        @for (cat of categories; track cat.value) {
+          <button
+            type="button"
+            class="pill-btn"
+            [class.active]="selectedCategory === cat.value"
+            (click)="onCategoryChange(cat.value)"
+          >
+            {{ cat.value }}
+          </button>
+        }
+      </div>
+
+      <!-- Published Filter -->
+      <div class="status-select-wrap">
+        <select
+          [(ngModel)]="selectedPublishedFilter"
+          (change)="onPublishedFilterChange(selectedPublishedFilter)"
+          class="status-select"
+        >
+          <option value="All">All Visibility</option>
+          <option value="true">Published Only</option>
+          <option value="false">Drafts Only</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-panel">
+      <div class="spinner"></div>
+      <span>Loading portfolio case studies...</span>
+    </div>
+  }
+
+  <!-- Projects Table & Empty State -->
+  @if (!isLoading() && projectsResult(); as result) {
+    @if (result.items.length === 0) {
+      <div class="empty-state-card">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-empty"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path></svg>
+        </div>
+        <h3 class="empty-title">No Case Studies Found</h3>
+        <p class="empty-desc">No portfolio items found matching your current category or search filter.</p>
+        <button type="button" class="btn-create" (click)="openCreateModal()">Create Your First Case Study</button>
+      </div>
+    } @else {
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="projects-table">
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>Category</th>
+                <th>Technologies</th>
+                <th>Order</th>
+                <th>Visibility</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of result.items; track item.id) {
+                <tr>
+                  <td>
+                    <div class="project-main-cell">
+                      <div class="thumbnail-wrapper">
+                        <img [src]="item.thumbnailUrl" [alt]="item.title" class="thumb-img" onerror="this.src='/assets/placeholder.svg'" />
+                      </div>
+                      <div class="project-titles">
+                        <div class="title-row">
+                          <strong class="project-title">{{ item.title }}</strong>
+                          @if (item.isFeatured) {
+                            <span class="featured-badge">
+                              <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" class="ui-svg ui-svg-xs"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                              <span>Featured</span>
+                            </span>
+                          }
+                        </div>
+                        <span class="project-slug">/projects/{{ item.slug }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="category-tag">{{ item.category }}</span>
+                  </td>
+                  <td>
+                    <div class="tech-pills">
+                      @for (t of item.technologies | slice:0:3; track t) {
+                        <span class="tech-pill">{{ t }}</span>
+                      }
+                      @if (item.technologies.length > 3) {
+                        <span class="tech-pill-more">+{{ item.technologies.length - 3 }}</span>
+                      }
+                    </div>
+                  </td>
+                  <td class="order-cell">
+                    {{ item.displayOrder }}
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="visibility-toggle-btn"
+                      [class.is-published]="item.isPublished"
+                      (click)="togglePublish(item)"
+                      title="Click to toggle publish status"
+                    >
+                      <span class="toggle-dot"></span>
+                      <span>{{ item.isPublished ? 'Published' : 'Draft' }}</span>
+                    </button>
+                  </td>
+                  <td class="text-right">
+                    <div class="action-buttons">
+                      <button type="button" class="btn-action edit" (click)="openEditModal(item)" title="Edit Case Study">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+                        <span>Edit</span>
+                      </button>
+                      <button type="button" class="btn-action delete" (click)="confirmDelete(item)" title="Delete Case Study">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="pagination-footer">
+          <div class="pagination-info">
+            Showing Page <strong>{{ result.page }}</strong> of <strong>{{ result.totalPages || 1 }}</strong> ({{ result.totalCount }} total case studies)
+          </div>
+          <div class="pagination-buttons">
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="!result.hasPreviousPage"
+              (click)="goToPage(result.page - 1)"
+            >
+              ← Previous
+            </button>
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="!result.hasNextPage"
+              (click)="goToPage(result.page + 1)"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- Create / Edit Modal Drawer -->
+  @if (isModalOpen()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2 class="modal-title">{{ isEditing() ? 'Edit Case Study' : 'Create New Technical Case Study' }}</h2>
+          <button type="button" class="modal-close" (click)="closeModal()" aria-label="Close Dialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        @if (formError()) {
+          <div class="form-error-banner">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> {{ formError() }}</span>
+          </div>
+        }
+
+        <form [formGroup]="projectForm" (ngSubmit)="saveProject()" class="project-form">
+          <div class="form-scroll-body">
+            
+            <!-- SECTION 1: Project Information -->
+            <div class="form-section-card">
+              <div class="section-card-header">
+                <span class="section-step">1</span>
+                <span class="section-heading">Project Information</span>
+              </div>
+              <div class="section-card-body">
+                <div class="form-row">
+                  <div class="form-group flex-2">
+                    <label class="form-label" for="proj-title">Project Name *</label>
+                    <input
+                      id="proj-title"
+                      type="text"
+                      formControlName="title"
+                      (blur)="generateSlug()"
+                      class="form-input"
+                      placeholder="e.g. Next-Gen Cloud Logistics Platform"
+                    />
+                    @if (submitAttempted() && projectForm.get('title')?.invalid) {
+                      <span class="field-error">Project name is required (max 200 characters).</span>
+                    }
+                  </div>
+
+                  <div class="form-group flex-2">
+                    <label class="form-label" for="proj-slug">URL Slug *</label>
+                    <input
+                      id="proj-slug"
+                      type="text"
+                      formControlName="slug"
+                      class="form-input font-mono"
+                      placeholder="e.g. next-gen-cloud-logistics-platform"
+                    />
+                    <span class="field-hint">Auto-generated from title. Lowercase alphanumeric and hyphens only.</span>
+                    @if (submitAttempted() && projectForm.get('slug')?.invalid) {
+                      <span class="field-error">Invalid slug format (lowercase hyphen-separated).</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-with-badge">
+                    <label class="form-label" for="proj-short">Short Description *</label>
+                    <span class="char-counter">{{ (projectForm.get('shortDescription')?.value || '').length }} / 500</span>
+                  </div>
+                  <textarea
+                    id="proj-short"
+                    rows="2"
+                    formControlName="shortDescription"
+                    class="form-textarea"
+                    placeholder="High-level engineering overview of the challenge and deliverable (used on project cards and homepage showcase)..."
+                  ></textarea>
+                  @if (submitAttempted() && projectForm.get('shortDescription')?.invalid) {
+                    <span class="field-error">Short description is required (max 500 characters).</span>
+                  }
+                </div>
+
+                <div class="form-group">
+                  <div class="label-with-badge">
+                    <label class="form-label" for="proj-desc">Full Description & Technical Implementation *</label>
+                    <span class="char-counter">{{ (projectForm.get('description')?.value || '').length }} / 4000</span>
+                  </div>
+                  <textarea
+                    id="proj-desc"
+                    rows="6"
+                    formControlName="description"
+                    class="form-textarea"
+                    placeholder="Comprehensive technical breakdown: architectural patterns (Clean Architecture, DDD), database design, security model, throughput performance, and commercial deliverables..."
+                  ></textarea>
+                  @if (submitAttempted() && projectForm.get('description')?.invalid) {
+                    <span class="field-error">Full description is required (max 4000 characters).</span>
+                  }
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group flex-1">
+                    <label class="form-label" for="proj-cat">Project Category *</label>
+                    <select id="proj-cat" formControlName="category" class="form-select">
+                      @for (cat of categories; track cat.value) {
+                        <option [value]="cat.value">{{ cat.label }}</option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="form-group flex-2">
+                    <label class="form-label" for="proj-tech">Technologies Used * (comma separated)</label>
+                    <input
+                      id="proj-tech"
+                      type="text"
+                      formControlName="technologiesInput"
+                      class="form-input"
+                      placeholder="e.g. Angular 19, ASP.NET Core, EF Core, SQL Server, Docker"
+                    />
+                    @if (submitAttempted() && projectForm.get('technologiesInput')?.invalid) {
+                      <span class="field-error">At least one technology is required.</span>
+                    }
+                    @if (parsedTechnologies().length > 0) {
+                      <div class="tech-pills-preview">
+                        @for (tech of parsedTechnologies(); track tech) {
+                          <span class="preview-tech-pill">{{ tech }}</span>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 2: Project Media -->
+            <div class="form-section-card">
+              <div class="section-card-header">
+                <span class="section-step">2</span>
+                <span class="section-heading">Project Media</span>
+              </div>
+              <div class="section-card-body">
+                <!-- Hidden native file input -->
+                <input
+                  #fileInput
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp"
+                  style="display: none"
+                  (change)="onFileSelected($event)"
+                />
+
+                @if (uploadError()) {
+                  <div class="upload-alert error">
+                    <span class="alert-icon">⚠</span>
+                    <span>{{ uploadError() }}</span>
+                  </div>
+                }
+
+                <!-- Direct Upload Dropzone -->
+                <div
+                  class="upload-dropzone"
+                  [class.dragging]="isDragging()"
+                  [class.has-image]="!!imagePreviewUrl() && !imageLoadError()"
+                  (dragover)="onDragOver($event)"
+                  (dragleave)="onDragLeave($event)"
+                  (drop)="onDrop($event)"
+                >
+                  @if (isUploading()) {
+                    <div class="upload-progress">
+                      <span class="spinner-md"></span>
+                      <span class="upload-progress-text">Uploading image to secure server storage...</span>
+                    </div>
+                  } @else if (!imagePreviewUrl() || imageLoadError()) {
+                    <div class="dropzone-content" (click)="fileInput.click()">
+                      <div class="upload-icon-circle">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                      </div>
+                      <div class="dropzone-text">
+                        <strong class="dropzone-title">Click to upload image or drag &amp; drop</strong>
+                        <span class="dropzone-hint">Supports JPG, PNG, WEBP from your computer (Max 10 MB)</span>
+                      </div>
+                      <button type="button" class="btn-browse-file" (click)="$event.stopPropagation(); fileInput.click()">
+                        Select from Computer
+                      </button>
+                    </div>
+                  } @else {
+                    <!-- Has Image: Preview + Meta + Controls -->
+                    <div class="image-active-panel">
+                      <div class="active-preview-wrap">
+                        <img
+                          [src]="imagePreviewUrl()"
+                          alt="Project Thumbnail Preview"
+                          (error)="onImageError()"
+                          (load)="onImageLoad()"
+                          class="active-preview-img"
+                        />
+                      </div>
+                      <div class="active-preview-details">
+                        <div class="meta-row">
+                          <span class="status-indicator ready">Image Active</span>
+                          @if (selectedFileName()) {
+                            <span class="file-name">{{ selectedFileName() }}</span>
+                          }
+                          @if (selectedFileSize()) {
+                            <span class="file-size">({{ selectedFileSize() }})</span>
+                          }
+                        </div>
+                        <p class="media-hint">This real image will be displayed on the public website showcase and case study details.</p>
+                        <div class="media-action-buttons">
+                          <button type="button" class="btn-replace" (click)="fileInput.click()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-xs"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            <span>Replace Image</span>
+                          </button>
+                          <button type="button" class="btn-remove-img" (click)="removeImage()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-xs"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                            <span>Remove Image</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                <!-- Fallback / Advance URL Option -->
+                <div class="manual-url-accordion">
+                  <button type="button" class="url-toggle-btn" (click)="toggleManualUrl()">
+                    <span>{{ showManualUrlInput() ? '▾ Hide direct URL input' : '▸ Or specify external image URL directly' }}</span>
+                  </button>
+                  @if (showManualUrlInput()) {
+                    <div class="manual-url-field animate-fade">
+                      <label class="form-label" for="proj-thumb">Image URL</label>
+                      <input
+                        id="proj-thumb"
+                        type="url"
+                        formControlName="thumbnailUrl"
+                        class="form-input"
+                        placeholder="https://images.unsplash.com/... or /assets/images/portfolio/..."
+                      />
+                    </div>
+                  }
+                </div>
+                @if (submitAttempted() && projectForm.get('thumbnailUrl')?.invalid) {
+                  <span class="field-error">Project image is required. Please upload an image or provide a valid URL.</span>
+                }
+              </div>
+            </div>
+
+            <!-- SECTION 3: Project Links -->
+            <div class="form-section-card">
+              <div class="section-card-header">
+                <span class="section-step">3</span>
+                <span class="section-heading">Project Links</span>
+              </div>
+              <div class="section-card-body">
+                <div class="form-group">
+                  <div class="label-with-badge">
+                    <label class="form-label" for="proj-url">Live Project URL</label>
+                    <span class="optional-badge">Optional</span>
+                  </div>
+                  <input
+                    id="proj-url"
+                    type="url"
+                    formControlName="projectUrl"
+                    class="form-input"
+                    placeholder="https://customer-platform.com (leave empty if proprietary / internal)"
+                  />
+                  <span class="field-hint">When provided, a 'Visit Project' button appears on the public project details page. Must start with http:// or https://.</span>
+                  @if (submitAttempted() && projectForm.get('projectUrl')?.hasError('invalidUrl')) {
+                    <span class="field-error">Please enter a valid web URL starting with http:// or https://.</span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 4: Publishing -->
+            <div class="form-section-card">
+              <div class="section-card-header">
+                <span class="section-step">4</span>
+                <span class="section-heading">Publishing</span>
+              </div>
+              <div class="section-card-body">
+                <div class="form-row options-row">
+                  <div class="form-group flex-1">
+                    <label class="form-label" for="proj-order">Display Order</label>
+                    <input
+                      id="proj-order"
+                      type="number"
+                      formControlName="displayOrder"
+                      class="form-input"
+                      min="0"
+                    />
+                    <span class="field-hint">Lower numbers appear first on the public portfolio.</span>
+                  </div>
+
+                  <div class="checkbox-group flex-2">
+                    <label class="checkbox-label">
+                      <input type="checkbox" formControlName="isPublished" />
+                      <span class="toggle-text">
+                        <strong>Publish on Public Website</strong>
+                        <small>When checked, project appears publicly in the portfolio section.</small>
+                      </span>
+                    </label>
+
+                    <label class="checkbox-label">
+                      <input type="checkbox" formControlName="isFeatured" />
+                      <span class="toggle-text">
+                        <strong>Feature on Homepage</strong>
+                        <small>Highlights this project on the homepage showcase section.</small>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-cancel" (click)="closeModal()" [disabled]="isSaving()">Cancel</button>
+            <button type="submit" class="btn-save" [disabled]="isSaving()">
+              @if (isSaving()) {
+                <span class="spinner-sm"></span>
+                <span>Saving Case Study...</span>
+              } @else {
+                <span>{{ isEditing() ? 'Update Case Study' : 'Publish Case Study' }}</span>
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  @if (projectToDelete(); as del) {
+    <div class="modal-backdrop" (click)="cancelDelete()">
+      <div class="delete-modal" (click)="$event.stopPropagation()">
+        <h3 class="modal-title">Delete Case Study</h3>
+        <p class="modal-text">
+          Are you sure you want to permanently delete <strong>"{{ del.title }}"</strong>?
+          This action will immediately remove the case study from the database and public portfolio.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="cancelDelete()" [disabled]="isDeleting()">Cancel</button>
+          <button type="button" class="btn-confirm-delete" (click)="executeDelete()" [disabled]="isDeleting()">
+            @if (isDeleting()) { Deleting... } @else { Confirm Delete }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

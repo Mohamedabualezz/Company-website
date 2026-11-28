@@ -1,0 +1,561 @@
+@use '../../../../styles/variables' as *;
+@use '../../../../styles/mixins' as *;
+
+.contact-page {
+  background-color: $color-bg-primary;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+.page-hero {
+  padding-top: $space-10;
+  padding-bottom: $space-10;
+  background: radial-gradient(circle at top center, #EFF6FF 0%, #FFFFFF 65%);
+  border-bottom: 1px solid $color-border-subtle;
+
+  @include tablet-up {
+    padding-top: $space-16;
+    padding-bottom: $space-12;
+  }
+
+  .page-title {
+    max-width: 820px;
+    margin: $space-3 auto;
+  }
+
+  .page-sub {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+}
+
+.contact-section {
+  padding: $space-10 0 $space-16;
+
+  @include tablet-up {
+    padding: $space-16 0 $space-20;
+  }
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-6;
+  align-items: start;
+
+  @include laptop-up {
+    grid-template-columns: 0.95fr 1.35fr;
+    gap: $space-8;
+  }
+}
+
+// ==============================================================================
+// LEFT SIDEBAR: CONSULTATION, COMPACT ICON ROW & BUILDER CALLOUT
+// ==============================================================================
+.info-card {
+  @include card-surface;
+  padding: $space-6;
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+
+  @include tablet-up {
+    padding: $space-8;
+  }
+
+  // Override card hover lift on container
+  &:hover {
+    transform: none;
+  }
+
+  .info-header {
+    .info-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: $space-2;
+      color: $color-text-primary;
+      letter-spacing: -0.015em;
+    }
+
+    .info-desc {
+      color: $color-text-secondary;
+      margin: 0;
+      line-height: 1.6;
+      font-size: 0.9rem;
+    }
+  }
+
+  .consultation-box {
+    background: linear-gradient(145deg, rgba($color-accent-blue, 0.08) 0%, rgba($color-accent-blue, 0.02) 100%);
+    border: 1px solid rgba($color-accent-blue, 0.22);
+    border-radius: $radius-lg;
+    padding: $space-5;
+
+    .consultation-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      background-color: $color-accent-blue;
+      color: #FFFFFF;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      border-radius: $radius-full;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: $space-2;
+    }
+
+    .consultation-title {
+      font-size: 1.075rem;
+      font-weight: 700;
+      color: $color-text-primary;
+      margin-bottom: $space-2;
+    }
+
+    .consultation-desc {
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: $color-text-secondary;
+      margin-bottom: $space-4;
+    }
+  }
+
+  // Compact Icon-Only Social Row (WhatsApp -> Facebook -> Email)
+  .social-icon-row {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    flex-wrap: wrap;
+
+    .social-icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: $radius-md;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      border: 1px solid $color-border-subtle;
+      background-color: $color-bg-primary;
+      transition: transform $duration-fast $ease-out-expo,
+                  background-color $duration-fast ease,
+                  border-color $duration-fast ease,
+                  box-shadow $duration-fast ease;
+
+      .social-svg {
+        width: 20px;
+        height: 20px;
+        transition: transform $duration-fast ease;
+      }
+
+      &:focus-visible {
+        @include focus-ring;
+      }
+
+      &:hover {
+        transform: translateY(-2px);
+
+        .social-svg {
+          transform: scale(1.08);
+        }
+      }
+
+      &.social-whatsapp {
+        color: #25D366;
+        background-color: rgba(37, 211, 102, 0.1);
+        border-color: rgba(37, 211, 102, 0.28);
+
+        &:hover {
+          background-color: rgba(37, 211, 102, 0.18);
+          border-color: #25D366;
+          box-shadow: 0 6px 16px rgba(37, 211, 102, 0.22);
+        }
+      }
+
+      &.social-facebook {
+        color: #1877F2;
+        background-color: rgba(24, 119, 242, 0.1);
+        border-color: rgba(24, 119, 242, 0.28);
+
+        &:hover {
+          background-color: rgba(24, 119, 242, 0.18);
+          border-color: #1877F2;
+          box-shadow: 0 6px 16px rgba(24, 119, 242, 0.22);
+        }
+      }
+
+      &.social-instagram {
+        color: #E1306C;
+        background-color: rgba(225, 48, 108, 0.1);
+        border-color: rgba(225, 48, 108, 0.28);
+
+        &:hover {
+          background-color: rgba(225, 48, 108, 0.18);
+          border-color: #E1306C;
+          box-shadow: 0 6px 16px rgba(225, 48, 108, 0.22);
+        }
+      }
+    }
+  }
+
+  .schedule-strip {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-3 $space-4;
+    border-radius: $radius-md;
+    background-color: $color-bg-secondary;
+    border: 1px solid $color-border-subtle;
+
+    .schedule-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: $color-bg-primary;
+      border: 1px solid $color-border-subtle;
+      color: $color-dark-muted-blue;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .schedule-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      .schedule-label {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: $color-text-muted;
+      }
+
+      .schedule-val {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: $color-text-primary;
+      }
+    }
+  }
+
+  .builder-callout {
+    background: linear-gradient(145deg, #11151E 0%, #161C28 100%);
+    border: 1px solid #242B38;
+    border-radius: $radius-lg;
+    padding: $space-5;
+    color: $color-text-white;
+
+    @include tablet-up {
+      padding: $space-6;
+    }
+
+    .callout-badge {
+      display: inline-block;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #93C5FD;
+      background-color: rgba(55, 104, 168, 0.24);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      padding: 3px 10px;
+      border-radius: $radius-full;
+      margin-bottom: $space-2;
+    }
+
+    .callout-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: $color-text-white;
+      margin-bottom: $space-2;
+    }
+
+    .callout-desc {
+      font-size: 0.8125rem;
+      color: #94A3B8;
+      line-height: 1.55;
+      margin-bottom: $space-4;
+    }
+
+    .btn-callout {
+      width: 100%;
+      min-height: 46px;
+    }
+  }
+}
+
+// ==============================================================================
+// RIGHT FORM CARD
+// ==============================================================================
+.form-wrapper {
+  @include card-surface;
+  padding: $space-6;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+
+  @include tablet-up {
+    padding: $space-8;
+  }
+
+  @include desktop {
+    padding: $space-10;
+  }
+
+  &:hover {
+    transform: none;
+  }
+
+  .form-header {
+    padding-bottom: $space-5;
+    margin-bottom: $space-6;
+    border-bottom: 1px solid $color-border-subtle;
+
+    .form-title {
+      font-size: 1.375rem;
+      font-weight: 800;
+      margin-bottom: $space-1;
+      color: $color-text-primary;
+      letter-spacing: -0.015em;
+    }
+
+    .form-sub {
+      color: $color-text-secondary;
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+  }
+
+  .error-banner {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-3 $space-4;
+    margin-bottom: $space-6;
+    border-radius: $radius-md;
+    background-color: $color-status-error-bg;
+    color: $color-status-error;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .form-box {
+    display: flex;
+    flex-direction: column;
+    gap: $space-5;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-5;
+
+    @include tablet-up {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+
+    .form-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: $color-text-primary;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      color: $color-text-primary;
+      background-color: var(--input-bg, $color-bg-secondary);
+      border: 1px solid $color-border-subtle;
+      border-radius: $radius-md;
+      min-height: 46px;
+      box-sizing: border-box;
+      transition: all $duration-fast ease;
+
+      &:focus {
+        background-color: var(--input-bg, #FFFFFF);
+        border-color: $color-accent-blue;
+        @include focus-ring;
+      }
+
+      &.is-invalid {
+        border-color: $color-status-error;
+        background-color: $color-status-error-bg;
+      }
+    }
+
+    .form-textarea {
+      min-height: 132px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: $color-text-muted;
+    }
+
+    .field-error {
+      font-size: 0.75rem;
+      color: $color-status-error;
+      font-weight: 500;
+    }
+  }
+
+  .form-actions {
+    margin-top: $space-1;
+
+    .btn-submit {
+      width: 100%;
+      min-height: 50px;
+      font-size: 0.975rem;
+      font-weight: 700;
+    }
+  }
+}
+
+.success-banner {
+  text-align: center;
+  padding: $space-10 $space-4;
+
+  .success-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: $color-status-success-bg;
+    color: $color-status-success;
+    margin-bottom: $space-4;
+  }
+
+  .success-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: $color-text-primary;
+    margin-bottom: $space-2;
+  }
+
+  .success-desc {
+    max-width: 440px;
+    margin: 0 auto $space-6;
+    color: $color-text-secondary;
+    line-height: 1.6;
+    font-size: 0.9375rem;
+  }
+}
+
+// ==============================================================================
+// DARK MODE
+// ==============================================================================
+:host-context([data-theme="dark"]) {
+  .page-hero {
+    background: radial-gradient(circle at top center, #1E293B 0%, #0F172A 70%);
+  }
+
+  .info-card,
+  .form-wrapper {
+    background-color: #131722 !important;
+    border-color: #242B38 !important;
+
+    &:hover {
+      background-color: #131722 !important;
+      border-color: #242B38 !important;
+    }
+  }
+
+  .consultation-box {
+    background: linear-gradient(145deg, rgba(55, 104, 168, 0.16) 0%, rgba(22, 26, 34, 0.65) 100%);
+    border-color: rgba(96, 165, 250, 0.22);
+  }
+
+  .social-icon-row {
+    .social-icon-btn {
+      background-color: #161A22;
+      border-color: #262E3D;
+
+      &.social-whatsapp {
+        background-color: rgba(37, 211, 102, 0.12);
+        border-color: rgba(37, 211, 102, 0.28);
+
+        &:hover {
+          background-color: rgba(37, 211, 102, 0.22);
+          border-color: #25D366;
+        }
+      }
+
+      &.social-facebook {
+        color: #60A5FA;
+        background-color: rgba(24, 119, 242, 0.14);
+        border-color: rgba(96, 165, 250, 0.28);
+
+        &:hover {
+          background-color: rgba(24, 119, 242, 0.24);
+          border-color: #3B82F6;
+        }
+      }
+
+      &.social-instagram {
+        color: #FB7185;
+        background-color: rgba(244, 63, 94, 0.12);
+        border-color: rgba(251, 113, 133, 0.28);
+
+        &:hover {
+          background-color: rgba(244, 63, 94, 0.22);
+          border-color: #FB7185;
+        }
+      }
+    }
+  }
+
+  .schedule-strip {
+    background-color: #161A22;
+    border-color: #242B38;
+
+    .schedule-icon {
+      background-color: #1B212E;
+      border-color: #2D3648;
+      color: #93C5FD;
+    }
+  }
+
+  .form-header {
+    border-bottom-color: #242B38;
+  }
+
+  .form-group {
+    .form-input, .form-textarea {
+      background-color: #0E121A;
+      border-color: #242B38;
+      color: #FFFFFF;
+
+      &::placeholder {
+        color: #64748B;
+      }
+
+      &:focus {
+        background-color: #121722;
+        border-color: $color-dark-muted-blue;
+      }
+
+      &.is-invalid {
+        background-color: rgba(239, 68, 68, 0.08);
+      }
+    }
+  }
+}

@@ -1,0 +1,181 @@
+@use './variables' as *;
+@use './mixins' as *;
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  min-height: 48px;
+  padding: 12px 24px;
+  border-radius: $radius-full;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all $duration-normal $ease-out-expo;
+  user-select: none;
+  white-space: nowrap;
+  box-sizing: border-box;
+
+  .btn-arrow {
+    display: inline-block;
+    transition: transform $duration-normal $ease-out-expo;
+  }
+
+  &:hover .btn-arrow {
+    transform: translateX(3px);
+  }
+
+  &:active .btn-arrow {
+    transform: translateX(1px);
+  }
+
+  [dir="rtl"] & {
+    .btn-arrow {
+      transform: scaleX(-1);
+    }
+
+    &:hover .btn-arrow {
+      transform: scaleX(-1) translateX(3px);
+    }
+
+    &:active .btn-arrow {
+      transform: scaleX(-1) translateX(1px);
+    }
+  }
+
+  @include mobile-small {
+    padding: 10px 18px;
+    font-size: 0.875rem;
+    min-height: 44px;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  // --- Primary Dark Muted Blue Button ---
+  &-primary {
+    background-color: $color-dark-muted-blue;
+    color: #FFFFFF;
+    border-color: $color-dark-muted-blue;
+    box-shadow: 0 4px 14px rgba(55, 104, 168, 0.22);
+
+    &:hover {
+      background-color: $color-deep-blue;
+      border-color: $color-deep-blue;
+      box-shadow: 0 6px 18px rgba(36, 75, 122, 0.32);
+      transform: translateY(-2px);
+    }
+
+    &:active {
+      background-color: #1C3D65;
+      transform: translateY(0);
+    }
+  }
+
+  // --- Secondary Button ---
+  &-secondary {
+    background-color: #FFFFFF;
+    color: $color-near-black;
+    border: 1px solid rgba(55, 104, 168, 0.35);
+
+    &:hover {
+      background-color: $color-soft-blue-bg;
+      border-color: $color-dark-muted-blue;
+      color: $color-near-black;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(55, 104, 168, 0.1);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+
+  // --- Dark Black Button ---
+  &-dark {
+    background-color: $color-near-black;
+    color: #FFFFFF;
+    border-color: $color-near-black;
+
+    &:hover {
+      background-color: #242B38;
+      border-color: #242B38;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.25);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+
+  // --- Inverted White Pill Button (inside dark banner) ---
+  &-white {
+    background-color: #FFFFFF;
+    color: $color-near-black;
+    border-color: #FFFFFF;
+
+    &:hover {
+      background-color: $color-soft-blue-bg;
+      border-color: $color-soft-blue-bg;
+      color: $color-near-black;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+
+  // --- Arrow Icon Inside Button ---
+  .btn-arrow {
+    display: inline-block;
+    transition: transform $duration-normal $ease-out-expo;
+  }
+
+  &:hover .btn-arrow {
+    transform: translateX(4px);
+
+    :host-context([dir="rtl"]) & {
+      transform: translateX(-4px);
+    }
+  }
+
+  @include reduced-motion {
+    transition: none;
+    &:hover {
+      transform: none !important;
+    }
+    &:hover .btn-arrow {
+      transform: none !important;
+    }
+  }
+}
+
+// Dark Mode overrides for buttons
+[data-theme="dark"], .theme-dark {
+  .btn-secondary {
+    background-color: #161A22;
+    color: #F8FAFC;
+    border-color: rgba(75, 126, 194, 0.35);
+
+    &:hover {
+      background-color: rgba(55, 104, 168, 0.18);
+      border-color: #4B7EC2;
+      color: #FFFFFF;
+    }
+  }
+}

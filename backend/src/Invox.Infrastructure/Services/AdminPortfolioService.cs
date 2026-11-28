@@ -1,0 +1,243 @@
+using Invox.Application.Common.Interfaces;
+using Invox.Application.Common.Models;
+using Invox.Application.Features.Admin.Portfolio.Dtos;
+using Invox.Application.Features.Admin.Portfolio.Services;
+using Invox.Domain.Entities;
+using Invox.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace Invox.Infrastructure.Services;
+
+public class AdminPortfolioService : IAdminPortfolioService
+{
+    private readonly IApplicationDbContext _context;
+    private readonly ILogger<AdminPortfolioService> _logger;
+
+    public AdminPortfolioService(
+        IApplicationDbContext context,
+        ILogger<AdminPortfolioService> logger)
+    {
+        _context = context;
+        _logger = logger;
+    }
+
+    public async Task<PagedResult<AdminPortfolioProjectDto>> GetProjectsAsync(
+        AdminPortfolioFilterDto filter,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _context.PortfolioProjects.AsNoTracking();
+
+        // 1. Category Filter
+        if (!string.IsNullOrWhiteSpace(filter.Category) && !string.Equals(filter.Category.Trim(), "All", StringComparison.OrdinalIgnoreCase))
+        {
+            if (Enum.TryParse<PortfolioCategory>(filter.Category.Trim(), ignoreCase: true, out var parsedCategory))
+            {
+                query = query.Where(p => p.Category == parsedCategory);
+            }
+            else
+            {
+                return new PagedResult<AdminPortfolioProjectDto>([], 0, filter.Page, filter.PageSize);
+            }
+        }
+
+        // 2. Published Filter
+        if (filter.IsPublished.HasValue)
+        {
+            query = query.Where(p => p.IsPublished == filter.IsPublished.Value);
+        }
+
+        // 3. Search Filter
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var search = filter.Search.Trim().ToLower();
+            query = query.Where(p =>
+                p.Title.ToLower().Contains(search) ||
+                p.Slug.ToLower().Contains(search) ||
+                p.ShortDescription.ToLower().Contains(search));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderBy(p => p.DisplayOrder)
+            .ThenByDescending(p => p.CreatedAtUtc)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .Select(p => new AdminPortfolioProjectDto
+            {
+                Id = p.Id,
+                Title = p.Title,
+                Slug = p.Slug,
+                ShortDescription = p.ShortDescription,
+                Description = p.Description,
+                Category = p.Category.ToString(),
+                Technologies = p.Technologies,
+                ThumbnailUrl = p.ThumbnailUrl,
+                ProjectUrl = p.ProjectUrl,
+                IsFeatured = p.IsFeatured,
+                DisplayOrder = p.DisplayOrder,
+                IsPublished = p.IsPublished,
+                CreatedAtUtc = p.CreatedAtUtc,
+                UpdatedAtUtc = p.UpdatedAtUtc
+            })
+            .ToListAsync(cancellationToken);
+
+        return new PagedResult<AdminPortfolioProjectDto>(items, totalCount, filter.Page, filter.PageSize);
+    }
+
+    public async Task<AdminPortfolioProjectDto?> GetProjectByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var entity = await _context.PortfolioProjects
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+
+        if (entity == null)
+        {
+            return null;
+        }
+
+        return MapToDto(entity);
+    }
+
+    public async Task<AdminPortfolioProjectDto> CreateProjectAsync(
+        CreatePortfolioProjectDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedSlug = dto.Slug.Trim().ToLowerInvariant();
+
+        // 1. Validate Category
+        if (!Enum.TryParse<PortfolioCategory>(dto.Category.Trim(), ignoreCase: true, out var category) ||
+            !Enum.IsDefined(typeof(PortfolioCategory), category))
+        {
+            throw new ArgumentException(
+                $"Invalid portfolio category '{dto.Category}'. Allowed categories: Web, Mobile, AI, SaaS, ERP.",
+                nameof(dto.Category));
+        }
+
+        // 2. Prevent duplicate slugs
+        var slugExists = await _context.PortfolioProjects
+            .AnyAsync(p => p.Slug.ToLower() == normalizedSlug, cancellationToken);
+
+        if (slugExists)
+        {
+            throw new InvalidOperationException($"A portfolio project with slug '{normalizedSlug}' already exists.");
+        }
+
+        var entity = new PortfolioProject(
+            title: dto.Title.Trim(),
+            slug: normalizedSlug,
+            shortDescription: dto.ShortDescription.Trim(),
+            description: dto.Description.Trim(),
+            category: category,
+            technologies: dto.Technologies.Select(t => t.Trim()).Where(t => !string.IsNullOrEmpty(t)),
+            thumbnailUrl: dto.ThumbnailUrl.Trim(),
+            projectUrl: string.IsNullOrWhiteSpace(dto.ProjectUrl) ? null : dto.ProjectUrl.Trim(),
+            isFeatured: dto.IsFeatured,
+            displayOrder: dto.DisplayOrder,
+            isPublished: dto.IsPublished);
+
+        _context.PortfolioProjects.Add(entity);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation("Portfolio project {Id} ('{Title}', slug: '{Slug}') created by founder.",
+            entity.Id, entity.Title, entity.Slug);
+
+        return MapToDto(entity);
+    }
+
+    public async Task<AdminPortfolioProjectDto?> UpdateProjectAsync(
+        Guid id,
+        UpdatePortfolioProjectDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        var entity = await _context.PortfolioProjects
+            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+
+        if (entity == null)
+        {
+            return null;
+        }
+
+        var normalizedSlug = dto.Slug.Trim().ToLowerInvariant();
+
+        // 1. Validate Category
+        if (!Enum.TryParse<PortfolioCategory>(dto.Category.Trim(), ignoreCase: true, out var category) ||
+            !Enum.IsDefined(typeof(PortfolioCategory), category))
+        {
+            throw new ArgumentException(
+                $"Invalid portfolio category '{dto.Category}'. Allowed categories: Web, Mobile, AI, SaaS, ERP.",
+                nameof(dto.Category));
+        }
+
+        // 2. Prevent duplicate slugs on another entity
+        var slugConflict = await _context.PortfolioProjects
+            .AnyAsync(p => p.Id != id && p.Slug.ToLower() == normalizedSlug, cancellationToken);
+
+        if (slugConflict)
+        {
+            throw new InvalidOperationException($"A portfolio project with slug '{normalizedSlug}' already exists.");
+        }
+
+        entity.Update(
+            title: dto.Title.Trim(),
+            slug: normalizedSlug,
+            shortDescription: dto.ShortDescription.Trim(),
+            description: dto.Description.Trim(),
+            category: category,
+            technologies: dto.Technologies.Select(t => t.Trim()).Where(t => !string.IsNullOrEmpty(t)),
+            thumbnailUrl: dto.ThumbnailUrl.Trim(),
+            projectUrl: string.IsNullOrWhiteSpace(dto.ProjectUrl) ? null : dto.ProjectUrl.Trim(),
+            isFeatured: dto.IsFeatured,
+            displayOrder: dto.DisplayOrder,
+            isPublished: dto.IsPublished);
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation("Portfolio project {Id} ('{Title}') updated by founder.", entity.Id, entity.Title);
+
+        return MapToDto(entity);
+    }
+
+    public async Task<bool> DeleteProjectAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var entity = await _context.PortfolioProjects
+            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+
+        if (entity == null)
+        {
+            return false;
+        }
+
+        _context.PortfolioProjects.Remove(entity);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation("Portfolio project {Id} ('{Title}') deleted by founder.", entity.Id, entity.Title);
+        return true;
+    }
+
+    private static AdminPortfolioProjectDto MapToDto(PortfolioProject entity)
+    {
+        return new AdminPortfolioProjectDto
+        {
+            Id = entity.Id,
+            Title = entity.Title,
+            Slug = entity.Slug,
+            ShortDescription = entity.ShortDescription,
+            Description = entity.Description,
+            Category = entity.Category.ToString(),
+            Technologies = entity.Technologies,
+            ThumbnailUrl = entity.ThumbnailUrl,
+            ProjectUrl = entity.ProjectUrl,
+            IsFeatured = entity.IsFeatured,
+            DisplayOrder = entity.DisplayOrder,
+            IsPublished = entity.IsPublished,
+            CreatedAtUtc = entity.CreatedAtUtc,
+            UpdatedAtUtc = entity.UpdatedAtUtc
+        };
+    }
+}

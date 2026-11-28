@@ -1,0 +1,140 @@
+<header class="site-header" [class.scrolled]="isScrolled()">
+  <div class="container header-inner">
+    <!-- Left: Brand Logo -->
+    <div class="header-left">
+      <a routerLink="/" class="brand-logo" (click)="onLogoClick($event)" aria-label="INVOX Homepage">
+        <img 
+          src="assets/images/logo/invox-logo.png" 
+          alt="INVOX Software Company Logo" 
+          class="brand-logo-img"
+          loading="eager"
+          width="102"
+          height="34"
+        />
+      </a>
+    </div>
+
+    <!-- Center: Main Navigation Links -->
+    <nav class="nav-links" aria-label="Main Navigation">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">{{ loc.t().nav_home }}</a>
+      <a routerLink="/services" routerLinkActive="active" class="nav-link">{{ loc.t().nav_services }}</a>
+      <a routerLink="/projects" routerLinkActive="active" class="nav-link">{{ loc.t().nav_projects }}</a>
+      <a routerLink="/contact" routerLinkActive="active" class="nav-link">{{ loc.t().nav_contact }}</a>
+    </nav>
+
+    <!-- Right: Header Actions (Theme Toggle, Language Switcher, CTA & Mobile Hamburger) -->
+    <div class="header-right">
+      <!-- Theme Switcher Button -->
+      <button 
+        type="button" 
+        class="theme-switch-btn" 
+        (click)="toggleTheme()"
+        [attr.aria-label]="themeService.isDarkMode() ? (loc.isRtl() ? 'التبديل إلى الوضع الفاتح' : 'Switch to Light Mode') : (loc.isRtl() ? 'التبديل إلى الوضع الداكن' : 'Switch to Dark Mode')"
+        [title]="themeService.isDarkMode() ? (loc.isRtl() ? 'الوضع الفاتح' : 'Light Mode') : (loc.isRtl() ? 'الوضع الداكن' : 'Dark Mode')"
+      >
+        @if (themeService.isDarkMode()) {
+          <!-- Sun Icon (Active Dark -> Switch to Light) -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon sun-icon" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        } @else {
+          <!-- Moon Icon (Active Light -> Switch to Dark) -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon moon-icon" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        }
+      </button>
+
+      <!-- Language Switcher Pill -->
+      <button 
+        type="button" 
+        class="lang-switch-btn" 
+        (click)="loc.toggleLanguage()"
+        [attr.aria-label]="loc.isRtl() ? 'Switch to English language' : 'التحويل إلى اللغة العربية'"
+        [title]="loc.isRtl() ? 'Switch to English' : 'التحويل إلى العربية'"
+      >
+        <span class="lang-opt" [class.active]="loc.currentLang() === 'en'">EN</span>
+        <span class="lang-divider">/</span>
+        <span class="lang-opt" [class.active]="loc.currentLang() === 'ar'">عربي</span>
+      </button>
+
+      <!-- Desktop CTA Button -->
+      <a routerLink="/start-project" class="btn btn-primary nav-cta">
+        <span>{{ loc.t().nav_start_project }}</span>
+      </a>
+
+      <!-- Mobile Hamburger Button -->
+      <button 
+        type="button" 
+        class="mobile-toggle" 
+        (click)="toggleMobileMenu()" 
+        [attr.aria-expanded]="isMobileMenuOpen()" 
+        aria-label="Toggle navigation menu">
+        <span class="bar" [class.open]="isMobileMenuOpen()"></span>
+        <span class="bar" [class.open]="isMobileMenuOpen()"></span>
+        <span class="bar" [class.open]="isMobileMenuOpen()"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer Menu -->
+  @if (isMobileMenuOpen()) {
+    <div class="mobile-drawer-overlay" (click)="closeMobileMenu()"></div>
+    <div class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+      <nav class="mobile-nav">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_home }}</a>
+        <a routerLink="/services" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_services }}</a>
+        <a routerLink="/projects" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_projects }}</a>
+        <a routerLink="/contact" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_contact }}</a>
+        
+        <!-- Mobile Theme Row -->
+        <div class="mobile-theme-row">
+          <span class="mobile-row-label">{{ loc.isRtl() ? 'المظهر / Theme:' : 'Theme / المظهر:' }}</span>
+          <button 
+            type="button" 
+            class="theme-switch-btn mobile-theme-switch" 
+            (click)="toggleTheme()"
+            [attr.aria-label]="themeService.isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+          >
+            @if (themeService.isDarkMode()) {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="theme-icon sun-icon"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+              <span>{{ loc.isRtl() ? 'الوضع الفاتح' : 'Light Mode' }}</span>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="theme-icon moon-icon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+              <span>{{ loc.isRtl() ? 'الوضع الداكن' : 'Dark Mode' }}</span>
+            }
+          </button>
+        </div>
+
+        <!-- Mobile Language Selector Row -->
+        <div class="mobile-lang-row">
+          <span class="mobile-row-label">{{ loc.isRtl() ? 'اللغة / Language:' : 'Language / اللغة:' }}</span>
+          <button 
+            type="button" 
+            class="lang-switch-btn mobile-lang-switch" 
+            (click)="loc.toggleLanguage()"
+            [attr.aria-label]="loc.isRtl() ? 'Switch to English language' : 'التحويل إلى اللغة العربية'"
+          >
+            <span class="lang-opt" [class.active]="loc.currentLang() === 'en'">English</span>
+            <span class="lang-divider">/</span>
+            <span class="lang-opt" [class.active]="loc.currentLang() === 'ar'">العربية</span>
+          </button>
+        </div>
+
+        <div class="mobile-cta-wrap">
+          <a routerLink="/start-project" (click)="closeMobileMenu()" class="btn btn-primary btn-block">
+            <span>{{ loc.t().nav_start_project }}</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  }
+</header>

@@ -1,0 +1,317 @@
+<div class="requests-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-titles">
+      <h1 class="page-title">Project Requests</h1>
+      <p class="page-subtitle">Review and manage incoming project requests submitted through the website</p>
+    </div>
+    @if (requestsResult(); as res) {
+      <div class="count-pill">
+        <span>Total Records:</span>
+        <strong>{{ res.totalCount }}</strong>
+      </div>
+    }
+  </div>
+
+  <!-- Filter & Search Toolbar -->
+  <div class="toolbar-card">
+    <div class="search-box">
+      <span class="search-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      </span>
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearch()"
+        placeholder="Search by client name, email, company, or reference #..."
+        class="search-input"
+      />
+      @if (searchQuery) {
+        <button type="button" class="clear-search-btn" (click)="searchQuery = ''; onSearch()" aria-label="Clear Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      }
+      <button type="button" class="btn-search" (click)="onSearch()">Search</button>
+    </div>
+
+    <div class="filter-controls">
+      <!-- Status Filters -->
+      <div class="status-pills">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="selectedStatus === 'All'"
+          (click)="onStatusFilterChange('All')"
+        >
+          All
+        </button>
+        @for (st of availableStatuses; track st) {
+          <button
+            type="button"
+            class="pill-btn"
+            [class.active]="selectedStatus === st"
+            (click)="onStatusFilterChange(st)"
+          >
+            {{ st }}
+          </button>
+        }
+      </div>
+
+      <!-- Sort Toggle -->
+      <button type="button" class="btn-sort" (click)="toggleSortOrder()" title="Toggle date sort order">
+        <span>Sort: {{ sortOrder === 'desc' ? 'Newest First ↓' : 'Oldest First ↑' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Banner -->
+  @if (errorMessage()) {
+    <div class="error-banner">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> {{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="loadData()">Retry</button>
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-panel">
+      <div class="spinner"></div>
+      <span>Loading customer project requests...</span>
+    </div>
+  }
+
+  <!-- Main Table & Empty State -->
+  @if (!isLoading() && requestsResult(); as result) {
+    @if (result.items.length === 0) {
+      <div class="empty-state-card">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-empty"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </div>
+        <h3 class="empty-title">No Project Requests Found</h3>
+        <p class="empty-desc">No requests match your current search criteria or status filter.</p>
+      </div>
+    } @else {
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="requests-table">
+            <thead>
+              <tr>
+                <th>Reference #</th>
+                <th>Client / Organization</th>
+                <th>Client Status</th>
+                <th>Requested Service</th>
+                <th>Status</th>
+                <th>Submitted</th>
+                <th class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of result.items; track item.id) {
+                <tr class="clickable-row" [class.highlighted]="selectedRequest()?.id === item.id" (click)="openDetails(item)">
+                  <td>
+                    <span class="ref-badge">{{ item.referenceNumber }}</span>
+                  </td>
+                  <td>
+                    <div class="client-info">
+                      <strong class="client-name">{{ item.fullName }}</strong>
+                      @if (item.companyName) {
+                        <span class="client-company">{{ item.companyName }}</span>
+                      }
+                      <span class="client-email" dir="ltr">{{ item.email }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="client-pill" [class.returning]="item.isReturningClient" [class.new]="!item.isReturningClient">
+                      {{ item.isReturningClient ? 'Returning Client' : 'New Client' }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="type-info">
+                      <span class="type-title">{{ formatProjectType(item.projectType) }}</span>
+                      @if (item.projectScope && item.projectScope !== formatProjectType(item.projectType)) {
+                        <span class="scope-tag">{{ item.projectScope }}</span>
+                      }
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge" [attr.data-status]="item.status">
+                      {{ item.status }}
+                    </span>
+                  </td>
+                  <td class="date-cell">
+                    {{ item.createdAtUtc | date:'mediumDate' }}
+                  </td>
+                  <td class="text-right" (click)="$event.stopPropagation()">
+                    <button type="button" class="btn-detail" (click)="openDetails(item)">
+                      View &rarr;
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination-footer">
+          <div class="pagination-info">
+            Showing Page <strong>{{ result.page }}</strong> of <strong>{{ result.totalPages || 1 }}</strong> ({{ result.totalCount }} total entries)
+          </div>
+          <div class="pagination-buttons">
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="!result.hasPreviousPage"
+              (click)="goToPage(result.page - 1)"
+            >
+              ← Previous
+            </button>
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="!result.hasNextPage"
+              (click)="goToPage(result.page + 1)"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- Slide-Over Inspector Drawer -->
+  @if (selectedRequest(); as req) {
+    <div class="drawer-backdrop" (click)="closeDetails()">
+      <div class="drawer-panel" (click)="$event.stopPropagation()">
+        <!-- Drawer Header -->
+        <div class="drawer-header">
+          <div class="header-main">
+            <span class="drawer-ref">{{ req.referenceNumber }}</span>
+            <span class="status-badge" [attr.data-status]="req.status">{{ req.status }}</span>
+            <span class="client-pill" [class.returning]="req.isReturningClient" [class.new]="!req.isReturningClient">
+              {{ req.isReturningClient ? 'Returning Client' : 'New Client' }}
+            </span>
+          </div>
+          <button type="button" class="drawer-close-btn" (click)="closeDetails()" aria-label="Close Inspector">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <!-- Quick Action Bar in Drawer -->
+        <div class="drawer-quick-actions">
+          <button type="button" class="btn-drawer-open-full" (click)="openDedicatedDetailPage(req.id)">
+            Open Dedicated Details Page &rarr;
+          </button>
+          @if (req.clientId) {
+            <button type="button" class="btn-drawer-client" (click)="openClientProfile(req.clientId)">
+              View Client Profile &rarr;
+            </button>
+          }
+        </div>
+
+        <!-- Success notification inside drawer -->
+        @if (successMessage()) {
+          <div class="drawer-success-banner">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><polyline points="20 6 9 17 4 12"></polyline></svg> {{ successMessage() }}</span>
+          </div>
+        }
+
+        <div class="drawer-body">
+          <!-- Client Profile -->
+          <div class="detail-section">
+            <div class="section-header-flex">
+              <h3 class="section-title">Client Profile</h3>
+              <span class="client-pill" [class.returning]="req.isReturningClient" [class.new]="!req.isReturningClient">
+                {{ req.isReturningClient ? 'Returning Client' : 'New Client' }}
+              </span>
+            </div>
+            <div class="details-grid">
+              <div class="detail-item">
+                <span class="detail-label">Full Name</span>
+                <span class="detail-value">{{ req.fullName }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Company / Organization</span>
+                <span class="detail-value">{{ req.companyName || 'Not specified' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Email Address</span>
+                <a [href]="'mailto:' + req.email" class="detail-link" dir="ltr">{{ req.email }}</a>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Phone</span>
+                <span class="detail-value" dir="ltr">{{ req.phone || 'Not provided' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project Specifications -->
+          <div class="detail-section">
+            <h3 class="section-title">Requested Service</h3>
+            <div class="details-grid">
+              <div class="detail-item">
+                <span class="detail-label">Service</span>
+                <span class="detail-value font-highlight">{{ formatProjectType(req.projectType) }}</span>
+              </div>
+              @if (req.projectScope && req.projectScope !== formatProjectType(req.projectType)) {
+                <div class="detail-item">
+                  <span class="detail-label">Custom Scope</span>
+                  <span class="detail-value">{{ req.projectScope }}</span>
+                </div>
+              }
+              <div class="detail-item">
+                <span class="detail-label">Submission Date</span>
+                <span class="detail-value">{{ req.createdAtUtc | date:'medium' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Features (only shown when present) -->
+          @if (req.selectedFeatures.length > 0) {
+            <div class="detail-section">
+              <h3 class="section-title">Specified Details</h3>
+              <div class="feature-tags">
+                @for (feat of req.selectedFeatures; track feat) {
+                  <span class="feature-tag">{{ feat }}</span>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Client Description -->
+          <div class="detail-section">
+            <h3 class="section-title">Project Narrative &amp; Requirements</h3>
+            <div class="description-box">
+              {{ req.projectDescription }}
+            </div>
+          </div>
+
+          <!-- Status Update Management -->
+          <div class="detail-section status-management-card">
+            <h3 class="section-title">Lifecycle Status Management</h3>
+            <p class="status-tip">Update customer review status. Immutable reference numbers and submissions remain preserved.</p>
+            
+            <div class="status-actions">
+              @for (st of availableStatuses; track st) {
+                <button
+                  type="button"
+                  class="status-choice-btn"
+                  [class.current]="req.status === st"
+                  [disabled]="isUpdatingStatus() || req.status === st"
+                  (click)="updateStatus(st)"
+                >
+                  @if (isUpdatingStatus() && req.status !== st) {
+                    <span>...</span>
+                  } @else {
+                    <span>Set to {{ st }}</span>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

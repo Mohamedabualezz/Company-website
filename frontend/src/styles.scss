@@ -1,0 +1,366 @@
+// ==============================================================================
+// INVOX MASTER STYLESHEET
+// ==============================================================================
+
+@use './styles/variables' as *;
+@use './styles/mixins' as *;
+@use './styles/typography' as *;
+@use './styles/buttons' as *;
+
+// ==============================================================================
+// THEME DESIGN TOKENS (LIGHT & DARK MODES)
+// ==============================================================================
+:root, [data-theme="light"], .theme-light {
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #EEF3F9;
+  --bg-tertiary: #EEF3F9;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F8FAFC;
+  --bg-card-alt: #EEF3F9;
+  --text-primary: #111111;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --border-subtle: #E2E8F0;
+  --border-hover: #CBD5E1;
+  --border-card: #E2E8F0;
+  --header-bg: rgba(255, 255, 255, 0.95);
+  --header-scrolled-bg: #FFFFFF;
+  --hero-gradient: #FFFFFF;
+  --logo-fill: #111111;
+  --shadow-card: 0 4px 12px -2px rgba(36, 75, 122, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  --shadow-card-hover: 0 16px 32px -8px rgba(36, 75, 122, 0.12), 0 4px 8px -2px rgba(0, 0, 0, 0.04);
+  --input-bg: #FFFFFF;
+  --input-border: #E2E8F0;
+  --input-text: #111111;
+  --input-placeholder: #94A3B8;
+  --badge-bg: #EEF3F9;
+  --badge-text: #3768A8;
+  --code-bg: #EEF3F9;
+  --modal-bg: #FFFFFF;
+  --color-accent-subtle-bg: #EEF3F9;
+}
+
+[data-theme="dark"], .theme-dark {
+  --bg-primary: #0F1218;
+  --bg-secondary: #161A22;
+  --bg-tertiary: #1E232E;
+  --bg-card: #161A22;
+  --bg-card-hover: #1E232E;
+  --bg-card-alt: #1A1F29;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --border-subtle: #242B38;
+  --border-hover: #333C4E;
+  --border-card: #242B38;
+  --header-bg: rgba(15, 18, 24, 0.95);
+  --header-scrolled-bg: #0F1218;
+  --hero-gradient: #0F1218;
+  --logo-fill: #FFFFFF;
+  --shadow-card: 0 4px 16px -2px rgba(0, 0, 0, 0.45), 0 2px 4px -1px rgba(0, 0, 0, 0.25);
+  --shadow-card-hover: 0 16px 36px -8px rgba(0, 0, 0, 0.65), 0 4px 8px -2px rgba(0, 0, 0, 0.35);
+  --input-bg: #161A22;
+  --input-border: #242B38;
+  --input-text: #F8FAFC;
+  --input-placeholder: #64748B;
+  --badge-bg: rgba(55, 104, 168, 0.16);
+  --badge-text: #90B6E8;
+  --code-bg: #18191F;
+  --modal-bg: #161A22;
+  --color-accent-subtle-bg: rgba(55, 104, 168, 0.16);
+}
+
+// --- CSS Reset & Global Layout ---
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+  font-size: 16px;
+  background-color: var(--bg-primary, #FFFFFF);
+  overflow-x: clip;
+  width: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: clip;
+  background-color: var(--bg-primary, #FFFFFF);
+  color: var(--text-secondary, #64748B);
+  font-family: $font-sans;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+// --- Global UI SVG Icons Helper ---
+.ui-svg {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1em;
+  height: 1em;
+  stroke: currentColor;
+  fill: none;
+  flex-shrink: 0;
+
+  &.ui-svg-xs { width: 0.75rem; height: 0.75rem; }
+  &.ui-svg-sm { width: 0.875rem; height: 0.875rem; }
+  &.ui-svg-md { width: 1.125rem; height: 1.125rem; }
+  &.ui-svg-lg { width: 1.5rem; height: 1.5rem; }
+  &.ui-svg-xl { width: 2rem; height: 2rem; }
+  &.ui-svg-empty { width: 2.75rem; height: 2.75rem; margin: 0 auto; }
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul, ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+// --- Inputs, Forms & Selects Theme Styling ---
+input, textarea, select {
+  background-color: var(--input-bg, #FFFFFF);
+  color: var(--input-text, #111111);
+  border: 1px solid var(--input-border, #E2E8F0);
+  border-radius: $radius-md;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+
+  &::placeholder {
+    color: var(--input-placeholder, #94A3B8);
+  }
+
+  &:focus {
+    border-color: $color-dark-muted-blue !important;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(55, 104, 168, 0.15);
+  }
+}
+
+// --- Layout Utilities ---
+.container {
+  @include container;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.bidi-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir="rtl"] {
+  input[type="tel"],
+  input[type="email"],
+  input[type="url"] {
+    direction: ltr;
+    text-align: left;
+  }
+}
+
+.section-padding {
+  padding-top: $space-12;
+  padding-bottom: $space-12;
+
+  @include tablet-up {
+    padding-top: $space-16;
+    padding-bottom: $space-16;
+  }
+
+  @include desktop {
+    padding-top: $space-24;
+    padding-bottom: $space-24;
+  }
+}
+
+// --- Header Em-dash Subtitles ---
+.section-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: $color-dark-muted-blue;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: $space-3;
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 16px;
+    height: 2px;
+    background-color: $color-dark-muted-blue;
+  }
+
+  [data-theme="dark"] &,
+  .theme-dark & {
+    color: #90B6E8;
+
+    &::before {
+      background-color: #6094DC;
+    }
+  }
+}
+
+// --- Dark Mode Page Overrides & Enhancements ---
+[data-theme="dark"], .theme-dark {
+  .page-hero {
+    background: var(--hero-gradient) !important;
+  }
+
+  .builder-page {
+    background: var(--hero-gradient) !important;
+  }
+
+  .brand-logo .logo-mark svg path[fill="#111111"] {
+    fill: #FFFFFF !important;
+  }
+
+  .site-header {
+    background-color: var(--header-bg, rgba(15, 18, 24, 0.95)) !important;
+    border-bottom-color: var(--border-subtle, #242B38) !important;
+
+    &.scrolled {
+      background-color: var(--header-scrolled-bg, #0F1218) !important;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6) !important;
+    }
+  }
+
+  .mobile-drawer {
+    background-color: #12151C !important;
+    border-bottom-color: #242B38 !important;
+  }
+
+  .mobile-drawer-overlay {
+    background-color: rgba(0, 0, 0, 0.7) !important;
+  }
+
+  .trust-card {
+    background-color: #161A22 !important;
+    border-color: #242B38 !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+  }
+
+  .pillar-card, .service-card, .service-detail-card, .project-card, .info-card, .step-card, .summary-card {
+    background-color: #161A22 !important;
+    border-color: #242B38 !important;
+
+    &:hover {
+      border-color: #333C4E !important;
+      background-color: #1E232E !important;
+    }
+  }
+
+  .anchor-pill, .filter-pills .pill {
+    background-color: #161A22 !important;
+    border-color: #242B38 !important;
+    color: #94A3B8 !important;
+
+    &:hover {
+      border-color: #333C4E !important;
+      color: #FFFFFF !important;
+    }
+
+    &.active {
+      background-color: $color-dark-muted-blue !important;
+      border-color: $color-dark-muted-blue !important;
+      color: #FFFFFF !important;
+    }
+  }
+}
+
+// --- Scrollbar Styling ---
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary, #EEF3F9);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-hover, #CBD5E1);
+  border-radius: $radius-full;
+
+  &:hover {
+    background: var(--text-muted, #94A3B8);
+  }
+}
+
+// --- Arabic & RTL Typography & Layout Adjustments ---
+[dir="rtl"] {
+  font-family: 'Cairo', $font-sans;
+
+  body, input, textarea, select, button {
+    font-family: 'Cairo', $font-sans;
+    letter-spacing: 0 !important;
+  }
+
+  .section-tag {
+    letter-spacing: 0;
+
+    &::before {
+      margin-left: 0;
+      margin-right: 0;
+    }
+  }
+
+  .text-display, .text-h1, .text-h2, .text-h3 {
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+}
+
+// ==============================================================================
+// GLOBAL PAGE TRANSITIONS & FLUID MOTION
+// ==============================================================================
+@keyframes pageFadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.site-main > *:not(router-outlet),
+.admin-content-area > *:not(router-outlet) {
+  display: block;
+  animation: pageFadeInUp 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+// --- Reduced Motion Global Reset ---
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

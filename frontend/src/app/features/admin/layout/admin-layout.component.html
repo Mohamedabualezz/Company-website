@@ -1,0 +1,260 @@
+<div class="admin-shell" [class.sidebar-collapsed]="isSidebarCollapsed()">
+  <!-- Mobile Drawer Backdrop -->
+  @if (isMobileMenuOpen()) {
+    <div class="mobile-backdrop" (click)="closeMobileMenu()"></div>
+  }
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" [class.mobile-open]="isMobileMenuOpen()">
+    <div class="sidebar-header">
+      <a routerLink="/admin" (click)="closeMobileMenu()" class="brand-link">
+        <div class="logo-mark">
+          <svg viewBox="0 0 38 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="logo-svg">
+            <path d="M4 26L14 6H20L10 26H4Z" fill="#FFFFFF" />
+            <path d="M17 26L27 6H33L23 26H17Z" fill="#FFFFFF" />
+            <circle cx="31" cy="7" r="3.5" fill="#3B82F6" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">INVOX</span>
+          <span class="brand-tag">FOUNDER ADMIN</span>
+        </div>
+      </a>
+      <button 
+        type="button" 
+        class="mobile-close-btn" 
+        (click)="closeMobileMenu()" 
+        aria-label="Close Sidebar"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">MANAGEMENT</div>
+      
+      <a 
+        routerLink="/admin" 
+        routerLinkActive="active" 
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMobileMenu()" 
+        class="nav-item"
+      >
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+        </span>
+        <span class="nav-label">Overview</span>
+      </a>
+
+      <a 
+        routerLink="/admin/project-requests" 
+        routerLinkActive="active" 
+        (click)="closeMobileMenu()" 
+        class="nav-item"
+      >
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M9 12h6M9 16h6"></path></svg>
+        </span>
+        <span class="nav-label">Project Requests</span>
+      </a>
+
+      <a 
+        routerLink="/admin/clients" 
+        routerLinkActive="active" 
+        (click)="closeMobileMenu()" 
+        class="nav-item"
+      >
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </span>
+        <span class="nav-label">Clients</span>
+      </a>
+
+      <a 
+        routerLink="/admin/contact-messages" 
+        routerLinkActive="active" 
+        (click)="closeMobileMenu()" 
+        class="nav-item"
+      >
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        </span>
+        <span class="nav-label">Contact Messages</span>
+      </a>
+
+      <a 
+        routerLink="/admin/portfolio" 
+        routerLinkActive="active" 
+        (click)="closeMobileMenu()" 
+        class="nav-item"
+      >
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path></svg>
+        </span>
+        <span class="nav-label">Portfolio Projects</span>
+      </a>
+
+      <a 
+        routerLink="/admin/notifications" 
+        routerLinkActive="active" 
+        (click)="closeMobileMenu()" 
+        class="nav-item"
+      >
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </span>
+        <span class="nav-label">Notifications</span>
+        @if (unreadNotificationsCount() > 0) {
+          <span class="nav-badge">{{ unreadNotificationsCount() }}</span>
+        }
+      </a>
+
+      <a 
+        routerLink="/admin/settings" 
+        routerLinkActive="active" 
+        (click)="closeMobileMenu()" 
+        class="nav-item"
+      >
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </span>
+        <span class="nav-label">Settings</span>
+      </a>
+    </nav>
+
+    <!-- Sidebar Bottom / Live Status -->
+    <div class="sidebar-footer">
+      <div class="connection-status" [attr.data-status]="signalRService.connectionStatus()">
+        <span class="status-dot"></span>
+        <span class="status-text">
+          @switch (signalRService.connectionStatus()) {
+            @case ('connected') { Real-Time Active }
+            @case ('connecting') { Connecting Hub... }
+            @case ('reconnecting') { Reconnecting... }
+            @default { Offline }
+          }
+        </span>
+      </div>
+      <a routerLink="/" target="_blank" class="public-site-link">
+        <span>Public Website</span>
+        <span class="external-icon">↗</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Wrapper -->
+  <div class="admin-main-wrapper">
+    <!-- Topbar -->
+    <header class="admin-topbar">
+      <div class="topbar-left">
+        <button 
+          type="button" 
+          class="mobile-toggle-btn" 
+          (click)="toggleMobileMenu()" 
+          aria-label="Open Mobile Menu"
+        >
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </button>
+
+        <button 
+          type="button" 
+          class="sidebar-toggle-btn" 
+          (click)="toggleSidebar()" 
+          title="Toggle Sidebar"
+        >
+          @if (isSidebarCollapsed()) {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          }
+        </button>
+
+        <span class="topbar-title">Executive Control Center</span>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Quick Notification Bell -->
+        <a routerLink="/admin/notifications" class="topbar-icon-btn" title="View Notifications">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          </span>
+          @if (unreadNotificationsCount() > 0) {
+            <span class="notification-indicator">{{ unreadNotificationsCount() }}</span>
+          }
+        </a>
+
+        <!-- Current Founder Profile -->
+        @if (authService.currentUser(); as user) {
+          <a routerLink="/admin/settings" class="founder-profile-chip" title="Account Settings">
+            <div class="founder-avatar">
+              {{ user.fullName.charAt(0) || 'F' }}
+            </div>
+            <div class="founder-info">
+              <span class="founder-name">{{ user.fullName }}</span>
+              <span class="founder-role">Founder Administrator</span>
+            </div>
+          </a>
+        }
+
+        <!-- Logout Action -->
+        <button 
+          type="button" 
+          class="btn-logout" 
+          (click)="confirmLogout()" 
+          title="Sign out of founder account"
+        >
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Body -->
+    <main class="admin-content-area">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <!-- Real-Time Toast Notifications Overlay -->
+  @if (signalRService.activeToasts().length > 0) {
+    <div class="toast-container" aria-live="polite">
+      @for (toast of signalRService.activeToasts(); track toast.id) {
+        <div class="toast-item" [attr.data-type]="toast.type" (click)="onToastClick(toast)" style="cursor: pointer;">
+          <div class="toast-icon">
+            @if (toast.type === 'project-request') {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M9 12h6M9 16h6"></path></svg>
+            } @else if (toast.type === 'contact-message') {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            }
+          </div>
+          <div class="toast-body">
+            <div class="toast-title">{{ toast.title }}</div>
+            <div class="toast-message">{{ toast.message }}</div>
+          </div>
+          <button type="button" class="toast-close" (click)="$event.stopPropagation(); dismissToast(toast.id)" aria-label="Dismiss Notification">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Logout Confirmation Dialog -->
+  @if (showLogoutConfirm()) {
+    <div class="modal-backdrop" (click)="cancelLogout()">
+      <div class="confirm-modal" (click)="$event.stopPropagation()">
+        <h3 class="modal-title">Sign Out Confirmation</h3>
+        <p class="modal-text">
+          Are you sure you want to end your administrative session? You will be returned to the founder sign-in portal.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="cancelLogout()">Cancel</button>
+          <button type="button" class="btn-confirm-logout" (click)="executeLogout()">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

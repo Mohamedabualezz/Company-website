@@ -1,0 +1,265 @@
+<div class="messages-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-titles">
+      <h1 class="page-title">Contact Messages</h1>
+      <p class="page-subtitle">Customer inquiries, partnerships, and technical questions submitted via the public contact form</p>
+    </div>
+    @if (messagesResult(); as res) {
+      <div class="count-pill">
+        <span>Total Inquiries:</span>
+        <strong>{{ res.totalCount }}</strong>
+      </div>
+    }
+  </div>
+
+  <!-- Filter & Search Toolbar -->
+  <div class="toolbar-card">
+    <div class="search-box">
+      <span class="search-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      </span>
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearch()"
+        placeholder="Search by sender name, email, or message subject..."
+        class="search-input"
+      />
+      @if (searchQuery) {
+        <button type="button" class="clear-search-btn" (click)="searchQuery = ''; onSearch()" aria-label="Clear Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      }
+      <button type="button" class="btn-search" (click)="onSearch()">Search</button>
+    </div>
+
+    <div class="filter-controls">
+      <!-- Status Filters -->
+      <div class="status-pills">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="selectedStatus === 'All'"
+          (click)="onStatusFilterChange('All')"
+        >
+          All
+        </button>
+        @for (st of availableStatuses; track st) {
+          <button
+            type="button"
+            class="pill-btn"
+            [class.active]="selectedStatus === st"
+            (click)="onStatusFilterChange(st)"
+          >
+            {{ st }}
+          </button>
+        }
+      </div>
+
+      <!-- Sort Toggle -->
+      <button type="button" class="btn-sort" (click)="toggleSortOrder()" title="Toggle date sort order">
+        <span>Sort: {{ sortOrder === 'desc' ? 'Newest First ↓' : 'Oldest First ↑' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Banner -->
+  @if (errorMessage()) {
+    <div class="error-banner">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> {{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="loadData()">Retry</button>
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-panel">
+      <div class="spinner"></div>
+      <span>Loading contact inquiries...</span>
+    </div>
+  }
+
+  <!-- Main Table & Empty State -->
+  @if (!isLoading() && messagesResult(); as result) {
+    @if (result.items.length === 0) {
+      <div class="empty-state-card">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-empty"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+        </div>
+        <h3 class="empty-title">No Contact Messages Found</h3>
+        <p class="empty-desc">No inquiries match your current search criteria or status filter.</p>
+      </div>
+    } @else {
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="messages-table">
+            <thead>
+              <tr>
+                <th>Sender</th>
+                <th>Subject</th>
+                <th>Status</th>
+                <th>Received</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of result.items; track item.id) {
+                <tr [class.highlighted]="selectedMessage()?.id === item.id" [class.is-unread]="item.status === 'Unread'">
+                  <td>
+                    <div class="sender-info">
+                      <strong class="sender-name">{{ item.fullName }}</strong>
+                      <span class="sender-email" dir="ltr">{{ item.email }}</span>
+                      @if (item.phone) {
+                        <span class="sender-phone" dir="ltr">{{ item.phone }}</span>
+                      }
+                    </div>
+                  </td>
+                  <td>
+                    <div class="subject-info">
+                      <span class="subject-title">{{ item.subject }}</span>
+                      <span class="preview-text">{{ item.message | slice:0:80 }}{{ item.message.length > 80 ? '...' : '' }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge" [attr.data-status]="item.status">
+                      {{ item.status }}
+                    </span>
+                  </td>
+                  <td class="date-cell">
+                    {{ item.createdAtUtc | date:'mediumDate' }}
+                  </td>
+                  <td class="text-right">
+                    <button type="button" class="btn-view" (click)="openDetails(item)">
+                      View Message
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination-footer">
+          <div class="pagination-info">
+            Showing Page <strong>{{ result.page }}</strong> of <strong>{{ result.totalPages || 1 }}</strong> ({{ result.totalCount }} total entries)
+          </div>
+          <div class="pagination-buttons">
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="!result.hasPreviousPage"
+              (click)="goToPage(result.page - 1)"
+            >
+              ← Previous
+            </button>
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="!result.hasNextPage"
+              (click)="goToPage(result.page + 1)"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- Slide-Over Message Inspector Drawer -->
+  @if (selectedMessage(); as msg) {
+    <div class="drawer-backdrop" (click)="closeDetails()">
+      <div class="drawer-panel" (click)="$event.stopPropagation()">
+        <!-- Drawer Header -->
+        <div class="drawer-header">
+          <div class="header-main">
+            <span class="drawer-subject">{{ msg.subject }}</span>
+            <span class="status-badge" [attr.data-status]="msg.status">{{ msg.status }}</span>
+          </div>
+          <button type="button" class="drawer-close-btn" (click)="closeDetails()" aria-label="Close Inspector">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <!-- Success notification inside drawer -->
+        @if (successMessage()) {
+          <div class="drawer-success-banner">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><polyline points="20 6 9 17 4 12"></polyline></svg> {{ successMessage() }}</span>
+          </div>
+        }
+
+        <div class="drawer-body">
+          <!-- Sender Details -->
+          <div class="detail-section">
+            <h3 class="section-title">Sender Information</h3>
+            <div class="details-grid">
+              <div class="detail-item">
+                <span class="detail-label">Full Name</span>
+                <span class="detail-value">{{ msg.fullName }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Email Address</span>
+                <a [href]="'mailto:' + msg.email" class="detail-link">{{ msg.email }}</a>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Phone</span>
+                <span class="detail-value">{{ msg.phone || 'Not provided' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Received Timestamp</span>
+                <span class="detail-value">{{ msg.createdAtUtc | date:'medium' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Message Body -->
+          <div class="detail-section">
+            <h3 class="section-title">Submitted Inquiry Content</h3>
+            <div class="message-content-box">
+              {{ msg.message }}
+            </div>
+          </div>
+
+          <!-- Quick Email Reply Action -->
+          <div class="detail-section quick-action-bar">
+            <a 
+              [href]="'mailto:' + msg.email + '?subject=Re: ' + msg.subject" 
+              class="btn-reply-email"
+              (click)="updateStatus('Replied', true)"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              <span>Reply to Customer via Email</span>
+              <span class="external-icon">↗</span>
+            </a>
+          </div>
+
+          <!-- Status Update Management -->
+          <div class="detail-section status-management-card">
+            <h3 class="section-title">Inquiry Status Lifecycle</h3>
+            <p class="status-tip">Track operational follow-up. Message text is permanently immutable.</p>
+            
+            <div class="status-actions">
+              @for (st of availableStatuses; track st) {
+                <button
+                  type="button"
+                  class="status-choice-btn"
+                  [class.current]="msg.status === st"
+                  [disabled]="isUpdatingStatus() || msg.status === st"
+                  (click)="updateStatus(st)"
+                >
+                  @if (isUpdatingStatus() && msg.status !== st) {
+                    <span>...</span>
+                  } @else {
+                    <span>Mark {{ st }}</span>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

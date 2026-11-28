@@ -1,0 +1,5 @@
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:5159/api',
+  hubUrl: 'http://localhost:5159/hubs/dashboard'
+};

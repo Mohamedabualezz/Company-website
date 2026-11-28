@@ -1,0 +1,391 @@
+@use '../../../../styles/variables' as *;
+@use '../../../../styles/mixins' as *;
+
+.notifications-page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $space-4;
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px 0;
+  }
+
+  .page-subtitle {
+    font-size: 14px;
+    color: #9CA3AF;
+    margin: 0;
+  }
+
+  .count-pill {
+    background-color: #1A1A21;
+    border: 1px solid #2B2B38;
+    padding: 6px 14px;
+    border-radius: $radius-full;
+    font-size: 13px;
+    color: #9CA3AF;
+    display: flex;
+    gap: 6px;
+
+    strong {
+      color: $color-accent-blue;
+    }
+  }
+}
+
+// Toolbar
+.toolbar-card {
+  background-color: #141418;
+  border: 1px solid #23232A;
+  border-radius: $radius-lg;
+  padding: $space-4 $space-5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $space-3;
+
+  .filter-pills {
+    display: flex;
+    gap: $space-2;
+
+    .pill-btn {
+      background-color: #1C1C24;
+      border: 1px solid #2B2B38;
+      color: #9CA3AF;
+      padding: 6px 14px;
+      border-radius: $radius-full;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all $duration-fast ease;
+
+      &:hover {
+        color: #FFFFFF;
+        border-color: #3F3F50;
+      }
+
+      &.active {
+        background-color: rgba(55, 104, 168, 0.15);
+        color: $color-accent-blue;
+        border-color: rgba(55, 104, 168, 0.4);
+      }
+    }
+  }
+
+  .isolation-notice {
+    font-size: 12px;
+    color: #6B7280;
+  }
+}
+
+// Notifications List
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+
+  .notification-card {
+    background-color: #141418;
+    border: 1px solid #23232A;
+    border-radius: $radius-lg;
+    padding: $space-5;
+    display: flex;
+    gap: $space-4;
+    transition: all $duration-fast ease;
+
+    &.is-unread {
+      border-color: rgba(55, 104, 168, 0.35);
+      border-left: 4px solid $color-accent-blue;
+      background-color: #17171E;
+    }
+
+    .card-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: $radius-md;
+      background-color: #1E1E28;
+      border: 1px solid #2C2C3A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+
+      &[data-type="ProjectRequest"] {
+        background-color: rgba(55, 104, 168, 0.12);
+        border-color: rgba(55, 104, 168, 0.25);
+      }
+
+      &[data-type="ContactMessage"] {
+        background-color: rgba(245, 158, 11, 0.12);
+        border-color: rgba(245, 158, 11, 0.25);
+      }
+    }
+
+    .card-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: $space-2;
+
+      .card-header-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: $space-2;
+
+        .title-with-type {
+          display: flex;
+          align-items: center;
+          gap: $space-2;
+
+          .notif-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin: 0;
+          }
+
+          .type-badge {
+            font-size: 11px;
+            color: #9CA3AF;
+            background-color: #1F2028;
+            padding: 2px 7px;
+            border-radius: $radius-xs;
+            border: 1px solid #2A2B36;
+          }
+        }
+
+        .time-meta {
+          display: flex;
+          align-items: center;
+          gap: $space-2;
+
+          .created-time {
+            font-size: 12px;
+            color: #6B7280;
+          }
+
+          .read-status-badge {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: $radius-full;
+            background-color: #1F2937;
+            color: #9CA3AF;
+
+            &.unread {
+              background-color: rgba(55, 104, 168, 0.15);
+              color: $color-accent-blue;
+              border: 1px solid rgba(55, 104, 168, 0.3);
+            }
+          }
+        }
+      }
+
+      .notif-message {
+        font-size: 13px;
+        color: #D1D5DB;
+        line-height: 1.5;
+        margin: 0;
+      }
+
+      .card-footer-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: $space-2;
+        padding-top: $space-2;
+        border-top: 1px solid #1E1E26;
+
+        .read-info {
+          font-size: 11px;
+          color: #6B7280;
+        }
+
+        .action-buttons {
+          display: flex;
+          align-items: center;
+          gap: $space-3;
+
+          .btn-action-text {
+            background: none;
+            border: none;
+            color: $color-accent-blue;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 4px 6px;
+
+            &:hover {
+              text-decoration: underline;
+            }
+
+            &.muted {
+              color: #9CA3AF;
+            }
+          }
+
+          .btn-navigate {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background-color: #1E1E28;
+            border: 1px solid #2D2D3D;
+            color: #FFFFFF;
+            padding: 5px 12px;
+            border-radius: $radius-sm;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all $duration-fast ease;
+
+            &:hover {
+              background-color: $color-accent-blue;
+              border-color: $color-accent-blue;
+            }
+
+            .arrow {
+              font-size: 12px;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Pagination Footer
+.pagination-footer {
+  padding: $space-4 $space-6;
+  background-color: #141418;
+  border: 1px solid #23232A;
+  border-radius: $radius-lg;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $space-3;
+
+  .pagination-info {
+    font-size: 12px;
+    color: #9CA3AF;
+
+    strong {
+      color: #FFFFFF;
+    }
+  }
+
+  .pagination-buttons {
+    display: flex;
+    gap: $space-2;
+
+    .page-btn {
+      background-color: #1C1C24;
+      border: 1px solid #2B2B38;
+      color: #D1D5DB;
+      padding: 5px 12px;
+      border-radius: $radius-sm;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background-color: #262632;
+        color: #FFFFFF;
+      }
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+// Error & Loading & Empty
+.error-banner {
+  background-color: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: $radius-md;
+  padding: $space-3 $space-4;
+  color: #FCA5A5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+
+  .btn-retry {
+    background-color: #EF4444;
+    border: none;
+    color: #FFFFFF;
+    padding: 4px 10px;
+    border-radius: $radius-xs;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+.loading-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-3;
+  padding: $space-12;
+  color: #9CA3AF;
+  font-size: 14px;
+
+  .spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-top-color: $color-accent-blue;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+}
+
+.empty-state-card {
+  background-color: #141418;
+  border: 1px solid #23232A;
+  border-radius: $radius-xl;
+  padding: $space-16 $space-8;
+  text-align: center;
+
+  .empty-icon {
+    font-size: 40px;
+    margin-bottom: $space-3;
+  }
+
+  .empty-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 0 0 $space-2 0;
+  }
+
+  .empty-desc {
+    font-size: 13px;
+    color: #9CA3AF;
+    margin: 0;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,98 @@
+@use './variables' as *;
+@use './mixins' as *;
+
+body {
+  font-family: $font-sans;
+  font-size: 15px;
+  line-height: 1.6;
+  color: $color-text-secondary;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: $color-text-primary;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+  letter-spacing: -0.02em;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.text-display {
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: $color-text-primary;
+
+  @include mobile-small {
+    font-size: 1.75rem;
+    line-height: 1.22;
+  }
+}
+
+.text-h1 {
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+
+  @include mobile-small {
+    font-size: 1.5rem;
+  }
+}
+
+.text-h2 {
+  font-size: clamp(1.4rem, 2.8vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.018em;
+
+  @include mobile-small {
+    font-size: 1.3rem;
+  }
+}
+
+.text-h3 {
+  font-size: clamp(1.125rem, 2vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+}
+
+.text-body-lg {
+  font-size: clamp(0.975rem, 1.4vw, 1.0625rem);
+  line-height: 1.65;
+  color: $color-text-secondary;
+}
+
+.text-body {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: $color-text-secondary;
+}
+
+.text-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: $color-dark-muted-blue;
+  background-color: $color-soft-blue-bg;
+  padding: 6px 14px;
+  border-radius: $radius-full;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid rgba(55, 104, 168, 0.15);
+  max-width: 100%;
+  box-sizing: border-box;
+
+  @include mobile-small {
+    font-size: 0.75rem;
+    padding: 5px 10px;
+  }
+}

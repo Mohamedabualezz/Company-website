@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F47721" />
+      <stop offset="100%" stop-color="#FB923C" />
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)" />
+  <rect width="800" height="500" fill="url(#grid)" />
+  <circle cx="700" cy="100" r="180" fill="#F47721" opacity="0.08" filter="blur(60px)" />
+  <circle cx="150" cy="400" r="140" fill="#38BDF8" opacity="0.08" filter="blur(60px)" />
+  
+  <!-- Interface Mockup Card -->
+  <g transform="translate(100, 75)">
+    <rect width="600" height="350" rx="16" fill="#1E293B" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+    <!-- Browser header -->
+    <path d="M 0 16 C 0 7.16 7.16 0 16 0 L 584 0 C 592.84 0 600 7.16 600 16 L 600 48 L 0 48 Z" fill="#0F172A" />
+    <circle cx="28" cy="24" r="6" fill="#EF4444" opacity="0.8" />
+    <circle cx="48" cy="24" r="6" fill="#F59E0B" opacity="0.8" />
+    <circle cx="68" cy="24" r="6" fill="#10B981" opacity="0.8" />
+    <rect x="100" y="14" width="280" height="20" rx="6" fill="rgba(255,255,255,0.08)" />
+    <text x="115" y="28" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">invox.dev/edu-core/live-exam</text>
+
+    <!-- Main Content Mockup -->
+    <rect x="30" y="70" width="340" height="150" rx="10" fill="#0F172A" stroke="rgba(255,255,255,0.08)" />
+    <text x="50" y="105" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">Enterprise Learning Platform</text>
+    <text x="50" y="130" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12">Real-Time Examination &amp; Live Proctoring Engine</text>
+    
+    <rect x="50" y="155" width="100" height="26" rx="6" fill="url(#accent)" />
+    <text x="100" y="172" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Live Session</text>
+    
+    <rect x="165" y="155" width="80" height="26" rx="6" fill="rgba(255,255,255,0.08)" />
+    <text x="205" y="172" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" text-anchor="middle">SignalR 10K/s</text>
+
+    <!-- Metrics Column -->
+    <rect x="390" y="70" width="180" height="150" rx="10" fill="#0F172A" stroke="rgba(255,255,255,0.08)" />
+    <text x="410" y="100" fill="#38BDF8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="800">99.99%</text>
+    <text x="410" y="120" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Exam Uptime SLA</text>
+    <text x="410" y="160" fill="#10B981" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="800">&lt;25ms</text>
+    <text x="410" y="180" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Sync Latency</text>
+
+    <!-- Bottom Stat Row -->
+    <rect x="30" y="240" width="540" height="80" rx="10" fill="#0F172A" stroke="rgba(255,255,255,0.08)" />
+    <text x="50" y="275" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Tech Stack: Angular 18 • ASP.NET Core • SignalR • SQL Server • Docker</text>
+    <text x="50" y="298" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Engineered with high concurrency event streaming and multi-tenant isolation</text>
+  </g>
+</svg>

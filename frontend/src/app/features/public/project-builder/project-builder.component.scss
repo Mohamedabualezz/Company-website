@@ -1,0 +1,1251 @@
+@use '../../../../styles/variables' as *;
+@use '../../../../styles/mixins' as *;
+
+.project-request-page {
+  padding-top: $space-8;
+  padding-bottom: $space-16;
+  background-color: $color-bg-primary;
+  min-height: 85vh;
+  overflow-x: hidden;
+  width: 100%;
+  box-sizing: border-box;
+
+  @include tablet-up {
+    padding-top: $space-12;
+    padding-bottom: $space-24;
+  }
+}
+
+// --- Header Hero Section ---
+.request-hero {
+  max-width: 820px;
+  margin: 0 auto $space-8;
+  padding: 0 $space-4;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+
+  .section-tag {
+    display: inline-block;
+    padding: 4px 14px;
+    background-color: $color-soft-blue-bg;
+    color: $color-dark-muted-blue;
+    border: 1px solid rgba(55, 104, 168, 0.2);
+    border-radius: $radius-full;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: $space-3;
+
+    &::before {
+      content: none;
+      display: none;
+    }
+  }
+
+  .page-title {
+    margin: 0 0 $space-3 0;
+    color: $color-text-primary;
+    letter-spacing: -0.02em;
+  }
+
+  .page-sub {
+    color: $color-text-secondary;
+    line-height: 1.6;
+    margin: 0;
+  }
+}
+
+// --- Global Error Banner ---
+.submit-error-banner {
+  max-width: 1080px;
+  margin: 0 auto $space-6;
+  background-color: $color-status-error-bg;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: $radius-md;
+  padding: $space-4 $space-5;
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  color: $color-status-error;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+
+  .error-icon {
+    flex-shrink: 0;
+  }
+
+  .error-text {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+}
+
+// --- Layout Grid: Form (Left) & Sidebar (Right) ---
+.request-layout-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-8;
+  max-width: 1080px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  min-width: 0;
+
+  @include laptop-up {
+    grid-template-columns: 1.65fr 1fr;
+    gap: $space-8;
+    align-items: start;
+  }
+}
+
+// --- Form Container Card ---
+.form-container-card {
+  background-color: $color-bg-card;
+  border: 1px solid $color-border-subtle;
+  border-radius: $radius-xl;
+  padding: $space-6;
+  box-shadow: $shadow-card;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+
+  @include tablet-up {
+    padding: $space-8;
+  }
+
+  @include desktop-up {
+    padding: $space-10;
+  }
+}
+
+.unified-project-form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-8;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.form-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+
+  .section-heading-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: $space-2;
+    border-bottom: 1px solid $color-border-subtle;
+    min-width: 0;
+
+    .field-label {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: $color-text-primary;
+      margin: 0;
+
+      &.required::after {
+        content: ' *';
+        color: $color-status-error;
+      }
+    }
+
+    .field-hint {
+      font-size: 0.8125rem;
+      color: $color-text-secondary;
+    }
+  }
+}
+
+// --- 1. Service Selection Section ---
+.service-selection-block {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  width: 100%;
+  box-sizing: border-box;
+
+  .service-heading-row {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    padding-bottom: $space-3;
+    border-bottom: 1px solid $color-border-subtle;
+
+    .service-selection-badge {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 3px 10px;
+      background-color: $color-soft-blue-bg;
+      color: $color-dark-muted-blue;
+      border: 1px solid rgba(55, 104, 168, 0.2);
+      border-radius: $radius-full;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .service-selection-title {
+      font-size: clamp(1.25rem, 2vw, 1.5rem);
+      font-weight: 800;
+      color: $color-text-primary;
+      margin: 0;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+
+    .service-selection-sub {
+      font-size: 0.875rem;
+      color: $color-text-secondary;
+      line-height: 1.5;
+      margin: 0;
+    }
+  }
+
+  .service-cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-3;
+    width: 100%;
+    box-sizing: border-box;
+
+    @include tablet-up {
+      grid-template-columns: repeat(2, 1fr);
+      gap: $space-4;
+    }
+  }
+
+  .service-select-card {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-4;
+    background-color: $color-bg-primary;
+    border: 1.5px solid $color-border-subtle;
+    border-radius: $radius-lg;
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    transition: transform $duration-normal $ease-out-expo,
+                box-shadow $duration-normal $ease-out-expo,
+                border-color $duration-normal ease,
+                background-color $duration-normal ease;
+    box-sizing: border-box;
+    min-width: 0;
+
+    &:hover {
+      border-color: $color-border-hover;
+      transform: translateY(-2px);
+      box-shadow: $shadow-card-hover;
+
+      .card-icon-box {
+        transform: scale(1.05);
+      }
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(55, 104, 168, 0.25);
+    }
+
+    &.selected {
+      border-color: $color-dark-muted-blue;
+      background-color: rgba(55, 104, 168, 0.04);
+      box-shadow: 0 0 0 1px $color-dark-muted-blue, 0 8px 20px -4px rgba(55, 104, 168, 0.18);
+
+      .card-icon-box {
+        background-color: $color-dark-muted-blue;
+        color: #FFFFFF;
+        border-color: $color-dark-muted-blue;
+        box-shadow: 0 4px 12px rgba(55, 104, 168, 0.3);
+      }
+
+      .card-title {
+        color: $color-dark-muted-blue;
+      }
+    }
+
+    .card-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: $radius-md;
+      background-color: $color-soft-blue-bg;
+      border: 1px solid rgba(55, 104, 168, 0.18);
+      color: $color-dark-muted-blue;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all $duration-normal $ease-out-expo;
+
+      .service-svg {
+        width: 22px;
+        height: 22px;
+      }
+    }
+
+    .card-text-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      min-width: 0;
+
+      .card-title {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: $color-text-primary;
+        margin: 0;
+        line-height: 1.35;
+        transition: color $duration-fast ease;
+      }
+
+      .card-desc {
+        font-size: 0.78125rem;
+        color: $color-text-secondary;
+        margin: 0;
+        line-height: 1.45;
+      }
+    }
+
+    .card-indicator {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+
+      .indicator-inactive-circle {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid $color-border-subtle;
+        transition: all $duration-fast ease;
+      }
+
+      .indicator-active-circle {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background-color: $color-dark-muted-blue;
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: popIn 0.2s $ease-out-expo;
+
+        .check-svg {
+          width: 12px;
+          height: 12px;
+        }
+      }
+    }
+  }
+
+  // --- Other Service Custom Input Container ---
+  .other-service-container {
+    background-color: $color-bg-secondary;
+    border: 1.5px solid rgba(55, 104, 168, 0.25);
+    border-radius: $radius-lg;
+    padding: $space-4 $space-5;
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    animation: fadeInSlideDown 0.3s $ease-out-expo;
+    box-sizing: border-box;
+    width: 100%;
+
+    .other-service-header {
+      display: flex;
+      align-items: center;
+      gap: $space-3;
+
+      .other-icon-wrap {
+        width: 32px;
+        height: 32px;
+        border-radius: $radius-sm;
+        background-color: rgba(55, 104, 168, 0.12);
+        color: $color-dark-muted-blue;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .other-title-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        .other-label {
+          font-size: 0.875rem;
+          font-weight: 700;
+          color: $color-text-primary;
+          margin: 0;
+          cursor: pointer;
+        }
+
+        .other-hint {
+          font-size: 0.78125rem;
+          color: $color-text-secondary;
+          margin: 0;
+          line-height: 1.45;
+        }
+      }
+    }
+
+    .other-input-wrap {
+      width: 100%;
+
+      .other-service-input {
+        background-color: $color-bg-primary;
+      }
+    }
+  }
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes fadeInSlideDown {
+  0% { transform: translateY(-6px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+// --- 2-Column Inputs Grid ---
+.inputs-grid-2col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-4;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+
+  @include tablet-up {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.input-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+
+  .sub-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: $color-text-primary;
+
+    &.required::after {
+      content: ' *';
+      color: $color-status-error;
+    }
+  }
+}
+
+// Standard Form Control
+.form-control {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 14px;
+  background-color: $color-bg-primary;
+  border: 1px solid $color-border-subtle;
+  border-radius: $radius-md;
+  font-family: $font-sans;
+  font-size: 0.9375rem;
+  color: $color-text-primary;
+  transition: border-color $duration-fast ease, box-shadow $duration-fast ease, background-color $duration-fast ease;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+
+  &::placeholder {
+    color: $color-text-muted;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $color-dark-muted-blue;
+    box-shadow: 0 0 0 3px rgba(55, 104, 168, 0.15);
+  }
+
+  &.is-invalid {
+    border-color: $color-status-error;
+    background-color: rgba(239, 68, 68, 0.02);
+
+    &:focus {
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+    }
+  }
+}
+
+// Textarea Handling & Strict Overflow Protection
+.textarea-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+
+  .textarea-field {
+    min-height: 140px;
+    max-height: 480px;
+    resize: vertical;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .textarea-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+    font-size: 0.75rem;
+    color: $color-text-secondary;
+    min-width: 0;
+
+    .char-counter {
+      font-family: $font-mono;
+      font-weight: 600;
+
+      &.warning {
+        color: $color-status-warning;
+      }
+    }
+  }
+}
+
+.field-error-text {
+  font-size: 0.8125rem;
+  color: $color-status-error;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+// Action & Submit Block
+.form-action-block {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  padding-top: $space-2;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+
+  .btn-submit-request {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-2;
+    padding: 14px 28px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: $radius-md;
+    width: 100%;
+    cursor: pointer;
+    background-color: $color-dark-muted-blue;
+    color: #FFFFFF;
+    border: none;
+    transition: all $duration-normal ease;
+
+    &:hover:not(:disabled) {
+      background-color: $color-deep-blue;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(36, 75, 122, 0.25);
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .spinner-dot {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+  }
+
+  .guarantee-badge-note {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    font-size: 0.75rem;
+    color: $color-text-secondary;
+    line-height: 1.45;
+    background-color: $color-soft-blue-bg;
+    padding: 8px 12px;
+    border-radius: $radius-sm;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+
+    svg {
+      flex-shrink: 0;
+      color: $color-dark-muted-blue;
+    }
+  }
+}
+
+// --- Sidebar Column ---
+.request-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+// 1. Direct Contact Card (Compact Icon-Only Social Row)
+.direct-reach-card {
+  background-color: $color-bg-card;
+  border: 1px solid $color-border-subtle;
+  border-radius: $radius-xl;
+  padding: $space-6;
+  box-shadow: $shadow-card;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+
+  .direct-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    background-color: $color-soft-blue-bg;
+    color: $color-dark-muted-blue;
+    border-radius: $radius-full;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: $space-2;
+  }
+
+  .direct-title {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: $color-text-primary;
+    margin: 0 0 $space-2 0;
+    line-height: 1.35;
+  }
+
+  .direct-desc {
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: $color-text-secondary;
+    margin: 0 0 $space-4 0;
+  }
+
+  .social-icon-row {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    flex-wrap: wrap;
+
+    .social-icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: $radius-md;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      border: 1px solid $color-border-subtle;
+      background-color: $color-bg-secondary;
+      transition: transform $duration-fast $ease-out-expo,
+                  background-color $duration-fast ease,
+                  border-color $duration-fast ease,
+                  box-shadow $duration-fast ease;
+
+      .social-svg {
+        width: 20px;
+        height: 20px;
+        transition: transform $duration-fast ease;
+      }
+
+      &:focus-visible {
+        @include focus-ring;
+      }
+
+      &:hover {
+        transform: translateY(-2px);
+
+        .social-svg {
+          transform: scale(1.08);
+        }
+      }
+
+      &.social-whatsapp {
+        color: #25D366;
+        background-color: rgba(37, 211, 102, 0.1);
+        border-color: rgba(37, 211, 102, 0.28);
+
+        &:hover {
+          background-color: rgba(37, 211, 102, 0.18);
+          border-color: #25D366;
+          box-shadow: 0 6px 16px rgba(37, 211, 102, 0.22);
+        }
+      }
+
+      &.social-facebook {
+        color: #1877F2;
+        background-color: rgba(24, 119, 242, 0.1);
+        border-color: rgba(24, 119, 242, 0.28);
+
+        &:hover {
+          background-color: rgba(24, 119, 242, 0.18);
+          border-color: #1877F2;
+          box-shadow: 0 6px 16px rgba(24, 119, 242, 0.22);
+        }
+      }
+
+      &.social-instagram {
+        color: #E1306C;
+        background-color: rgba(225, 48, 108, 0.1);
+        border-color: rgba(225, 48, 108, 0.28);
+
+        &:hover {
+          background-color: rgba(225, 48, 108, 0.18);
+          border-color: #E1306C;
+          box-shadow: 0 6px 16px rgba(225, 48, 108, 0.22);
+        }
+      }
+    }
+  }
+}
+
+// 2. Value Proposition Steps Card (What Happens Next?)
+.value-prop-card {
+  background-color: $color-bg-card;
+  border: 1px solid $color-border-subtle;
+  border-radius: $radius-xl;
+  padding: $space-6;
+  box-shadow: $shadow-card;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+
+  .value-prop-header {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    margin-bottom: $space-4;
+
+    .value-prop-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: $color-soft-blue-bg;
+      color: $color-dark-muted-blue;
+      flex-shrink: 0;
+    }
+  }
+
+  .value-prop-title {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: $color-text-primary;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .value-steps-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+
+    .value-step-item {
+      display: flex;
+      gap: $space-3;
+      align-items: flex-start;
+      min-width: 0;
+      position: relative;
+
+      .step-num {
+        flex-shrink: 0;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: $font-mono;
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: $color-dark-muted-blue;
+        background-color: $color-soft-blue-bg;
+        border: 1px solid rgba(55, 104, 168, 0.25);
+        border-radius: 50%;
+        transition: all $duration-fast ease;
+      }
+
+      .step-content {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+
+        strong {
+          font-size: 0.875rem;
+          font-weight: 700;
+          color: $color-text-primary;
+          line-height: 1.35;
+        }
+
+        p {
+          font-size: 0.8125rem;
+          line-height: 1.5;
+          color: $color-text-secondary;
+          margin: 0;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+        }
+      }
+
+      &:hover .step-num {
+        border-color: $color-dark-muted-blue;
+        transform: scale(1.05);
+      }
+    }
+  }
+}
+
+// ==============================================================================
+// SUCCESS CONFIRMATION STATE
+// ==============================================================================
+.confirmation-section {
+  max-width: 760px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.confirmation-card {
+  background-color: $color-bg-card;
+  border: 1px solid $color-border-subtle;
+  border-radius: $radius-2xl;
+  padding: $space-8 $space-6;
+  text-align: center;
+  box-shadow: $shadow-card;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+
+  @include tablet-up {
+    padding: $space-12 $space-10;
+  }
+
+  .conf-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: rgba(16, 185, 129, 0.12);
+    border: 2px solid #10B981;
+    color: #10B981;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: $space-4;
+  }
+
+  .conf-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #10B981;
+    margin-bottom: $space-2;
+  }
+
+  .conf-title {
+    color: $color-text-primary;
+    margin: 0 0 $space-3 0;
+  }
+
+  .conf-desc {
+    color: $color-text-secondary;
+    line-height: 1.6;
+    max-width: 580px;
+    margin: 0 auto $space-6;
+  }
+
+  // Official Reference Code
+  .ref-code-box {
+    background-color: $color-soft-blue-bg;
+    border: 1px dashed $color-dark-muted-blue;
+    border-radius: $radius-lg;
+    padding: $space-4 $space-6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: $space-8;
+    max-width: 480px;
+    width: 100%;
+    box-sizing: border-box;
+
+    .ref-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: $color-text-secondary;
+      font-weight: 600;
+    }
+
+    .ref-code {
+      font-family: $font-mono;
+      font-size: 1.375rem;
+      font-weight: 800;
+      color: $color-dark-muted-blue;
+      letter-spacing: 0.04em;
+    }
+
+    .ref-hint {
+      font-size: 0.75rem;
+      color: $color-text-secondary;
+    }
+  }
+
+  // Summary Card
+  .conf-summary-card {
+    background-color: $color-bg-primary;
+    border: 1px solid $color-border-subtle;
+    border-radius: $radius-lg;
+    padding: $space-5;
+    width: 100%;
+    max-width: 580px;
+    margin-bottom: $space-8;
+    text-align: left;
+    box-sizing: border-box;
+    min-width: 0;
+
+    :host-context([dir="rtl"]) & {
+      text-align: right;
+    }
+
+    .summ-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: $color-text-primary;
+      margin: 0 0 $space-3 0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .summ-grid {
+      display: flex;
+      flex-direction: column;
+      gap: $space-2;
+
+      .summ-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: $space-3;
+        font-size: 0.8125rem;
+        padding-bottom: 6px;
+        border-bottom: 1px solid $color-border-subtle;
+        min-width: 0;
+
+        &:last-child {
+          border-bottom: none;
+          padding-bottom: 0;
+        }
+
+        .label {
+          color: $color-text-secondary;
+          flex-shrink: 0;
+        }
+
+        .val {
+          font-weight: 600;
+          color: $color-text-primary;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+          text-align: right;
+
+          :host-context([dir="rtl"]) & {
+            text-align: left;
+          }
+        }
+      }
+    }
+  }
+
+  // Action Buttons
+  .conf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-3;
+    justify-content: center;
+    width: 100%;
+
+    .btn {
+      min-width: 160px;
+    }
+
+    .btn-whatsapp-direct {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: #25D366;
+      color: #FFFFFF;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: $radius-md;
+      text-decoration: none;
+      transition: background-color $duration-fast ease, transform $duration-fast ease;
+
+      &:hover {
+        background-color: #1EBE5D;
+        transform: translateY(-1px);
+      }
+    }
+  }
+}
+
+// --- Dark Mode Adjustments ---
+:host-context([data-theme="dark"]) {
+  .form-control {
+    background-color: #0E121A;
+    border-color: #242B38;
+    color: #FFFFFF;
+
+    &::placeholder {
+      color: #64748B;
+    }
+
+    &:focus {
+      background-color: #121722;
+      border-color: $color-dark-muted-blue;
+    }
+  }
+
+  .form-container-card,
+  .direct-reach-card,
+  .value-prop-card,
+  .confirmation-card {
+    background-color: #131722;
+    border-color: #242B38;
+  }
+
+  .section-tag,
+  .direct-tag,
+  .ref-code-box,
+  .guarantee-badge-note {
+    background-color: #1A1F2C;
+    border-color: #2E384D;
+  }
+
+  .conf-summary-card {
+    background-color: #161A22;
+    border-color: #242B38;
+  }
+
+  .social-icon-row {
+    .social-icon-btn {
+      background-color: #161A22;
+      border-color: #262E3D;
+
+      &.social-whatsapp {
+        background-color: rgba(37, 211, 102, 0.12);
+        border-color: rgba(37, 211, 102, 0.28);
+
+        &:hover {
+          background-color: rgba(37, 211, 102, 0.22);
+          border-color: #25D366;
+        }
+      }
+
+      &.social-facebook {
+        color: #60A5FA;
+        background-color: rgba(24, 119, 242, 0.14);
+        border-color: rgba(96, 165, 250, 0.28);
+
+        &:hover {
+          background-color: rgba(24, 119, 242, 0.24);
+          border-color: #3B82F6;
+        }
+      }
+
+      &.social-instagram {
+        color: #FB7185;
+        background-color: rgba(244, 63, 94, 0.12);
+        border-color: rgba(251, 113, 133, 0.28);
+
+        &:hover {
+          background-color: rgba(244, 63, 94, 0.22);
+          border-color: #FB7185;
+        }
+      }
+    }
+  }
+
+  .value-prop-header {
+    .value-prop-badge {
+      background-color: #1A1F2C;
+      color: #93C5FD;
+    }
+  }
+
+  .value-step-item {
+    .step-num {
+      background-color: #1A1F2C;
+      border-color: #2E384D;
+      color: #93C5FD;
+    }
+
+    &:hover .step-num {
+      border-color: #60A5FA;
+    }
+  }
+
+  // Service Selection Dark Mode
+  .service-selection-block {
+    .service-heading-row {
+      border-bottom-color: #242B38;
+
+      .service-selection-badge {
+        background-color: #1A1F2C;
+        border-color: #2E384D;
+        color: #93C5FD;
+      }
+
+      .service-selection-title {
+        color: #F8FAFC;
+      }
+
+      .service-selection-sub {
+        color: #94A3B8;
+      }
+    }
+
+    .service-select-card {
+      background-color: #161A22;
+      border-color: #242B38;
+
+      &:hover {
+        border-color: #3B82F6;
+        box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.4);
+      }
+
+      &.selected {
+        border-color: #60A5FA;
+        background-color: rgba(96, 165, 250, 0.08);
+        box-shadow: 0 0 0 1px #60A5FA, 0 8px 24px -4px rgba(0, 0, 0, 0.5);
+
+        .card-icon-box {
+          background-color: #2563EB;
+          color: #FFFFFF;
+          border-color: #3B82F6;
+          box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
+        }
+
+        .card-title {
+          color: #93C5FD;
+        }
+      }
+
+      .card-icon-box {
+        background-color: rgba(96, 165, 250, 0.1);
+        border-color: rgba(96, 165, 250, 0.2);
+        color: #93C5FD;
+      }
+
+      .card-text-col {
+        .card-title {
+          color: #F1F5F9;
+        }
+
+        .card-desc {
+          color: #94A3B8;
+        }
+      }
+
+      .card-indicator {
+        .indicator-inactive-circle {
+          border-color: #334155;
+        }
+
+        .indicator-active-circle {
+          background-color: #3B82F6;
+        }
+      }
+    }
+
+    .other-service-container {
+      background-color: #161A22;
+      border-color: rgba(96, 165, 250, 0.3);
+
+      .other-service-header {
+        .other-icon-wrap {
+          background-color: rgba(96, 165, 250, 0.15);
+          color: #93C5FD;
+        }
+
+        .other-title-wrap {
+          .other-label {
+            color: #F1F5F9;
+          }
+
+          .other-hint {
+            color: #94A3B8;
+          }
+        }
+      }
+
+      .other-input-wrap .other-service-input {
+        background-color: #0E121A;
+        border-color: #242B38;
+        color: #FFFFFF;
+      }
+    }
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

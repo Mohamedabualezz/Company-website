@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#180B2B" />
+      <stop offset="100%" stop-color="#2D124D" />
+    </linearGradient>
+    <linearGradient id="accent3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#C084FC" />
+    </linearGradient>
+    <pattern id="grid3" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg3)" />
+  <rect width="800" height="500" fill="url(#grid3)" />
+  <circle cx="680" cy="140" r="160" fill="#8B5CF6" opacity="0.1" filter="blur(60px)" />
+  <circle cx="140" cy="380" r="140" fill="#F47721" opacity="0.08" filter="blur(60px)" />
+
+  <g transform="translate(100, 75)">
+    <rect width="600" height="350" rx="16" fill="#1E293B" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+    <path d="M 0 16 C 0 7.16 7.16 0 16 0 L 584 0 C 592.84 0 600 7.16 600 16 L 600 48 L 0 48 Z" fill="#0F172A" />
+    <circle cx="28" cy="24" r="6" fill="#EF4444" opacity="0.8" />
+    <circle cx="48" cy="24" r="6" fill="#F59E0B" opacity="0.8" />
+    <circle cx="68" cy="24" r="6" fill="#10B981" opacity="0.8" />
+    <rect x="100" y="14" width="280" height="20" rx="6" fill="rgba(255,255,255,0.08)" />
+    <text x="115" y="28" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">gateway.invox.dev/v1/settlements</text>
+
+    <rect x="30" y="70" width="340" height="150" rx="10" fill="#0F172A" stroke="rgba(255,255,255,0.08)" />
+    <text x="50" y="105" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">Secure FinTech Gateway</text>
+    <text x="50" y="130" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12">PCI-DSS Level 1 Payment Orchestration</text>
+    
+    <rect x="50" y="155" width="130" height="26" rx="6" fill="url(#accent3)" />
+    <text x="115" y="172" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" text-anchor="middle">PCI-DSS Compliant</text>
+    
+    <rect x="195" y="155" width="105" height="26" rx="6" fill="rgba(255,255,255,0.08)" />
+    <text x="247" y="172" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" text-anchor="middle">Fraud AI Engine</text>
+
+    <rect x="390" y="70" width="180" height="150" rx="10" fill="#0F172A" stroke="rgba(255,255,255,0.08)" />
+    <text x="410" y="100" fill="#C084FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="800">&lt;35ms</text>
+    <text x="410" y="120" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Processing Latency</text>
+    <text x="410" y="160" fill="#10B981" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="800">0.0001%</text>
+    <text x="410" y="180" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Anomaly Rate</text>
+
+    <rect x="30" y="240" width="540" height="80" rx="10" fill="#0F172A" stroke="rgba(255,255,255,0.08)" />
+    <text x="50" y="275" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Tech Stack: .NET 8 • SQL Server • Redis Caching • Micro-Monolith</text>
+    <text x="50" y="298" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Cryptographic payload signing with automated idempotency token tracking</text>
+  </g>
+</svg>

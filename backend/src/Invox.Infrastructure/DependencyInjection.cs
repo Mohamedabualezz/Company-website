@@ -1,0 +1,152 @@
+using Invox.Application.Common.Interfaces;
+using Invox.Application.Common.Models;
+using Invox.Application.Features.Admin.Clients.Services;
+using Invox.Application.Features.Admin.ContactMessages.Services;
+using Invox.Application.Features.Admin.Metrics.Services;
+using Invox.Application.Features.Admin.Notifications.Services;
+using Invox.Application.Features.Admin.Portfolio.Services;
+using Invox.Application.Features.Admin.ProjectRequests.Services;
+using Invox.Application.Features.Contact.Services;
+using Invox.Application.Features.Portfolio.Services;
+using Invox.Application.Features.ProjectRequests.Services;
+using Invox.Infrastructure.BackgroundJobs;
+using Invox.Infrastructure.Hubs;
+using Invox.Infrastructure.Identity;
+using Invox.Infrastructure.Persistence;
+using Invox.Infrastructure.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Invox.Infrastructure;
+
+public static class DependencyInjection
+{
+    /// <summary>
+    /// Registers infrastructure services, database context, Identity, and authentication services.
+    /// </summary>
+    public static IServiceCollection AddInfrastructureServices(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
+
+        // Register Entity Framework Core ApplicationDbContext
+        services.AddDbContext<ApplicationDbContext>((sp, options) =>
+        {
+            var connectionString = configuration.GetConnectionString("DefaultConnection");
+
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException(
+                    "Database connection string 'DefaultConnection' was not found. " +
+                    "Please configure 'ConnectionStrings:DefaultConnection' via .NET User Secrets or environment variables.");
+            }
+
+            options.UseSqlServer(connectionString, sqlServerOptions =>
+            {
+                sqlServerOptions.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName);
+                sqlServerOptions.EnableRetryOnFailure(
+                    maxRetryCount: 3,
+                    maxRetryDelay: TimeSpan.FromSeconds(5),
+                    errorNumbersToAdd: null);
+            });
+        });
+
+        // Register interface mapping for Clean Architecture separation
+        services.AddScoped<IApplicationDbContext>(sp =>
+            sp.GetRequiredService<ApplicationDbContext>());
+
+        // Configure ASP.NET Core Identity with Guid keys
+        services.AddIdentityCore<ApplicationUser>(options =>
+        {
+            // Password requirements: Minimum 6 characters (permits initial temporary password '123456')
+            options.Password.RequireDigit = false;
+            options.Password.RequireLowercase = false;
+            options.Password.RequireUppercase = false;
+            options.Password.RequireNonAlphanumeric = false;
+            options.Password.RequiredLength = 6;
+
+            // Unique email requirement
+            options.User.RequireUniqueEmail = true;
+
+            // Brute-force lockout protections
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+            options.Lockout.MaxFailedAccessAttempts = 5;
+            options.Lockout.AllowedForNewUsers = true;
+        })
+        .AddRoles<IdentityRole<Guid>>()
+        .AddEntityFrameworkStores<ApplicationDbContext>()
+        .AddDefaultTokenProviders();
+
+        // Register JWT Token generation service
+        services.AddScoped<IJwtTokenService, JwtTokenService>();
+
+        // Register Founder bootstrap provisioning service
+        services.AddScoped<IFounderProvisioningService, FounderProvisioningService>();
+
+        // Register Phase 04 Public API Services
+        services.AddScoped<IReferenceNumberGenerator, ReferenceNumberGenerator>();
+        services.AddScoped<IProjectRequestService, ProjectRequestService>();
+        services.AddScoped<IContactMessageService, ContactMessageService>();
+        services.AddScoped<IPortfolioService, PortfolioService>();
+        services.AddScoped<IPortfolioDataSeeder, PortfolioDataSeeder>();
+
+        // Register Phase 05 Email, Outbox and SignalR Notification Services
+        services.Configure<EmailOptions>(options =>
+        {
+            configuration.GetSection(EmailOptions.SectionName).Bind(options);
+            var envCompanyEmail = configuration["INVOX_COMPANY_EMAIL"];
+            if (!string.IsNullOrWhiteSpace(envCompanyEmail))
+            {
+                options.CompanyEmail = envCompanyEmail.Trim();
+            }
+
+            var envSmtpHost = configuration["INVOX_SMTP_HOST"];
+            if (!string.IsNullOrWhiteSpace(envSmtpHost))
+            {
+                options.SmtpHost = envSmtpHost.Trim();
+            }
+
+            var envSmtpUser = configuration["INVOX_SMTP_USERNAME"];
+            if (!string.IsNullOrWhiteSpace(envSmtpUser))
+            {
+                options.Username = envSmtpUser.Trim();
+            }
+
+            var envSmtpPass = configuration["INVOX_SMTP_PASSWORD"];
+            if (!string.IsNullOrWhiteSpace(envSmtpPass))
+            {
+                options.Password = envSmtpPass.Trim();
+            }
+
+            var envSmtpPort = configuration["INVOX_SMTP_PORT"];
+            if (int.TryParse(envSmtpPort, out var parsedPort))
+            {
+                options.SmtpPort = parsedPort;
+            }
+
+            var envPickupDir = configuration["INVOX_EMAIL_PICKUP_DIR"];
+            if (!string.IsNullOrWhiteSpace(envPickupDir))
+            {
+                options.PickupDirectory = envPickupDir.Trim();
+            }
+        });
+
+        services.AddSingleton<IEmailTemplateService, EmailTemplateService>();
+        services.AddTransient<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<INotificationDispatcher, SignalRNotificationDispatcher>();
+        services.AddHostedService<OutboxEmailBackgroundWorker>();
+
+        // Register Phase 06 Admin Management Services
+        services.AddScoped<IAdminProjectRequestService, AdminProjectRequestService>();
+        services.AddScoped<IAdminContactMessageService, AdminContactMessageService>();
+        services.AddScoped<IAdminNotificationService, AdminNotificationService>();
+        services.AddScoped<IAdminPortfolioService, AdminPortfolioService>();
+        services.AddScoped<IAdminMetricsService, AdminMetricsService>();
+        services.AddScoped<IAdminClientService, AdminClientService>();
+
+        return services;
+    }
+}

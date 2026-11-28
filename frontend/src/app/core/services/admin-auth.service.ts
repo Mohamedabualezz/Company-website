@@ -1,0 +1,212 @@
+import { Injectable, inject, signal, computed } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { Observable, tap, catchError, throwError } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { AuthResponse, ChangeEmailRequest, ChangePasswordRequest, LoginRequest, UpdateProfileRequest, UserInfo } from '../models/admin.model';
+
+const TOKEN_KEY = 'invox_founder_token';
+const EXPIRES_KEY = 'invox_founder_expires_at';
+const USER_KEY = 'invox_founder_user';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AdminAuthService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly apiUrl = environment.apiUrl;
+
+  // Reactive State Signals
+  readonly currentUser = signal<UserInfo | null>(this.getStoredUser());
+  readonly token = signal<string | null>(this.getStoredToken());
+  readonly isAuthenticated = computed(() => {
+    const t = this.token();
+    return !!t && !this.isTokenExpired();
+  });
+  readonly mustChangePassword = computed(() => false);
+
+  constructor() {
+    // If token exists but is expired on startup, purge session immediately
+    if (this.token() && this.isTokenExpired()) {
+      this.clearSession();
+    }
+  }
+
+  /**
+   * Authenticates founder credentials against POST /api/auth/login.
+   * Securely saves the access token and user metadata into session storage.
+   */
+  login(credentials: LoginRequest): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/login`, credentials).pipe(
+      tap(response => {
+        this.saveSession(response);
+      }),
+      catchError(error => {
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Refreshes and validates current founder profile against GET /api/auth/me.
+   */
+  fetchCurrentUser(): Observable<UserInfo> {
+    return this.http.get<UserInfo>(`${this.apiUrl}/auth/me`).pipe(
+      tap(user => {
+        this.currentUser.set(user);
+        this.persistUser(user);
+      }),
+      catchError(error => {
+        if (error.status === 401 || error.status === 403) {
+          this.logout();
+        }
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Submits mandatory first-login password change.
+   * Updates stored session with refreshed token and sets mustChangePassword to false.
+   */
+  changeInitialPassword(payload: ChangePasswordRequest): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/change-initial-password`, payload).pipe(
+      tap(response => {
+        this.saveSession(response);
+      })
+    );
+  }
+
+  /**
+   * Submits password change from Account Settings.
+   * Updates stored session with refreshed token.
+   */
+  changePassword(payload: ChangePasswordRequest): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/change-password`, payload).pipe(
+      tap(response => {
+        this.saveSession(response);
+      })
+    );
+  }
+
+  /**
+   * Submits email change from Account Settings.
+   * Updates stored session with refreshed token.
+   */
+  changeEmail(payload: ChangeEmailRequest): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/change-email`, payload).pipe(
+      tap(response => {
+        this.saveSession(response);
+      })
+    );
+  }
+
+  /**
+   * Updates founder display full name.
+   */
+  updateProfile(payload: UpdateProfileRequest): Observable<UserInfo> {
+    return this.http.put<UserInfo>(`${this.apiUrl}/auth/profile`, payload).pipe(
+      tap(user => {
+        this.currentUser.set(user);
+        this.persistUser(user);
+      })
+    );
+  }
+
+  /**
+   * Clears founder session storage, resets signals, and redirects to /admin/login.
+   */
+  logout(redirect: boolean = true): void {
+    this.clearSession();
+    if (redirect) {
+      this.router.navigate(['/admin/login']);
+    }
+  }
+
+  /**
+   * Returns current access token string or null.
+   */
+  getAccessToken(): string | null {
+    if (this.isTokenExpired()) {
+      this.clearSession();
+      return null;
+    }
+    return this.token();
+  }
+
+  /**
+   * Checks whether the current stored token has exceeded its expiration time.
+   */
+  isTokenExpired(): boolean {
+    const expiresAtStr = this.getStoredExpiresAt();
+    if (!expiresAtStr) {
+      return true;
+    }
+    const expiresAt = new Date(expiresAtStr).getTime();
+    if (isNaN(expiresAt)) {
+      return true;
+    }
+    // Buffer by 5 seconds to prevent race conditions during transit
+    return Date.now() >= expiresAt - 5000;
+  }
+
+  private saveSession(response: AuthResponse): void {
+    try {
+      sessionStorage.setItem(TOKEN_KEY, response.accessToken);
+      sessionStorage.setItem(EXPIRES_KEY, response.expiresAtUtc);
+      sessionStorage.setItem(USER_KEY, JSON.stringify(response.user));
+    } catch {
+      // Storage quota or privacy sandbox fallback
+    }
+
+    this.token.set(response.accessToken);
+    this.currentUser.set(response.user);
+  }
+
+  private persistUser(user: UserInfo): void {
+    try {
+      sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+    } catch {
+      // Ignore
+    }
+  }
+
+  private clearSession(): void {
+    try {
+      sessionStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(EXPIRES_KEY);
+      sessionStorage.removeItem(USER_KEY);
+    } catch {
+      // Ignore
+    }
+
+    this.token.set(null);
+    this.currentUser.set(null);
+  }
+
+  private getStoredToken(): string | null {
+    try {
+      return sessionStorage.getItem(TOKEN_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  private getStoredExpiresAt(): string | null {
+    try {
+      return sessionStorage.getItem(EXPIRES_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  private getStoredUser(): UserInfo | null {
+    try {
+      const raw = sessionStorage.getItem(USER_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+}

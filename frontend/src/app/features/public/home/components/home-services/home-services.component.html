@@ -1,0 +1,123 @@
+<!-- ========================================================================= -->
+<!-- 3. SERVICES OVERVIEW (3+2 Bento Capabilities Showcase)                    -->
+<!-- ========================================================================= -->
+<section class="services-section section-padding" id="services">
+  <div class="services-wave-bg" aria-hidden="true"></div>
+  <div class="container services-container">
+    <div class="section-header-split">
+      <div class="header-left">
+        <span class="services-eyebrow-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pill-svg" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          <span>{{ loc.t('services_section_tag') }}</span>
+        </span>
+        <h2 class="services-main-title">
+          @if (loc.isRtl()) {
+            <span>خدمات متكاملة في هندسة</span>
+            <span class="title-highlight"> وتطوير البرمجيات</span>
+          } @else {
+            <span>End-to-End Software Engineering</span>
+            <span class="title-highlight"> Capabilities</span>
+          }
+        </h2>
+        <span class="title-accent-bar" aria-hidden="true"></span>
+      </div>
+      <div class="header-right">
+        <p class="text-body-lg header-desc">
+          {{ loc.t('services_section_desc') }}
+        </p>
+      </div>
+    </div>
+
+    <!-- 3 Top + 2 Bottom Bento Cards Grid -->
+    <div class="services-grid">
+      @for (service of services; track service.id; let idx = $index) {
+        <a
+          [routerLink]="['/services']"
+          [queryParams]="{ service: service.id }"
+          class="service-card"
+          [class.card-wide]="idx >= 3"
+          (mouseenter)="setActiveService(idx)"
+          (focus)="setActiveService(idx)"
+          [attr.aria-label]="loc.isRtl() ? 'عرض تفاصيل ' + service.titleAr : 'View ' + service.titleEn + ' details'">
+
+          <div class="card-top">
+            <div class="service-icon-box" aria-hidden="true">
+              @switch (service.id) {
+                @case ('web') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                  </svg>
+                }
+                @case ('mobile') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
+                    <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
+                    <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                  </svg>
+                }
+                @case ('ai') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
+                    <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                    <rect x="9" y="9" width="6" height="6"></rect>
+                    <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+                  </svg>
+                }
+                @case ('saas') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                    <polyline points="2 17 12 22 22 17"></polyline>
+                    <polyline points="2 12 12 17 22 12"></polyline>
+                  </svg>
+                }
+                @case ('erp') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                  </svg>
+                }
+              }
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="corner-arrow-svg">
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <polyline points="7 7 17 7 17 17"></polyline>
+              </svg>
+            </span>
+          </div>
+
+          <div class="card-split-content">
+            <div class="card-body">
+              <span class="card-tag">{{ loc.isRtl() ? service.tagAr : service.tagEn }}</span>
+              <h3 class="card-title">{{ loc.isRtl() ? service.titleAr : service.titleEn }}</h3>
+              <p class="card-desc">{{ loc.isRtl() ? service.descriptionAr : service.descriptionEn }}</p>
+              <div class="card-action-hint">
+                <span>{{ loc.t('services_request_service') }}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="action-arrow-svg" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="13 6 19 12 13 18"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Custom Isometric Line Art Visual -->
+            <div class="card-visual-art" aria-hidden="true">
+              <app-service-artwork [serviceId]="service.id" size="compact"></app-service-artwork>
+            </div>
+          </div>
+        </a>
+      }
+    </div>
+
+    <!-- Bottom Capability Indicator Dots -->
+    <div class="services-dots-bar" aria-hidden="true">
+      @for (service of services; track service.id; let idx = $index) {
+        <span class="services-dot" [class.active]="activeServiceIndex() === idx"></span>
+      }
+    </div>
+  </div>
+</section>

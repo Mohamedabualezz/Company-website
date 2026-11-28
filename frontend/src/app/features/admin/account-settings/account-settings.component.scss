@@ -1,0 +1,349 @@
+@use '../../../../styles/variables' as *;
+@use '../../../../styles/mixins' as *;
+
+.account-settings-container {
+  display: flex;
+  flex-direction: column;
+  gap: $space-8;
+  max-width: 1100px;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  gap: $space-4;
+
+  .header-icon {
+    width: 48px;
+    height: 48px;
+    background-color: rgba(55, 104, 168, 0.1);
+    border: 1px solid rgba(55, 104, 168, 0.25);
+    border-radius: $radius-lg;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #3B82F6;
+    flex-shrink: 0;
+  }
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px 0;
+  }
+
+  .page-subtitle {
+    font-size: 14px;
+    color: #9CA3AF;
+    margin: 0;
+  }
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-6;
+
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(2, 1fr);
+
+    .profile-card {
+      grid-column: span 2;
+    }
+  }
+}
+
+.settings-card {
+  background-color: #121217;
+  border: 1px solid #22222B;
+  border-radius: $radius-lg;
+  padding: $space-6;
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-3;
+    padding-bottom: $space-4;
+    border-bottom: 1px solid #1C1C24;
+
+    .card-header-icon {
+      width: 36px;
+      height: 36px;
+      background-color: #1A1A22;
+      border: 1px solid #2B2B38;
+      border-radius: $radius-md;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #3B82F6;
+      flex-shrink: 0;
+    }
+
+    .settings-path-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #3B82F6;
+      background-color: rgba(55, 104, 168, 0.1);
+      border: 1px solid rgba(55, 104, 168, 0.2);
+      padding: 2px 8px;
+      border-radius: $radius-full;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin: 0 0 4px 0;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: #8E8E98;
+      margin: 0;
+    }
+  }
+}
+
+.profile-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: $space-4;
+  background-color: #16161D;
+  border: 1px solid #202029;
+  border-radius: $radius-md;
+  padding: $space-4;
+
+  .detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .detail-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #71717A;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .detail-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .role-badge-wrapper {
+      display: flex;
+      align-items: center;
+      gap: $space-2;
+      flex-wrap: wrap;
+
+      .role-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        background-color: rgba(55, 104, 168, 0.15);
+        border: 1px solid rgba(55, 104, 168, 0.3);
+        border-radius: $radius-full;
+        font-size: 12px;
+        font-weight: 700;
+        color: #3B82F6;
+      }
+
+      .equality-note {
+        font-size: 11px;
+        color: #9CA3AF;
+        font-weight: 500;
+      }
+    }
+
+    .status-active {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #4ADE80;
+      font-size: 13px;
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        background-color: #4ADE80;
+        border-radius: 50%;
+        box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
+      }
+    }
+  }
+}
+
+.profile-edit-form,
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+
+  .form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #D1D1D6;
+  }
+
+  .form-input {
+    width: 100%;
+    height: 42px;
+    background-color: #181820;
+    border: 1px solid #2A2A36;
+    border-radius: $radius-md;
+    padding: 0 $space-4;
+    font-size: 14px;
+    color: #FFFFFF;
+    transition: border-color $duration-fast, box-shadow $duration-fast;
+
+    &::placeholder {
+      color: #555562;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: #3B82F6;
+      box-shadow: 0 0 0 3px rgba(55, 104, 168, 0.15);
+    }
+
+    &.is-invalid {
+      border-color: #EF4444;
+      &:focus {
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+      }
+    }
+  }
+
+  .input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    .form-input {
+      padding-right: 44px;
+    }
+
+    .toggle-visibility-btn {
+      position: absolute;
+      right: $space-2;
+      background: none;
+      border: none;
+      color: #8E8E93;
+      padding: $space-2;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: $radius-sm;
+      transition: color $duration-fast;
+
+      &:hover {
+        color: #FFFFFF;
+      }
+    }
+  }
+
+  .field-error {
+    font-size: 12px;
+    color: #EF4444;
+    font-weight: 500;
+  }
+}
+
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-3 $space-4;
+  border-radius: $radius-md;
+  font-size: 13px;
+  line-height: 1.4;
+
+  .alert-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  &.alert-success {
+    background-color: rgba(74, 222, 128, 0.1);
+    border: 1px solid rgba(74, 222, 128, 0.25);
+    color: #4ADE80;
+
+    .alert-icon {
+      stroke: #4ADE80;
+    }
+  }
+
+  &.alert-error {
+    background-color: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    color: #F87171;
+
+    .alert-icon {
+      stroke: #F87171;
+    }
+  }
+}
+
+.btn-primary {
+  align-self: flex-start;
+  height: 42px;
+  padding: 0 $space-5;
+  background-color: #3B82F6;
+  color: #FFFFFF;
+  border: none;
+  border-radius: $radius-md;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  transition: background-color $duration-fast, transform $duration-fast;
+
+  &:hover:not(:disabled) {
+    background-color: #E06410;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .spinner-sm {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #FFFFFF;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

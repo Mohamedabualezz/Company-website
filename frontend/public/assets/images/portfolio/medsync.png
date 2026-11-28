@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#042F2E" />
+      <stop offset="100%" stop-color="#115E59" />
+    </linearGradient>
+    <linearGradient id="accent4" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#14B8A6" />
+      <stop offset="100%" stop-color="#2DD4BF" />
+    </linearGradient>
+    <pattern id="grid4" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg4)" />
+  <rect width="800" height="500" fill="url(#grid4)" />
+  <circle cx="680" cy="120" r="160" fill="#14B8A6" opacity="0.1" filter="blur(60px)" />
+  <circle cx="120" cy="380" r="140" fill="#0EA5E9" opacity="0.08" filter="blur(60px)" />
+
+  <g transform="translate(100, 75)">
+    <rect width="600" height="350" rx="16" fill="#1E293B" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+    <path d="M 0 16 C 0 7.16 7.16 0 16 0 L 584 0 C 592.84 0 600 7.16 600 16 L 600 48 L 0 48 Z" fill="#0F172A" />
+    <circle cx="28" cy="24" r="6" fill="#EF4444" opacity="0.8" />
+    <circle cx="48" cy="24" r="6" fill="#F59E0B" opacity="0.8" />
+    <circle cx="68" cy="24" r="6" fill="#10B981" opacity="0.8" />
+    <rect x="100" y="14" width="280" height="20" rx="6" fill="rgba(255,255,255,0.08)" />
+    <text x="115" y="28" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">invox.dev/medsync/consult</text>
+
+    <rect x="30" y="70" width="340" height="150" rx="10" fill="#0F172A" stroke="rgba(255,255,255,0.08)" />
+    <text x="50" y="105" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">MedSync Mobile Telehealth</text>
+    <text x="50" y="130" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12">End-to-End Encrypted Teleconsultation</text>
+    
+    <rect x="50" y="155" width="125" height="26" rx="6" fill="url(#accent4)" />
+    <text x="112" y="172" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" text-anchor="middle">HIPAA / GDPR</text>
+    
+    <rect x="190" y="155" width="115" height="26" rx="6" fill="rgba(255,255,255,0.08)" />
+    <text x="247" y="172" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" text-anchor="middle">WebRTC Video</text>
+
+    <rect x="390" y="70" width="180" height="150" rx="10" fill="#0F172A" stroke="rgba(255,255,255,0.08)" />
+    <text x="410" y="100" fill="#2DD4BF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="800">256-bit</text>
+    <text x="410" y="120" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">E2E Video Encryption</text>
+    <text x="410" y="160" fill="#38BDF8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="800">Offline</text>
+    <text x="410" y="180" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Vitals Cache &amp; Sync</text>
+
+    <rect x="30" y="240" width="540" height="80" rx="10" fill="#0F172A" stroke="rgba(255,255,255,0.08)" />
+    <text x="50" y="275" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Tech Stack: Flutter • WebRTC • ASP.NET Core • PostgreSQL</text>
+    <text x="50" y="298" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Cross-platform telehealth optimized for mobile low-bandwidth field clinics</text>
+  </g>
+</svg>

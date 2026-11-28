@@ -1,0 +1,487 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using Invox.Application.Common.Interfaces;
+using Invox.Application.Common.Models;
+using Invox.Infrastructure.Identity;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace Invox.API.Controllers;
+
+/// <summary>
+/// Endpoints for founder authentication, security management, and profile operations.
+/// </summary>
+public class AuthController : ApiControllerBase
+{
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IJwtTokenService _jwtTokenService;
+    private readonly ILogger<AuthController> _logger;
+
+    public AuthController(
+        UserManager<ApplicationUser> userManager,
+        IJwtTokenService jwtTokenService,
+        ILogger<AuthController> logger)
+    {
+        _userManager = userManager;
+        _jwtTokenService = jwtTokenService;
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// Authenticates a founder administrator with their email and password.
+    /// </summary>
+    /// <param name="request">Login credentials.</param>
+    /// <returns>Signed JWT access token and founder profile metadata.</returns>
+    [HttpPost("login")]
+    [AllowAnonymous]
+    [EnableRateLimiting("auth-login")]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> Login([FromBody] LoginRequest request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        // Generic error message to prevent account enumeration
+        const string genericError = "Invalid email or password.";
+
+        // Normalize email input and handle accidental .cim typo
+        var inputEmail = request.Email?.Trim();
+        if (!string.IsNullOrEmpty(inputEmail) && inputEmail.EndsWith(".cim", StringComparison.OrdinalIgnoreCase))
+        {
+            inputEmail = inputEmail[..^4] + ".com";
+        }
+
+        var user = await _userManager.FindByEmailAsync(inputEmail ?? string.Empty);
+        if (user == null || !user.IsActive)
+        {
+            _logger.LogWarning("Authentication failed: User account not found or is deactivated.");
+            return Unauthorized(new { message = genericError });
+        }
+
+        // Enforce account lockout protection against brute-force attacks
+        if (await _userManager.IsLockedOutAsync(user))
+        {
+            _logger.LogWarning("Authentication failed: User account {Email} is currently locked out.", request.Email);
+            return Unauthorized(new { message = "Account is temporarily locked due to multiple failed login attempts. Please try again later." });
+        }
+
+        // Validate password using ASP.NET Core Identity secure hasher
+        var passwordValid = await _userManager.CheckPasswordAsync(user, request.Password);
+        if (!passwordValid)
+        {
+            await _userManager.AccessFailedAsync(user);
+            _logger.LogWarning("Authentication failed: Password mismatch for user.");
+            return Unauthorized(new { message = genericError });
+        }
+
+        // Reset failed attempt count on successful password verification
+        await _userManager.ResetAccessFailedCountAsync(user);
+
+        // Validate user belongs to the Founder role
+        var isFounder = await _userManager.IsInRoleAsync(user, FounderProvisioningService.FounderRoleName);
+        if (!isFounder)
+        {
+            _logger.LogWarning("Authentication failed: Account does not possess Founder privileges.");
+            return Unauthorized(new { message = genericError });
+        }
+
+        // Update last login timestamp and ensure no forced password change exists
+        user.LastLoginAtUtc = DateTime.UtcNow;
+        if (user.MustChangePassword)
+        {
+            user.MustChangePassword = false;
+        }
+        await _userManager.UpdateAsync(user);
+
+        // Generate signed JWT bearer token with direct administrative privileges
+        var (token, expiresAtUtc) = _jwtTokenService.GenerateToken(
+            user.Id,
+            user.Email!,
+            user.FullName,
+            FounderProvisioningService.FounderRoleName,
+            mustChangePassword: false);
+
+        var response = new AuthResponse
+        {
+            AccessToken = token,
+            TokenType = "Bearer",
+            ExpiresAtUtc = expiresAtUtc,
+            User = new UserInfo
+            {
+                Id = user.Id,
+                Email = user.Email!,
+                FullName = user.FullName,
+                Role = FounderProvisioningService.FounderRoleName,
+                MustChangePassword = false,
+                IsActive = user.IsActive,
+                LastLoginAtUtc = user.LastLoginAtUtc,
+                CreatedAtUtc = user.CreatedAtUtc
+            }
+        };
+
+        return Ok(response);
+    }
+
+    /// <summary>
+    /// Returns the currently authenticated founder's profile information.
+    /// Accessible by founders requiring initial password change and active founders alike.
+    /// </summary>
+    /// <returns>User metadata.</returns>
+    [HttpGet("me")]
+    [Authorize(Policy = "FounderPolicy")]
+    [ProducesResponseType(typeof(UserInfo), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetCurrentUser()
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier) 
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user == null || !user.IsActive)
+        {
+            return Unauthorized();
+        }
+
+        var roles = await _userManager.GetRolesAsync(user);
+        var primaryRole = roles.FirstOrDefault() ?? FounderProvisioningService.FounderRoleName;
+
+        var userInfo = new UserInfo
+        {
+            Id = user.Id,
+            Email = user.Email ?? string.Empty,
+            FullName = user.FullName,
+            Role = primaryRole,
+            MustChangePassword = false,
+            IsActive = user.IsActive,
+            LastLoginAtUtc = user.LastLoginAtUtc,
+            CreatedAtUtc = user.CreatedAtUtc
+        };
+
+        return Ok(userInfo);
+    }
+
+    /// <summary>
+    /// Mandatory first-login password change for founders using initial temporary credentials.
+    /// Updates the password, clears the MustChangePassword flag, and mints a refreshed JWT token.
+    /// </summary>
+    [HttpPost("change-initial-password")]
+    [Authorize(Policy = "MustChangePasswordPolicy")]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> ChangeInitialPassword([FromBody] ChangePasswordRequest request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user == null || !user.IsActive)
+        {
+            return Unauthorized();
+        }
+
+        // Change password using ASP.NET Core Identity
+        var changeResult = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+        if (!changeResult.Succeeded)
+        {
+            foreach (var error in changeResult.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+            return BadRequest(ModelState);
+        }
+
+        // Mark temporary password as changed
+        user.MustChangePassword = false;
+        await _userManager.UpdateAsync(user);
+        await _userManager.UpdateSecurityStampAsync(user);
+
+        _logger.LogInformation("Founder {Email} successfully changed their initial temporary password.", user.Email);
+
+        // Mint fresh token with must_change_password = false
+        var (token, expiresAtUtc) = _jwtTokenService.GenerateToken(
+            user.Id,
+            user.Email!,
+            user.FullName,
+            FounderProvisioningService.FounderRoleName,
+            mustChangePassword: false);
+
+        var response = new AuthResponse
+        {
+            AccessToken = token,
+            TokenType = "Bearer",
+            ExpiresAtUtc = expiresAtUtc,
+            User = new UserInfo
+            {
+                Id = user.Id,
+                Email = user.Email!,
+                FullName = user.FullName,
+                Role = FounderProvisioningService.FounderRoleName,
+                MustChangePassword = false,
+                IsActive = user.IsActive,
+                LastLoginAtUtc = user.LastLoginAtUtc,
+                CreatedAtUtc = user.CreatedAtUtc
+            }
+        };
+
+        return Ok(response);
+    }
+
+    /// <summary>
+    /// Changes the password for the currently authenticated founder from Account Settings.
+    /// </summary>
+    [HttpPost("change-password")]
+    [Authorize(Policy = "FounderPolicy")]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user == null || !user.IsActive)
+        {
+            return Unauthorized();
+        }
+
+        var changeResult = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+        if (!changeResult.Succeeded)
+        {
+            foreach (var error in changeResult.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+            return BadRequest(ModelState);
+        }
+
+        user.MustChangePassword = false;
+        await _userManager.UpdateAsync(user);
+        await _userManager.UpdateSecurityStampAsync(user);
+
+        _logger.LogInformation("Founder {Email} successfully updated their password.", user.Email);
+
+        var (token, expiresAtUtc) = _jwtTokenService.GenerateToken(
+            user.Id,
+            user.Email!,
+            user.FullName,
+            FounderProvisioningService.FounderRoleName,
+            mustChangePassword: false);
+
+        var response = new AuthResponse
+        {
+            AccessToken = token,
+            TokenType = "Bearer",
+            ExpiresAtUtc = expiresAtUtc,
+            User = new UserInfo
+            {
+                Id = user.Id,
+                Email = user.Email!,
+                FullName = user.FullName,
+                Role = FounderProvisioningService.FounderRoleName,
+                MustChangePassword = false,
+                IsActive = user.IsActive,
+                LastLoginAtUtc = user.LastLoginAtUtc,
+                CreatedAtUtc = user.CreatedAtUtc
+            }
+        };
+
+        return Ok(response);
+    }
+
+    /// <summary>
+    /// Changes the email and username for the currently authenticated founder.
+    /// Requires current password confirmation for security and prevents duplicate accounts.
+    /// </summary>
+    [HttpPost("change-email")]
+    [Authorize(Policy = "FounderPolicy")]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> ChangeEmail([FromBody] ChangeEmailRequest request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user == null || !user.IsActive)
+        {
+            return Unauthorized();
+        }
+
+        // Verify current password before modifying sensitive credentials
+        var passwordValid = await _userManager.CheckPasswordAsync(user, request.CurrentPassword);
+        if (!passwordValid)
+        {
+            return BadRequest(new { message = "Incorrect password. Cannot change email without valid password confirmation." });
+        }
+
+        var normalizedNewEmail = request.NewEmail.Trim().ToLowerInvariant();
+        if (string.Equals(user.Email, normalizedNewEmail, StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(new { message = "New email address must be different from current email address." });
+        }
+
+        // Prevent duplicate accounts across founders
+        var existingEmailOwner = await _userManager.FindByEmailAsync(normalizedNewEmail);
+        if (existingEmailOwner != null && existingEmailOwner.Id != user.Id)
+        {
+            return BadRequest(new { message = "The specified email address is already in use by another founder account." });
+        }
+
+        // Update email and username in ASP.NET Core Identity
+        var setEmailResult = await _userManager.SetEmailAsync(user, normalizedNewEmail);
+        if (!setEmailResult.Succeeded)
+        {
+            foreach (var error in setEmailResult.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+            return BadRequest(ModelState);
+        }
+
+        var setUserNameResult = await _userManager.SetUserNameAsync(user, normalizedNewEmail);
+        if (!setUserNameResult.Succeeded)
+        {
+            foreach (var error in setUserNameResult.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+            return BadRequest(ModelState);
+        }
+
+        user.EmailConfirmed = true;
+        await _userManager.UpdateAsync(user);
+        await _userManager.UpdateSecurityStampAsync(user);
+
+        _logger.LogInformation("Founder {Id} successfully updated email to {NewEmail}.", user.Id, normalizedNewEmail);
+
+        // Mint refreshed token with updated email
+        var (token, expiresAtUtc) = _jwtTokenService.GenerateToken(
+            user.Id,
+            user.Email!,
+            user.FullName,
+            FounderProvisioningService.FounderRoleName,
+            mustChangePassword: false);
+
+        var response = new AuthResponse
+        {
+            AccessToken = token,
+            TokenType = "Bearer",
+            ExpiresAtUtc = expiresAtUtc,
+            User = new UserInfo
+            {
+                Id = user.Id,
+                Email = user.Email!,
+                FullName = user.FullName,
+                Role = FounderProvisioningService.FounderRoleName,
+                MustChangePassword = false,
+                IsActive = user.IsActive,
+                LastLoginAtUtc = user.LastLoginAtUtc,
+                CreatedAtUtc = user.CreatedAtUtc
+            }
+        };
+
+        return Ok(response);
+    }
+
+    /// <summary>
+    /// Updates the profile full name for the currently authenticated founder.
+    /// </summary>
+    [HttpPut("profile")]
+    [Authorize(Policy = "FounderPolicy")]
+    [ProducesResponseType(typeof(UserInfo), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequest request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user == null || !user.IsActive)
+        {
+            return Unauthorized();
+        }
+
+        user.FullName = request.FullName.Trim();
+        var updateResult = await _userManager.UpdateAsync(user);
+        if (!updateResult.Succeeded)
+        {
+            foreach (var error in updateResult.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+            return BadRequest(ModelState);
+        }
+
+        _logger.LogInformation("Founder {Email} updated profile name to {FullName}.", user.Email, user.FullName);
+
+        var userInfo = new UserInfo
+        {
+            Id = user.Id,
+            Email = user.Email ?? string.Empty,
+            FullName = user.FullName,
+            Role = FounderProvisioningService.FounderRoleName,
+            MustChangePassword = user.MustChangePassword,
+            IsActive = user.IsActive,
+            LastLoginAtUtc = user.LastLoginAtUtc,
+            CreatedAtUtc = user.CreatedAtUtc
+        };
+
+        return Ok(userInfo);
+    }
+}
