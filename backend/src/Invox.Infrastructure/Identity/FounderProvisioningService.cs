@@ -47,27 +47,26 @@ public class FounderProvisioningService : IFounderProvisioningService
             (Index: 3, LegacyEmail: "founder3@invox.local")
         };
 
+        var configuredEmails = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         // 2. Validate and provision each of the exactly 3 founders
         foreach (var def in defaultFounders)
         {
             int i = def.Index;
-            var rawEmail = _configuration[$"INVOX_FOUNDER_{i}_EMAIL"] 
-                ?? _configuration[$"Founders:Founder{i}:Email"];
+            var rawEmail = GetFirstNonEmpty($"INVOX_FOUNDER_{i}_EMAIL", $"Founders:Founder{i}:Email");
+            var password = GetFirstNonEmpty($"INVOX_FOUNDER_{i}_PASSWORD", $"Founders:Founder{i}:Password");
+            var configuredName = GetFirstNonEmpty($"INVOX_FOUNDER_{i}_NAME", $"Founders:Founder{i}:Name");
 
-            var password = _configuration[$"INVOX_FOUNDER_{i}_PASSWORD"] 
-                ?? _configuration[$"Founders:Founder{i}:Password"];
-
-            var name = _configuration[$"INVOX_FOUNDER_{i}_NAME"] 
-                ?? _configuration[$"Founders:Founder{i}:Name"];
-
-            if (string.IsNullOrWhiteSpace(rawEmail) || string.IsNullOrWhiteSpace(password) || string.IsNullOrWhiteSpace(name))
+            if (string.IsNullOrWhiteSpace(rawEmail) || string.IsNullOrWhiteSpace(password))
             {
                 throw new InvalidOperationException(
                     $"Founder {i} configuration is missing or incomplete. " +
-                    $"Required keys: INVOX_FOUNDER_{i}_EMAIL, INVOX_FOUNDER_{i}_PASSWORD, INVOX_FOUNDER_{i}_NAME (or Founders:Founder{i}:[Email/Password/Name]).");
+                    $"Required keys: INVOX_FOUNDER_{i}_EMAIL and INVOX_FOUNDER_{i}_PASSWORD (or Founders:Founder{i}:[Email/Password]).");
             }
 
             var email = NormalizeEmail(rawEmail);
+            configuredEmails.Add(email);
+            var name = configuredName ?? DeriveDisplayNameFromEmail(email, i);
 
             // Look up existing user by target email first
             var existingUser = await _userManager.FindByEmailAsync(email);
@@ -129,8 +128,9 @@ public class FounderProvisioningService : IFounderProvisioningService
                     userUpdated = true;
                 }
 
-                // Sync FullName if needed
-                if (existingUser.FullName != name)
+                // Sync FullName when explicitly configured, migrating legacy accounts, or empty
+                if ((configuredName != null || isMigratedFromLegacy || string.IsNullOrWhiteSpace(existingUser.FullName))
+                    && existingUser.FullName != name)
                 {
                     existingUser.FullName = name;
                     userUpdated = true;
@@ -172,17 +172,10 @@ public class FounderProvisioningService : IFounderProvisioningService
         }
 
         // 3. Clean up any orphaned legacy or temporary test accounts
-        var targetEmails = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            "ali@gmail.com",
-            "mohamed@gmail.com",
-            "ezz@gmail.com"
-        };
-
         var allFounders = await _userManager.GetUsersInRoleAsync(FounderRoleName);
         foreach (var user in allFounders)
         {
-            if (!string.IsNullOrEmpty(user.Email) && !targetEmails.Contains(user.Email))
+            if (!string.IsNullOrEmpty(user.Email) && !configuredEmails.Contains(user.Email))
             {
                 if (user.Email.StartsWith("founder", StringComparison.OrdinalIgnoreCase) ||
                     user.Email.StartsWith("f1@", StringComparison.OrdinalIgnoreCase))
@@ -192,6 +185,38 @@ public class FounderProvisioningService : IFounderProvisioningService
                 }
             }
         }
+    }
+
+    private string? GetFirstNonEmpty(params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            var value = _configuration[key];
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                return value;
+            }
+        }
+
+        return null;
+    }
+
+    private static string DeriveDisplayNameFromEmail(string email, int founderIndex)
+    {
+        var atIndex = email.IndexOf('@');
+        var localPart = atIndex > 0 ? email[..atIndex] : email;
+        var tokens = localPart.Split(['.', '_', '-'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (tokens.Length == 0)
+        {
+            return $"Founder {founderIndex}";
+        }
+
+        var formatted = tokens.Select(token =>
+            token.Length == 1
+                ? token.ToUpperInvariant()
+                : char.ToUpperInvariant(token[0]) + token[1..]);
+
+        return string.Join(' ', formatted);
     }
 
     private static string NormalizeEmail(string? email)

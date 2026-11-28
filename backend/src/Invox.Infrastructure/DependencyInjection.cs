@@ -35,13 +35,13 @@ public static class DependencyInjection
         // Register Entity Framework Core ApplicationDbContext
         services.AddDbContext<ApplicationDbContext>((sp, options) =>
         {
-            var connectionString = configuration.GetConnectionString("DefaultConnection");
+            var connectionString = ResolveDefaultConnectionString(configuration);
 
             if (string.IsNullOrWhiteSpace(connectionString))
             {
                 throw new InvalidOperationException(
                     "Database connection string 'DefaultConnection' was not found. " +
-                    "Please configure 'ConnectionStrings:DefaultConnection' via .NET User Secrets or environment variables.");
+                    "Please configure 'ConnectionStrings:DefaultConnection' (or 'ConnectionStrings__DefaultConnection' / 'INVOX_CONNECTION_STRING') via .NET User Secrets or environment variables.");
             }
 
             options.UseSqlServer(connectionString, sqlServerOptions =>
@@ -148,5 +148,34 @@ public static class DependencyInjection
         services.AddScoped<IAdminClientService, AdminClientService>();
 
         return services;
+    }
+
+    private static string? ResolveDefaultConnectionString(IConfiguration configuration)
+    {
+        var candidates = new[]
+        {
+            configuration.GetConnectionString("DefaultConnection"),
+            configuration["INVOX_CONNECTION_STRING"],
+            configuration["DefaultConnection"]
+        };
+
+        string? placeholderCandidate = null;
+        foreach (var candidate in candidates)
+        {
+            if (string.IsNullOrWhiteSpace(candidate))
+            {
+                continue;
+            }
+
+            if (candidate.Contains("YOUR_MONSTERASP_DB_SERVER", StringComparison.OrdinalIgnoreCase))
+            {
+                placeholderCandidate ??= candidate;
+                continue;
+            }
+
+            return candidate;
+        }
+
+        return placeholderCandidate;
     }
 }

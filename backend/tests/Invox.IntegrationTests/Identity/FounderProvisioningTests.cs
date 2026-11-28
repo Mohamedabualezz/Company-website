@@ -63,4 +63,39 @@ public class FounderProvisioningTests : IClassFixture<WebApplicationFactory<Prog
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => incompleteService.ProvisionFoundersAsync());
         Assert.Contains("missing or incomplete", ex.Message, StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public async Task ProvisionFounders_WithOnlyEmailsAndPasswords_SucceedsWithoutNameVariables()
+    {
+        // Arrange - Simulate production configuration with only the 3 emails + 3 passwords (no _NAME vars)
+        var minimalConfig = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["INVOX_FOUNDER_1_EMAIL"] = "ezz@gmail.com",
+            ["INVOX_FOUNDER_1_PASSWORD"] = "123456",
+            ["INVOX_FOUNDER_2_EMAIL"] = "ali@gmail.com",
+            ["INVOX_FOUNDER_2_PASSWORD"] = "123456",
+            ["INVOX_FOUNDER_3_EMAIL"] = "mohamed@gmail.com",
+            ["INVOX_FOUNDER_3_PASSWORD"] = "123456"
+        }).Build();
+
+        using var scope = _factory.Services.CreateScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+
+        var service = new FounderProvisioningService(
+            userManager,
+            roleManager,
+            minimalConfig,
+            NullLogger<FounderProvisioningService>.Instance);
+
+        // Act
+        await service.ProvisionFoundersAsync();
+
+        // Assert
+        var foundersInRole = await userManager.GetUsersInRoleAsync("Founder");
+        Assert.Equal(3, foundersInRole.Count);
+        Assert.Contains(foundersInRole, f => f.Email == "ezz@gmail.com" && !string.IsNullOrWhiteSpace(f.FullName));
+        Assert.Contains(foundersInRole, f => f.Email == "ali@gmail.com" && !string.IsNullOrWhiteSpace(f.FullName));
+        Assert.Contains(foundersInRole, f => f.Email == "mohamed@gmail.com" && !string.IsNullOrWhiteSpace(f.FullName));
+    }
 }

@@ -344,6 +344,15 @@ if (File.Exists(spaIndexPath))
         return context.Response.SendFileAsync(spaIndexPath);
     });
 }
+else
+{
+    app.MapGet("/", () => Results.Ok(new
+    {
+        service = "INVOX Backend API",
+        status = "Running",
+        health = "/api/health"
+    }));
+}
 
 // Apply database migrations, provision founder accounts, and seed portfolio data idempotently
 using (var scope = app.Services.CreateScope())
