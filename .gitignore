@@ -22,3 +22,14 @@ frontend/coverage/
 Thumbs.db
 .vs/
 .vscode/
+
+*.publishSettings
+*.publishsettings
+*.msi
+
+deploy/backend-publish/
+deploy/frontend-publish/
+deploy/monster-publish/
+
+appsettings.Production.json
+appsettings.Development.json
