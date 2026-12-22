@@ -17,8 +17,9 @@ using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add Controllers
+// Add Controllers & HttpClientFactory (used for Google OAuth token validation)
 builder.Services.AddControllers();
+builder.Services.AddHttpClient();
 
 // Configure JWT Bearer Authentication
 var jwtSecretKey = builder.Configuration["Jwt:SecretKey"];
@@ -81,6 +82,12 @@ builder.Services.AddAuthorization(options =>
     {
         policy.RequireAuthenticatedUser();
         policy.RequireRole("Founder");
+    });
+
+    options.AddPolicy("ClientPolicy", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.RequireRole("Client");
     });
 });
 
@@ -250,11 +257,12 @@ app.Use(async (context, next) =>
     {
         headers["Content-Security-Policy"] =
             "default-src 'self'; " +
-            "script-src 'self'; " +
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+            "script-src 'self' https://accounts.google.com/gsi/client; " +
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; " +
             "font-src 'self' https://fonts.gstatic.com data:; " +
             "img-src 'self' data: blob: https:; " +
-            "connect-src 'self' ws: wss:; " +
+            "connect-src 'self' ws: wss: https://accounts.google.com https://oauth2.googleapis.com; " +
+            "frame-src 'self' https://accounts.google.com; " +
             "frame-ancestors 'self'; " +
             "base-uri 'self'; " +
             "form-action 'self'; " +
@@ -283,10 +291,11 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-// Ensure wwwroot and uploads directory exist before serving static files
+// Ensure wwwroot and uploads directories exist before serving static files
 var webRootPath = app.Environment.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
-var uploadsDir = Path.Combine(webRootPath, "uploads", "portfolio");
-Directory.CreateDirectory(uploadsDir);
+Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "portfolio"));
+Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "avatars"));
+Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "clients"));
 
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions
@@ -354,7 +363,7 @@ else
     }));
 }
 
-// Apply database migrations, provision founder accounts, and seed portfolio data idempotently
+// Apply database migrations and provision founder accounts idempotently (no sample portfolio seeding)
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -384,16 +393,6 @@ using (var scope = app.Services.CreateScope())
     catch (Exception ex)
     {
         logger.LogError(ex, "An error occurred during founder auto-provisioning.");
-    }
-
-    try
-    {
-        var portfolioSeeder = services.GetRequiredService<IPortfolioDataSeeder>();
-        await portfolioSeeder.SeedAsync();
-    }
-    catch (Exception ex)
-    {
-        logger.LogError(ex, "An error occurred during portfolio data seeding.");
     }
 }
 

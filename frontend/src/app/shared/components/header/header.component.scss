@@ -39,7 +39,7 @@
 
   @include desktop-up {
     display: grid;
-    grid-template-columns: 200px 1fr auto;
+    grid-template-columns: 160px 1fr auto;
     align-items: center;
     gap: $space-4;
   }
@@ -258,6 +258,77 @@
   }
 }
 
+// --- Client Login & Portal Chip ---
+.client-login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  min-height: 38px;
+  border-radius: $radius-full;
+  border: 1px solid var(--border-subtle, #E2E8F0);
+  background-color: var(--bg-card, #FFFFFF);
+  color: var(--text-primary, #111111);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all $duration-fast ease;
+
+  &:hover {
+    border-color: $color-accent-blue;
+    color: $color-accent-blue;
+  }
+
+  @include mobile {
+    display: none;
+  }
+
+  @include tablet-portrait {
+    display: none;
+  }
+}
+
+.client-portal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  min-height: 38px;
+  border-radius: $radius-full;
+  border: 1px solid rgba(55, 104, 168, 0.35);
+  background-color: var(--badge-bg, #EEF3F9);
+  color: var(--badge-text, #3768A8);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+
+  .client-chip-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: $color-accent-blue;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  @include mobile {
+    display: none;
+  }
+}
+
 // --- Actions & Hamburger ---
 .nav-cta {
   padding: 10px 20px;
@@ -425,6 +496,9 @@
 
   .mobile-cta-wrap {
     margin-top: $space-4;
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
 
     .btn-block {
       width: 100%;

@@ -23,7 +23,6 @@
         type="text"
         [(ngModel)]="searchQuery"
         (keyup.enter)="onSearch()"
-        placeholder="Search by client name, email, company, or reference #..."
         class="search-input"
       />
       @if (searchQuery) {
@@ -96,7 +95,7 @@
           <table class="requests-table">
             <thead>
               <tr>
-                <th>Reference #</th>
+                <th>#</th>
                 <th>Client / Organization</th>
                 <th>Client Status</th>
                 <th>Requested Service</th>
@@ -108,8 +107,8 @@
             <tbody>
               @for (item of result.items; track item.id) {
                 <tr class="clickable-row" [class.highlighted]="selectedRequest()?.id === item.id" (click)="openDetails(item)">
-                  <td>
-                    <span class="ref-badge">{{ item.referenceNumber }}</span>
+                  <td data-label="#">
+                    <span class="ref-badge">#{{ (result.page - 1) * result.pageSize + $index + 1 }}</span>
                   </td>
                   <td>
                     <div class="client-info">
@@ -187,7 +186,7 @@
         <!-- Drawer Header -->
         <div class="drawer-header">
           <div class="header-main">
-            <span class="drawer-ref">{{ req.referenceNumber }}</span>
+            <span class="drawer-ref">{{ formatProjectType(req.projectType) }}</span>
             <span class="status-badge" [attr.data-status]="req.status">{{ req.status }}</span>
             <span class="client-pill" [class.returning]="req.isReturningClient" [class.new]="!req.isReturningClient">
               {{ req.isReturningClient ? 'Returning Client' : 'New Client' }}

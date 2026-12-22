@@ -1,5 +1,6 @@
 using Invox.Application.Common.Models;
 using Invox.Application.Features.Admin.Clients.Dtos;
+using Invox.Application.Features.ClientPortal.Dtos;
 
 namespace Invox.Application.Features.Admin.Clients.Services;
 
@@ -31,5 +32,11 @@ public interface IAdminClientService
     Task<AdminClientDetailDto?> MergeClientsAsync(
         Guid sourceClientId,
         Guid targetClientId,
+        CancellationToken cancellationToken = default);
+
+    Task<ClientMessageDto?> ReplyToClientAsync(
+        Guid clientId,
+        SendClientMessageDto dto,
+        string? adminName,
         CancellationToken cancellationToken = default);
 }

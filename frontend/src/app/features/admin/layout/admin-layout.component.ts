@@ -64,6 +64,16 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     this.isMobileMenuOpen.set(false);
   }
 
+  onNotificationsNavClick(): void {
+    this.closeMobileMenu();
+    if (this.unreadNotificationsCount() > 0) {
+      this.unreadNotificationsCount.set(0);
+      this.notificationsService.markAllAsRead().subscribe({
+        error: () => this.refreshUnreadCount()
+      });
+    }
+  }
+
   refreshUnreadCount(): void {
     this.notificationsService.getNotifications({ page: 1, pageSize: 1, unreadOnly: true }).subscribe({
       next: (res) => {
@@ -71,6 +81,11 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
       },
       error: () => {}
     });
+  }
+
+  cleanDisplayText(value: string | null | undefined): string {
+    if (!value) return '';
+    return value.replace(/\bINV-REQ-[A-Z0-9-]+\b\s*/gi, '').replace(/\s{2,}/g, ' ').trim();
   }
 
   confirmLogout(): void {
@@ -83,7 +98,8 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
 
   executeLogout(): void {
     this.signalRService.stopConnection();
-    this.authService.logout(true);
+    this.authService.logout(false);
+    this.router.navigate(['/']);
   }
 
   dismissToast(toastId: string): void {
@@ -99,7 +115,11 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
       }
       this.dismissToast(toast.id);
     } else if (toast.type === 'contact-message') {
-      this.router.navigate(['/admin/contact-messages']);
+      if (toast.title?.startsWith('Client Portal Message:') && toast.relatedEntityId) {
+        this.router.navigate(['/admin/clients', toast.relatedEntityId]);
+      } else {
+        this.router.navigate(['/admin/contact-messages']);
+      }
       this.dismissToast(toast.id);
     }
   }

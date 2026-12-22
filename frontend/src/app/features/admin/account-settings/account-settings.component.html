@@ -70,7 +70,6 @@
               formControlName="fullName"
               class="form-input"
               [class.is-invalid]="profileSubmitAttempted() && profileForm.get('fullName')?.invalid"
-              placeholder="e.g. Ali"
             />
             @if (profileSubmitAttempted() && profileForm.get('fullName')?.invalid) {
               <span class="field-error">Please enter a valid name (2 to 100 characters).</span>
@@ -130,7 +129,6 @@
               formControlName="currentPassword"
               class="form-input"
               [class.is-invalid]="passwordSubmitAttempted() && passwordForm.get('currentPassword')?.invalid"
-              placeholder="Enter existing password"
               autocomplete="current-password"
             />
             <button
@@ -160,7 +158,6 @@
               formControlName="newPassword"
               class="form-input"
               [class.is-invalid]="passwordSubmitAttempted() && passwordForm.get('newPassword')?.invalid"
-              placeholder="Minimum 6 characters"
               autocomplete="new-password"
             />
             <button
@@ -190,7 +187,6 @@
               formControlName="confirmNewPassword"
               class="form-input"
               [class.is-invalid]="passwordSubmitAttempted() && (passwordForm.get('confirmNewPassword')?.invalid || passwordForm.errors?.['passwordMismatch'])"
-              placeholder="Re-enter new password"
               autocomplete="new-password"
             />
             <button
@@ -261,7 +257,6 @@
             formControlName="newEmail"
             class="form-input"
             [class.is-invalid]="emailSubmitAttempted() && emailForm.get('newEmail')?.invalid"
-            placeholder="newemail@invox.local"
             autocomplete="email"
           />
           @if (emailSubmitAttempted() && emailForm.get('newEmail')?.invalid) {
@@ -278,7 +273,6 @@
               formControlName="currentPassword"
               class="form-input"
               [class.is-invalid]="emailSubmitAttempted() && emailForm.get('currentPassword')?.invalid"
-              placeholder="Enter current password to verify identity"
               autocomplete="current-password"
             />
             <button

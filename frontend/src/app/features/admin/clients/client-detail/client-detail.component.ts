@@ -22,12 +22,20 @@ export class ClientDetailComponent implements OnInit {
   readonly isLoading = signal<boolean>(true);
   readonly errorMessage = signal<string | null>(null);
   readonly actionSuccessMessage = signal<string | null>(null);
+  readonly activeTab = signal<'messages' | 'requests' | 'notes'>('messages');
 
   // Note form state
   newNoteContent = '';
   readonly isAddingNote = signal<boolean>(false);
   readonly noteSuccessMessage = signal<string | null>(null);
   readonly noteErrorMessage = signal<string | null>(null);
+
+  // Client Portal Reply state
+  replySubject = '';
+  replyBody = '';
+  readonly isSendingReply = signal<boolean>(false);
+  readonly replySuccessMessage = signal<string | null>(null);
+  readonly replyErrorMessage = signal<string | null>(null);
 
   // Edit modal state
   readonly isEditModalOpen = signal<boolean>(false);
@@ -63,6 +71,9 @@ export class ClientDetailComponent implements OnInit {
     this.clientsService.getClientById(id).subscribe({
       next: (detail) => {
         this.client.set(detail);
+        const hasMessages = (detail.messages?.length ?? 0) > 0;
+        const hasRequests = (detail.requests?.length ?? 0) > 0;
+        this.activeTab.set(hasMessages ? 'messages' : (hasRequests ? 'requests' : 'messages'));
         this.isLoading.set(false);
         this.findDuplicatePhoneClients(detail);
       },
@@ -241,8 +252,44 @@ export class ClientDetailComponent implements OnInit {
     this.router.navigate(['/admin/project-requests', requestId]);
   }
 
+  sendReplyToClient(): void {
+    const body = this.replyBody.trim();
+    if (!body || !this.clientId || this.isSendingReply()) {
+      return;
+    }
+
+    this.isSendingReply.set(true);
+    this.replySuccessMessage.set(null);
+    this.replyErrorMessage.set(null);
+
+    this.clientsService.replyToClient(this.clientId, body, this.replySubject.trim() || null).subscribe({
+      next: (msg) => {
+        this.isSendingReply.set(false);
+        this.replyBody = '';
+        this.replySubject = '';
+        this.replySuccessMessage.set('Reply sent to client portal.');
+
+        const current = this.client();
+        if (current) {
+          this.client.set({
+            ...current,
+            messages: [...(current.messages || []), msg]
+          });
+        }
+      },
+      error: (err) => {
+        this.isSendingReply.set(false);
+        this.replyErrorMessage.set(err.error?.message || 'Failed to send reply.');
+      }
+    });
+  }
+
   goBack(): void {
     this.router.navigate(['/admin/clients']);
+  }
+
+  setTab(tab: 'messages' | 'requests' | 'notes'): void {
+    this.activeTab.set(tab);
   }
 
   formatProjectType(type: string): string {

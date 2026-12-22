@@ -140,7 +140,7 @@ public class AdminProjectRequestService : IAdminProjectRequestService
             !Enum.IsDefined(typeof(ProjectRequestStatus), parsedStatus))
         {
             throw new ArgumentException(
-                $"Invalid project request status '{newStatus}'. Allowed values: New, InReview, Contacted, Archived.",
+                $"Invalid project request status '{newStatus}'. Allowed values: New, InReview, Contacted, InProgress, Completed, Archived.",
                 nameof(newStatus));
         }
 

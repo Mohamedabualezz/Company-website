@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { loginGuard } from './core/guards/login.guard';
+import { clientAuthGuard, clientLoginGuard } from './core/guards/client-auth.guard';
 
 export const routes: Routes = [
   // --- Public Website Routes ---
@@ -25,6 +26,11 @@ export const routes: Routes = [
     title: 'Technical Case Study – INVOX'
   },
   {
+    path: 'clients',
+    loadComponent: () => import('./features/public/clients/our-clients.component').then(m => m.OurClientsComponent),
+    title: 'Our Clients – INVOX'
+  },
+  {
     path: 'contact',
     loadComponent: () => import('./features/public/contact/contact.component').then(m => m.ContactComponent),
     title: 'Contact Engineering – INVOX'
@@ -33,6 +39,28 @@ export const routes: Routes = [
     path: 'start-project',
     loadComponent: () => import('./features/public/project-builder/project-builder.component').then(m => m.ProjectBuilderComponent),
     title: 'Start a Project – INVOX'
+  },
+
+  // --- Client Portal & Authentication ---
+  {
+    path: 'portal/login',
+    canActivate: [clientLoginGuard],
+    data: { mode: 'login' },
+    loadComponent: () => import('./features/client/auth/client-auth.component').then(m => m.ClientAuthComponent),
+    title: 'Login – INVOX'
+  },
+  {
+    path: 'portal/register',
+    canActivate: [clientLoginGuard],
+    data: { mode: 'register' },
+    loadComponent: () => import('./features/client/auth/client-auth.component').then(m => m.ClientAuthComponent),
+    title: 'Create Client Account – INVOX'
+  },
+  {
+    path: 'portal',
+    canActivate: [clientAuthGuard],
+    loadComponent: () => import('./features/client/portal/client-portal.component').then(m => m.ClientPortalComponent),
+    title: 'My Projects Portal – INVOX'
   },
 
   // --- Founder Admin Authentication ---
@@ -88,6 +116,11 @@ export const routes: Routes = [
         path: 'portfolio',
         loadComponent: () => import('./features/admin/portfolio/portfolio-admin.component').then(m => m.PortfolioAdminComponent),
         title: 'Portfolio Management – INVOX Founder Admin'
+      },
+      {
+        path: 'our-clients',
+        loadComponent: () => import('./features/admin/showcase-clients/admin-showcase-clients.component').then(m => m.AdminShowcaseClientsComponent),
+        title: 'Our Clients Showcase – INVOX Founder Admin'
       },
       {
         path: 'notifications',

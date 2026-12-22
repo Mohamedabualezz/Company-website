@@ -10,6 +10,8 @@ public interface IApplicationDbContext
 {
     DbSet<Client> Clients { get; }
     DbSet<ClientNote> ClientNotes { get; }
+    DbSet<ClientMessage> ClientMessages { get; }
+    DbSet<ShowcaseClient> ShowcaseClients { get; }
     DbSet<ProjectRequest> ProjectRequests { get; }
     DbSet<ContactMessage> ContactMessages { get; }
     DbSet<PortfolioProject> PortfolioProjects { get; }

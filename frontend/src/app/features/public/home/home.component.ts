@@ -7,6 +7,7 @@ import { HomeMethodologyComponent } from './components/home-methodology/home-met
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { PortfolioProject } from '../../../core/models/portfolio.model';
 import { LocalizationService } from '../../../core/services/localization.service';
+import { StartProjectModalService } from '../../../core/services/start-project-modal.service';
 
 export type { ServiceCard } from './components/home-services/home-services.component';
 export type { MethodologyStage } from './components/home-methodology/home-methodology.component';
@@ -21,6 +22,7 @@ export type { MethodologyStage } from './components/home-methodology/home-method
 export class HomeComponent implements OnInit {
   private readonly portfolioService = inject(PortfolioService);
   readonly loc = inject(LocalizationService);
+  readonly startModal = inject(StartProjectModalService);
 
   featuredProjects = signal<PortfolioProject[]>([]);
   publishedProjectsCount = signal<number>(0);

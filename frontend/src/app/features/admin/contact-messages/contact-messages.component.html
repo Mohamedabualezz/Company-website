@@ -23,7 +23,6 @@
         type="text"
         [(ngModel)]="searchQuery"
         (keyup.enter)="onSearch()"
-        placeholder="Search by sender name, email, or message subject..."
         class="search-input"
       />
       @if (searchQuery) {

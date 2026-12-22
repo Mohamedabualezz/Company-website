@@ -157,6 +157,18 @@
     border: 1px solid rgba(16, 185, 129, 0.3);
   }
 
+  &[data-status="InProgress"] {
+    background-color: rgba(99, 102, 241, 0.16);
+    color: #A5B4FC;
+    border: 1px solid rgba(99, 102, 241, 0.35);
+  }
+
+  &[data-status="Completed"] {
+    background-color: rgba(16, 185, 129, 0.22);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+  }
+
   &[data-status="Archived"] {
     background-color: rgba(107, 114, 128, 0.15);
     color: #9CA3AF;

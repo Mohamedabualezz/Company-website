@@ -24,9 +24,9 @@
 
       <!-- Primary & Secondary CTA Buttons -->
       <div class="invox-hero-cta-group">
-        <a routerLink="/start-project" class="btn btn-primary invox-hero-btn-primary">
+        <button type="button" (click)="startModal.open()" class="btn btn-primary invox-hero-btn-primary">
           <span>{{ loc.t('hero_cta_start') }}</span>
-        </a>
+        </button>
         <a routerLink="/projects" class="btn btn-secondary invox-hero-btn-secondary">
           <span>{{ loc.t('hero_cta_explore') }}</span>
         </a>

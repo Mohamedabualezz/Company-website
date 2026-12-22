@@ -27,6 +27,9 @@ public class ClientConfiguration : IEntityTypeConfiguration<Client>
         builder.Property(x => x.CompanyName)
             .HasMaxLength(150);
 
+        builder.Property(x => x.AvatarUrl)
+            .HasMaxLength(500);
+
         builder.Property(x => x.CreatedAtUtc)
             .IsRequired();
 
@@ -40,6 +43,11 @@ public class ClientConfiguration : IEntityTypeConfiguration<Client>
             .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasMany(x => x.Notes)
+            .WithOne(x => x.Client)
+            .HasForeignKey(x => x.ClientId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(x => x.Messages)
             .WithOne(x => x.Client)
             .HasForeignKey(x => x.ClientId)
             .OnDelete(DeleteBehavior.Cascade);

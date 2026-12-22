@@ -149,7 +149,7 @@ public class ProjectRequestService : IProjectRequestService
         };
     }
 
-    internal static string NormalizePhoneDigits(string? phone)
+    public static string NormalizePhoneDigits(string? phone)
     {
         if (string.IsNullOrWhiteSpace(phone))
         {

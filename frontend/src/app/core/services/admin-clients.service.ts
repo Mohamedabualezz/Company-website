@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AdminClientDetail, AdminClientListItem, AdminClientNote, ClientFilter, PagedResult, UpdateClientDto } from '../models/admin.model';
+import { ClientMessage } from '../models/client-portal.model';
 
 @Injectable({
   providedIn: 'root'
@@ -51,5 +52,12 @@ export class AdminClientsService {
 
   mergeClients(sourceId: string, targetId: string): Observable<AdminClientDetail> {
     return this.http.post<AdminClientDetail>(`${this.apiUrl}/${sourceId}/merge/${targetId}`, {});
+  }
+
+  replyToClient(clientId: string, body: string, subject?: string | null): Observable<ClientMessage> {
+    return this.http.post<ClientMessage>(`${this.apiUrl}/${clientId}/messages`, {
+      subject: subject || null,
+      body
+    });
   }
 }

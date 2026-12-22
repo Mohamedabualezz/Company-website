@@ -96,4 +96,24 @@ public class AdminNotificationsController : ApiControllerBase
 
         return Ok(result);
     }
+
+    /// <summary>
+    /// Marks all notifications as read exclusively for the currently authenticated founder.
+    /// Does not alter read statuses for other founders.
+    /// </summary>
+    [HttpPatch("read-all")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> MarkAllAsRead(CancellationToken cancellationToken)
+    {
+        var founderId = GetCurrentFounderId();
+        if (!founderId.HasValue)
+        {
+            return Unauthorized();
+        }
+
+        var markedCount = await _notificationService.MarkAllAsReadAsync(founderId.Value, cancellationToken);
+        return Ok(new { markedCount });
+    }
 }

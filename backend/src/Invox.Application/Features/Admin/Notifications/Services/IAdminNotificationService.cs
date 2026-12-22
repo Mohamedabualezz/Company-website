@@ -19,4 +19,8 @@ public interface IAdminNotificationService
         Guid id,
         Guid founderUserId,
         CancellationToken cancellationToken = default);
+
+    Task<int> MarkAllAsReadAsync(
+        Guid founderUserId,
+        CancellationToken cancellationToken = default);
 }

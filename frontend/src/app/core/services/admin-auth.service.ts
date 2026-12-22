@@ -164,6 +164,10 @@ export class AdminAuthService {
     this.currentUser.set(response.user);
   }
 
+  applySession(response: AuthResponse): void {
+    this.saveSession(response);
+  }
+
   private persistUser(user: UserInfo): void {
     try {
       sessionStorage.setItem(USER_KEY, JSON.stringify(user));

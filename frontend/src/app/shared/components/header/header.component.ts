@@ -3,6 +3,9 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { LocalizationService } from '../../../core/services/localization.service';
 import { ThemeService } from '../../../core/services/theme.service';
+import { ClientAuthService } from '../../../core/services/client-auth.service';
+import { AdminAuthService } from '../../../core/services/admin-auth.service';
+import { StartProjectModalService } from '../../../core/services/start-project-modal.service';
 
 @Component({
   selector: 'app-header',
@@ -15,6 +18,9 @@ export class HeaderComponent implements OnInit {
   private readonly router = inject(Router);
   readonly loc = inject(LocalizationService);
   readonly themeService = inject(ThemeService);
+  readonly clientAuth = inject(ClientAuthService);
+  readonly adminAuth = inject(AdminAuthService);
+  readonly startModal = inject(StartProjectModalService);
 
   readonly isScrolled = signal(false);
   readonly isMobileMenuOpen = signal(false);
@@ -42,6 +48,11 @@ export class HeaderComponent implements OnInit {
 
   closeMobileMenu(): void {
     this.isMobileMenuOpen.set(false);
+  }
+
+  openStartProjectModal(): void {
+    this.closeMobileMenu();
+    this.startModal.open();
   }
 
   onLogoClick(event?: Event): void {

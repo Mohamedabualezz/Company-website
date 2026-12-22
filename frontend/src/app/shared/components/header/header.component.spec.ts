@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
 import { HeaderComponent } from './header.component';
 import { ThemeService } from '../../../core/services/theme.service';
 import { LocalizationService } from '../../../core/services/localization.service';
@@ -16,6 +17,7 @@ describe('HeaderComponent', () => {
       imports: [HeaderComponent],
       providers: [
         provideRouter([]),
+        provideHttpClient(),
         ThemeService,
         LocalizationService
       ]

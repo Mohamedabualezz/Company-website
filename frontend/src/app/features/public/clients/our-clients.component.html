@@ -1,0 +1,66 @@
+<div class="our-clients-page" [dir]="loc.isRtl() ? 'rtl' : 'ltr'">
+  <section class="page-hero">
+    <div class="container text-center">
+      <span class="section-tag">{{ loc.isRtl() ? 'شركاء النجاح' : 'Trusted Partners' }}</span>
+      <h1 class="text-h1 page-title">{{ loc.isRtl() ? 'عملاؤنا' : 'Our Clients' }}</h1>
+      <p class="text-body-lg page-sub">
+        {{ loc.isRtl()
+          ? 'نخبة من الشركات والمؤسسات التي تشرّفنا بالعمل معها وبناء حلولها الرقمية.'
+          : 'Organizations and businesses we are proud to build digital solutions with.' }}
+      </p>
+    </div>
+  </section>
+
+  <section class="clients-grid-section section-padding">
+    <div class="container">
+      @if (isLoading()) {
+        <div class="state-box">
+          <div class="spinner"></div>
+          <p>{{ loc.isRtl() ? 'جاري تحميل العملاء...' : 'Loading clients...' }}</p>
+        </div>
+      } @else if (error()) {
+        <div class="state-box">
+          <p>{{ error() }}</p>
+          <button type="button" class="btn btn-primary" (click)="loadClients()">
+            {{ loc.isRtl() ? 'إعادة المحاولة' : 'Retry' }}
+          </button>
+        </div>
+      } @else if (clients().length === 0) {
+        <div class="state-box empty-state">
+          <h2>{{ loc.isRtl() ? 'قائمة العملاء قيد التحديث' : 'No Clients Listed Yet' }}</h2>
+          <p>{{ loc.isRtl() ? 'سيتم إضافة شعارات وبيانات عملائنا هنا قريباً.' : 'Our client showcase will appear here soon.' }}</p>
+        </div>
+      } @else {
+        <div class="clients-grid">
+          @for (c of clients(); track c.id) {
+            <article class="client-card">
+              <div class="client-logo-box">
+                @if (c.logoUrl && !brokenLogos()[c.id]) {
+                  <img [src]="c.logoUrl" [alt]="c.name" (error)="onLogoError(c.id)" loading="lazy" />
+                } @else {
+                  <span class="logo-fallback">{{ c.name.charAt(0) }}</span>
+                }
+              </div>
+
+              <div class="client-body">
+                <h2 class="client-name">{{ c.name }}</h2>
+                @if (c.description) {
+                  <p class="client-desc">{{ c.description }}</p>
+                }
+              </div>
+
+              @if (c.websiteUrl) {
+                <div class="client-footer">
+                  <a [href]="c.websiteUrl" target="_blank" rel="noopener noreferrer" class="client-link">
+                    <span>{{ loc.isRtl() ? 'زيارة الموقع' : 'Visit Website' }}</span>
+                    <span aria-hidden="true">{{ loc.isRtl() ? '↖' : '↗' }}</span>
+                  </a>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</div>

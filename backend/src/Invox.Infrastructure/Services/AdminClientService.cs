@@ -2,6 +2,7 @@ using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
 using Invox.Application.Features.Admin.Clients.Dtos;
 using Invox.Application.Features.Admin.Clients.Services;
+using Invox.Application.Features.ClientPortal.Dtos;
 using Invox.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -71,7 +72,9 @@ public class AdminClientService : IAdminClientService
                 Email = c.Email,
                 Phone = c.Phone,
                 CompanyName = c.CompanyName,
+                AvatarUrl = c.AvatarUrl,
                 TotalRequests = c.ProjectRequests.Count(),
+                UnreadMessagesCount = c.Messages.Count(m => m.SenderRole == "Client" && !m.IsReadByAdmin),
                 IsReturning = c.ProjectRequests.Count() > 1,
                 CreatedAtUtc = c.CreatedAtUtc,
                 LastRequestDateUtc = c.ProjectRequests
@@ -89,14 +92,27 @@ public class AdminClientService : IAdminClientService
         CancellationToken cancellationToken = default)
     {
         var client = await _context.Clients
-            .AsNoTracking()
             .Include(c => c.ProjectRequests)
             .Include(c => c.Notes)
+            .Include(c => c.Messages)
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 
         if (client == null)
         {
             return null;
+        }
+
+        // Mark unread messages from this client as read by admin when inspecting profile
+        var unreadClientMessages = client.Messages
+            .Where(m => m.SenderRole == "Client" && !m.IsReadByAdmin)
+            .ToList();
+        if (unreadClientMessages.Count > 0)
+        {
+            foreach (var msg in unreadClientMessages)
+            {
+                msg.MarkReadByAdmin();
+            }
+            await _context.SaveChangesAsync(cancellationToken);
         }
 
         var totalRequests = client.ProjectRequests.Count;
@@ -129,6 +145,23 @@ public class AdminClientService : IAdminClientService
             })
             .ToList();
 
+        var messages = client.Messages
+            .OrderBy(m => m.CreatedAtUtc)
+            .Select(m => new ClientMessageDto
+            {
+                Id = m.Id,
+                ClientId = m.ClientId,
+                ProjectRequestId = m.ProjectRequestId,
+                SenderRole = m.SenderRole,
+                SenderName = m.SenderName,
+                Subject = m.Subject,
+                Body = m.Body,
+                IsReadByAdmin = m.IsReadByAdmin,
+                IsReadByClient = m.IsReadByClient,
+                CreatedAtUtc = m.CreatedAtUtc
+            })
+            .ToList();
+
         return new AdminClientDetailDto
         {
             Id = client.Id,
@@ -136,11 +169,14 @@ public class AdminClientService : IAdminClientService
             Email = client.Email,
             Phone = client.Phone,
             CompanyName = client.CompanyName,
+            AvatarUrl = client.AvatarUrl,
             TotalRequests = totalRequests,
+            UnreadMessagesCount = 0,
             IsReturning = isReturning,
             CreatedAtUtc = client.CreatedAtUtc,
             Requests = requests,
-            Notes = notes
+            Notes = notes,
+            Messages = messages
         };
     }
 
@@ -266,5 +302,47 @@ public class AdminClientService : IAdminClientService
 
         _logger.LogInformation("Merged duplicate client {SourceId} into {TargetId}.", sourceClientId, targetClientId);
         return await GetClientByIdAsync(targetClientId, cancellationToken);
+    }
+
+    public async Task<ClientMessageDto?> ReplyToClientAsync(
+        Guid clientId,
+        SendClientMessageDto dto,
+        string? adminName,
+        CancellationToken cancellationToken = default)
+    {
+        var client = await _context.Clients
+            .FirstOrDefaultAsync(c => c.Id == clientId, cancellationToken);
+
+        if (client == null)
+        {
+            return null;
+        }
+
+        var message = new ClientMessage(
+            clientId: clientId,
+            senderRole: "Admin",
+            senderName: string.IsNullOrWhiteSpace(adminName) ? "INVOX Team" : adminName,
+            body: dto.Body,
+            subject: dto.Subject,
+            projectRequestId: dto.ProjectRequestId);
+
+        _context.ClientMessages.Add(message);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation("Founder replied to Client {ClientId} with message {MessageId}.", clientId, message.Id);
+
+        return new ClientMessageDto
+        {
+            Id = message.Id,
+            ClientId = message.ClientId,
+            ProjectRequestId = message.ProjectRequestId,
+            SenderRole = message.SenderRole,
+            SenderName = message.SenderName,
+            Subject = message.Subject,
+            Body = message.Body,
+            IsReadByAdmin = message.IsReadByAdmin,
+            IsReadByClient = message.IsReadByClient,
+            CreatedAtUtc = message.CreatedAtUtc
+        };
     }
 }

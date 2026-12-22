@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="invoxBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="52%" stop-color="#1E3A63"/>
+      <stop offset="100%" stop-color="#3768A8"/>
+    </linearGradient>
+    <linearGradient id="invoxAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#93C5FD"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Square Badge -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#invoxBg)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5"/>
+
+  <!-- Signature INVOX Slanted 'i' Pillar -->
+  <polygon points="15,21 24.5,14.5 24.5,22.5 15,29" fill="url(#invoxAccent)"/>
+  <polygon points="15,32.5 24.5,26 24.5,49 15,49" fill="#FFFFFF"/>
+
+  <!-- Dynamic Interlocking 'N/X' Tech Chevron Mark -->
+  <polygon points="28.5,16 36.5,16 49,49 41,49" fill="#FFFFFF"/>
+  <polygon points="41.5,16 49.5,16 36.5,49 28.5,49" fill="url(#invoxAccent)" fill-opacity="0.92"/>
+</svg>

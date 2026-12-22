@@ -1,0 +1,166 @@
+<div class="client-auth-page" [dir]="loc.isRtl() ? 'rtl' : 'ltr'">
+  <div class="container auth-container">
+    <div class="auth-layout-grid">
+      <!-- Left Architectural Info Panel -->
+      <aside class="auth-info-panel">
+        <span class="section-tag">{{ loc.isRtl() ? 'بوابة عملاء INVOX' : 'INVOX Client Portal' }}</span>
+        <h1 class="auth-heading">
+          {{ loc.isRtl() ? 'تابع مشاريعك وتواصل معنا من مكان واحد' : 'Track Your Projects & Direct Team Updates' }}
+        </h1>
+        <p class="auth-lead">
+          {{ loc.isRtl()
+            ? 'سجّل دخولك لمتابعة حالة طلباتك الحالية والسابقة خطوة بخطوة، إرسال رسائل مباشرة للإدارة، وطلب مشاريع جديدة.'
+            : 'Sign in to track your project milestones, message our engineering team directly, and launch new requests.' }}
+        </p>
+
+        <ul class="auth-benefits">
+          <li>
+            <span class="benefit-dot"></span>
+            <span>{{ loc.isRtl() ? 'متابعة حالة كل مشروع لحظة بلحظة' : 'Real-time project request status timeline' }}</span>
+          </li>
+          <li>
+            <span class="benefit-dot"></span>
+            <span>{{ loc.isRtl() ? 'ربط تلقائي مع طلباتك السابقة بنفس الإيميل' : 'Automatic linking with your past submissions' }}</span>
+          </li>
+          <li>
+            <span class="benefit-dot"></span>
+            <span>{{ loc.isRtl() ? 'مراسلة مباشرة مع الإدارة وتلقّي الردود في صفحتك' : 'Direct two-way messaging with our team' }}</span>
+          </li>
+        </ul>
+
+        <div class="guest-fallback">
+          <span>{{ loc.isRtl() ? 'مش عايز تعمل حساب دلوقتي؟' : 'Prefer not to create an account?' }}</span>
+          <a routerLink="/contact" class="guest-link">
+            {{ loc.isRtl() ? 'تواصل معنا مباشرة من هنا' : 'Go to Quick Contact' }}
+          </a>
+        </div>
+      </aside>
+
+      <!-- Right Auth Form Card -->
+      <section class="auth-form-card">
+        <div class="mode-tabs" role="tablist">
+          <button
+            type="button"
+            class="mode-tab"
+            [class.active]="mode() === 'login'"
+            (click)="switchMode('login')"
+          >
+            {{ loc.isRtl() ? 'تسجيل الدخول' : 'Sign In' }}
+          </button>
+          <button
+            type="button"
+            class="mode-tab"
+            [class.active]="mode() === 'register'"
+            (click)="switchMode('register')"
+          >
+            {{ loc.isRtl() ? 'إنشاء حساب' : 'Create Account' }}
+          </button>
+        </div>
+
+        @if (errorMessage()) {
+          <div class="auth-error-banner" role="alert">
+            {{ errorMessage() }}
+          </div>
+        }
+
+        @if (mode() === 'login') {
+          <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" class="auth-form" novalidate>
+            <div class="form-field">
+              <label for="loginEmail">{{ loc.isRtl() ? 'البريد الإلكتروني' : 'Email Address' }}</label>
+              <input id="loginEmail" type="email" dir="ltr" formControlName="email" />
+              @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
+                <span class="field-error">{{ loc.isRtl() ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email.' }}</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="loginPassword">{{ loc.isRtl() ? 'كلمة المرور' : 'Password' }}</label>
+              <div class="password-wrap">
+                <input
+                  id="loginPassword"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  dir="ltr"
+                  formControlName="password"
+                />
+                <button type="button" class="toggle-pw-btn" (click)="togglePasswordVisibility()">
+                  {{ showPassword() ? (loc.isRtl() ? 'إخفاء' : 'Hide') : (loc.isRtl() ? 'إظهار' : 'Show') }}
+                </button>
+              </div>
+              @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+                <span class="field-error">{{ loc.isRtl() ? 'كلمة المرور لا تقل عن 6 أحرف.' : 'Password must be at least 6 characters.' }}</span>
+              }
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-submit" [disabled]="isSubmitting()">
+              {{ isSubmitting() ? (loc.isRtl() ? 'جاري الدخول...' : 'Signing In...') : (loc.isRtl() ? 'تسجيل الدخول' : 'Sign In') }}
+            </button>
+          </form>
+        } @else {
+          <form [formGroup]="registerForm" (ngSubmit)="submitRegister()" class="auth-form" novalidate>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="regName">{{ loc.isRtl() ? 'الاسم بالكامل' : 'Full Name' }}</label>
+                <input id="regName" type="text" formControlName="fullName" />
+                @if (registerForm.get('fullName')?.invalid && registerForm.get('fullName')?.touched) {
+                  <span class="field-error">{{ loc.isRtl() ? 'الاسم مطلوب.' : 'Full name is required.' }}</span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label for="regPhone">{{ loc.isRtl() ? 'رقم الموبايل / واتساب' : 'Phone Number' }}</label>
+                <input id="regPhone" type="tel" dir="ltr" formControlName="phone" />
+                @if (registerForm.get('phone')?.invalid && registerForm.get('phone')?.touched) {
+                  <span class="field-error">{{ loc.isRtl() ? 'يرجى إدخال رقم موبايل صحيح.' : 'Valid phone number is required.' }}</span>
+                }
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="regEmail">{{ loc.isRtl() ? 'البريد الإلكتروني' : 'Email Address' }}</label>
+                <input id="regEmail" type="email" dir="ltr" formControlName="email" />
+                @if (registerForm.get('email')?.invalid && registerForm.get('email')?.touched) {
+                  <span class="field-error">{{ loc.isRtl() ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Valid email is required.' }}</span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label for="regCompany">{{ loc.isRtl() ? 'الشركة (اختياري)' : 'Company (Optional)' }}</label>
+                <input id="regCompany" type="text" formControlName="companyName" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="regPassword">{{ loc.isRtl() ? 'كلمة المرور' : 'Password' }}</label>
+              <div class="password-wrap">
+                <input
+                  id="regPassword"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  dir="ltr"
+                  formControlName="password"
+                />
+                <button type="button" class="toggle-pw-btn" (click)="togglePasswordVisibility()">
+                  {{ showPassword() ? (loc.isRtl() ? 'إخفاء' : 'Hide') : (loc.isRtl() ? 'إظهار' : 'Show') }}
+                </button>
+              </div>
+              @if (registerForm.get('password')?.invalid && registerForm.get('password')?.touched) {
+                <span class="field-error">{{ loc.isRtl() ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.' : 'Minimum 6 characters required.' }}</span>
+              }
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-submit" [disabled]="isSubmitting()">
+              {{ isSubmitting() ? (loc.isRtl() ? 'جاري إنشاء الحساب...' : 'Creating Account...') : (loc.isRtl() ? 'إنشاء الحساب والدخول' : 'Create Account') }}
+            </button>
+          </form>
+        }
+
+        @if (googleEnabled()) {
+          <div class="google-divider">
+            <span>{{ loc.isRtl() ? 'أو المتابعة بحساب Google' : 'or continue with Google' }}</span>
+          </div>
+          <div #googleAuthBtn class="google-btn-wrap"></div>
+        }
+      </section>
+    </div>
+  </div>
+</div>

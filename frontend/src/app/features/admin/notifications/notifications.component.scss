@@ -389,3 +389,16 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+@media (max-width: $bp-mobile) {
+  .notification-card {
+    padding: $space-3;
+    gap: $space-3;
+
+    .card-footer-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: $space-2;
+    }
+  }
+}

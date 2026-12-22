@@ -1,0 +1,157 @@
+<div class="showcase-admin-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Our Clients (Public Page)</h1>
+      <p class="page-subtitle">Add, edit, or delete clients shown on the public "Our Clients" page with their business logo and link</p>
+    </div>
+    <button type="button" class="btn-add" (click)="openCreateModal()">
+      + Add Client
+    </button>
+  </div>
+
+  @if (successMessage()) {
+    <div class="success-banner">
+      <span>{{ successMessage() }}</span>
+      <button type="button" class="close-btn" (click)="successMessage.set(null)">×</button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="error-banner">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="loadClients()">Retry</button>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="loading-box">Loading clients...</div>
+  } @else if (clients().length === 0) {
+    <div class="empty-card">
+      <h3>No Public Clients Added Yet</h3>
+      <p>Click "Add Client" to showcase your first client logo, details, and website link on the public website.</p>
+      <button type="button" class="btn-add" (click)="openCreateModal()">+ Add First Client</button>
+    </div>
+  } @else {
+    <div class="cards-grid">
+      @for (c of clients(); track c.id) {
+        <article class="admin-client-card">
+          <div class="card-logo">
+            @if (c.logoUrl) {
+              <img [src]="c.logoUrl" [alt]="c.name" />
+            } @else {
+              <span class="logo-initial">{{ c.name.charAt(0) }}</span>
+            }
+          </div>
+
+          <div class="card-info">
+            <div class="card-title-row">
+              <h3>{{ c.name }}</h3>
+              <span class="vis-badge" [class.pub]="c.isPublished">{{ c.isPublished ? 'Published' : 'Hidden' }}</span>
+            </div>
+            @if (c.description) {
+              <p class="card-desc">{{ c.description }}</p>
+            }
+            @if (c.websiteUrl) {
+              <a [href]="c.websiteUrl" target="_blank" rel="noopener noreferrer" class="card-link" dir="ltr">
+                {{ c.websiteUrl }} ↗
+              </a>
+            }
+          </div>
+
+          <div class="card-actions">
+            <button type="button" class="btn-sm" (click)="openEditModal(c)">Edit</button>
+            <button type="button" class="btn-sm" (click)="togglePublish(c)">
+              {{ c.isPublished ? 'Hide' : 'Publish' }}
+            </button>
+            <button type="button" class="btn-sm danger" (click)="confirmDelete(c)">Delete</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  <!-- Add / Edit Modal -->
+  @if (isModalOpen()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>{{ isEditing() ? 'Edit Public Client' : 'Add Public Client' }}</h2>
+          <button type="button" class="close-btn" (click)="closeModal()">×</button>
+        </div>
+
+        @if (formError()) {
+          <div class="error-banner">{{ formError() }}</div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="save()" class="modal-form">
+          <div class="field">
+            <label>Client / Business Name *</label>
+            <input type="text" formControlName="name" />
+          </div>
+
+          <div class="field">
+            <label>Business Logo</label>
+            <div class="logo-upload-row">
+              @if (logoPreview()) {
+                <div class="logo-thumb">
+                  <img [src]="logoPreview()" alt="Logo preview" />
+                </div>
+              }
+              <label class="btn-upload">
+                {{ isUploading() ? 'Uploading...' : 'Upload Logo (JPG / PNG / WEBP / SVG)' }}
+                <input type="file" accept=".jpg,.jpeg,.png,.webp,.svg" (change)="onLogoSelected($event)" hidden [disabled]="isUploading()" />
+              </label>
+            </div>
+            <input type="text" dir="ltr" formControlName="logoUrl" />
+          </div>
+
+          <div class="field">
+            <label>Business Website Link (Optional)</label>
+            <input type="url" dir="ltr" formControlName="websiteUrl" />
+          </div>
+
+          <div class="field">
+            <label>Short Details / Industry (Optional)</label>
+            <textarea rows="2" formControlName="description"></textarea>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label>Display Order</label>
+              <input type="number" formControlName="displayOrder" min="0" />
+            </div>
+            <div class="field checkbox-field">
+              <label>
+                <input type="checkbox" formControlName="isPublished" />
+                <span>Show on Public Website</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-sm" (click)="closeModal()">Cancel</button>
+            <button type="submit" class="btn-add" [disabled]="isSaving() || isUploading()">
+              {{ isSaving() ? 'Saving...' : 'Save Client' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  @if (clientToDelete(); as target) {
+    <div class="modal-backdrop" (click)="cancelDelete()">
+      <div class="modal-card small" (click)="$event.stopPropagation()">
+        <h2>Delete "{{ target.name }}"?</h2>
+        <p class="del-desc">This will permanently remove this client from the public "Our Clients" page.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn-sm" (click)="cancelDelete()">Cancel</button>
+          <button type="button" class="btn-sm danger-solid" [disabled]="isDeleting()" (click)="executeDelete()">
+            {{ isDeleting() ? 'Deleting...' : 'Delete' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

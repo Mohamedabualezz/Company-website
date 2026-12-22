@@ -199,9 +199,9 @@
           <p class="banner-sub">{{ loc.t('cta_banner_sub') }}</p>
         </div>
         <div class="banner-cta">
-          <a routerLink="/start-project" class="btn btn-banner">
+          <button type="button" (click)="startModal.open()" class="btn btn-banner">
             <span>{{ loc.t('cta_banner_btn') }}</span>
-          </a>
+          </button>
         </div>
       </div>
     </div>

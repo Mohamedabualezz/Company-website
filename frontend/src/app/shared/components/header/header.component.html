@@ -19,6 +19,7 @@
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">{{ loc.t().nav_home }}</a>
       <a routerLink="/services" routerLinkActive="active" class="nav-link">{{ loc.t().nav_services }}</a>
       <a routerLink="/projects" routerLinkActive="active" class="nav-link">{{ loc.t().nav_projects }}</a>
+      <a routerLink="/clients" routerLinkActive="active" class="nav-link">{{ loc.isRtl() ? 'عملاؤنا' : 'Clients' }}</a>
       <a routerLink="/contact" routerLinkActive="active" class="nav-link">{{ loc.t().nav_contact }}</a>
     </nav>
 
@@ -66,10 +67,33 @@
         <span class="lang-opt" [class.active]="loc.currentLang() === 'ar'">عربي</span>
       </button>
 
+      <!-- Portal / Sign In Action (Client or Admin) -->
+      @if (clientAuth.isAuthenticated() && clientAuth.currentClient(); as client) {
+        <a routerLink="/portal" class="client-portal-chip" [title]="loc.isRtl() ? 'بوابة مشاريعي' : 'My Portal'">
+          <span class="client-chip-avatar">
+            @if (client.avatarUrl) {
+              <img [src]="client.avatarUrl" [alt]="client.fullName" />
+            } @else {
+              {{ client.fullName.charAt(0) || 'C' }}
+            }
+          </span>
+          <span class="client-chip-label">{{ loc.isRtl() ? 'حسابي' : 'My Portal' }}</span>
+        </a>
+      } @else if (adminAuth.isAuthenticated() && adminAuth.currentUser(); as adminUser) {
+        <a routerLink="/admin" class="client-portal-chip" [title]="loc.isRtl() ? 'لوحة الإدارة' : 'Admin Dashboard'">
+          <span class="client-chip-avatar">{{ adminUser.fullName.charAt(0) || 'A' }}</span>
+          <span class="client-chip-label">{{ loc.isRtl() ? 'لوحة الإدارة' : 'Admin' }}</span>
+        </a>
+      } @else {
+        <a routerLink="/portal/login" class="client-login-btn">
+          <span>{{ loc.isRtl() ? 'تسجيل الدخول' : 'Login' }}</span>
+        </a>
+      }
+
       <!-- Desktop CTA Button -->
-      <a routerLink="/start-project" class="btn btn-primary nav-cta">
+      <button type="button" (click)="openStartProjectModal()" class="btn btn-primary nav-cta">
         <span>{{ loc.t().nav_start_project }}</span>
-      </a>
+      </button>
 
       <!-- Mobile Hamburger Button -->
       <button 
@@ -93,6 +117,7 @@
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_home }}</a>
         <a routerLink="/services" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_services }}</a>
         <a routerLink="/projects" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_projects }}</a>
+        <a routerLink="/clients" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.isRtl() ? 'عملاؤنا' : 'Clients' }}</a>
         <a routerLink="/contact" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_contact }}</a>
         
         <!-- Mobile Theme Row -->
@@ -130,9 +155,22 @@
         </div>
 
         <div class="mobile-cta-wrap">
-          <a routerLink="/start-project" (click)="closeMobileMenu()" class="btn btn-primary btn-block">
+          @if (clientAuth.isAuthenticated()) {
+            <a routerLink="/portal" (click)="closeMobileMenu()" class="btn btn-secondary btn-block mobile-portal-btn">
+              <span>{{ loc.isRtl() ? 'حسابي ومشاريعي' : 'My Portal' }}</span>
+            </a>
+          } @else if (adminAuth.isAuthenticated()) {
+            <a routerLink="/admin" (click)="closeMobileMenu()" class="btn btn-secondary btn-block mobile-portal-btn">
+              <span>{{ loc.isRtl() ? 'لوحة الإدارة' : 'Admin Dashboard' }}</span>
+            </a>
+          } @else {
+            <a routerLink="/portal/login" (click)="closeMobileMenu()" class="btn btn-secondary btn-block mobile-portal-btn">
+              <span>{{ loc.isRtl() ? 'تسجيل الدخول / إنشاء حساب' : 'Login / Register' }}</span>
+            </a>
+          }
+          <button type="button" (click)="openStartProjectModal()" class="btn btn-primary btn-block">
             <span>{{ loc.t().nav_start_project }}</span>
-          </a>
+          </button>
         </div>
       </nav>
     </div>

@@ -151,7 +151,6 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Ref #</th>
                   <th>Client</th>
                   <th>Type & Scope</th>
                   <th>Status</th>
@@ -161,9 +160,6 @@
               <tbody>
                 @for (req of m.recentProjectRequests; track req.id) {
                   <tr class="clickable-row" (click)="openRequest(req.id)">
-                    <td>
-                      <span class="ref-badge">{{ req.referenceNumber }}</span>
-                    </td>
                     <td>
                       <div class="client-cell">
                         <span class="client-name">{{ req.fullName }}</span>

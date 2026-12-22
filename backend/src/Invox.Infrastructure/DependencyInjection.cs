@@ -6,7 +6,9 @@ using Invox.Application.Features.Admin.Metrics.Services;
 using Invox.Application.Features.Admin.Notifications.Services;
 using Invox.Application.Features.Admin.Portfolio.Services;
 using Invox.Application.Features.Admin.ProjectRequests.Services;
+using Invox.Application.Features.ClientPortal.Services;
 using Invox.Application.Features.Contact.Services;
+using Invox.Application.Features.ShowcaseClients.Services;
 using Invox.Application.Features.Portfolio.Services;
 using Invox.Application.Features.ProjectRequests.Services;
 using Invox.Infrastructure.BackgroundJobs;
@@ -146,6 +148,8 @@ public static class DependencyInjection
         services.AddScoped<IAdminPortfolioService, AdminPortfolioService>();
         services.AddScoped<IAdminMetricsService, AdminMetricsService>();
         services.AddScoped<IAdminClientService, AdminClientService>();
+        services.AddScoped<IClientPortalService, ClientPortalService>();
+        services.AddScoped<IShowcaseClientService, ShowcaseClientService>();
 
         return services;
     }

@@ -40,4 +40,10 @@ export class AdminNotificationsService {
       tap(() => this.notificationReadStateChanged$.next())
     );
   }
+
+  markAllAsRead(): Observable<{ markedCount: number }> {
+    return this.http.patch<{ markedCount: number }>(`${this.apiUrl}/read-all`, {}).pipe(
+      tap(() => this.notificationReadStateChanged$.next())
+    );
+  }
 }

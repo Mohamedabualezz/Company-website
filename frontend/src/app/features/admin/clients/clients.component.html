@@ -23,7 +23,6 @@
         type="text"
         [(ngModel)]="searchQuery"
         (keyup.enter)="onSearch()"
-        placeholder="Search clients by name, email, phone, or company..."
         class="search-input"
       />
       @if (searchQuery) {
@@ -115,7 +114,12 @@
                 <tr class="clickable-row" (click)="viewClientProfile(item.id)">
                   <td>
                     <div class="client-info">
-                      <strong class="client-name">{{ item.fullName }}</strong>
+                      <div class="client-name-row">
+                        <strong class="client-name">{{ item.fullName }}</strong>
+                        @if (item.unreadMessagesCount && item.unreadMessagesCount > 0) {
+                          <span class="unread-msg-pill">{{ item.unreadMessagesCount }} new msg</span>
+                        }
+                      </div>
                       @if (item.companyName) {
                         <span class="client-company">{{ item.companyName }}</span>
                       }

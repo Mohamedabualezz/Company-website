@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Invox.Application.Common.Models;
 using Invox.Application.Features.Admin.Clients.Dtos;
 using Invox.Application.Features.Admin.Clients.Services;
+using Invox.Application.Features.ClientPortal.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -164,5 +165,37 @@ public class AdminClientsController : ApiControllerBase
         }
 
         return Ok(result);
+    }
+
+    /// <summary>
+    /// Sends a direct administrative reply to a client's portal inbox.
+    /// </summary>
+    [HttpPost("{id:guid}/messages")]
+    [ProducesResponseType(typeof(ClientMessageDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ReplyToClient(
+        Guid id,
+        [FromBody] SendClientMessageDto dto,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var adminName = User.FindFirstValue(ClaimTypes.Name)
+            ?? User.FindFirstValue(ClaimTypes.Email)
+            ?? "INVOX Team";
+
+        var result = await _clientService.ReplyToClientAsync(id, dto, adminName, cancellationToken);
+        if (result == null)
+        {
+            return NotFound(new { message = $"Client with ID '{id}' was not found." });
+        }
+
+        return StatusCode(StatusCodes.Status201Created, result);
     }
 }

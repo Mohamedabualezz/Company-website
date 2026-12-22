@@ -149,4 +149,44 @@ public class AdminNotificationService : IAdminNotificationService
             ReadAtUtc = null
         };
     }
+
+    public async Task<int> MarkAllAsReadAsync(
+        Guid founderUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+
+        var existingReads = await _context.NotificationReads
+            .Where(r => r.FounderUserId == founderUserId)
+            .ToListAsync(cancellationToken);
+
+        var markedCount = 0;
+        foreach (var existing in existingReads.Where(r => !r.IsRead))
+        {
+            existing.MarkAsRead(now);
+            markedCount++;
+        }
+
+        var existingIds = existingReads.Select(r => r.NotificationId).ToHashSet();
+
+        var missingNotificationIds = await _context.Notifications
+            .AsNoTracking()
+            .Where(n => !existingIds.Contains(n.Id))
+            .Select(n => n.Id)
+            .ToListAsync(cancellationToken);
+
+        foreach (var notifId in missingNotificationIds)
+        {
+            _context.NotificationReads.Add(new NotificationRead(notifId, founderUserId, isRead: true, readAtUtc: now));
+            markedCount++;
+        }
+
+        if (markedCount > 0)
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+            _logger.LogInformation("Marked {Count} notifications as read for Founder {FounderId}.", markedCount, founderUserId);
+        }
+
+        return markedCount;
+    }
 }

@@ -83,7 +83,7 @@
             <div class="card-content">
               <div class="card-header-row">
                 <div class="title-with-type">
-                  <h3 class="notif-title">{{ item.title }}</h3>
+                  <h3 class="notif-title">{{ cleanDisplayText(item.title) }}</h3>
                   <span class="type-badge">{{ item.notificationType }}</span>
                 </div>
                 <div class="time-meta">
@@ -94,7 +94,7 @@
                 </div>
               </div>
 
-              <p class="notif-message">{{ item.message }}</p>
+              <p class="notif-message">{{ cleanDisplayText(item.message) }}</p>
 
               <div class="card-footer-row">
                 <div class="read-info">

@@ -1,6 +1,7 @@
 // ==============================================================================
 // INVOX ADMIN & FOUNDER AUTH DATA MODELS
 // ==============================================================================
+import { ClientMessage } from './client-portal.model';
 
 export interface LoginRequest {
   email: string;
@@ -62,7 +63,7 @@ export interface DashboardMetrics {
   recentContactMessages: AdminContactMessage[];
 }
 
-export type ProjectRequestStatus = 'New' | 'InReview' | 'Contacted' | 'Archived';
+export type ProjectRequestStatus = 'New' | 'InReview' | 'Contacted' | 'InProgress' | 'Completed' | 'Archived';
 
 export interface AdminProjectRequest {
   id: string;
@@ -204,7 +205,9 @@ export interface AdminClientListItem {
   email: string;
   phone: string;
   companyName?: string | null;
+  avatarUrl?: string | null;
   totalRequests: number;
+  unreadMessagesCount?: number;
   isReturning: boolean;
   clientType: 'New Client' | 'Returning Client';
   createdAtUtc: string;
@@ -236,12 +239,15 @@ export interface AdminClientDetail {
   email: string;
   phone: string;
   companyName?: string | null;
+  avatarUrl?: string | null;
   totalRequests: number;
+  unreadMessagesCount?: number;
   isReturning: boolean;
   clientType: 'New Client' | 'Returning Client';
   createdAtUtc: string;
   requests: AdminClientRequestSummary[];
   notes: AdminClientNote[];
+  messages: ClientMessage[];
 }
 
 export interface CreateClientNoteRequest {

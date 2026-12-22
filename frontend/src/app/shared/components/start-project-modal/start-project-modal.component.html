@@ -1,0 +1,123 @@
+@if (modalService.isOpen()) {
+  <div class="invox-choice-backdrop" (click)="close()" role="dialog" aria-modal="true" [attr.aria-label]="loc.isRtl() ? 'اختر طريقة المتابعة' : 'Choose how to proceed'">
+    <div class="invox-choice-dialog" [dir]="loc.isRtl() ? 'rtl' : 'ltr'" (click)="$event.stopPropagation()">
+      <!-- Top Architectural Accent Bar -->
+      <div class="dialog-top-strip">
+        <div class="strip-brand">
+          <span class="brand-pill">INVOX</span>
+          <span class="strip-subtitle">{{ loc.isRtl() ? 'بوابة التواصل والمشاريع' : 'Project & Client Gateway' }}</span>
+        </div>
+        <button type="button" class="dialog-close-btn" (click)="close()" [attr.aria-label]="loc.isRtl() ? 'إغلاق' : 'Close'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Heading -->
+      <div class="dialog-header">
+        <h2 class="dialog-title">
+          {{ loc.isRtl() ? 'كيف تفضّل البدء معنا؟' : 'How would you like to start?' }}
+        </h2>
+        <p class="dialog-desc">
+          {{ loc.isRtl()
+            ? 'اختر التواصل السريع بدون تسجيل، أو ادخل إلى حسابك لمتابعة مشاريعك وطلباتك في أي وقت.'
+            : 'Send us a quick message right away without an account, or sign in to track your projects and messages.' }}
+        </p>
+      </div>
+
+      <!-- Two-Column INVOX Cards -->
+      <div class="choice-cards-grid">
+        <!-- Path 1: Quick Contact (No Account) -->
+        <div class="choice-card choice-card-quick">
+          <div class="card-top">
+            <div class="card-icon-wrap icon-neutral">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <span class="card-tag tag-neutral">{{ loc.isRtl() ? 'بدون حساب' : 'No Account' }}</span>
+          </div>
+
+          <h3 class="card-title">{{ loc.isRtl() ? 'تواصل سريع' : 'Quick Contact' }}</h3>
+          <p class="card-body">
+            {{ loc.isRtl()
+              ? 'أرسل استفسارك أو تفاصيل رسالتك مباشرة عبر صفحة التواصل وسيرد عليك فريقنا في أقرب وقت.'
+              : 'Send your inquiry directly through our contact page and our engineering team will get back to you.' }}
+          </p>
+
+          <div class="card-actions-col">
+            <button type="button" class="btn btn-secondary btn-block" (click)="goQuickContact()">
+              <span>{{ loc.isRtl() ? 'الذهاب لصفحة التواصل' : 'Go to Contact Page' }}</span>
+              <span class="arrow" aria-hidden="true">{{ loc.isRtl() ? '←' : '→' }}</span>
+            </button>
+            <button type="button" class="guest-builder-link" (click)="goGuestProjectBuilder()">
+              {{ loc.isRtl() ? 'أو أرسل طلب مشروع سريع بدون حساب' : 'Or submit a guest project request' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Path 2: Client Account Portal -->
+        <div class="choice-card choice-card-portal">
+          <div class="card-top">
+            <div class="card-icon-wrap icon-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+              </svg>
+            </div>
+            <span class="card-tag tag-primary">{{ loc.isRtl() ? 'بوابة العملاء' : 'Client Portal' }}</span>
+          </div>
+
+          <h3 class="card-title">{{ loc.isRtl() ? 'حسابك لمتابعة مشاريعك' : 'Track Your Projects' }}</h3>
+          <p class="card-body">
+            {{ loc.isRtl()
+              ? 'تابع حالة مشاريعك الحالية والسابقة، أرسل رسائل مباشرة للإدارة، واطلب مشاريع جديدة من لوحتك.'
+              : 'Track current & past project milestones, message our team directly, and submit new requests.' }}
+          </p>
+
+          @if (clientAuth.isAuthenticated() && clientAuth.currentClient(); as client) {
+            <div class="signed-in-box">
+              <span class="signed-in-name">{{ loc.isRtl() ? 'مرحباً،' : 'Signed in as' }} {{ client.fullName }}</span>
+              <div class="portal-btn-row">
+                <button type="button" class="btn btn-primary btn-block" (click)="goPortal('projects')">
+                  {{ loc.isRtl() ? 'فتح مشاريعي' : 'Open My Portal' }}
+                </button>
+                <button type="button" class="btn btn-secondary btn-block" (click)="goPortal('new')">
+                  {{ loc.isRtl() ? '+ طلب مشروع جديد' : '+ New Project' }}
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="card-actions-col">
+              <div class="portal-btn-row">
+                <button type="button" class="btn btn-primary" (click)="goLogin('login')">
+                  {{ loc.isRtl() ? 'تسجيل الدخول' : 'Sign In' }}
+                </button>
+                <button type="button" class="btn btn-secondary" (click)="goLogin('register')">
+                  {{ loc.isRtl() ? 'إنشاء حساب' : 'Create Account' }}
+                </button>
+              </div>
+
+              @if (googleEnabled()) {
+                <div class="google-divider">
+                  <span>{{ loc.isRtl() ? 'أو المتابعة عبر Google' : 'or continue with Google' }}</span>
+                </div>
+                <div class="google-slot">
+                  <div #googleBtnContainer class="google-btn-render"></div>
+                  @if (googleLoading()) {
+                    <span class="google-status">{{ loc.isRtl() ? 'جاري تسجيل الدخول...' : 'Signing in with Google...' }}</span>
+                  }
+                  @if (googleError()) {
+                    <span class="google-err">{{ googleError() }}</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

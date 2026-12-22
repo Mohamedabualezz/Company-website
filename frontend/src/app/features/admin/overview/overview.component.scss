@@ -91,8 +91,17 @@
 // KPI Stat Cards Grid
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: $space-4;
+
+  @media (max-width: $bp-mobile) {
+    grid-template-columns: 1fr 1fr;
+    gap: $space-3;
+
+    .kpi-card {
+      padding: $space-4;
+    }
+  }
 
   .kpi-card {
     background-color: #141418;
@@ -202,7 +211,7 @@
 // Activity Section
 .activity-section {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr));
   gap: $space-6;
 
   @media (max-width: $bp-tablet) {
@@ -216,6 +225,11 @@
     padding: $space-6;
     display: flex;
     flex-direction: column;
+    min-width: 0;
+
+    @media (max-width: $bp-mobile) {
+      padding: $space-4;
+    }
 
     .panel-header {
       display: flex;
@@ -297,6 +311,7 @@
   .client-cell {
     display: flex;
     flex-direction: column;
+    min-width: 0;
 
     .client-name {
       font-weight: 600;
@@ -306,6 +321,8 @@
     .client-sub {
       font-size: 11px;
       color: #9CA3AF;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
   }
 
@@ -327,6 +344,8 @@
   .subject-cell {
     font-weight: 500;
     color: #D1D5DB;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .clickable-row {
@@ -349,6 +368,8 @@
     border-radius: $radius-full;
     font-size: 11px;
     font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
 
     &[data-status="New"] {
       background-color: rgba(55, 104, 168, 0.15);
@@ -415,6 +436,10 @@
   gap: $space-6;
   margin-top: $space-6;
 
+  @media (max-width: $bp-tablet) {
+    grid-template-columns: 1fr;
+  }
+
   .skeleton-table {
     height: 280px;
     background-color: #141418;
@@ -431,4 +456,52 @@
 @keyframes pulse {
   0%, 100% { opacity: 0.6; }
   50% { opacity: 0.3; }
+}
+
+@media (max-width: $bp-tablet) {
+  .activity-panel {
+    padding: $space-4;
+
+    .panel-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: $space-2;
+    }
+  }
+
+  .data-table {
+    display: block;
+
+    thead {
+      display: none;
+    }
+
+    tbody {
+      display: flex;
+      flex-direction: column;
+      gap: $space-2;
+    }
+
+    tr {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: $space-3;
+      background-color: #191921;
+      border: 1px solid #262632;
+      border-radius: $radius-md;
+    }
+
+    td {
+      display: block;
+      padding: 0;
+      border-bottom: none;
+    }
+  }
+}
+
+@media (max-width: 420px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
 }

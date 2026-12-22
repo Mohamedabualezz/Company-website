@@ -36,7 +36,7 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
   pageSize = 10;
   sortOrder: 'asc' | 'desc' = 'desc';
 
-  readonly availableStatuses: string[] = ['New', 'InReview', 'Contacted', 'Archived'];
+  readonly availableStatuses: string[] = ['New', 'InReview', 'Contacted', 'InProgress', 'Completed', 'Archived'];
 
   private sub = new Subscription();
 

@@ -347,3 +347,13 @@
     transform: rotate(360deg);
   }
 }
+
+@media (max-width: $bp-mobile) {
+  .settings-card {
+    padding: $space-4;
+  }
+
+  .btn-primary {
+    width: 100%;
+  }
+}

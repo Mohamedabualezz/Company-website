@@ -61,11 +61,34 @@ export class NotificationsComponent implements OnInit, OnDestroy {
       next: (result) => {
         this.notificationsResult.set(result);
         this.isLoading.set(false);
+        this.autoMarkAllReadIfNeeded(result);
       },
       error: () => {
         this.isLoading.set(false);
         this.errorMessage.set('Failed to load notifications. Please retry.');
       }
+    });
+  }
+
+  private autoMarkAllReadIfNeeded(result: PagedResult<AdminNotification>): void {
+    const hasUnread = result.items.some(item => !item.isRead);
+    if (!hasUnread || this.unreadOnlyFilter) {
+      return;
+    }
+
+    const nowIso = new Date().toISOString();
+    this.notificationsService.markAllAsRead().subscribe({
+      next: () => {
+        const current = this.notificationsResult();
+        if (!current) return;
+        this.notificationsResult.set({
+          ...current,
+          items: current.items.map(item =>
+            item.isRead ? item : { ...item, isRead: true, readAtUtc: item.readAtUtc || nowIso }
+          )
+        });
+      },
+      error: () => {}
     });
   }
 
@@ -129,6 +152,11 @@ export class NotificationsComponent implements OnInit, OnDestroy {
         this.router.navigate(['/admin/contact-messages']);
       }
     }
+  }
+
+  cleanDisplayText(value: string | null | undefined): string {
+    if (!value) return '';
+    return value.replace(/\bINV-REQ-[A-Z0-9-]+\b\s*/gi, '').replace(/\s{2,}/g, ' ').trim();
   }
 
   private updateItemInList(updated: AdminNotification): void {

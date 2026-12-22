@@ -143,4 +143,39 @@ public class AdminNotificationsIsolationTests : AdminTestBase
         var response = await client.PatchAsync($"/api/admin/notifications/{Guid.NewGuid()}/read", null);
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task MarkAllAsRead_MarksOnlyCurrentFounderNotifications_DoesNotAffectOthers()
+    {
+        var founder1Token = await GetFounderTokenAsync(1);
+        var founder2Token = await GetFounderTokenAsync(2);
+
+        Guid n1Id;
+        Guid n2Id;
+        using (var db = GetDbContext())
+        {
+            var n1 = new Notification("MarkAll Isolation 1", "Body 1", NotificationType.ProjectRequestReceived, "REF-ALL-1");
+            var n2 = new Notification("MarkAll Isolation 2", "Body 2", NotificationType.ContactMessageReceived, "REF-ALL-2");
+            db.Notifications.AddRange(n1, n2);
+            await db.SaveChangesAsync();
+            n1Id = n1.Id;
+            n2Id = n2.Id;
+        }
+
+        var client1 = CreateFounderClient(founder1Token);
+        var client2 = CreateFounderClient(founder2Token);
+
+        var markAllResp = await client1.PatchAsync("/api/admin/notifications/read-all", null);
+        Assert.Equal(HttpStatusCode.OK, markAllResp.StatusCode);
+
+        var unread1 = await client1.GetFromJsonAsync<PagedResult<AdminNotificationDto>>("/api/admin/notifications?page=1&pageSize=20&unreadOnly=true", JsonOptions);
+        var unread2 = await client2.GetFromJsonAsync<PagedResult<AdminNotificationDto>>("/api/admin/notifications?page=1&pageSize=100&unreadOnly=true", JsonOptions);
+
+        Assert.NotNull(unread1);
+        Assert.Equal(0, unread1.TotalCount);
+
+        Assert.NotNull(unread2);
+        Assert.Contains(unread2.Items, x => x.Id == n1Id && !x.IsRead);
+        Assert.Contains(unread2.Items, x => x.Id == n2Id && !x.IsRead);
+    }
 }

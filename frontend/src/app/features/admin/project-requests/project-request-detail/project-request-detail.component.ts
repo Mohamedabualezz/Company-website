@@ -23,7 +23,7 @@ export class ProjectRequestDetailComponent implements OnInit {
   readonly successMessage = signal<string | null>(null);
   readonly isUpdatingStatus = signal<boolean>(false);
 
-  readonly availableStatuses: string[] = ['New', 'InReview', 'Contacted', 'Archived'];
+  readonly availableStatuses: string[] = ['New', 'InReview', 'Contacted', 'InProgress', 'Completed', 'Archived'];
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');

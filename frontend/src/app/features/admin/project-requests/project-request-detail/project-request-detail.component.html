@@ -35,7 +35,7 @@
     <div class="header-card">
       <div class="header-titles">
         <div class="ref-row">
-          <span class="ref-badge">{{ req.referenceNumber }}</span>
+          <span class="ref-badge">{{ formatProjectType(req.projectType) }}</span>
           <span class="status-badge" [attr.data-status]="req.status">{{ req.status }}</span>
           @if (req.isReturningClient) {
             <span class="client-pill returning">Returning Client</span>
@@ -174,7 +174,9 @@
                       @case ('New') { Newly received, awaiting initial founder review }
                       @case ('InReview') { Currently undergoing engineering scoping }
                       @case ('Contacted') { Client has been contacted with inquiry follow-up }
-                      @case ('Archived') { Archived or completed requirement }
+                      @case ('InProgress') { Project is actively under development }
+                      @case ('Completed') { Project delivery completed }
+                      @case ('Archived') { Archived or closed requirement }
                     }
                   </span>
                 </div>

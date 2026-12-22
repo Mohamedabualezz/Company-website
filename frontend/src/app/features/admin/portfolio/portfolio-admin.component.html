@@ -39,7 +39,6 @@
         type="text"
         [(ngModel)]="searchQuery"
         (keyup.enter)="onSearch()"
-        placeholder="Search case studies by title or slug..."
         class="search-input"
       />
       @if (searchQuery) {
@@ -253,7 +252,6 @@
                       formControlName="title"
                       (blur)="generateSlug()"
                       class="form-input"
-                      placeholder="e.g. Next-Gen Cloud Logistics Platform"
                     />
                     @if (submitAttempted() && projectForm.get('title')?.invalid) {
                       <span class="field-error">Project name is required (max 200 characters).</span>
@@ -267,7 +265,6 @@
                       type="text"
                       formControlName="slug"
                       class="form-input font-mono"
-                      placeholder="e.g. next-gen-cloud-logistics-platform"
                     />
                     <span class="field-hint">Auto-generated from title. Lowercase alphanumeric and hyphens only.</span>
                     @if (submitAttempted() && projectForm.get('slug')?.invalid) {
@@ -286,7 +283,6 @@
                     rows="2"
                     formControlName="shortDescription"
                     class="form-textarea"
-                    placeholder="High-level engineering overview of the challenge and deliverable (used on project cards and homepage showcase)..."
                   ></textarea>
                   @if (submitAttempted() && projectForm.get('shortDescription')?.invalid) {
                     <span class="field-error">Short description is required (max 500 characters).</span>
@@ -303,7 +299,6 @@
                     rows="6"
                     formControlName="description"
                     class="form-textarea"
-                    placeholder="Comprehensive technical breakdown: architectural patterns (Clean Architecture, DDD), database design, security model, throughput performance, and commercial deliverables..."
                   ></textarea>
                   @if (submitAttempted() && projectForm.get('description')?.invalid) {
                     <span class="field-error">Full description is required (max 4000 characters).</span>
@@ -327,7 +322,6 @@
                       type="text"
                       formControlName="technologiesInput"
                       class="form-input"
-                      placeholder="e.g. Angular 19, ASP.NET Core, EF Core, SQL Server, Docker"
                     />
                     @if (submitAttempted() && projectForm.get('technologiesInput')?.invalid) {
                       <span class="field-error">At least one technology is required.</span>
@@ -445,7 +439,6 @@
                         type="url"
                         formControlName="thumbnailUrl"
                         class="form-input"
-                        placeholder="https://images.unsplash.com/... or /assets/images/portfolio/..."
                       />
                     </div>
                   }
@@ -473,7 +466,6 @@
                     type="url"
                     formControlName="projectUrl"
                     class="form-input"
-                    placeholder="https://customer-platform.com (leave empty if proprietary / internal)"
                   />
                   <span class="field-hint">When provided, a 'Visit Project' button appears on the public project details page. Must start with http:// or https://.</span>
                   @if (submitAttempted() && projectForm.get('projectUrl')?.hasError('invalidUrl')) {

@@ -61,178 +61,279 @@
       </div>
     }
 
-    <!-- Profile Header Card -->
-    <div class="profile-header-card">
-      <div class="profile-main">
-        <div class="client-avatar">
-          {{ c.fullName.charAt(0) || 'C' }}
-        </div>
-        <div class="profile-titles">
-          <div class="title-row">
-            <h1 class="client-title">{{ c.fullName }}</h1>
-            <span class="client-badge" [class.returning]="c.isReturning" [class.new-client]="!c.isReturning">
-              {{ c.clientType }}
-            </span>
+    <!-- Profile Header Card (Unified Clean Summary + Contact Info) -->
+    <div class="profile-header-card unified-header">
+      <div class="header-top-row">
+        <div class="profile-main">
+          <div class="client-avatar">
+            @if (c.avatarUrl) {
+              <img [src]="c.avatarUrl" [alt]="c.fullName" class="client-avatar-img" />
+            } @else {
+              {{ c.fullName.charAt(0) || 'C' }}
+            }
           </div>
-          @if (c.companyName) {
-            <p class="company-subtitle">{{ c.companyName }}</p>
-          }
+          <div class="profile-titles">
+            <div class="title-row">
+              <h1 class="client-title">{{ c.fullName }}</h1>
+              <span class="client-badge" [class.returning]="c.isReturning" [class.new-client]="!c.isReturning">
+                {{ c.clientType }}
+              </span>
+            </div>
+            @if (c.companyName) {
+              <p class="company-subtitle">{{ c.companyName }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="header-stats">
+          <div class="stat-box">
+            <span class="stat-label">Requests</span>
+            <strong class="stat-value">{{ c.totalRequests }}</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Messages</span>
+            <strong class="stat-value">{{ (c.messages || []).length }}</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Since</span>
+            <strong class="stat-value">{{ c.createdAtUtc | date:'mediumDate' }}</strong>
+          </div>
         </div>
       </div>
-      <div class="header-stats">
-        <div class="stat-box">
-          <span class="stat-label">Total Requests</span>
-          <strong class="stat-value">{{ c.totalRequests }}</strong>
+
+      <div class="header-contact-strip">
+        <div class="contact-pill">
+          <span class="pill-lbl">Email</span>
+          <a [href]="'mailto:' + c.email" class="pill-val link" dir="ltr">{{ c.email }}</a>
         </div>
-        <div class="stat-box">
-          <span class="stat-label">Client Since</span>
-          <strong class="stat-value">{{ c.createdAtUtc | date:'mediumDate' }}</strong>
+        <div class="contact-pill">
+          <span class="pill-lbl">Phone</span>
+          <a [href]="'tel:' + c.phone" class="pill-val link" dir="ltr">{{ c.phone }}</a>
+          @if (getWhatsAppUrl(c.phone); as waUrl) {
+            <a [href]="waUrl" target="_blank" rel="noopener noreferrer" class="wa-chip">WhatsApp ↗</a>
+          }
         </div>
       </div>
     </div>
 
-    <div class="profile-grid">
-      <!-- Left Column: Contact & Request History -->
-      <div class="main-column">
-        <!-- Contact Card (Simplified, non-repetitive) -->
-        <div class="content-card">
-          <h2 class="card-title">Contact Details</h2>
-          <div class="info-grid">
-            <div class="info-item">
-              <span class="info-label">Email Address</span>
-              <a [href]="'mailto:' + c.email" class="info-link" dir="ltr">{{ c.email }}</a>
-            </div>
-            <div class="info-item">
-              <span class="info-label">Phone / WhatsApp</span>
-              <div class="phone-actions">
-                <a [href]="'tel:' + c.phone" class="info-link" dir="ltr">{{ c.phone }}</a>
-                @if (getWhatsAppUrl(c.phone); as waUrl) {
-                  <a [href]="waUrl" target="_blank" rel="noopener noreferrer" class="wa-chip">WhatsApp ↗</a>
+    <!-- Simple Clean Section Tabs -->
+    <div class="detail-tabs-bar" role="tablist">
+      <button
+        type="button"
+        class="detail-tab-btn"
+        [class.active]="activeTab() === 'messages'"
+        (click)="setTab('messages')"
+      >
+        <span>Messages & Reply</span>
+        <span class="tab-badge">{{ (c.messages || []).length }}</span>
+      </button>
+      <button
+        type="button"
+        class="detail-tab-btn"
+        [class.active]="activeTab() === 'requests'"
+        (click)="setTab('requests')"
+      >
+        <span>Project Requests</span>
+        <span class="tab-badge">{{ c.requests.length }}</span>
+      </button>
+      <button
+        type="button"
+        class="detail-tab-btn"
+        [class.active]="activeTab() === 'notes'"
+        (click)="setTab('notes')"
+      >
+        <span>Internal Notes</span>
+        <span class="tab-badge">{{ c.notes.length }}</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: Client Portal Messages & Admin Reply -->
+    @if (activeTab() === 'messages') {
+      <div class="content-card messages-workspace-card">
+        <div class="card-header-flex">
+          <div>
+            <h2 class="card-title">Direct Conversation</h2>
+            <p class="card-subtitle">Client portal messages and your replies</p>
+          </div>
+          <span class="count-pill">
+            <strong>{{ (c.messages || []).length }}</strong> {{ (c.messages || []).length === 1 ? 'message' : 'messages' }}
+          </span>
+        </div>
+
+        @if ((c.messages || []).length === 0) {
+          <div class="empty-requests">
+            <p>No portal messages from this client yet. You can start the conversation below.</p>
+          </div>
+        } @else {
+          <div class="portal-thread">
+            @for (m of c.messages; track m.id) {
+              <div class="portal-msg" [class.admin-msg]="m.senderRole === 'Admin'" [class.client-msg]="m.senderRole !== 'Admin'">
+                <div class="portal-msg-meta">
+                  <strong>{{ m.senderRole === 'Admin' ? ('Admin: ' + m.senderName) : m.senderName }}</strong>
+                  <span>{{ m.createdAtUtc | date:'short' }}</span>
+                </div>
+                @if (m.subject) {
+                  <div class="portal-msg-subject">{{ m.subject }}</div>
                 }
+                <div class="portal-msg-body">{{ m.body }}</div>
               </div>
+            }
+          </div>
+        }
+
+        <div class="reply-box">
+          @if (replySuccessMessage()) {
+            <div class="note-success-banner"><span>{{ replySuccessMessage() }}</span></div>
+          }
+          @if (replyErrorMessage()) {
+            <div class="note-error-banner"><span>{{ replyErrorMessage() }}</span></div>
+          }
+          <div class="reply-field-group">
+            <label for="replySubjectInput" class="reply-label">Subject (Optional)</label>
+            <input
+              id="replySubjectInput"
+              type="text"
+              [(ngModel)]="replySubject"
+              class="reply-subject-input"
+              [disabled]="isSendingReply()"
+            />
+          </div>
+          <div class="reply-field-group">
+            <label for="replyBodyInput" class="reply-label">Your Reply</label>
+            <textarea
+              id="replyBodyInput"
+              [(ngModel)]="replyBody"
+              rows="3"
+              class="note-textarea"
+              [disabled]="isSendingReply()"
+            ></textarea>
+          </div>
+          <div class="note-form-actions">
+            <button
+              type="button"
+              class="btn-save-note btn-send-reply"
+              [disabled]="replyBody.trim().length < 2 || isSendingReply()"
+              (click)="sendReplyToClient()"
+            >
+              {{ isSendingReply() ? 'Sending...' : 'Send Reply' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- TAB 2: Project Requests -->
+    @if (activeTab() === 'requests') {
+      <div class="content-card">
+        <div class="card-header-flex">
+          <div>
+            <h2 class="card-title">Project Requests</h2>
+            <p class="card-subtitle">All inquiries submitted by this client</p>
+          </div>
+          <span class="count-pill">
+            <strong>{{ c.requests.length }}</strong> {{ c.requests.length === 1 ? 'request' : 'requests' }}
+          </span>
+        </div>
+
+        @if (c.requests.length === 0) {
+          <div class="empty-requests">
+            <p>No project requests found for this client.</p>
+          </div>
+        } @else {
+          <div class="requests-list">
+            @for (req of c.requests; track req.id) {
+              <div class="request-item-card">
+                <div class="req-header">
+                  <div class="req-ref-box">
+                    <span class="req-ref">#{{ $index + 1 }}</span>
+                    <span class="status-badge" [attr.data-status]="req.status">{{ req.status }}</span>
+                  </div>
+                  <span class="req-date">{{ req.createdAtUtc | date:'mediumDate' }}</span>
+                </div>
+
+                <div class="req-body">
+                  <div class="req-spec">
+                    <span class="spec-type">{{ formatProjectType(req.projectType) }}</span>
+                    @if (req.projectScope && req.projectScope !== formatProjectType(req.projectType)) {
+                      <span class="spec-scope">{{ req.projectScope }}</span>
+                    }
+                  </div>
+                  <button type="button" class="btn-open-request" (click)="openRequestDetails(req.id)">
+                    View Request &rarr;
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- TAB 3: Internal Client Notes -->
+    @if (activeTab() === 'notes') {
+      <div class="content-card notes-card">
+        <div class="notes-header">
+          <h2 class="card-title">Internal Notes</h2>
+          <span class="internal-confidential-tag">Private</span>
+        </div>
+        <p class="notes-disclaimer">
+          Visible to founders only (never shown to clients).
+        </p>
+
+        <div class="add-note-box">
+          @if (noteSuccessMessage()) {
+            <div class="note-success-banner">
+              <span>{{ noteSuccessMessage() }}</span>
             </div>
-            <div class="info-item">
-              <span class="info-label">Registered</span>
-              <span class="info-value">{{ c.createdAtUtc | date:'medium' }}</span>
+          }
+          @if (noteErrorMessage()) {
+            <div class="note-error-banner">
+              <span>{{ noteErrorMessage() }}</span>
             </div>
+          }
+
+          <textarea
+            [(ngModel)]="newNoteContent"
+            rows="3"
+            class="note-textarea"
+            [disabled]="isAddingNote()"
+          ></textarea>
+
+          <div class="note-form-actions">
+            <button
+              type="button"
+              class="btn-save-note"
+              [disabled]="!newNoteContent.trim() || isAddingNote()"
+              (click)="submitNote()"
+            >
+              {{ isAddingNote() ? 'Saving...' : 'Add Note' }}
+            </button>
           </div>
         </div>
 
-        <!-- Request History Section -->
-        <div class="content-card">
-          <div class="card-header-flex">
-            <div>
-              <h2 class="card-title">Project Requests</h2>
-              <p class="card-subtitle">All inquiries submitted by this client</p>
-            </div>
-            <span class="count-pill">
-              <strong>{{ c.requests.length }}</strong> {{ c.requests.length === 1 ? 'request' : 'requests' }}
-            </span>
-          </div>
+        <div class="notes-history">
+          <h3 class="notes-history-title">History ({{ c.notes.length }})</h3>
 
-          @if (c.requests.length === 0) {
-            <div class="empty-requests">
-              <p>No project requests found for this client.</p>
+          @if (c.notes.length === 0) {
+            <div class="empty-notes">
+              <p>No internal notes yet.</p>
             </div>
           } @else {
-            <div class="requests-list">
-              @for (req of c.requests; track req.id) {
-                <div class="request-item-card">
-                  <div class="req-header">
-                    <div class="req-ref-box">
-                      <span class="req-ref">{{ req.referenceNumber }}</span>
-                      <span class="status-badge" [attr.data-status]="req.status">{{ req.status }}</span>
-                    </div>
-                    <span class="req-date">{{ req.createdAtUtc | date:'mediumDate' }}</span>
+            <div class="notes-feed">
+              @for (note of c.notes; track note.id) {
+                <div class="note-bubble">
+                  <div class="note-meta">
+                    <span class="note-author">{{ note.authorEmail || 'Founder' }}</span>
+                    <span class="note-time">{{ note.createdAtUtc | date:'short' }}</span>
                   </div>
-
-                  <div class="req-body">
-                    <div class="req-spec">
-                      <span class="spec-type">{{ formatProjectType(req.projectType) }}</span>
-                      @if (req.projectScope && req.projectScope !== formatProjectType(req.projectType)) {
-                        <span class="spec-scope">{{ req.projectScope }}</span>
-                      }
-                    </div>
-                    <button type="button" class="btn-open-request" (click)="openRequestDetails(req.id)">
-                      View Request &rarr;
-                    </button>
-                  </div>
+                  <div class="note-content">{{ note.content }}</div>
                 </div>
               }
             </div>
           }
         </div>
       </div>
-
-      <!-- Right Column: Internal Client Notes -->
-      <div class="side-column">
-        <div class="content-card notes-card">
-          <div class="notes-header">
-            <h2 class="card-title">Internal Notes</h2>
-            <span class="internal-confidential-tag">Private</span>
-          </div>
-          <p class="notes-disclaimer">
-            Visible to founders only (never shown to clients).
-          </p>
-
-          <!-- Add Note Form -->
-          <div class="add-note-box">
-            @if (noteSuccessMessage()) {
-              <div class="note-success-banner">
-                <span>{{ noteSuccessMessage() }}</span>
-              </div>
-            }
-            @if (noteErrorMessage()) {
-              <div class="note-error-banner">
-                <span>{{ noteErrorMessage() }}</span>
-              </div>
-            }
-
-            <textarea
-              [(ngModel)]="newNoteContent"
-              rows="3"
-              placeholder="Add a note (e.g. call summary, budget, preferences)..."
-              class="note-textarea"
-              [disabled]="isAddingNote()"
-            ></textarea>
-
-            <div class="note-form-actions">
-              <button
-                type="button"
-                class="btn-save-note"
-                [disabled]="!newNoteContent.trim() || isAddingNote()"
-                (click)="submitNote()"
-              >
-                {{ isAddingNote() ? 'Saving...' : 'Add Note' }}
-              </button>
-            </div>
-          </div>
-
-          <!-- Existing Notes List -->
-          <div class="notes-history">
-            <h3 class="notes-history-title">History ({{ c.notes.length }})</h3>
-
-            @if (c.notes.length === 0) {
-              <div class="empty-notes">
-                <p>No internal notes yet.</p>
-              </div>
-            } @else {
-              <div class="notes-feed">
-                @for (note of c.notes; track note.id) {
-                  <div class="note-bubble">
-                    <div class="note-meta">
-                      <span class="note-author">{{ note.authorEmail || 'Founder' }}</span>
-                      <span class="note-time">{{ note.createdAtUtc | date:'short' }}</span>
-                    </div>
-                    <div class="note-content">{{ note.content }}</div>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-        </div>
-      </div>
-    </div>
+    }
   }
 
   <!-- Edit Client Modal -->

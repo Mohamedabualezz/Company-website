@@ -1,0 +1,461 @@
+<div class="client-portal-page" [dir]="loc.isRtl() ? 'rtl' : 'ltr'">
+  <div class="container portal-container">
+    <!-- Top Profile Summary Bar -->
+    @if (profile(); as p) {
+      <header class="portal-header-card">
+        <div class="header-user">
+          <div class="user-avatar">
+            @if (p.avatarUrl) {
+              <img [src]="p.avatarUrl" [alt]="p.fullName" />
+            } @else {
+              <span>{{ p.fullName.charAt(0) || 'C' }}</span>
+            }
+          </div>
+          <div class="user-meta">
+            <h1 class="user-greeting">{{ loc.isRtl() ? 'أهلاً بك،' : 'Welcome back,' }} {{ p.fullName }}</h1>
+            <p class="user-sub" dir="ltr">{{ p.email }}@if (p.companyName) { • {{ p.companyName }} }</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-primary btn-sm" (click)="switchTab('new')">
+            + {{ loc.isRtl() ? 'طلب مشروع جديد' : 'New Project' }}
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="logout()">
+            {{ loc.isRtl() ? 'تسجيل الخروج' : 'Sign Out' }}
+          </button>
+        </div>
+      </header>
+    }
+
+    <!-- Responsive Portal Navigation Tabs -->
+    <nav class="portal-tabs" [attr.aria-label]="loc.isRtl() ? 'أقسام بوابة العميل' : 'Client portal sections'">
+      <button type="button" class="tab-btn" [class.active]="activeTab() === 'projects'" (click)="switchTab('projects')">
+        <span>{{ loc.isRtl() ? 'مشاريعي وطلباتي' : 'My Projects' }}</span>
+        <span class="tab-count">{{ projects().length }}</span>
+      </button>
+      <button type="button" class="tab-btn" [class.active]="activeTab() === 'new'" (click)="switchTab('new')">
+        <span>{{ loc.isRtl() ? 'طلب مشروع جديد' : 'New Request' }}</span>
+      </button>
+      <button type="button" class="tab-btn" [class.active]="activeTab() === 'messages'" (click)="switchTab('messages')">
+        <span>{{ loc.isRtl() ? 'الرسائل والردود' : 'Messages' }}</span>
+        @if (unreadCount() > 0) {
+          <span class="tab-badge-unread">{{ unreadCount() }}</span>
+        }
+      </button>
+      <button type="button" class="tab-btn" [class.active]="activeTab() === 'settings'" (click)="switchTab('settings')">
+        <span>{{ loc.isRtl() ? 'إعدادات الحساب' : 'Account Settings' }}</span>
+      </button>
+    </nav>
+
+    @if (bannerMessage()) {
+      <div class="portal-alert alert-success">{{ bannerMessage() }}</div>
+    }
+    @if (errorBanner()) {
+      <div class="portal-alert alert-error">{{ errorBanner() }}</div>
+    }
+
+    <!-- TAB 1: MY PROJECTS & PREVIOUS REQUESTS -->
+    @if (activeTab() === 'projects') {
+      <section class="portal-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">{{ loc.isRtl() ? 'مشاريعي الحالية والسابقة' : 'Your Project Requests' }}</h2>
+            <p class="panel-sub">
+              {{ loc.isRtl() ? 'تظهر هنا طلباتك الخاصة فقط مع متابعة حالة كل مرحلة.' : 'Only your own requests are visible here with live progress status.' }}
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="loadProjects()">
+            {{ loc.isRtl() ? 'تحديث' : 'Refresh' }}
+          </button>
+        </div>
+
+        @if (isLoadingProjects()) {
+          <div class="state-box">{{ loc.isRtl() ? 'جاري تحميل مشاريعك...' : 'Loading your projects...' }}</div>
+        } @else if (projects().length === 0) {
+          <div class="empty-box">
+            <h3>{{ loc.isRtl() ? 'لا توجد مشاريع أو طلبات حتى الآن' : 'No project requests yet' }}</h3>
+            <p>{{ loc.isRtl() ? 'اختر الخدمة المطلوبة وأرسل أول طلب مشروع الآن.' : 'Choose a service and submit your first project request.' }}</p>
+            <button type="button" class="btn btn-primary" (click)="switchTab('new')">
+              + {{ loc.isRtl() ? 'اطلب مشروعك الأول' : 'Request Your First Project' }}
+            </button>
+          </div>
+        } @else {
+          <div class="projects-list">
+            @for (proj of projects(); track proj.id) {
+              <article class="project-item-card">
+                <div class="proj-top">
+                  <div class="proj-id-group">
+                    <span class="ref-code">#{{ projects().length - $index }}</span>
+                    <span class="status-pill" [attr.data-status]="proj.status">{{ formatStatusLabel(proj.status) }}</span>
+                  </div>
+                  <span class="proj-date">{{ proj.createdAtUtc | date:'mediumDate' }}</span>
+                </div>
+
+                <h3 class="proj-title">{{ formatProjectType(proj.projectType) }}@if (proj.projectScope && proj.projectScope !== formatProjectType(proj.projectType)) { — {{ proj.projectScope }} }</h3>
+                @if (proj.projectDescription) {
+                  <p class="proj-desc">{{ proj.projectDescription }}</p>
+                }
+
+                @if (proj.status !== 'Archived') {
+                  <div class="progress-steps">
+                    <div class="step" [class.done]="getStageIndex(proj.status) >= 1">
+                      <span>1. {{ loc.isRtl() ? 'تم الاستلام' : 'Received' }}</span>
+                    </div>
+                    <div class="step" [class.done]="getStageIndex(proj.status) >= 2">
+                      <span>2. {{ loc.isRtl() ? 'قيد المراجعة' : 'In Review' }}</span>
+                    </div>
+                    <div class="step" [class.done]="getStageIndex(proj.status) >= 3">
+                      <span>3. {{ loc.isRtl() ? 'تم التواصل' : 'Contacted' }}</span>
+                    </div>
+                    <div class="step" [class.done]="getStageIndex(proj.status) >= 4">
+                      <span>4. {{ loc.isRtl() ? 'قيد التنفيذ' : 'In Progress' }}</span>
+                    </div>
+                    <div class="step" [class.done]="getStageIndex(proj.status) >= 5">
+                      <span>5. {{ loc.isRtl() ? 'مكتمل' : 'Completed' }}</span>
+                    </div>
+                  </div>
+                }
+
+                <div class="proj-footer">
+                  <button type="button" class="btn-link" (click)="openMessageAboutProject(proj)">
+                    {{ loc.isRtl() ? 'مراسلة الإدارة بخصوص هذا المشروع ←' : 'Message team about this project →' }}
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <!-- TAB 2: SIMPLIFIED NEW PROJECT REQUEST (Services + Details + Phone) -->
+    @if (activeTab() === 'new') {
+      <section class="portal-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">{{ loc.isRtl() ? 'اطلب خدمة أو مشروع جديد' : 'Request a New Service / Project' }}</h2>
+            <p class="panel-sub">
+              {{ loc.isRtl() ? 'اختر الخدمة المطلوبة، واكتب تفاصيل المحتوى والنظام الذي تريده، وأكد رقم التواصل.' : 'Choose a service, describe your project or system requirements, confirm your phone, and submit.' }}
+            </p>
+          </div>
+        </div>
+
+        @if (newProjectError()) {
+          <div class="portal-alert alert-error">{{ newProjectError() }}</div>
+        }
+
+        <div class="simple-request-flow">
+          <div class="step-label">
+            <span class="step-num">1</span>
+            <span>{{ loc.isRtl() ? 'اختر الخدمة التي تحتاجها' : 'Select the service you need' }}</span>
+          </div>
+
+          <div class="services-pick-grid">
+            @for (srv of projectTypes; track srv.value) {
+              <button
+                type="button"
+                class="service-pick-card"
+                [class.selected]="selectedService() === srv.value"
+                (click)="selectService(srv.value)"
+              >
+                <div class="pick-top">
+                  <span class="pick-title">{{ loc.isRtl() ? srv.labelAr : srv.labelEn }}</span>
+                  <span class="pick-radio"></span>
+                </div>
+                <span class="pick-desc">{{ loc.isRtl() ? srv.descAr : srv.descEn }}</span>
+              </button>
+            }
+          </div>
+
+          @if (selectedService() === 'other') {
+            <div class="field custom-service-box">
+              <label for="customServiceInput">
+                {{ loc.isRtl() ? 'اكتب الخدمة التي تريدها' : 'Describe the service you need' }}
+              </label>
+              <input
+                id="customServiceInput"
+                type="text"
+                [(ngModel)]="customServiceText"
+              />
+            </div>
+          }
+
+          <div class="step-label phone-step-label">
+            <span class="step-num">2</span>
+            <span>{{ loc.isRtl() ? 'تفاصيل النظام / المحتوى المطلوب' : 'System & Project Requirements' }}</span>
+          </div>
+
+          <div class="field">
+            <textarea
+              id="projectDetailsInput"
+              rows="4"
+              class="project-details-textarea"
+              [(ngModel)]="projectDetailsInput"
+            ></textarea>
+          </div>
+
+          <div class="step-label phone-step-label">
+            <span class="step-num">3</span>
+            <span>{{ loc.isRtl() ? 'رقم التواصل' : 'Contact Phone Number' }}</span>
+          </div>
+
+          <div class="phone-submit-row">
+            <div class="field phone-field">
+              <input
+                type="tel"
+                dir="ltr"
+                [(ngModel)]="contactPhoneInput"
+              />
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary submit-req-btn"
+              [disabled]="isSubmittingProject()"
+              (click)="submitNewProject()"
+            >
+              {{ isSubmittingProject() ? (loc.isRtl() ? 'جاري إرسال الطلب...' : 'Submitting...') : (loc.isRtl() ? 'إرسال طلب المشروع' : 'Submit Request') }}
+            </button>
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- TAB 3: SPLIT CHAT & DIRECT CONTACT CHANNELS -->
+    @if (activeTab() === 'messages') {
+      <div class="messages-split-grid">
+        <!-- Main Chat Column -->
+        <section class="chat-panel">
+          <div class="chat-header">
+            <div class="chat-peer">
+              <div class="peer-badge">iX</div>
+              <div>
+                <h2 class="chat-title">{{ loc.isRtl() ? 'محادثة مباشرة مع إدارة INVOX' : 'Direct Chat with INVOX Team' }}</h2>
+                <span class="chat-status">
+                  <span class="live-dot"></span>
+                  {{ loc.isRtl() ? 'رسائلك وردود الإدارة تظهر هنا لحظياً' : 'Your messages & admin replies appear here' }}
+                </span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="loadMessages()">
+              {{ loc.isRtl() ? 'تحديث' : 'Refresh' }}
+            </button>
+          </div>
+
+          <div class="chat-body">
+            @if (isLoadingMessages()) {
+              <div class="chat-empty">{{ loc.isRtl() ? 'جاري تحميل المحادثة...' : 'Loading chat...' }}</div>
+            } @else if (messages().length === 0) {
+              <div class="chat-empty">
+                <div class="empty-chat-icon">💬</div>
+                <p>{{ loc.isRtl() ? 'ابدأ المحادثة مع فريقنا الآن! اكتب رسالتك بالأسفل وهيرد عليك الأدمن هنا.' : 'Start a conversation with our team! Write your message below.' }}</p>
+              </div>
+            } @else {
+              @for (m of messages(); track m.id) {
+                <div class="chat-row" [class.is-mine]="m.senderRole !== 'Admin'" [class.is-admin]="m.senderRole === 'Admin'">
+                  <div class="chat-bubble">
+                    <div class="bubble-meta">
+                      <strong>{{ m.senderRole === 'Admin' ? (loc.isRtl() ? 'إدارة INVOX' : 'INVOX Admin') : (loc.isRtl() ? 'أنت' : 'You') }}</strong>
+                      <span>{{ m.createdAtUtc | date:'short' }}</span>
+                    </div>
+                    @if (m.subject) {
+                      <div class="bubble-tag">{{ m.subject }}</div>
+                    }
+                    <div class="bubble-text">{{ m.body }}</div>
+                  </div>
+                </div>
+              }
+            }
+          </div>
+
+          <div class="chat-footer">
+            @if (linkedProjectRef(); as ref) {
+              <div class="linked-chip">
+                <span>{{ loc.isRtl() ? 'بخصوص المشروع:' : 'Regarding:' }} <strong dir="ltr">{{ ref.ref }}</strong></span>
+                <button type="button" (click)="clearLinkedProject()" aria-label="Remove project link">×</button>
+              </div>
+            }
+            <div class="chat-input-bar">
+              <input
+                type="text"
+                [(ngModel)]="msgBody"
+                (keyup.enter)="sendMessage()"
+                [disabled]="isSendingMessage()"
+              />
+              <button
+                type="button"
+                class="btn btn-primary send-chat-btn"
+                [disabled]="msgBody.trim().length < 2 || isSendingMessage()"
+                (click)="sendMessage()"
+              >
+                {{ isSendingMessage() ? (loc.isRtl() ? 'جاري...' : '...') : (loc.isRtl() ? 'إرسال' : 'Send') }}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Side Column: Official Contact Channels -->
+        <aside class="contact-channels-card">
+          <div class="channels-header">
+            <span class="channels-tag">{{ loc.isRtl() ? 'تواصل مباشر' : 'Direct Reach' }}</span>
+            <h3 class="channels-title">{{ loc.isRtl() ? 'وسائل التواصل الرسمية' : 'Our Contact Channels' }}</h3>
+            <p class="channels-sub">
+              {{ loc.isRtl() ? 'تقدر تتواصل معانا مباشرة على أي من القنوات التالية:' : 'Reach our team directly through any of these channels:' }}
+            </p>
+          </div>
+
+          <div class="channels-list">
+            <a href="https://wa.me/201000913380" target="_blank" rel="noopener noreferrer" class="channel-item channel-wa">
+              <span class="ch-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.53c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.12-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.13.17 1.75 2.67 4.24 3.75.59.26 1.05.41 1.41.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.12-.23-.19-.48-.31"/></svg>
+              </span>
+              <div class="ch-info">
+                <span class="ch-label">{{ loc.isRtl() ? 'واتساب مباشر' : 'WhatsApp' }}</span>
+                <strong class="ch-val" dir="ltr">+20 100 091 3380</strong>
+              </div>
+            </a>
+
+            <a href="tel:+201000913380" class="channel-item channel-phone">
+              <span class="ch-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              </span>
+              <div class="ch-info">
+                <span class="ch-label">{{ loc.isRtl() ? 'مكالمات هاتفية' : 'Direct Phone' }}</span>
+                <strong class="ch-val" dir="ltr">+20 100 091 3380</strong>
+              </div>
+            </a>
+
+            <a href="mailto:invox.solutions@gmail.com" class="channel-item channel-email">
+              <span class="ch-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3" ry="3"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+              </span>
+              <div class="ch-info">
+                <span class="ch-label">{{ loc.isRtl() ? 'البريد الإلكتروني' : 'Email' }}</span>
+                <strong class="ch-val" dir="ltr">invox.solutions&#64;gmail.com</strong>
+              </div>
+            </a>
+
+            <a href="https://www.instagram.com/invox.eg?hvrq=MTAyZ3B6NnR1MHUxZQ==" target="_blank" rel="noopener noreferrer" class="channel-item channel-ig">
+              <span class="ch-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+              </span>
+              <div class="ch-info">
+                <span class="ch-label">{{ loc.isRtl() ? 'انستغرام' : 'Instagram' }}</span>
+                <strong class="ch-val" dir="ltr">&#64;invox.eg</strong>
+              </div>
+            </a>
+          </div>
+
+          <div class="hours-box">
+            <span class="hours-label">{{ loc.t('contact_operating_hours') }}</span>
+            <strong class="hours-val">{{ loc.t('contact_operating_val') }}</strong>
+          </div>
+        </aside>
+      </div>
+    }
+
+    <!-- TAB 4: ACCOUNT SETTINGS (AVATAR, PROFILE, PASSWORD) -->
+    @if (activeTab() === 'settings') {
+      <section class="portal-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">{{ loc.isRtl() ? 'إعدادات الحساب والصورة الشخصية' : 'Account & Profile Settings' }}</h2>
+            <p class="panel-sub">
+              {{ loc.isRtl() ? 'عدّل صورتك الشخصية، بيانات التواصل، أو كلمة المرور الخاصة بك.' : 'Update your avatar, contact details, or password.' }}
+            </p>
+          </div>
+        </div>
+
+        @if (settingsNotice()) {
+          <div class="portal-alert alert-success">{{ settingsNotice() }}</div>
+        }
+        @if (settingsError()) {
+          <div class="portal-alert alert-error">{{ settingsError() }}</div>
+        }
+
+        <div class="settings-grid">
+          <!-- Avatar & Personal Details Card -->
+          <div class="settings-card">
+            <h3 class="card-heading">{{ loc.isRtl() ? 'الصورة والبيانات الشخصية' : 'Profile Photo & Details' }}</h3>
+
+            <div class="avatar-editor">
+              <div class="avatar-preview">
+                @if (profile()?.avatarUrl) {
+                  <img [src]="profile()!.avatarUrl!" [alt]="profile()!.fullName" />
+                } @else {
+                  <span>{{ profile()?.fullName?.charAt(0) || 'C' }}</span>
+                }
+              </div>
+              <div class="avatar-controls">
+                <label class="btn btn-secondary btn-sm upload-label">
+                  {{ isUploadingAvatar()
+                    ? (loc.isRtl() ? 'جاري الرفع...' : 'Uploading...')
+                    : (profile()?.avatarUrl ? (loc.isRtl() ? 'تغيير الصورة' : 'Change Photo') : (loc.isRtl() ? 'إضافة صورة' : 'Upload Photo')) }}
+                  <input type="file" accept=".jpg,.jpeg,.png,.webp" (change)="onAvatarSelected($event)" hidden [disabled]="isUploadingAvatar()" />
+                </label>
+                @if (profile()?.avatarUrl) {
+                  <button type="button" class="btn-remove-avatar" (click)="removeAvatar()" [disabled]="isUploadingAvatar()">
+                    {{ loc.isRtl() ? 'حذف الصورة' : 'Remove' }}
+                  </button>
+                }
+                <span class="avatar-hint">{{ loc.isRtl() ? 'JPG أو PNG أو WEBP بحد أقصى 5 ميجا' : 'JPG, PNG or WEBP up to 5 MB' }}</span>
+              </div>
+            </div>
+
+            <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="portal-form" novalidate>
+              <div class="field">
+                <label>{{ loc.isRtl() ? 'الاسم بالكامل' : 'Full Name' }}</label>
+                <input type="text" formControlName="fullName" />
+              </div>
+              <div class="field">
+                <label>{{ loc.isRtl() ? 'رقم الموبايل' : 'Phone Number' }}</label>
+                <input type="tel" dir="ltr" formControlName="phone" />
+              </div>
+              <div class="field">
+                <label>{{ loc.isRtl() ? 'اسم الشركة (اختياري)' : 'Company (Optional)' }}</label>
+                <input type="text" formControlName="companyName" />
+              </div>
+              <button type="submit" class="btn btn-primary" [disabled]="isSavingProfile()">
+                {{ isSavingProfile() ? (loc.isRtl() ? 'جاري الحفظ...' : 'Saving...') : (loc.isRtl() ? 'حفظ البيانات' : 'Save Profile') }}
+              </button>
+            </form>
+          </div>
+
+          <!-- Password Card -->
+          <div class="settings-card">
+            <h3 class="card-heading">
+              {{ profile()?.hasPassword
+                ? (loc.isRtl() ? 'تغيير كلمة المرور' : 'Change Password')
+                : (loc.isRtl() ? 'إضافة كلمة مرور للحساب' : 'Set Account Password') }}
+            </h3>
+            <p class="card-note">
+              {{ profile()?.hasPassword
+                ? (loc.isRtl() ? 'أدخل كلمة المرور الحالية ثم كلمة المرور الجديدة.' : 'Enter your current password and choose a new one.')
+                : (loc.isRtl() ? 'سجلت بحساب Google؟ تقدر تضيف كلمة مرور دلوقتي للدخول بالإيميل أيضاً.' : 'Signed up with Google? You can set a password for email sign-in.') }}
+            </p>
+
+            <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" class="portal-form" novalidate>
+              @if (profile()?.hasPassword) {
+                <div class="field">
+                  <label>{{ loc.isRtl() ? 'كلمة المرور الحالية' : 'Current Password' }}</label>
+                  <input type="password" dir="ltr" formControlName="currentPassword" />
+                </div>
+              }
+              <div class="field">
+                <label>{{ loc.isRtl() ? 'كلمة المرور الجديدة' : 'New Password' }}</label>
+                <input type="password" dir="ltr" formControlName="newPassword" />
+              </div>
+              <div class="field">
+                <label>{{ loc.isRtl() ? 'تأكيد كلمة المرور الجديدة' : 'Confirm New Password' }}</label>
+                <input type="password" dir="ltr" formControlName="confirmPassword" />
+              </div>
+              <button type="submit" class="btn btn-primary" [disabled]="isSavingPassword()">
+                {{ isSavingPassword() ? (loc.isRtl() ? 'جاري التحديث...' : 'Updating...') : (loc.isRtl() ? 'تحديث كلمة المرور' : 'Update Password') }}
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    }
+  </div>
+</div>

@@ -28,6 +28,10 @@ namespace Invox.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("AvatarUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("CompanyName")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
@@ -62,6 +66,68 @@ namespace Invox.Infrastructure.Persistence.Migrations
                     b.HasIndex("Phone");
 
                     b.ToTable("Clients", (string)null);
+                });
+
+            modelBuilder.Entity("Invox.Domain.Entities.ClientMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsReadByAdmin")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsReadByClient")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<Guid?>("ProjectRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SenderName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("SenderRole")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("Subject")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("ProjectRequestId");
+
+                    b.HasIndex("ClientId", "IsReadByAdmin");
+
+                    b.HasIndex("ClientId", "IsReadByClient");
+
+                    b.ToTable("ClientMessages", (string)null);
                 });
 
             modelBuilder.Entity("Invox.Domain.Entities.ClientNote", b =>
@@ -434,6 +500,55 @@ namespace Invox.Infrastructure.Persistence.Migrations
                     b.ToTable("ProjectRequests", (string)null);
                 });
 
+            modelBuilder.Entity("Invox.Domain.Entities.ShowcaseClient", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("DisplayOrder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<bool>("IsPublished")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("LogoUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("WebsiteUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DisplayOrder");
+
+                    b.HasIndex("IsPublished");
+
+                    b.ToTable("ShowcaseClients", (string)null);
+                });
+
             modelBuilder.Entity("Invox.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -442,6 +557,9 @@ namespace Invox.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
+
+                    b.Property<Guid?>("ClientId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -647,6 +765,24 @@ namespace Invox.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Invox.Domain.Entities.ClientMessage", b =>
+                {
+                    b.HasOne("Invox.Domain.Entities.Client", "Client")
+                        .WithMany("Messages")
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Invox.Domain.Entities.ProjectRequest", "ProjectRequest")
+                        .WithMany()
+                        .HasForeignKey("ProjectRequestId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Client");
+
+                    b.Navigation("ProjectRequest");
+                });
+
             modelBuilder.Entity("Invox.Domain.Entities.ClientNote", b =>
                 {
                     b.HasOne("Invox.Domain.Entities.Client", "Client")
@@ -736,6 +872,8 @@ namespace Invox.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Invox.Domain.Entities.Client", b =>
                 {
+                    b.Navigation("Messages");
+
                     b.Navigation("Notes");
 
                     b.Navigation("ProjectRequests");
