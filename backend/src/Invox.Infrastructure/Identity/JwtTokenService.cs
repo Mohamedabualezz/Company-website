@@ -18,7 +18,13 @@ public class JwtTokenService : IJwtTokenService
         _dateTimeProvider = dateTimeProvider;
     }
 
-    public (string Token, DateTime ExpiresAtUtc) GenerateToken(Guid userId, string email, string fullName, string role, bool mustChangePassword = false)
+    public (string Token, DateTime ExpiresAtUtc) GenerateToken(
+        Guid userId,
+        string email,
+        string fullName,
+        string role,
+        bool mustChangePassword = false,
+        string? securityStamp = null)
     {
         var secretKey = _configuration["Jwt:SecretKey"];
         if (string.IsNullOrWhiteSpace(secretKey) || secretKey.Length < 32)
@@ -52,6 +58,11 @@ public class JwtTokenService : IJwtTokenService
             new("must_change_password", mustChangePassword ? "true" : "false"),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
+
+        if (!string.IsNullOrWhiteSpace(securityStamp))
+        {
+            claims.Add(new Claim("sec_stamp", securityStamp));
+        }
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {

@@ -55,6 +55,14 @@ export class ClientDetailComponent implements OnInit {
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
       this.clientId = params.get('id');
+      this.actionSuccessMessage.set(null);
+      this.noteSuccessMessage.set(null);
+      this.noteErrorMessage.set(null);
+      this.replySuccessMessage.set(null);
+      this.replyErrorMessage.set(null);
+      this.newNoteContent = '';
+      this.replySubject = '';
+      this.replyBody = '';
       if (this.clientId) {
         this.loadClient(this.clientId);
       } else {
@@ -173,6 +181,9 @@ export class ClientDetailComponent implements OnInit {
 
   mergeIntoCurrent(sourceClient: AdminClientListItem): void {
     if (!this.clientId || this.isMerging()) return;
+    if (!window.confirm(`Merge "${sourceClient.fullName}" into this client profile? Requests, portal messages, and notes will be moved and the duplicate profile removed.`)) {
+      return;
+    }
     this.isMerging.set(true);
     this.errorMessage.set(null);
     this.actionSuccessMessage.set(null);

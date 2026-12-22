@@ -2,7 +2,7 @@
 @use '../../../../../../styles/mixins' as *;
 
 .methodology-section {
-  --mth-bg: #F6F9FE;
+  --mth-bg: #EEF3FA;
   --mth-card-bg: #FFFFFF;
   --mth-callout-bg: #FFFFFF;
   --mth-card-border: #DCE5F2;
@@ -30,7 +30,7 @@
   border-bottom: 1px solid var(--border-subtle, #E2E8F0);
 
   :host-context([data-theme="dark"]) & {
-    --mth-bg: #0C0F16;
+    --mth-bg: #161F30;
     --mth-card-bg: #121722;
     --mth-callout-bg: #121722;
     --mth-card-border: #232C3D;
@@ -54,12 +54,7 @@
 }
 
 .methodology-glow-bg {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 46% 24% at 50% 0%, rgba(55, 104, 168, 0.14), transparent 70%),
-    radial-gradient(ellipse 35% 24% at 8% 92%, rgba(55, 104, 168, 0.12), transparent 70%);
-  pointer-events: none;
+  display: none;
 }
 
 .methodology-container {
@@ -133,7 +128,7 @@
   bottom: 24px;
   inset-inline-start: 19px;
   width: 2px;
-  background: linear-gradient(180deg, transparent 0%, var(--mth-accent) 10%, var(--mth-accent) 90%, transparent 100%);
+  background-color: var(--mth-accent);
   opacity: 0.55;
   pointer-events: none;
 

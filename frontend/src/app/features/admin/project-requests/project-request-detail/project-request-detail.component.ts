@@ -1,7 +1,8 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AdminProjectRequestsService } from '../../../../core/services/admin-project-requests.service';
 import { AdminProjectRequest } from '../../../../core/models/admin.model';
 
@@ -12,10 +13,11 @@ import { AdminProjectRequest } from '../../../../core/models/admin.model';
   templateUrl: './project-request-detail.component.html',
   styleUrl: './project-request-detail.component.scss'
 })
-export class ProjectRequestDetailComponent implements OnInit {
+export class ProjectRequestDetailComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly projectRequestsService = inject(AdminProjectRequestsService);
+  private paramSub?: Subscription;
 
   readonly request = signal<AdminProjectRequest | null>(null);
   readonly isLoading = signal<boolean>(true);
@@ -26,13 +28,20 @@ export class ProjectRequestDetailComponent implements OnInit {
   readonly availableStatuses: string[] = ['New', 'InReview', 'Contacted', 'InProgress', 'Completed', 'Archived'];
 
   ngOnInit(): void {
-    const idParam = this.route.snapshot.paramMap.get('id');
-    if (idParam) {
-      this.loadRequest(idParam);
-    } else {
-      this.errorMessage.set('Project request ID not provided.');
-      this.isLoading.set(false);
-    }
+    this.paramSub = this.route.paramMap.subscribe(params => {
+      const idParam = params.get('id');
+      if (idParam) {
+        this.successMessage.set(null);
+        this.loadRequest(idParam);
+      } else {
+        this.errorMessage.set('Project request ID not provided.');
+        this.isLoading.set(false);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.paramSub?.unsubscribe();
   }
 
   loadRequest(idOrRef: string): void {

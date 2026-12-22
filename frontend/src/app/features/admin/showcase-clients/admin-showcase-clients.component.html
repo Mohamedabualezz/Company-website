@@ -1,35 +1,35 @@
 <div class="showcase-admin-page">
   <div class="page-header">
     <div>
-      <h1 class="page-title">Our Clients (Public Page)</h1>
-      <p class="page-subtitle">Add, edit, or delete clients shown on the public "Our Clients" page with their business logo and link</p>
+      <h1 class="page-title">{{ i18n.t('showcaseTitle') }}</h1>
+      <p class="page-subtitle">{{ i18n.t('showcaseSubtitle') }}</p>
     </div>
     <button type="button" class="btn-add" (click)="openCreateModal()">
-      + Add Client
+      + {{ i18n.t('showcaseAddBtn') }}
     </button>
   </div>
 
   @if (successMessage()) {
-    <div class="success-banner">
+    <div class="success-banner" role="status">
       <span>{{ successMessage() }}</span>
-      <button type="button" class="close-btn" (click)="successMessage.set(null)">×</button>
+      <button type="button" class="close-btn" (click)="successMessage.set(null)" [attr.aria-label]="i18n.t('close')">×</button>
     </div>
   }
 
   @if (errorMessage()) {
-    <div class="error-banner">
+    <div class="error-banner" role="alert">
       <span>{{ errorMessage() }}</span>
-      <button type="button" class="btn-retry" (click)="loadClients()">Retry</button>
+      <button type="button" class="btn-retry" (click)="loadClients()">{{ i18n.t('tryAgain') }}</button>
     </div>
   }
 
   @if (isLoading()) {
-    <div class="loading-box">Loading clients...</div>
+    <div class="loading-box">{{ i18n.t('loading') }}</div>
   } @else if (clients().length === 0) {
     <div class="empty-card">
-      <h3>No Public Clients Added Yet</h3>
-      <p>Click "Add Client" to showcase your first client logo, details, and website link on the public website.</p>
-      <button type="button" class="btn-add" (click)="openCreateModal()">+ Add First Client</button>
+      <h3>{{ i18n.t('showcaseEmpty') }}</h3>
+      <p>{{ i18n.isRtl() ? 'اضغط على "إضافة شعار عميل" لعرض أول عميل بشعاره ورابط موقعه في صفحة عملاؤنا.' : 'Click "Add Client Logo" to showcase your first client logo, details, and website link on the public website.' }}</p>
+      <button type="button" class="btn-add" (click)="openCreateModal()">+ {{ i18n.t('showcaseAddBtn') }}</button>
     </div>
   } @else {
     <div class="cards-grid">
@@ -37,7 +37,7 @@
         <article class="admin-client-card">
           <div class="card-logo">
             @if (c.logoUrl) {
-              <img [src]="c.logoUrl" [alt]="c.name" />
+              <img [src]="c.logoUrl" [alt]="c.name" onerror="this.src='/assets/placeholder.svg'" />
             } @else {
               <span class="logo-initial">{{ c.name.charAt(0) }}</span>
             }
@@ -46,7 +46,7 @@
           <div class="card-info">
             <div class="card-title-row">
               <h3>{{ c.name }}</h3>
-              <span class="vis-badge" [class.pub]="c.isPublished">{{ c.isPublished ? 'Published' : 'Hidden' }}</span>
+              <span class="vis-badge" [class.pub]="c.isPublished">{{ c.isPublished ? i18n.t('published') : i18n.t('draft') }}</span>
             </div>
             @if (c.description) {
               <p class="card-desc">{{ c.description }}</p>
@@ -59,11 +59,11 @@
           </div>
 
           <div class="card-actions">
-            <button type="button" class="btn-sm" (click)="openEditModal(c)">Edit</button>
+            <button type="button" class="btn-sm" (click)="openEditModal(c)">{{ i18n.t('edit') }}</button>
             <button type="button" class="btn-sm" (click)="togglePublish(c)">
-              {{ c.isPublished ? 'Hide' : 'Publish' }}
+              {{ c.isPublished ? i18n.t('unpublish') : i18n.t('publish') }}
             </button>
-            <button type="button" class="btn-sm danger" (click)="confirmDelete(c)">Delete</button>
+            <button type="button" class="btn-sm danger" (click)="confirmDelete(c)">{{ i18n.t('delete') }}</button>
           </div>
         </article>
       }
@@ -73,65 +73,65 @@
   <!-- Add / Edit Modal -->
   @if (isModalOpen()) {
     <div class="modal-backdrop" (click)="closeModal()">
-      <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h2>{{ isEditing() ? 'Edit Public Client' : 'Add Public Client' }}</h2>
-          <button type="button" class="close-btn" (click)="closeModal()">×</button>
+          <h2>{{ isEditing() ? i18n.t('showcaseEditTitle') : i18n.t('showcaseCreateTitle') }}</h2>
+          <button type="button" class="close-btn" (click)="closeModal()" [attr.aria-label]="i18n.t('close')">×</button>
         </div>
 
         @if (formError()) {
-          <div class="error-banner">{{ formError() }}</div>
+          <div class="error-banner" role="alert">{{ formError() }}</div>
         }
 
         <form [formGroup]="form" (ngSubmit)="save()" class="modal-form">
           <div class="field">
-            <label>Client / Business Name *</label>
-            <input type="text" formControlName="name" />
+            <label for="sc-name">{{ i18n.t('showcaseFieldName') }} *</label>
+            <input id="sc-name" type="text" formControlName="name" />
           </div>
 
           <div class="field">
-            <label>Business Logo</label>
+            <label>{{ i18n.t('showcaseFieldLogo') }}</label>
             <div class="logo-upload-row">
               @if (logoPreview()) {
                 <div class="logo-thumb">
-                  <img [src]="logoPreview()" alt="Logo preview" />
+                  <img [src]="logoPreview()" alt="Logo preview" onerror="this.src='/assets/placeholder.svg'" />
                 </div>
               }
               <label class="btn-upload">
-                {{ isUploading() ? 'Uploading...' : 'Upload Logo (JPG / PNG / WEBP / SVG)' }}
+                {{ isUploading() ? i18n.t('portfolioUploading') : i18n.t('showcaseUploadLogo') }}
                 <input type="file" accept=".jpg,.jpeg,.png,.webp,.svg" (change)="onLogoSelected($event)" hidden [disabled]="isUploading()" />
               </label>
             </div>
-            <input type="text" dir="ltr" formControlName="logoUrl" />
+            <input type="text" dir="ltr" formControlName="logoUrl" [attr.aria-label]="i18n.t('showcaseFieldLogo')" placeholder="/uploads/clients/... or https://..." />
           </div>
 
           <div class="field">
-            <label>Business Website Link (Optional)</label>
-            <input type="url" dir="ltr" formControlName="websiteUrl" />
+            <label for="sc-web">{{ i18n.t('showcaseFieldWebsite') }}</label>
+            <input id="sc-web" type="url" dir="ltr" formControlName="websiteUrl" />
           </div>
 
           <div class="field">
-            <label>Short Details / Industry (Optional)</label>
-            <textarea rows="2" formControlName="description"></textarea>
+            <label for="sc-desc">{{ i18n.t('showcaseFieldDesc') }}</label>
+            <textarea id="sc-desc" rows="2" formControlName="description"></textarea>
           </div>
 
           <div class="form-row-2">
             <div class="field">
-              <label>Display Order</label>
-              <input type="number" formControlName="displayOrder" min="0" />
+              <label for="sc-order">{{ i18n.t('showcaseFieldOrder') }}</label>
+              <input id="sc-order" type="number" formControlName="displayOrder" min="0" />
             </div>
             <div class="field checkbox-field">
               <label>
                 <input type="checkbox" formControlName="isPublished" />
-                <span>Show on Public Website</span>
+                <span>{{ i18n.t('showcaseFieldPublished') }}</span>
               </label>
             </div>
           </div>
 
           <div class="modal-actions">
-            <button type="button" class="btn-sm" (click)="closeModal()">Cancel</button>
+            <button type="button" class="btn-sm" (click)="closeModal()">{{ i18n.t('cancel') }}</button>
             <button type="submit" class="btn-add" [disabled]="isSaving() || isUploading()">
-              {{ isSaving() ? 'Saving...' : 'Save Client' }}
+              {{ isSaving() ? i18n.t('saving') : i18n.t('save') }}
             </button>
           </div>
         </form>
@@ -142,13 +142,13 @@
   <!-- Delete Confirmation Modal -->
   @if (clientToDelete(); as target) {
     <div class="modal-backdrop" (click)="cancelDelete()">
-      <div class="modal-card small" (click)="$event.stopPropagation()">
-        <h2>Delete "{{ target.name }}"?</h2>
-        <p class="del-desc">This will permanently remove this client from the public "Our Clients" page.</p>
+      <div class="modal-card small" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <h2>{{ i18n.t('showcaseDeleteTitle') }} "{{ target.name }}"؟</h2>
+        <p class="del-desc">{{ i18n.t('showcaseDeleteText') }}</p>
         <div class="modal-actions">
-          <button type="button" class="btn-sm" (click)="cancelDelete()">Cancel</button>
+          <button type="button" class="btn-sm" (click)="cancelDelete()">{{ i18n.t('cancel') }}</button>
           <button type="button" class="btn-sm danger-solid" [disabled]="isDeleting()" (click)="executeDelete()">
-            {{ isDeleting() ? 'Deleting...' : 'Delete' }}
+            {{ isDeleting() ? i18n.t('deleting') : i18n.t('delete') }}
           </button>
         </div>
       </div>

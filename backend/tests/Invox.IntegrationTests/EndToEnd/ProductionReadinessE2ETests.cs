@@ -34,8 +34,8 @@ public class ProductionReadinessE2ETests : IClassFixture<WebApplicationFactory<P
         _client = factory.CreateClient();
 
         using var scope = _factory.Services.CreateScope();
-        var seeder = scope.ServiceProvider.GetRequiredService<Invox.Application.Common.Interfaces.IPortfolioDataSeeder>();
-        seeder.SeedAsync().GetAwaiter().GetResult();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Invox.IntegrationTests.Helpers.TestPortfolioSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
     }
 
     [Fact]

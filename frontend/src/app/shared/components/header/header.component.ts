@@ -27,14 +27,14 @@ export class HeaderComponent implements OnInit {
 
   ngOnInit(): void {
     if (typeof window !== 'undefined') {
-      this.isScrolled.set(window.scrollY > 15);
+      this.isScrolled.set(window.scrollY > 24);
     }
   }
 
   @HostListener('window:scroll')
   onWindowScroll(): void {
     if (typeof window !== 'undefined') {
-      this.isScrolled.set(window.scrollY > 15);
+      this.isScrolled.set(window.scrollY > 24);
     }
   }
 

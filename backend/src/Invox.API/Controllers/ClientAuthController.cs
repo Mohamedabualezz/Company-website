@@ -86,11 +86,13 @@ public class ClientAuthController : ApiControllerBase
 
         await EnsureClientRoleExistsAsync();
 
-        var client = await FindOrCreateClientAsync(
+        var (client, createdNewClient) = await FindOrCreateClientAsync(
             fullName: request.FullName,
             email: email,
             phone: request.Phone,
             companyName: request.CompanyName,
+            allowPhoneMatch: false,
+            overwriteExistingDetails: false,
             cancellationToken: cancellationToken);
 
         var user = new ApplicationUser
@@ -98,9 +100,9 @@ public class ClientAuthController : ApiControllerBase
             Id = Guid.NewGuid(),
             UserName = email,
             Email = email,
-            FullName = client.FullName,
+            FullName = request.FullName.Trim(),
             ClientId = client.Id,
-            EmailConfirmed = true,
+            EmailConfirmed = false,
             IsActive = true,
             CreatedAtUtc = DateTime.UtcNow,
             LastLoginAtUtc = DateTime.UtcNow,
@@ -110,6 +112,11 @@ public class ClientAuthController : ApiControllerBase
         var createResult = await _userManager.CreateAsync(user, request.Password);
         if (!createResult.Succeeded)
         {
+            if (createdNewClient)
+            {
+                _dbContext.Clients.Remove(client);
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
             return BadRequest(new { message = string.Join(" ", createResult.Errors.Select(e => e.Description)) });
         }
 
@@ -218,7 +225,8 @@ public class ClientAuthController : ApiControllerBase
                 user.Email!,
                 user.FullName,
                 FounderProvisioningService.FounderRoleName,
-                mustChangePassword: false);
+                mustChangePassword: false,
+                securityStamp: user.SecurityStamp);
 
             return Ok(new UnifiedLoginResponse
             {
@@ -307,12 +315,14 @@ public class ClientAuthController : ApiControllerBase
         else
         {
             await EnsureClientRoleExistsAsync();
-            var clientRecord = await FindOrCreateClientAsync(
+            var (clientRecord, createdNewClient) = await FindOrCreateClientAsync(
                 fullName: string.IsNullOrWhiteSpace(tokenPayload.Name) ? email.Split('@')[0] : tokenPayload.Name,
                 email: email,
                 phone: string.Empty,
                 companyName: null,
                 avatarUrl: tokenPayload.Picture,
+                allowPhoneMatch: false,
+                overwriteExistingDetails: false,
                 cancellationToken: cancellationToken);
 
             user = new ApplicationUser
@@ -332,6 +342,11 @@ public class ClientAuthController : ApiControllerBase
             var createResult = await _userManager.CreateAsync(user);
             if (!createResult.Succeeded)
             {
+                if (createdNewClient)
+                {
+                    _dbContext.Clients.Remove(clientRecord);
+                    await _dbContext.SaveChangesAsync(cancellationToken);
+                }
                 return BadRequest(new { message = string.Join(" ", createResult.Errors.Select(e => e.Description)) });
             }
 
@@ -413,12 +428,14 @@ public class ClientAuthController : ApiControllerBase
         }
     }
 
-    private async Task<Client> FindOrCreateClientAsync(
+    private async Task<(Client Client, bool CreatedNew)> FindOrCreateClientAsync(
         string fullName,
         string email,
         string phone,
         string? companyName,
         string? avatarUrl = null,
+        bool allowPhoneMatch = false,
+        bool overwriteExistingDetails = false,
         CancellationToken cancellationToken = default)
     {
         var normalizedEmail = NormalizeEmail(email);
@@ -428,21 +445,28 @@ public class ClientAuthController : ApiControllerBase
         var client = await _dbContext.Clients
             .FirstOrDefaultAsync(c => c.Email == normalizedEmail, cancellationToken);
 
-        if (client == null && canonicalPhone.Length >= 7)
+        if (client == null && allowPhoneMatch && canonicalPhone.Length >= 7)
         {
-            var candidates = await _dbContext.Clients
-                .Where(c => c.Phone != null && c.Phone != "")
-                .ToListAsync(cancellationToken);
-
-            var claimedClientIds = await _userManager.Users
+            var claimedSet = (await _userManager.Users
                 .Where(u => u.ClientId.HasValue)
                 .Select(u => u.ClientId!.Value)
-                .ToListAsync(cancellationToken);
-            var claimedSet = claimedClientIds.ToHashSet();
+                .ToListAsync(cancellationToken))
+                .ToHashSet();
 
-            client = candidates.FirstOrDefault(c =>
-                !claimedSet.Contains(c.Id) &&
-                ProjectRequestService.NormalizePhoneDigits(c.Phone) == canonicalPhone);
+            var candidates = await _dbContext.Clients
+                .AsNoTracking()
+                .Where(c => c.Phone != null && c.Phone != "")
+                .Select(c => new { c.Id, c.Phone })
+                .ToListAsync(cancellationToken);
+
+            var matchedId = candidates
+                .FirstOrDefault(c => !claimedSet.Contains(c.Id) &&
+                    ProjectRequestService.NormalizePhoneDigits(c.Phone) == canonicalPhone)?.Id;
+
+            if (matchedId.HasValue)
+            {
+                client = await _dbContext.Clients.FirstOrDefaultAsync(c => c.Id == matchedId.Value, cancellationToken);
+            }
         }
 
         if (client == null)
@@ -454,18 +478,34 @@ public class ClientAuthController : ApiControllerBase
             }
             _dbContext.Clients.Add(client);
             await _dbContext.SaveChangesAsync(cancellationToken);
+            return (client, true);
+        }
+
+        if (overwriteExistingDetails)
+        {
+            client.UpdateDetails(fullName, string.IsNullOrWhiteSpace(rawPhone) ? null : rawPhone, companyName);
         }
         else
         {
-            client.UpdateDetails(fullName, string.IsNullOrWhiteSpace(rawPhone) ? null : rawPhone, companyName);
-            if (string.IsNullOrWhiteSpace(client.AvatarUrl) && !string.IsNullOrWhiteSpace(avatarUrl))
+            // Preserve existing contact details on account linking; only fill missing values
+            var mergedPhone = string.IsNullOrWhiteSpace(client.Phone) && !string.IsNullOrWhiteSpace(rawPhone)
+                ? rawPhone
+                : null;
+            var mergedCompany = string.IsNullOrWhiteSpace(client.CompanyName) && !string.IsNullOrWhiteSpace(companyName)
+                ? companyName
+                : null;
+            if (mergedPhone != null || mergedCompany != null)
             {
-                client.UpdateAvatar(avatarUrl);
+                client.UpdateDetails(client.FullName, mergedPhone, mergedCompany);
             }
-            await _dbContext.SaveChangesAsync(cancellationToken);
         }
 
-        return client;
+        if (string.IsNullOrWhiteSpace(client.AvatarUrl) && !string.IsNullOrWhiteSpace(avatarUrl))
+        {
+            client.UpdateAvatar(avatarUrl);
+        }
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return (client, false);
     }
 
     private async Task<Client> EnsureLinkedClientForUserAsync(ApplicationUser user, CancellationToken cancellationToken)
@@ -479,11 +519,13 @@ public class ClientAuthController : ApiControllerBase
             }
         }
 
-        var client = await FindOrCreateClientAsync(
+        var (client, _) = await FindOrCreateClientAsync(
             user.FullName,
             user.Email ?? string.Empty,
             string.Empty,
             null,
+            allowPhoneMatch: false,
+            overwriteExistingDetails: false,
             cancellationToken: cancellationToken);
 
         user.ClientId = client.Id;
@@ -501,7 +543,8 @@ public class ClientAuthController : ApiControllerBase
             user.Email!,
             client.FullName,
             ClientRoleName,
-            mustChangePassword: false);
+            mustChangePassword: false,
+            securityStamp: user.SecurityStamp);
 
         var unreadCount = await _dbContext.ClientMessages
             .CountAsync(m => m.ClientId == client.Id && m.SenderRole == "Admin" && !m.IsReadByClient, cancellationToken);
@@ -558,13 +601,18 @@ public class ClientAuthController : ApiControllerBase
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
 
+            var iss = root.TryGetProperty("iss", out var issProp) ? issProp.GetString() : null;
             var aud = root.TryGetProperty("aud", out var audProp) ? audProp.GetString() : null;
             var email = root.TryGetProperty("email", out var emailProp) ? emailProp.GetString() : null;
             var emailVerified = root.TryGetProperty("email_verified", out var verifiedProp) ? verifiedProp.GetString() : null;
             var name = root.TryGetProperty("name", out var nameProp) ? nameProp.GetString() : null;
             var picture = root.TryGetProperty("picture", out var picProp) ? picProp.GetString() : null;
 
-            if (!string.Equals(aud, expectedClientId, StringComparison.Ordinal) ||
+            var validIssuer = string.Equals(iss, "https://accounts.google.com", StringComparison.Ordinal)
+                || string.Equals(iss, "accounts.google.com", StringComparison.Ordinal);
+
+            if (!validIssuer ||
+                !string.Equals(aud, expectedClientId, StringComparison.Ordinal) ||
                 string.IsNullOrWhiteSpace(email) ||
                 !string.Equals(emailVerified, "true", StringComparison.OrdinalIgnoreCase))
             {

@@ -5,5 +5,11 @@ namespace Invox.Application.Common.Interfaces;
 /// </summary>
 public interface IJwtTokenService
 {
-    (string Token, DateTime ExpiresAtUtc) GenerateToken(Guid userId, string email, string fullName, string role, bool mustChangePassword = false);
+    (string Token, DateTime ExpiresAtUtc) GenerateToken(
+        Guid userId,
+        string email,
+        string fullName,
+        string role,
+        bool mustChangePassword = false,
+        string? securityStamp = null);
 }

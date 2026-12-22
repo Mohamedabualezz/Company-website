@@ -54,7 +54,7 @@ public class AdminProjectsController : ApiControllerBase
         }
 
         // 2. Extension check
-        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var ext = Path.GetExtension(file.FileName ?? string.Empty).ToLowerInvariant();
         var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
         if (!allowedExtensions.Contains(ext))
         {
@@ -63,7 +63,8 @@ public class AdminProjectsController : ApiControllerBase
 
         // 3. MIME type check
         var allowedMimes = new[] { "image/jpeg", "image/png", "image/webp" };
-        if (!allowedMimes.Contains(file.ContentType.ToLowerInvariant()))
+        var contentType = (file.ContentType ?? string.Empty).ToLowerInvariant();
+        if (!allowedMimes.Contains(contentType))
         {
             return BadRequest(new { message = "Invalid content type. File must be a valid JPG, PNG, or WEBP image." });
         }
@@ -72,8 +73,14 @@ public class AdminProjectsController : ApiControllerBase
         using (var stream = file.OpenReadStream())
         {
             var header = new byte[12];
-            var bytesRead = await stream.ReadAsync(header, 0, header.Length, cancellationToken);
-            if (!IsValidImageHeader(header, ext))
+            var totalRead = 0;
+            while (totalRead < header.Length)
+            {
+                var read = await stream.ReadAsync(header.AsMemory(totalRead, header.Length - totalRead), cancellationToken);
+                if (read == 0) break;
+                totalRead += read;
+            }
+            if (totalRead < 4 || !IsValidImageHeader(header, ext))
             {
                 return BadRequest(new { message = "File content signature does not match a valid image format." });
             }
@@ -98,8 +105,8 @@ public class AdminProjectsController : ApiControllerBase
         var request = HttpContext.Request;
         var fullUrl = $"{request.Scheme}://{request.Host}{relativeUrl}";
 
-        _logger.LogInformation("Successfully uploaded project image: {FileName} ({Bytes} bytes) to {Path}",
-            safeFileName, file.Length, destinationPath);
+        _logger.LogInformation("Successfully uploaded project image: {FileName} ({Bytes} bytes)",
+            safeFileName, file.Length);
 
         return Ok(new
         {
@@ -230,10 +237,18 @@ public class AdminProjectsController : ApiControllerBase
 
         try
         {
+            var existing = await _portfolioService.GetProjectByIdAsync(id, cancellationToken);
+            var oldThumbnail = existing?.ThumbnailUrl;
+
             var result = await _portfolioService.UpdateProjectAsync(id, dto, cancellationToken);
             if (result == null)
             {
                 return NotFound(new { message = $"Portfolio project with ID '{id}' was not found." });
+            }
+
+            if (!string.Equals(oldThumbnail, result.ThumbnailUrl, StringComparison.OrdinalIgnoreCase))
+            {
+                TryDeleteLocalUploadedImage(oldThumbnail);
             }
 
             return Ok(result);
@@ -260,12 +275,42 @@ public class AdminProjectsController : ApiControllerBase
         Guid id,
         CancellationToken cancellationToken)
     {
+        var existing = await _portfolioService.GetProjectByIdAsync(id, cancellationToken);
         var deleted = await _portfolioService.DeleteProjectAsync(id, cancellationToken);
         if (!deleted)
         {
             return NotFound(new { message = $"Portfolio project with ID '{id}' was not found." });
         }
 
+        TryDeleteLocalUploadedImage(existing?.ThumbnailUrl);
         return NoContent();
+    }
+
+    private void TryDeleteLocalUploadedImage(string? imageUrl)
+    {
+        if (string.IsNullOrWhiteSpace(imageUrl) || !imageUrl.Contains("/uploads/portfolio/", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        try
+        {
+            var pathPart = Uri.TryCreate(imageUrl, UriKind.Absolute, out var uri) ? uri.AbsolutePath : imageUrl;
+            var fileName = Path.GetFileName(pathPart);
+            // Only clean up dynamically uploaded proj_* files, never default seed SVGs
+            if (!string.IsNullOrWhiteSpace(fileName) && fileName.StartsWith("proj_", StringComparison.OrdinalIgnoreCase))
+            {
+                var webRoot = _environment.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+                var fullPath = Path.Combine(webRoot, "uploads", "portfolio", fileName);
+                if (System.IO.File.Exists(fullPath))
+                {
+                    System.IO.File.Delete(fullPath);
+                }
+            }
+        }
+        catch
+        {
+            // Non-fatal cleanup
+        }
     }
 }

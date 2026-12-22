@@ -123,6 +123,16 @@ export const routes: Routes = [
         title: 'Our Clients Showcase – INVOX Founder Admin'
       },
       {
+        path: 'hero',
+        loadComponent: () => import('./features/admin/hero-settings/admin-hero-settings.component').then(m => m.AdminHeroSettingsComponent),
+        title: 'Hero Section Settings – INVOX Founder Admin'
+      },
+      {
+        path: 'contact-info',
+        loadComponent: () => import('./features/admin/contact-info/admin-contact-info.component').then(m => m.AdminContactInfoComponent),
+        title: 'Contact Info & Links – INVOX Founder Admin'
+      },
+      {
         path: 'notifications',
         loadComponent: () => import('./features/admin/notifications/notifications.component').then(m => m.NotificationsComponent),
         title: 'Founder Notifications – INVOX Founder Admin'

@@ -127,7 +127,7 @@ public class ClientPortalController : ApiControllerBase
         var uploadsDir = Path.Combine(webRoot, "uploads", "avatars");
         Directory.CreateDirectory(uploadsDir);
 
-        var safeFileName = $"avatar_{user.ClientId.Value:N}_{DateTime.UtcNow:yyyyMMddHHmmss}{ext}";
+        var safeFileName = $"avatar_{user.ClientId.Value:N}_{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid():N}{ext}";
         var destinationPath = Path.Combine(uploadsDir, safeFileName);
 
         await using (var destStream = new FileStream(destinationPath, FileMode.Create))
@@ -245,7 +245,7 @@ public class ClientPortalController : ApiControllerBase
         }
         catch (UnauthorizedAccessException ex)
         {
-            return Forbid(ex.Message);
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
         }
     }
 

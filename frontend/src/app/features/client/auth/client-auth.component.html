@@ -64,10 +64,17 @@
         }
 
         @if (mode() === 'login') {
-          <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" class="auth-form" novalidate>
+          <form id="clientLoginForm" [formGroup]="loginForm" (ngSubmit)="submitLogin()" class="auth-form" autocomplete="on" novalidate>
             <div class="form-field">
               <label for="loginEmail">{{ loc.isRtl() ? 'البريد الإلكتروني' : 'Email Address' }}</label>
-              <input id="loginEmail" type="email" dir="ltr" formControlName="email" />
+              <input
+                id="loginEmail"
+                name="username"
+                type="email"
+                dir="ltr"
+                autocomplete="username"
+                formControlName="email"
+              />
               @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
                 <span class="field-error">{{ loc.isRtl() ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email.' }}</span>
               }
@@ -78,11 +85,17 @@
               <div class="password-wrap">
                 <input
                   id="loginPassword"
+                  name="password"
                   [type]="showPassword() ? 'text' : 'password'"
                   dir="ltr"
+                  autocomplete="current-password"
                   formControlName="password"
                 />
-                <button type="button" class="toggle-pw-btn" (click)="togglePasswordVisibility()">
+                <button
+                  type="button"
+                  class="toggle-pw-btn"
+                  [attr.aria-label]="showPassword() ? (loc.isRtl() ? 'إخفاء كلمة المرور' : 'Hide password') : (loc.isRtl() ? 'إظهار كلمة المرور' : 'Show password')"
+                  (click)="togglePasswordVisibility()">
                   {{ showPassword() ? (loc.isRtl() ? 'إخفاء' : 'Hide') : (loc.isRtl() ? 'إظهار' : 'Show') }}
                 </button>
               </div>
@@ -96,11 +109,20 @@
             </button>
           </form>
         } @else {
-          <form [formGroup]="registerForm" (ngSubmit)="submitRegister()" class="auth-form" novalidate>
+          <form id="clientRegisterForm" [formGroup]="registerForm" (ngSubmit)="submitRegister()" class="auth-form" autocomplete="off" novalidate>
             <div class="form-row-2">
               <div class="form-field">
                 <label for="regName">{{ loc.isRtl() ? 'الاسم بالكامل' : 'Full Name' }}</label>
-                <input id="regName" type="text" formControlName="fullName" />
+                <input
+                  id="regName"
+                  name="register_full_name"
+                  type="text"
+                  autocomplete="off"
+                  [readonly]="!regUnlocked()"
+                  (focus)="unlockRegisterFields()"
+                  (pointerdown)="unlockRegisterFields()"
+                  formControlName="fullName"
+                />
                 @if (registerForm.get('fullName')?.invalid && registerForm.get('fullName')?.touched) {
                   <span class="field-error">{{ loc.isRtl() ? 'الاسم مطلوب.' : 'Full name is required.' }}</span>
                 }
@@ -108,7 +130,17 @@
 
               <div class="form-field">
                 <label for="regPhone">{{ loc.isRtl() ? 'رقم الموبايل / واتساب' : 'Phone Number' }}</label>
-                <input id="regPhone" type="tel" dir="ltr" formControlName="phone" />
+                <input
+                  id="regPhone"
+                  name="register_phone_number"
+                  type="tel"
+                  dir="ltr"
+                  autocomplete="off"
+                  [readonly]="!regUnlocked()"
+                  (focus)="unlockRegisterFields()"
+                  (pointerdown)="unlockRegisterFields()"
+                  formControlName="phone"
+                />
                 @if (registerForm.get('phone')?.invalid && registerForm.get('phone')?.touched) {
                   <span class="field-error">{{ loc.isRtl() ? 'يرجى إدخال رقم موبايل صحيح.' : 'Valid phone number is required.' }}</span>
                 }
@@ -118,7 +150,17 @@
             <div class="form-row-2">
               <div class="form-field">
                 <label for="regEmail">{{ loc.isRtl() ? 'البريد الإلكتروني' : 'Email Address' }}</label>
-                <input id="regEmail" type="email" dir="ltr" formControlName="email" />
+                <input
+                  id="regEmail"
+                  name="register_email_address"
+                  type="email"
+                  dir="ltr"
+                  autocomplete="off"
+                  [readonly]="!regUnlocked()"
+                  (focus)="unlockRegisterFields()"
+                  (pointerdown)="unlockRegisterFields()"
+                  formControlName="email"
+                />
                 @if (registerForm.get('email')?.invalid && registerForm.get('email')?.touched) {
                   <span class="field-error">{{ loc.isRtl() ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Valid email is required.' }}</span>
                 }
@@ -126,7 +168,16 @@
 
               <div class="form-field">
                 <label for="regCompany">{{ loc.isRtl() ? 'الشركة (اختياري)' : 'Company (Optional)' }}</label>
-                <input id="regCompany" type="text" formControlName="companyName" />
+                <input
+                  id="regCompany"
+                  name="register_company_name"
+                  type="text"
+                  autocomplete="off"
+                  [readonly]="!regUnlocked()"
+                  (focus)="unlockRegisterFields()"
+                  (pointerdown)="unlockRegisterFields()"
+                  formControlName="companyName"
+                />
               </div>
             </div>
 
@@ -135,11 +186,20 @@
               <div class="password-wrap">
                 <input
                   id="regPassword"
+                  name="register_new_password"
                   [type]="showPassword() ? 'text' : 'password'"
                   dir="ltr"
+                  autocomplete="new-password"
+                  [readonly]="!regUnlocked()"
+                  (focus)="unlockRegisterFields()"
+                  (pointerdown)="unlockRegisterFields()"
                   formControlName="password"
                 />
-                <button type="button" class="toggle-pw-btn" (click)="togglePasswordVisibility()">
+                <button
+                  type="button"
+                  class="toggle-pw-btn"
+                  [attr.aria-label]="showPassword() ? (loc.isRtl() ? 'إخفاء كلمة المرور' : 'Hide password') : (loc.isRtl() ? 'إظهار كلمة المرور' : 'Show password')"
+                  (click)="togglePasswordVisibility()">
                   {{ showPassword() ? (loc.isRtl() ? 'إخفاء' : 'Hide') : (loc.isRtl() ? 'إظهار' : 'Show') }}
                 </button>
               </div>

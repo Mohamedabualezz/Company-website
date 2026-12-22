@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
 import { AdminPortfolioService } from '../../../core/services/admin-portfolio.service';
+import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 import {
   AdminPortfolioFilter,
   AdminPortfolioProject,
@@ -21,6 +22,7 @@ import {
 export class PortfolioAdminComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly portfolioService = inject(AdminPortfolioService);
+  readonly i18n = inject(AdminI18nService);
 
   readonly projectsResult = signal<PagedResult<AdminPortfolioProject> | null>(null);
   readonly isLoading = signal<boolean>(true);
@@ -179,6 +181,11 @@ export class PortfolioAdminComponent implements OnInit {
     }
 
     // Immediate client preview
+    const previousPreview = this.imagePreviewUrl();
+    if (previousPreview && previousPreview.startsWith('blob:')) {
+      URL.revokeObjectURL(previousPreview);
+    }
+    const previousThumbnailUrl = this.projectForm.get('thumbnailUrl')?.value || '';
     const objectUrl = URL.createObjectURL(file);
     this.imagePreviewUrl.set(objectUrl);
     this.imageLoadError.set(false);
@@ -189,6 +196,7 @@ export class PortfolioAdminComponent implements OnInit {
     this.isUploading.set(true);
     this.portfolioService.uploadImage(file).subscribe({
       next: (res) => {
+        URL.revokeObjectURL(objectUrl);
         this.isUploading.set(false);
         this.projectForm.patchValue({ thumbnailUrl: res.imageUrl });
         this.projectForm.get('thumbnailUrl')?.markAsDirty();
@@ -199,7 +207,11 @@ export class PortfolioAdminComponent implements OnInit {
         this.uploadError.set(null);
       },
       error: (err) => {
+        URL.revokeObjectURL(objectUrl);
         this.isUploading.set(false);
+        this.imagePreviewUrl.set(previousThumbnailUrl);
+        this.selectedFileName.set(null);
+        this.selectedFileSize.set(null);
         this.uploadError.set(err.error?.message || 'Failed to upload image. Please try again.');
       }
     });
@@ -334,17 +346,22 @@ export class PortfolioAdminComponent implements OnInit {
   generateSlug(): void {
     const titleVal = this.projectForm.get('title')?.value;
     if (titleVal && !this.isEditing()) {
-      const generated = titleVal
+      const ascii = titleVal
         .toLowerCase()
         .trim()
-        .replace(/[^\w\s-]/g, '')
+        .replace(/[^a-z0-9\s-]/g, '')
         .replace(/[\s_-]+/g, '-')
         .replace(/^-+|-+$/g, '');
-      this.projectForm.patchValue({ slug: generated });
+      const fallback = ascii || `project-${Date.now().toString(36)}`;
+      this.projectForm.patchValue({ slug: fallback });
     }
   }
 
   saveProject(): void {
+    if (this.isUploading()) {
+      this.formError.set('Please wait for the image upload to finish before saving.');
+      return;
+    }
     this.submitAttempted.set(true);
     if (this.projectForm.invalid) {
       return;
@@ -479,6 +496,7 @@ export class PortfolioAdminComponent implements OnInit {
       },
       error: (err) => {
         this.isDeleting.set(false);
+        this.projectToDelete.set(null);
         this.errorMessage.set(err.error?.message || 'Failed to delete project.');
       }
     });

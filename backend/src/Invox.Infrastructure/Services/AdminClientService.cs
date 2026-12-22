@@ -58,8 +58,8 @@ public class AdminClientService : IAdminClientService
 
         // 4. Sorting
         query = string.Equals(filter.SortOrder, "asc", StringComparison.OrdinalIgnoreCase)
-            ? query.OrderBy(c => c.CreatedAtUtc)
-            : query.OrderByDescending(c => c.CreatedAtUtc);
+            ? query.OrderBy(c => c.CreatedAtUtc).ThenBy(c => c.Id)
+            : query.OrderByDescending(c => c.CreatedAtUtc).ThenByDescending(c => c.Id);
 
         // 5. Pagination
         var items = await query
@@ -92,6 +92,7 @@ public class AdminClientService : IAdminClientService
         CancellationToken cancellationToken = default)
     {
         var client = await _context.Clients
+            .AsSplitQuery()
             .Include(c => c.ProjectRequests)
             .Include(c => c.Notes)
             .Include(c => c.Messages)
@@ -224,7 +225,7 @@ public class AdminClientService : IAdminClientService
             return null;
         }
 
-        client.UpdateDetails(dto.FullName, dto.Phone, dto.CompanyName ?? string.Empty);
+        client.UpdateDetails(dto.FullName, dto.Phone, string.IsNullOrWhiteSpace(dto.CompanyName) ? null : dto.CompanyName.Trim());
         await _context.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation("Updated client {ClientId} details.", id);
@@ -264,6 +265,7 @@ public class AdminClientService : IAdminClientService
         var source = await _context.Clients
             .Include(c => c.ProjectRequests)
             .Include(c => c.Notes)
+            .Include(c => c.Messages)
             .FirstOrDefaultAsync(c => c.Id == sourceClientId, cancellationToken);
 
         var target = await _context.Clients
@@ -283,6 +285,7 @@ public class AdminClientService : IAdminClientService
 
         var allCombinedRequests = target.ProjectRequests
             .Concat(source.ProjectRequests)
+            .DistinctBy(r => r.Id)
             .OrderBy(r => r.CreatedAtUtc)
             .ToList();
 
@@ -291,10 +294,22 @@ public class AdminClientService : IAdminClientService
             allCombinedRequests[i].LinkToClient(target.Id, isReturningClient: i > 0);
         }
 
-        // Preserve any internal notes onto target client
+        // Preserve avatar if target doesn't have one yet
+        if (string.IsNullOrWhiteSpace(target.AvatarUrl) && !string.IsNullOrWhiteSpace(source.AvatarUrl))
+        {
+            target.UpdateAvatar(source.AvatarUrl);
+        }
+
+        // Preserve internal notes and original CreatedAtUtc onto target client
         foreach (var note in source.Notes.ToList())
         {
-            _context.ClientNotes.Add(new ClientNote(target.Id, note.Content, note.AuthorEmail));
+            note.ReassignToClient(target.Id);
+        }
+
+        // Preserve client portal message history onto target client before cascade-deleting source
+        foreach (var msg in source.Messages.ToList())
+        {
+            msg.ReassignToClient(target.Id);
         }
 
         _context.Clients.Remove(source);
@@ -318,13 +333,27 @@ public class AdminClientService : IAdminClientService
             return null;
         }
 
+        Guid? validatedProjectId = null;
+        if (dto.ProjectRequestId.HasValue)
+        {
+            var ownsProject = await _context.ProjectRequests
+                .AnyAsync(r => r.Id == dto.ProjectRequestId.Value && r.ClientId == clientId, cancellationToken);
+
+            if (!ownsProject)
+            {
+                throw new ArgumentException("The referenced project request does not belong to this client.");
+            }
+
+            validatedProjectId = dto.ProjectRequestId.Value;
+        }
+
         var message = new ClientMessage(
             clientId: clientId,
             senderRole: "Admin",
             senderName: string.IsNullOrWhiteSpace(adminName) ? "INVOX Team" : adminName,
             body: dto.Body,
             subject: dto.Subject,
-            projectRequestId: dto.ProjectRequestId);
+            projectRequestId: validatedProjectId);
 
         _context.ClientMessages.Add(message);
         await _context.SaveChangesAsync(cancellationToken);

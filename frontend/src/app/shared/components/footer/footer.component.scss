@@ -2,7 +2,7 @@
 @use '../../../../styles/mixins' as *;
 
 .site-footer {
-  background: linear-gradient(180deg, #0E1118 0%, #090B10 100%);
+  background-color: #0B0F17;
   color: #D1D5DB;
   border-top: 1px solid #1E2533;
   width: 100%;
@@ -38,21 +38,19 @@
   .brand-logo {
     display: inline-flex;
     align-items: center;
-    gap: $space-3;
     margin-bottom: $space-4;
     text-decoration: none;
 
-    .logo-mark {
-      width: 32px;
-      height: 28px;
-      flex-shrink: 0;
-    }
-
-    .brand-name {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: $color-text-white;
-      letter-spacing: 0.04em;
+    .brand-logo-img {
+      height: 36px;
+      width: auto;
+      max-height: 36px;
+      display: block;
+      object-fit: contain;
+      aspect-ratio: 1024 / 341;
+      background: transparent;
+      border: none;
+      filter: invert(1) brightness(1.2);
     }
   }
 
@@ -292,6 +290,21 @@
         color: #25D366;
         background-color: rgba(37, 211, 102, 0.1);
         border-color: rgba(37, 211, 102, 0.25);
+
+        &.social-wa-pill {
+          width: auto;
+          height: 38px;
+          padding: 0 12px;
+          gap: 7px;
+          font-size: 0.78rem;
+          font-weight: 700;
+          white-space: nowrap;
+        }
+
+        .wa-num {
+          color: #E2F8EB;
+          unicode-bidi: isolate;
+        }
 
         &:hover {
           background-color: rgba(37, 211, 102, 0.2);

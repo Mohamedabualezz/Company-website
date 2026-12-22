@@ -8,8 +8,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const adminAuth = inject(AdminAuthService);
   const clientAuth = inject(ClientAuthService);
 
-  const isAdminEndpoint = req.url.includes('/api/admin') || req.url.includes('/api/auth/me');
-  const isClientEndpoint = req.url.includes('/api/client-portal') || req.url.includes('/api/client-auth/change-password');
+  const isAdminEndpoint =
+    req.url.includes('/api/admin') ||
+    req.url.includes('/api/auth/me') ||
+    req.url.includes('/api/auth/change-password') ||
+    req.url.includes('/api/auth/change-initial-password') ||
+    req.url.includes('/api/auth/change-email') ||
+    req.url.includes('/api/auth/profile');
+  const isClientEndpoint =
+    req.url.includes('/api/client-portal') ||
+    req.url.includes('/api/client-auth/change-password');
 
   let authReq = req;
 

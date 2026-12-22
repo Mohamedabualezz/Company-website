@@ -22,6 +22,7 @@ public class ShowcaseClientService : IShowcaseClientService
             .Where(c => c.IsPublished)
             .OrderBy(c => c.DisplayOrder)
             .ThenByDescending(c => c.CreatedAtUtc)
+            .ThenByDescending(c => c.Id)
             .Select(c => MapToDto(c))
             .ToListAsync(cancellationToken);
     }
@@ -32,6 +33,7 @@ public class ShowcaseClientService : IShowcaseClientService
             .AsNoTracking()
             .OrderBy(c => c.DisplayOrder)
             .ThenByDescending(c => c.CreatedAtUtc)
+            .ThenByDescending(c => c.Id)
             .Select(c => MapToDto(c))
             .ToListAsync(cancellationToken);
     }

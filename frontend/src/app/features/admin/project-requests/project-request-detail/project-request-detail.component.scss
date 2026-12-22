@@ -352,7 +352,7 @@
       align-items: center;
       gap: $space-3;
       cursor: pointer;
-      text-align: left;
+      text-align: start;
       transition: all 0.2s ease;
 
       &:hover:not(:disabled) {
@@ -377,6 +377,7 @@
         width: 16px;
         height: 16px;
         border-radius: 50%;
+        flex-shrink: 0;
         border: 2px solid #3F3F50;
         display: flex;
         align-items: center;

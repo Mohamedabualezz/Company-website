@@ -12,6 +12,8 @@ public interface IApplicationDbContext
     DbSet<ClientNote> ClientNotes { get; }
     DbSet<ClientMessage> ClientMessages { get; }
     DbSet<ShowcaseClient> ShowcaseClients { get; }
+    DbSet<SiteContactSettings> SiteContactSettings { get; }
+    DbSet<SiteHeroSettings> SiteHeroSettings { get; }
     DbSet<ProjectRequest> ProjectRequests { get; }
     DbSet<ContactMessage> ContactMessages { get; }
     DbSet<PortfolioProject> PortfolioProjects { get; }

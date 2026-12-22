@@ -392,6 +392,18 @@
     border: 1px solid rgba(16, 185, 129, 0.3);
   }
 
+  &[data-status="InProgress"] {
+    background-color: rgba(59, 130, 246, 0.15);
+    color: #60A5FA;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+  }
+
+  &[data-status="Completed"] {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+
   &[data-status="Archived"] {
     background-color: rgba(107, 114, 128, 0.15);
     color: #9CA3AF;
@@ -514,7 +526,7 @@
     gap: $space-3;
     max-height: 480px;
     overflow-y: auto;
-    padding-right: 4px;
+    padding-inline-end: 4px;
 
     .note-bubble {
       background-color: #1A1A22;

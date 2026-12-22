@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, inject } from '@angular/core';
+import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HomeHeroComponent } from './components/home-hero/home-hero.component';
@@ -25,19 +25,11 @@ export class HomeComponent implements OnInit {
   readonly startModal = inject(StartProjectModalService);
 
   featuredProjects = signal<PortfolioProject[]>([]);
-  publishedProjectsCount = signal<number>(0);
   brokenImages = signal<Record<string, boolean>>({});
 
   handleImageError(id: string): void {
     this.brokenImages.update(map => ({ ...map, [id]: true }));
   }
-
-  // Trust Indicators - Verifiable Engineering Metrics
-  readonly trustStatistics = computed(() => [
-    { labelEn: 'Published Case Studies', labelAr: 'دراسات حالة منشورة', value: `${this.publishedProjectsCount()}`, icon: 'folder' },
-    { labelEn: 'Architectural Paradigm', labelAr: 'النمط المعماري الهندسي', value: this.loc.isRtl() ? 'كود نظيف' : 'Clean Code', icon: 'check-circle' },
-    { labelEn: 'Delivery Commitment', labelAr: 'التزام التسليم والاعتمادية', value: this.loc.isRtl() ? '100% في الموعد' : '100% On-Time', icon: 'layers' }
-  ]);
 
   readonly aboutAssurances = [
     {
@@ -87,7 +79,6 @@ export class HomeComponent implements OnInit {
   ngOnInit(): void {
     this.portfolioService.getProjects().subscribe({
       next: (projects) => {
-        this.publishedProjectsCount.set(projects.length);
         const featured = projects.filter(p => p.isFeatured);
         this.featuredProjects.set(featured.length > 0 ? featured.slice(0, 3) : projects.slice(0, 3));
       },

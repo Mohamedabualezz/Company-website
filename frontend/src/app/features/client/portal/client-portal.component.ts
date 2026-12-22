@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ClientAuthService } from '../../../core/services/client-auth.service';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 import { LocalizationService } from '../../../core/services/localization.service';
+import { SiteContactService } from '../../../core/services/site-contact.service';
 import {
   ClientMessage,
   ClientProfile,
@@ -27,6 +28,7 @@ export class ClientPortalComponent implements OnInit {
   readonly clientAuth = inject(ClientAuthService);
   private readonly portalService = inject(ClientPortalService);
   readonly loc = inject(LocalizationService);
+  readonly siteContact = inject(SiteContactService);
 
   readonly activeTab = signal<PortalTab>('projects');
   readonly profile = signal<ClientProfile | null>(this.clientAuth.currentClient());
@@ -74,6 +76,7 @@ export class ClientPortalComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.siteContact.ensureLoaded();
     this.initForms();
 
     this.route.queryParamMap.subscribe(params => {

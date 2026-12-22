@@ -1,7 +1,8 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { AdminAuthService } from '../../../core/services/admin-auth.service';
+import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 
 export function passwordsMatchValidator(control: AbstractControl): ValidationErrors | null {
   const newPassword = control.get('newPassword')?.value;
@@ -21,7 +22,10 @@ export function passwordsMatchValidator(control: AbstractControl): ValidationErr
 })
 export class AccountSettingsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
   readonly authService = inject(AdminAuthService);
+  readonly i18n = inject(AdminI18nService);
+  private readonly pendingTimers: ReturnType<typeof setTimeout>[] = [];
 
   readonly currentUser = this.authService.currentUser;
 
@@ -63,10 +67,22 @@ export class AccountSettingsComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => {
+      for (const id of this.pendingTimers) {
+        clearTimeout(id);
+      }
+      this.pendingTimers.length = 0;
+    });
+
     const user = this.currentUser();
     if (user) {
       this.profileForm.patchValue({ fullName: user.fullName });
     }
+  }
+
+  private scheduleBannerClear(setter: (val: string | null) => void, delayMs: number): void {
+    const id = setTimeout(() => setter(null), delayMs);
+    this.pendingTimers.push(id);
   }
 
   toggleCurrentPass(): void {
@@ -97,12 +113,14 @@ export class AccountSettingsComponent implements OnInit {
 
     const { fullName } = this.profileForm.getRawValue();
 
-    this.authService.updateProfile({ fullName: fullName! }).subscribe({
+    this.authService.updateProfile({ fullName: fullName!.trim() }).subscribe({
       next: () => {
         this.isSavingProfile.set(false);
         this.profileSubmitAttempted.set(false);
+        this.profileForm.patchValue({ fullName: fullName!.trim() });
+        this.profileForm.markAsPristine();
         this.profileSuccess.set('Profile name successfully updated.');
-        setTimeout(() => this.profileSuccess.set(null), 5000);
+        this.scheduleBannerClear((v) => this.profileSuccess.set(v), 5000);
       },
       error: (err) => {
         this.isSavingProfile.set(false);
@@ -133,7 +151,7 @@ export class AccountSettingsComponent implements OnInit {
         this.passwordSubmitAttempted.set(false);
         this.passwordSuccess.set('Password successfully changed. Your active session has been renewed.');
         this.passwordForm.reset();
-        setTimeout(() => this.passwordSuccess.set(null), 6000);
+        this.scheduleBannerClear((v) => this.passwordSuccess.set(v), 6000);
       },
       error: (err) => {
         this.isSavingPassword.set(false);
@@ -174,7 +192,7 @@ export class AccountSettingsComponent implements OnInit {
         this.emailSubmitAttempted.set(false);
         this.emailSuccess.set(`Email address successfully updated to ${newEmail}. Session updated.`);
         this.emailForm.reset();
-        setTimeout(() => this.emailSuccess.set(null), 6000);
+        this.scheduleBannerClear((v) => this.emailSuccess.set(v), 6000);
       },
       error: (err) => {
         this.isSavingEmail.set(false);

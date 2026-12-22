@@ -1,12 +1,23 @@
 using System.Net;
 using System.Text;
 using Invox.Application.Common.Interfaces;
+using Invox.Application.Common.Models;
 using Invox.Domain.Entities;
+using Microsoft.Extensions.Options;
 
 namespace Invox.Infrastructure.Services;
 
 public class EmailTemplateService : IEmailTemplateService
 {
+    private readonly string _adminBaseUrl;
+
+    public EmailTemplateService(IOptions<EmailOptions>? emailOptions = null)
+    {
+        var configured = emailOptions?.Value.AdminDashboardBaseUrl;
+        _adminBaseUrl = string.IsNullOrWhiteSpace(configured)
+            ? "http://localhost:4200"
+            : configured.Trim().TrimEnd('/');
+    }
     public (string HtmlBody, string PlainTextBody) RenderProjectRequestEmail(ProjectRequest request)
     {
         var refNum = WebUtility.HtmlEncode(request.ReferenceNumber);
@@ -138,7 +149,7 @@ public class EmailTemplateService : IEmailTemplateService
 
               <!-- Direct Action Link to Specific Request -->
               <div style=""text-align: center; padding: 16px 0;"">
-                <a href=""http://localhost:4200/admin/project-requests?referenceNumber={refNum}"" style=""display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 700; font-size: 14px; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(37,99,235,0.3);"">
+                <a href=""{WebUtility.HtmlEncode(_adminBaseUrl)}/admin/project-requests?referenceNumber={refNum}"" style=""display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 700; font-size: 14px; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(37,99,235,0.3);"">
                   Open Specific Request in Admin Dashboard &rarr;
                 </a>
               </div>
@@ -183,7 +194,7 @@ Complexity:   {request.Complexity}
 
 SELECTED FEATURES
 ------------------------------------------------------------
-{(request.SelectedFeatures.Count > 0 ? string.Join("\n* ", request.SelectedFeatures.Select(f => "* " + f)) : "None selected")}
+{(request.SelectedFeatures.Count > 0 ? string.Join("\n", request.SelectedFeatures.Select(f => "* " + f)) : "None selected")}
 
 PROJECT DESCRIPTION
 ------------------------------------------------------------
@@ -191,7 +202,7 @@ PROJECT DESCRIPTION
 
 DIRECT ACTION LINK
 ------------------------------------------------------------
-Open Request Details: http://localhost:4200/admin/project-requests?referenceNumber={request.ReferenceNumber}
+Open Request Details: {_adminBaseUrl}/admin/project-requests?referenceNumber={request.ReferenceNumber}
 
 ============================================================
 INVOX Software Company - Automated Customer Inquiry System

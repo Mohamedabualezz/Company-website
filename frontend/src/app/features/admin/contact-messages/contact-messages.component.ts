@@ -1,10 +1,11 @@
-import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, HostListener, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AdminContactMessagesService } from '../../../core/services/admin-contact-messages.service';
 import { SignalRNotificationService } from '../../../core/services/signalr-notification.service';
+import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 import { AdminContactMessage, ContactMessageFilter, PagedResult } from '../../../core/models/admin.model';
 
 @Component({
@@ -18,6 +19,7 @@ export class ContactMessagesComponent implements OnInit, OnDestroy {
   private readonly contactService = inject(AdminContactMessagesService);
   private readonly signalRService = inject(SignalRNotificationService);
   private readonly route = inject(ActivatedRoute);
+  readonly i18n = inject(AdminI18nService);
 
   readonly messagesResult = signal<PagedResult<AdminContactMessage> | null>(null);
   readonly isLoading = signal<boolean>(true);
@@ -27,6 +29,7 @@ export class ContactMessagesComponent implements OnInit, OnDestroy {
   // Selected message for detail view
   readonly selectedMessage = signal<AdminContactMessage | null>(null);
   readonly isUpdatingStatus = signal<boolean>(false);
+  readonly drawerError = signal<string | null>(null);
 
   // Filter & Pagination state
   searchQuery = '';
@@ -40,8 +43,18 @@ export class ContactMessagesComponent implements OnInit, OnDestroy {
   private sub = new Subscription();
 
   ngOnInit(): void {
-    const targetId = this.route.snapshot.queryParamMap.get('id');
-    this.loadData(true, targetId);
+    this.sub.add(
+      this.route.queryParamMap.subscribe(params => {
+        const targetId = params.get('id');
+        this.loadData(true);
+        if (targetId) {
+          this.contactService.getContactMessageById(targetId.trim()).subscribe({
+            next: (msg) => this.openDetails(msg),
+            error: () => this.errorMessage.set('Contact message not found.')
+          });
+        }
+      })
+    );
 
     // Live update when a new contact inquiry arrives via SignalR
     this.sub.add(
@@ -49,6 +62,18 @@ export class ContactMessagesComponent implements OnInit, OnDestroy {
         this.loadData(false);
       })
     );
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.selectedMessage()) {
+      this.closeDetails();
+    }
+  }
+
+  buildMailtoHref(msg: AdminContactMessage): string {
+    const subject = encodeURIComponent(`Re: ${msg.subject || ''}`);
+    return `mailto:${msg.email}?subject=${subject}`;
   }
 
   ngOnDestroy(): void {
@@ -123,6 +148,7 @@ export class ContactMessagesComponent implements OnInit, OnDestroy {
   openDetails(msg: AdminContactMessage): void {
     this.selectedMessage.set(msg);
     this.successMessage.set(null);
+    this.drawerError.set(null);
 
     // If message is Unread, automatically update status to Read when opened
     if (msg.status === 'Unread') {
@@ -133,6 +159,7 @@ export class ContactMessagesComponent implements OnInit, OnDestroy {
   closeDetails(): void {
     this.selectedMessage.set(null);
     this.successMessage.set(null);
+    this.drawerError.set(null);
   }
 
   updateStatus(newStatus: string, showNotification: boolean = true): void {
@@ -145,7 +172,7 @@ export class ContactMessagesComponent implements OnInit, OnDestroy {
     if (showNotification) {
       this.successMessage.set(null);
     }
-    this.errorMessage.set(null);
+    this.drawerError.set(null);
 
     this.contactService.updateStatus(current.id, newStatus).subscribe({
       next: (updated) => {
@@ -158,7 +185,7 @@ export class ContactMessagesComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.isUpdatingStatus.set(false);
-        this.errorMessage.set(err.error?.message || 'Failed to update message status.');
+        this.drawerError.set(err.error?.message || 'Failed to update message status.');
       }
     });
   }

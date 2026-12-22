@@ -123,4 +123,18 @@ public class JwtTokenServiceTests
         Assert.Throws<InvalidOperationException>(() =>
             service.GenerateToken(Guid.NewGuid(), "test@invox.local", "Test", "Founder"));
     }
+
+    [Fact]
+    public void GenerateToken_ShouldIncludeSecurityStampClaim_WhenProvided()
+    {
+        var config = CreateConfiguration();
+        var dateTimeProvider = new TestDateTimeProvider();
+        var service = new JwtTokenService(config, dateTimeProvider);
+
+        var result = service.GenerateToken(Guid.NewGuid(), "test@invox.local", "Test", "Founder", securityStamp: "stamp-xyz-123");
+        var handler = new JwtSecurityTokenHandler();
+        var jwt = handler.ReadJwtToken(result.Token);
+
+        Assert.Equal("stamp-xyz-123", jwt.Claims.FirstOrDefault(c => c.Type == "sec_stamp")?.Value);
+    }
 }

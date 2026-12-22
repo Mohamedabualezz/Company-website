@@ -38,22 +38,18 @@
   .brand-logo {
     display: inline-flex;
     align-items: center;
-    gap: $space-3;
     text-decoration: none;
 
-    .logo-mark {
-      width: 38px;
-      height: 32px;
-      svg path {
-        fill: #FFFFFF !important;
-      }
-    }
-
-    .brand-name {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: #FFFFFF;
+    .brand-logo-img {
+      height: 44px;
+      width: auto;
+      max-height: 44px;
+      display: block;
+      object-fit: contain;
+      aspect-ratio: 1024 / 341;
+      background: transparent;
+      border: none;
+      filter: invert(1) brightness(1.2);
     }
   }
 }

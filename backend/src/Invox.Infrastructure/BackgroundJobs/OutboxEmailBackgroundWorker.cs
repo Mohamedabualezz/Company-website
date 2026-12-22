@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text.RegularExpressions;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
 using Invox.Domain.Entities;
@@ -134,8 +136,8 @@ public class OutboxEmailBackgroundWorker : BackgroundService
 
             try
             {
-                // Extract plain text fallback from HTML or construct standard summary
-                var plainTextFallback = "Please view this message in an HTML-compatible email client.";
+                // Generate readable plain text fallback from the stored HTML body
+                var plainTextFallback = BuildPlainTextFromHtml(email.Body);
 
                 await emailSender.SendEmailAsync(
                     recipient: email.Recipient,
@@ -179,5 +181,27 @@ public class OutboxEmailBackgroundWorker : BackgroundService
                 await context.SaveChangesAsync(cancellationToken);
             }
         }
+    }
+
+    private static string BuildPlainTextFromHtml(string? html)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return "Please view this message in an HTML-compatible email client.";
+        }
+
+        var withoutStyleScript = Regex.Replace(html, @"<(script|style)[^>]*>.*?</\1>", string.Empty, RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        var withBreaks = Regex.Replace(withoutStyleScript, @"<(br|/?p|/?div|/?tr|/?h[1-6]|li)[^>]*>", "\n", RegexOptions.IgnoreCase);
+        var stripped = Regex.Replace(withBreaks, @"<[^>]+>", " ");
+        var decoded = WebUtility.HtmlDecode(stripped);
+        var normalizedLines = decoded
+            .Split('\n')
+            .Select(line => Regex.Replace(line, @"\s+", " ").Trim())
+            .Where(line => !string.IsNullOrEmpty(line));
+
+        var result = string.Join("\n", normalizedLines);
+        return string.IsNullOrWhiteSpace(result)
+            ? "Please view this message in an HTML-compatible email client."
+            : result;
     }
 }

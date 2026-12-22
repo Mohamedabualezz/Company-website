@@ -1,10 +1,11 @@
-import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, HostListener, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AdminProjectRequestsService } from '../../../core/services/admin-project-requests.service';
 import { SignalRNotificationService } from '../../../core/services/signalr-notification.service';
+import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 import { AdminProjectRequest, PagedResult, ProjectRequestFilter } from '../../../core/models/admin.model';
 
 @Component({
@@ -19,6 +20,7 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
   private readonly signalRService = inject(SignalRNotificationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  readonly i18n = inject(AdminI18nService);
 
   readonly requestsResult = signal<PagedResult<AdminProjectRequest> | null>(null);
   readonly isLoading = signal<boolean>(true);
@@ -28,6 +30,7 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
   // Selected for slide-over detail inspector
   readonly selectedRequest = signal<AdminProjectRequest | null>(null);
   readonly isUpdatingStatus = signal<boolean>(false);
+  readonly drawerError = signal<string | null>(null);
 
   // Query filter state
   searchQuery = '';
@@ -41,29 +44,34 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
   private sub = new Subscription();
 
   ngOnInit(): void {
-    // Check for query parameters e.g. from email link or notification
-    const refParam = this.route.snapshot.queryParamMap.get('referenceNumber');
-    const idParam = this.route.snapshot.queryParamMap.get('id');
+    // React to query parameters e.g. from email link or notification (including same-route updates)
+    this.sub.add(
+      this.route.queryParamMap.subscribe(params => {
+        const refParam = params.get('referenceNumber');
+        const idParam = params.get('id');
 
-    if (refParam) {
-      this.searchQuery = refParam.trim();
-    } else if (idParam) {
-      this.searchQuery = idParam.trim();
-    }
-
-    this.loadData(true, (items) => {
-      if (refParam) {
-        const match = items.find(x => x.referenceNumber.toLowerCase() === refParam.toLowerCase());
-        if (match) {
-          this.selectedRequest.set(match);
+        if (refParam) {
+          this.searchQuery = refParam.trim();
+          this.loadData(true, (items) => {
+            const match = items.find(x => x.referenceNumber.toLowerCase() === refParam.toLowerCase());
+            if (match) this.selectedRequest.set(match);
+          });
+        } else if (idParam) {
+          this.loadData(true);
+          this.projectRequestsService.getProjectRequestById(idParam.trim()).subscribe({
+            next: (req) => {
+              this.selectedRequest.set(req);
+              this.drawerError.set(null);
+            },
+            error: () => {
+              this.errorMessage.set('Project request not found.');
+            }
+          });
+        } else {
+          this.loadData(true);
         }
-      } else if (idParam) {
-        const match = items.find(x => x.id === idParam);
-        if (match) {
-          this.selectedRequest.set(match);
-        }
-      }
-    });
+      })
+    );
 
     // Live update when a new project request arrives via SignalR
     this.sub.add(
@@ -71,6 +79,13 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
         this.loadData(false);
       })
     );
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.selectedRequest()) {
+      this.closeDetails();
+    }
   }
 
   ngOnDestroy(): void {
@@ -143,6 +158,7 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
   openDetails(req: AdminProjectRequest): void {
     this.selectedRequest.set(req);
     this.successMessage.set(null);
+    this.drawerError.set(null);
   }
 
   openDedicatedDetailPage(id: string): void {
@@ -158,6 +174,7 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
   closeDetails(): void {
     this.selectedRequest.set(null);
     this.successMessage.set(null);
+    this.drawerError.set(null);
   }
 
   updateStatus(newStatus: string): void {
@@ -168,7 +185,7 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
 
     this.isUpdatingStatus.set(true);
     this.successMessage.set(null);
-    this.errorMessage.set(null);
+    this.drawerError.set(null);
 
     this.projectRequestsService.updateStatus(current.id, newStatus).subscribe({
       next: (updated) => {
@@ -180,7 +197,7 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.isUpdatingStatus.set(false);
-        this.errorMessage.set(err.error?.message || 'Failed to update request status.');
+        this.drawerError.set(err.error?.message || 'Failed to update request status.');
       }
     });
   }

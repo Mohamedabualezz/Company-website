@@ -30,7 +30,8 @@ public class AdminProjectRequestService : IAdminProjectRequestService
         // 1. Status Filter
         if (!string.IsNullOrWhiteSpace(filter.Status) && !string.Equals(filter.Status.Trim(), "All", StringComparison.OrdinalIgnoreCase))
         {
-            if (Enum.TryParse<ProjectRequestStatus>(filter.Status.Trim(), ignoreCase: true, out var parsedStatus))
+            if (Enum.TryParse<ProjectRequestStatus>(filter.Status.Trim(), ignoreCase: true, out var parsedStatus) &&
+                Enum.IsDefined(typeof(ProjectRequestStatus), parsedStatus))
             {
                 query = query.Where(r => r.Status == parsedStatus);
             }
@@ -57,8 +58,8 @@ public class AdminProjectRequestService : IAdminProjectRequestService
 
         // 4. Sorting (default: newest first)
         query = string.Equals(filter.SortOrder, "asc", StringComparison.OrdinalIgnoreCase)
-            ? query.OrderBy(r => r.CreatedAtUtc)
-            : query.OrderByDescending(r => r.CreatedAtUtc);
+            ? query.OrderBy(r => r.CreatedAtUtc).ThenBy(r => r.Id)
+            : query.OrderByDescending(r => r.CreatedAtUtc).ThenByDescending(r => r.Id);
 
         // 5. Pagination
         var items = await query

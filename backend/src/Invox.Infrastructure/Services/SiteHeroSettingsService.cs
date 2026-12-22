@@ -1,0 +1,188 @@
+using Invox.Application.Common.Interfaces;
+using Invox.Application.Features.SiteSettings.Dtos;
+using Invox.Application.Features.SiteSettings.Services;
+using Invox.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Invox.Infrastructure.Services;
+
+public class SiteHeroSettingsService : ISiteHeroSettingsService
+{
+    private readonly IApplicationDbContext _context;
+
+    public SiteHeroSettingsService(IApplicationDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<SiteHeroSettingsDto> GetAsync(CancellationToken cancellationToken = default)
+    {
+        var entity = await _context.SiteHeroSettings
+            .AsNoTracking()
+            .OrderBy(x => x.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (entity == null)
+        {
+            return new SiteHeroSettingsDto
+            {
+                BackgroundImageUrl = SiteHeroSettings.DefaultBackgroundImageUrl,
+                OverlayOpacity = SiteHeroSettings.DefaultOverlayOpacity,
+                EyebrowAr = SiteHeroSettings.DefaultEyebrowAr,
+                EyebrowEn = SiteHeroSettings.DefaultEyebrowEn,
+                TitleAr = SiteHeroSettings.DefaultTitleAr,
+                TitleEn = SiteHeroSettings.DefaultTitleEn,
+                SubtitleAr = SiteHeroSettings.DefaultSubtitleAr,
+                SubtitleEn = SiteHeroSettings.DefaultSubtitleEn,
+                PrimaryCtaAr = SiteHeroSettings.DefaultPrimaryCtaAr,
+                PrimaryCtaEn = SiteHeroSettings.DefaultPrimaryCtaEn,
+                SecondaryCtaAr = SiteHeroSettings.DefaultSecondaryCtaAr,
+                SecondaryCtaEn = SiteHeroSettings.DefaultSecondaryCtaEn,
+                Highlight1Ar = SiteHeroSettings.DefaultHighlight1Ar,
+                Highlight1En = SiteHeroSettings.DefaultHighlight1En,
+                Highlight2Ar = SiteHeroSettings.DefaultHighlight2Ar,
+                Highlight2En = SiteHeroSettings.DefaultHighlight2En,
+                Highlight3Ar = SiteHeroSettings.DefaultHighlight3Ar,
+                Highlight3En = SiteHeroSettings.DefaultHighlight3En,
+                Highlight4Ar = SiteHeroSettings.DefaultHighlight4Ar,
+                Highlight4En = SiteHeroSettings.DefaultHighlight4En,
+                UpdatedAtUtc = null
+            };
+        }
+
+        return MapToDto(entity);
+    }
+
+    public async Task<SiteHeroSettingsDto> UpdateAsync(
+        UpdateSiteHeroSettingsDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        var bgUrl = ValidateBackgroundUrl(dto.BackgroundImageUrl);
+
+        var entity = await _context.SiteHeroSettings
+            .OrderBy(x => x.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (entity == null)
+        {
+            entity = new SiteHeroSettings(
+                bgUrl, dto.OverlayOpacity,
+                dto.EyebrowAr, dto.EyebrowEn,
+                dto.TitleAr, dto.TitleEn,
+                dto.SubtitleAr, dto.SubtitleEn,
+                dto.PrimaryCtaAr, dto.PrimaryCtaEn,
+                dto.SecondaryCtaAr, dto.SecondaryCtaEn,
+                dto.Highlight1Ar, dto.Highlight1En,
+                dto.Highlight2Ar, dto.Highlight2En,
+                dto.Highlight3Ar, dto.Highlight3En,
+                dto.Highlight4Ar, dto.Highlight4En);
+            _context.SiteHeroSettings.Add(entity);
+        }
+        else
+        {
+            entity.Update(
+                bgUrl, dto.OverlayOpacity,
+                dto.EyebrowAr, dto.EyebrowEn,
+                dto.TitleAr, dto.TitleEn,
+                dto.SubtitleAr, dto.SubtitleEn,
+                dto.PrimaryCtaAr, dto.PrimaryCtaEn,
+                dto.SecondaryCtaAr, dto.SecondaryCtaEn,
+                dto.Highlight1Ar, dto.Highlight1En,
+                dto.Highlight2Ar, dto.Highlight2En,
+                dto.Highlight3Ar, dto.Highlight3En,
+                dto.Highlight4Ar, dto.Highlight4En);
+        }
+
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            var existing = await _context.SiteHeroSettings
+                .OrderBy(x => x.CreatedAtUtc)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (existing == null) throw;
+
+            existing.Update(
+                bgUrl, dto.OverlayOpacity,
+                dto.EyebrowAr, dto.EyebrowEn,
+                dto.TitleAr, dto.TitleEn,
+                dto.SubtitleAr, dto.SubtitleEn,
+                dto.PrimaryCtaAr, dto.PrimaryCtaEn,
+                dto.SecondaryCtaAr, dto.SecondaryCtaEn,
+                dto.Highlight1Ar, dto.Highlight1En,
+                dto.Highlight2Ar, dto.Highlight2En,
+                dto.Highlight3Ar, dto.Highlight3En,
+                dto.Highlight4Ar, dto.Highlight4En);
+
+            await _context.SaveChangesAsync(cancellationToken);
+            return MapToDto(existing);
+        }
+
+        return MapToDto(entity);
+    }
+
+    private static string ValidateBackgroundUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return SiteHeroSettings.DefaultBackgroundImageUrl;
+        }
+
+        var trimmed = url.Trim();
+        if (trimmed.Length > 600)
+        {
+            throw new ArgumentException("Background image URL must not exceed 600 characters.");
+        }
+
+        // Allow local relative asset/upload paths
+        if (trimmed.StartsWith("assets/", StringComparison.OrdinalIgnoreCase) ||
+            trimmed.StartsWith("/assets/", StringComparison.OrdinalIgnoreCase) ||
+            trimmed.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
+        {
+            if (trimmed.Contains(".."))
+            {
+                throw new ArgumentException("Invalid background image path.");
+            }
+            return trimmed;
+        }
+
+        // Otherwise require absolute http:// or https:// URL
+        if (Uri.TryCreate(trimmed, UriKind.Absolute, out var uri) &&
+            (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        {
+            return trimmed;
+        }
+
+        throw new ArgumentException("Background image URL must be a valid local path or http(s) URL.");
+    }
+
+    private static SiteHeroSettingsDto MapToDto(SiteHeroSettings entity)
+    {
+        return new SiteHeroSettingsDto
+        {
+            BackgroundImageUrl = entity.BackgroundImageUrl,
+            OverlayOpacity = entity.OverlayOpacity,
+            EyebrowAr = entity.EyebrowAr,
+            EyebrowEn = entity.EyebrowEn,
+            TitleAr = entity.TitleAr,
+            TitleEn = entity.TitleEn,
+            SubtitleAr = entity.SubtitleAr,
+            SubtitleEn = entity.SubtitleEn,
+            PrimaryCtaAr = entity.PrimaryCtaAr,
+            PrimaryCtaEn = entity.PrimaryCtaEn,
+            SecondaryCtaAr = entity.SecondaryCtaAr,
+            SecondaryCtaEn = entity.SecondaryCtaEn,
+            Highlight1Ar = entity.Highlight1Ar,
+            Highlight1En = entity.Highlight1En,
+            Highlight2Ar = entity.Highlight2Ar,
+            Highlight2En = entity.Highlight2En,
+            Highlight3Ar = entity.Highlight3Ar,
+            Highlight3En = entity.Highlight3En,
+            Highlight4Ar = entity.Highlight4Ar,
+            Highlight4En = entity.Highlight4En,
+            UpdatedAtUtc = entity.UpdatedAtUtc ?? entity.CreatedAtUtc
+        };
+    }
+}

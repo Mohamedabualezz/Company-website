@@ -2,7 +2,7 @@
 @use '../../../../../../styles/mixins' as *;
 
 .services-section {
-  --srv-bg: #{$color-bg-primary};
+  --srv-bg: #FFFFFF;
   --srv-pill-bg: #EEF3F9;
   --srv-pill-border: rgba(55, 104, 168, 0.25);
   --srv-accent: #{$color-dark-muted-blue};
@@ -18,7 +18,7 @@
   --srv-art-mid: rgba(55, 104, 168, 0.16);
   --srv-art-stroke: rgba(55, 104, 168, 0.45);
   --srv-art-strong: #{$color-dark-muted-blue};
-  --srv-cta-pill: linear-gradient(135deg, #3768A8 0%, #244B7A 100%);
+  --srv-cta-pill: #3768A8;
   --srv-dot: #CBD5E1;
 
   position: relative;
@@ -26,13 +26,13 @@
   background-color: var(--srv-bg);
 
   :host-context([data-theme="dark"]) & {
-    --srv-bg: #0D1017;
+    --srv-bg: #0E1420;
     --srv-pill-bg: rgba(55, 104, 168, 0.14);
     --srv-pill-border: rgba(96, 165, 250, 0.3);
     --srv-accent: #60A5FA;
     --srv-accent-bright: #93C5FD;
-    --srv-card-bg: #12161F;
-    --srv-card-hover-bg: #151B27;
+    --srv-card-bg: #161D2B;
+    --srv-card-hover-bg: #1A2334;
     --srv-card-border: #232A38;
     --srv-card-hover-border: #60A5FA;
     --srv-card-glow: 0 0 28px -4px rgba(55, 104, 168, 0.38), inset 0 0 20px rgba(96, 165, 250, 0.06);
@@ -42,18 +42,13 @@
     --srv-art-mid: rgba(55, 104, 168, 0.22);
     --srv-art-stroke: rgba(96, 165, 250, 0.42);
     --srv-art-strong: #60A5FA;
-    --srv-cta-pill: linear-gradient(135deg, #3768A8 0%, #4E86CF 100%);
+    --srv-cta-pill: #3768A8;
     --srv-dot: #334155;
   }
 }
 
 .services-wave-bg {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 42% 32% at 95% 4%, rgba(55, 104, 168, 0.14), transparent 70%),
-    radial-gradient(ellipse 38% 30% at 4% 96%, rgba(55, 104, 168, 0.12), transparent 70%);
-  pointer-events: none;
+  display: none;
 }
 
 .services-container {

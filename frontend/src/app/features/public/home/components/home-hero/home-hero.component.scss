@@ -3,144 +3,205 @@
 
 // ==============================================================================
 // 1. INVOX HERO STAGE (Section Level Layout)
-// Pure white uniform canvas edge-to-edge in Light Mode
+// Full-bleed dark pixel-art developer workspace extending seamlessly behind capsule navbar
 // ==============================================================================
 .invox-hero-stage {
   position: relative;
   width: 100%;
-  background-color: #FFFFFF;
-  padding-top: $space-12;
-  padding-bottom: $space-16;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  background-color: #0F172A;
+  background-image: url('/assets/images/hero/hero-bg.jpg');
+  background-size: cover;
+  background-position: center 45%;
+  background-repeat: no-repeat;
+  padding-top: 112px;
+  padding-bottom: 28px;
   overflow-x: clip;
+  overflow-y: hidden;
+  isolation: isolate;
+
+  // Solid flat dark overlay (no gradients) for crisp readability over any hero image
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-color: var(--hero-overlay-color, rgba(9, 14, 26, 0.72));
+  }
 
   @include tablet-up {
-    padding-top: $space-16;
-    padding-bottom: $space-20;
+    padding-top: 124px;
+    padding-bottom: 36px;
   }
 
   @include laptop-up {
-    padding-top: $space-20;
-    padding-bottom: $space-24;
-  }
-
-  :host-context([data-theme="dark"]) &,
-  :host-context(.theme-dark) & {
-    background-color: var(--bg-primary, #0F1218);
+    padding-top: 132px;
+    padding-bottom: 40px;
   }
 }
 
-// Two-column layout shell: Text on left, Laptop on right
+// Centered editorial hero shell spanning full hero height to anchor guarantees at the bottom
 .invox-hero-shell {
+  position: relative;
+  z-index: 1;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: $space-10;
   width: 100%;
   align-items: center;
-
-  @include laptop-up {
-    display: grid;
-    grid-template-columns: 1fr 1.05fr;
-    gap: $space-12;
-    align-items: center;
-  }
-
-  @include desktop-wide {
-    grid-template-columns: 1fr 1.15fr;
-    gap: $space-16;
-  }
+  justify-content: space-between;
+  gap: $space-10;
 }
 
 // ==============================================================================
-// 2. HERO PITCH (Headlines, Description, CTAs & Trust Indicators)
+// 2. HERO PITCH (Headlines, Description & CTAs)
 // ==============================================================================
 .invox-hero-pitch {
   display: flex;
   flex-direction: column;
+  align-items: center;
   width: 100%;
-  max-width: 640px;
-  text-align: left;
-
-  :host-context([dir="rtl"]) & {
-    text-align: right;
-  }
+  max-width: 1080px;
+  margin: auto;
+  text-align: center;
 }
 
-// --- Small Professional Eyebrow Label ---
+// --- Refined Glass Eyebrow Pill ---
 .invox-hero-badge-wrap {
-  margin-bottom: $space-4;
+  margin-bottom: $space-6;
 
   .invox-hero-badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
+    gap: 10px;
+    padding: 9px 22px;
     border-radius: $radius-full;
-    background-color: $color-soft-blue-bg;
-    border: 1px solid rgba(55, 104, 168, 0.2);
-    font-size: 0.8125rem;
+    background-color: rgba(23, 37, 84, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(147, 197, 253, 0.45);
+    font-size: 0.9375rem;
     font-weight: 700;
-    color: $color-dark-muted-blue;
-    letter-spacing: 0.04em;
+    color: #F0F7FF;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
 
     .invox-hero-badge-dot {
-      width: 6px;
-      height: 6px;
-      background-color: $color-dark-muted-blue;
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      background-color: #60A5FA;
       border-radius: 50%;
-    }
+      box-shadow: 0 0 10px rgba(96, 165, 250, 0.95);
+      animation: badgePulse 2.2s ease-in-out infinite;
 
-    :host-context([data-theme="dark"]) &,
-    :host-context(.theme-dark) & {
-      background-color: rgba(55, 104, 168, 0.16);
-      border-color: rgba(75, 126, 194, 0.3);
-      color: #90B6E8;
-
-      .invox-hero-badge-dot {
-        background-color: #6094DC;
+      @include reduced-motion {
+        animation: none;
       }
     }
 
     :host-context([dir="rtl"]) & {
       letter-spacing: 0;
+      text-transform: none;
     }
   }
 }
 
-// --- Main Headline ---
-.invox-hero-heading {
-  font-size: clamp(2.1rem, 4.2vw, 3.4rem);
-  font-weight: 800;
-  line-height: 1.18;
-  letter-spacing: -0.025em;
-  color: $color-near-black;
-  margin: 0 0 $space-5 0;
+@keyframes badgePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 8px rgba(96, 165, 250, 0.85);
+  }
+  50% {
+    transform: scale(1.22);
+    box-shadow: 0 0 16px rgba(96, 165, 250, 1);
+  }
+}
 
-  :host-context([data-theme="dark"]) &,
-  :host-context(.theme-dark) & {
-    color: #F8FAFC;
+// --- Main Headline with Typewriter Animation ---
+.invox-hero-heading {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  font-size: clamp(2.6rem, 5.4vw, 4.65rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+  margin: 0 0 $space-6 0;
+
+  // Invisible copy reserves exact height/width to eliminate layout shift while typing
+  .invox-hero-heading-reserve {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .invox-hero-heading-typed {
+    grid-area: 1 / 1;
+  }
+
+  .invox-typing-cursor {
+    display: inline-block;
+    width: 3px;
+    height: 0.9em;
+    margin-inline-start: 6px;
+    vertical-align: -0.08em;
+    border-radius: 2px;
+    background-color: #60A5FA;
+    box-shadow: 0 0 12px rgba(96, 165, 250, 0.85);
+    animation: cursorBlink 0.95s step-end infinite;
+
+    &.typing {
+      animation: none;
+      opacity: 1;
+    }
+  }
+
+  @include reduced-motion {
+    .invox-typing-cursor {
+      display: none;
+    }
   }
 
   :host-context([dir="rtl"]) & {
     letter-spacing: 0;
-    line-height: 1.35;
+    line-height: 1.32;
+  }
+}
+
+@keyframes cursorBlink {
+  0%, 50% {
+    opacity: 1;
+  }
+  50.01%, 100% {
+    opacity: 0;
   }
 }
 
 // --- Professional Supporting Paragraph ---
 .invox-hero-lead {
-  font-size: clamp(1rem, 1.4vw, 1.125rem);
-  line-height: 1.68;
-  color: $color-text-gray;
-  margin: 0 0 $space-8 0;
-
-  :host-context([data-theme="dark"]) &,
-  :host-context(.theme-dark) & {
-    color: #94A3B8;
-  }
+  max-width: 720px;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.78;
+  color: #E2E8F0;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+  margin: 0 auto 56px auto;
 
   :host-context([dir="rtl"]) & {
-    line-height: 1.75;
+    line-height: 1.88;
   }
 }
 
@@ -149,16 +210,30 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: $space-3;
-  margin-bottom: $space-8;
+  margin-top: $space-2;
+  margin-bottom: $space-10;
 
   @include tablet-up {
     gap: $space-4;
   }
 
   .invox-hero-btn-primary {
-    padding: 13px 28px;
-    font-size: 0.9375rem;
+    padding: 14px 32px;
+    font-size: 0.96875rem;
+    font-weight: 700;
+    border-radius: $radius-full;
+    background-color: #3B82F6;
+    border-color: #3B82F6;
+    color: #FFFFFF;
+    box-shadow: 0 10px 28px -6px rgba(59, 130, 246, 0.65);
+
+    &:hover {
+      background-color: #2563EB;
+      border-color: #2563EB;
+      box-shadow: 0 12px 32px -6px rgba(37, 99, 235, 0.8);
+    }
 
     @include mobile-small {
       width: 100%;
@@ -166,8 +241,21 @@
   }
 
   .invox-hero-btn-secondary {
-    padding: 13px 26px;
-    font-size: 0.9375rem;
+    padding: 14px 30px;
+    font-size: 0.96875rem;
+    font-weight: 600;
+    border-radius: $radius-full;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    color: #FFFFFF;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.6);
+      color: #FFFFFF;
+    }
 
     @include mobile-small {
       width: 100%;
@@ -175,150 +263,92 @@
   }
 }
 
-// --- Trust Indicators Under Buttons ---
+// --- Trust Indicators Anchored at Bottom of Hero Section ---
 .invox-hero-guarantees {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: $space-3 $space-4;
-  padding-top: $space-6;
-  border-top: 1px solid $color-border-gray;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-4 40px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-top: 26px;
+  padding-bottom: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
 
-  @include mobile-small {
-    grid-template-columns: 1fr;
-    gap: $space-3;
-  }
-
-  @include tablet-up {
-    grid-template-columns: repeat(2, auto);
-    justify-content: flex-start;
-    gap: $space-4 $space-8;
-  }
-
-  @include laptop-up {
-    grid-template-columns: repeat(2, auto);
-    gap: $space-4 $space-6;
-  }
-
-  :host-context([data-theme="dark"]) &,
-  :host-context(.theme-dark) & {
-    border-top-color: #242B38;
+  @include mobile {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding-top: 20px;
+    border-top-color: rgba(255, 255, 255, 0.18);
   }
 
   .invox-guarantee-card {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: $space-2;
+    gap: 12px;
+
+    @include mobile {
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      height: 100%;
+      padding: 14px 10px;
+      border-radius: 14px;
+      background-color: rgba(15, 23, 42, 0.50);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
 
     .invox-guarantee-icon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: $color-dark-muted-blue;
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background-color: rgba(59, 130, 246, 0.26);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(147, 197, 253, 0.38);
+      color: #93C5FD;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
 
-      .invox-svg-md {
-        width: 18px;
-        height: 18px;
+      @include mobile {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
       }
 
-      :host-context([data-theme="dark"]) &,
-      :host-context(.theme-dark) & {
-        color: #6094DC;
+      .invox-svg-md {
+        width: 22px;
+        height: 22px;
+
+        @include mobile {
+          width: 19px;
+          height: 19px;
+        }
       }
     }
 
     .invox-guarantee-text {
-      font-size: 0.8125rem;
-      font-weight: 600;
-      color: $color-text-gray;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: #F8FAFC;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
       white-space: nowrap;
 
-      :host-context([data-theme="dark"]) &,
-      :host-context(.theme-dark) & {
-        color: #94A3B8;
+      @include mobile {
+        font-size: 0.875rem;
+        line-height: 1.35;
+        white-space: normal;
       }
     }
-  }
-}
-
-// ==============================================================================
-// 3. HERO VISUAL (Attached Transparent Laptop Asset + Subtle Floating Effect)
-// ==============================================================================
-.invox-hero-visual {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-
-  @include laptop-up {
-    justify-content: flex-end;
-  }
-
-  :host-context([dir="rtl"]) & {
-    @include laptop-up {
-      justify-content: flex-start;
-    }
-  }
-}
-
-.invox-laptop-floating-wrap {
-  position: relative;
-  width: 100%;
-  max-width: 620px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent !important;
-  border: none !important;
-  padding: 0;
-  margin: 0;
-  animation: laptopFloat 5s ease-in-out infinite;
-  will-change: transform;
-
-  @include laptop-up {
-    max-width: 660px;
-  }
-
-  @include desktop-wide {
-    max-width: 720px;
-  }
-
-  @include reduced-motion {
-    animation: none !important;
-  }
-}
-
-.invox-laptop-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-width: 100%;
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.08));
-  user-select: none;
-  pointer-events: none;
-
-  :host-context([data-theme="dark"]) &,
-  :host-context(.theme-dark) & {
-    filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.45));
-  }
-}
-
-// Subtle vertical floating animation: 8-12px movement, smooth ease-in-out, no rotation
-@keyframes laptopFloat {
-  0% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-  100% {
-    transform: translateY(0);
   }
 }

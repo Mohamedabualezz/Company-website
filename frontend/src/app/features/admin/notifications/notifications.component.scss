@@ -1,5 +1,4 @@
 @use '../../../../styles/variables' as *;
-@use '../../../../styles/mixins' as *;
 
 .notifications-page {
   display: flex;
@@ -17,37 +16,56 @@
   .page-title {
     font-size: 24px;
     font-weight: 800;
-    color: #FFFFFF;
-    letter-spacing: -0.02em;
+    color: var(--admin-text);
     margin: 0 0 4px 0;
   }
 
   .page-subtitle {
     font-size: 14px;
-    color: #9CA3AF;
+    color: var(--admin-text-secondary);
     margin: 0;
   }
 
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    flex-wrap: wrap;
+  }
+
   .count-pill {
-    background-color: #1A1A21;
-    border: 1px solid #2B2B38;
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border-strong);
     padding: 6px 14px;
     border-radius: $radius-full;
     font-size: 13px;
-    color: #9CA3AF;
-    display: flex;
-    gap: 6px;
+    color: var(--admin-accent-text);
+  }
 
-    strong {
-      color: $color-accent-blue;
+  .btn-mark-all {
+    background-color: var(--admin-accent);
+    color: #FFFFFF;
+    border: none;
+    padding: 8px 16px;
+    border-radius: $radius-md;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background-color: var(--admin-accent-hover);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
   }
 }
 
-// Toolbar
 .toolbar-card {
-  background-color: #141418;
-  border: 1px solid #23232A;
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
   border-radius: $radius-lg;
   padding: $space-4 $space-5;
   display: flex;
@@ -58,84 +76,79 @@
 
   .filter-pills {
     display: flex;
+    flex-wrap: wrap;
     gap: $space-2;
 
     .pill-btn {
-      background-color: #1C1C24;
-      border: 1px solid #2B2B38;
-      color: #9CA3AF;
+      background-color: var(--admin-surface-2);
+      border: 1px solid var(--admin-border-strong);
+      color: var(--admin-text-secondary);
       padding: 6px 14px;
       border-radius: $radius-full;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: all $duration-fast ease;
 
       &:hover {
-        color: #FFFFFF;
-        border-color: #3F3F50;
+        color: var(--admin-text);
       }
 
       &.active {
-        background-color: rgba(55, 104, 168, 0.15);
-        color: $color-accent-blue;
-        border-color: rgba(55, 104, 168, 0.4);
+        background-color: var(--admin-accent-soft);
+        color: var(--admin-accent-text);
+        border-color: var(--admin-accent-border);
       }
     }
   }
-
-  .isolation-notice {
-    font-size: 12px;
-    color: #6B7280;
-  }
 }
 
-// Notifications List
 .notifications-list {
   display: flex;
   flex-direction: column;
   gap: $space-3;
 
   .notification-card {
-    background-color: #141418;
-    border: 1px solid #23232A;
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
     border-radius: $radius-lg;
     padding: $space-5;
     display: flex;
     gap: $space-4;
-    transition: all $duration-fast ease;
 
     &.is-unread {
-      border-color: rgba(55, 104, 168, 0.35);
-      border-left: 4px solid $color-accent-blue;
-      background-color: #17171E;
+      border-color: var(--admin-accent-border);
+      border-inline-start: 4px solid var(--admin-accent);
+      background-color: var(--admin-surface-2);
     }
 
     .card-icon-wrap {
       width: 44px;
       height: 44px;
       border-radius: $radius-md;
-      background-color: #1E1E28;
-      border: 1px solid #2C2C3A;
+      background-color: var(--admin-surface-2);
+      border: 1px solid var(--admin-border);
+      color: var(--admin-text-secondary);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
       flex-shrink: 0;
 
-      &[data-type="ProjectRequest"] {
-        background-color: rgba(55, 104, 168, 0.12);
-        border-color: rgba(55, 104, 168, 0.25);
+      &[data-type*="ProjectRequest"] {
+        background-color: var(--admin-accent-soft);
+        border-color: var(--admin-accent-border);
+        color: var(--admin-accent-text);
       }
 
-      &[data-type="ContactMessage"] {
-        background-color: rgba(245, 158, 11, 0.12);
-        border-color: rgba(245, 158, 11, 0.25);
+      &[data-type*="ContactMessage"] {
+        background-color: var(--admin-warning-bg);
+        border-color: var(--admin-warning);
+        color: var(--admin-warning);
       }
     }
 
     .card-content {
       flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: $space-2;
@@ -150,22 +163,25 @@
         .title-with-type {
           display: flex;
           align-items: center;
+          flex-wrap: wrap;
           gap: $space-2;
+          min-width: 0;
 
           .notif-title {
             font-size: 15px;
             font-weight: 700;
-            color: #FFFFFF;
+            color: var(--admin-text);
             margin: 0;
+            overflow-wrap: anywhere;
           }
 
           .type-badge {
             font-size: 11px;
-            color: #9CA3AF;
-            background-color: #1F2028;
-            padding: 2px 7px;
+            font-weight: 600;
+            color: var(--admin-text-secondary);
+            background-color: var(--admin-surface-3);
+            padding: 2px 8px;
             border-radius: $radius-xs;
-            border: 1px solid #2A2B36;
           }
         }
 
@@ -173,25 +189,24 @@
           display: flex;
           align-items: center;
           gap: $space-2;
+          flex-shrink: 0;
 
           .created-time {
             font-size: 12px;
-            color: #6B7280;
+            color: var(--admin-text-muted);
           }
 
           .read-status-badge {
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 700;
-            text-transform: uppercase;
-            padding: 2px 7px;
+            padding: 2px 8px;
             border-radius: $radius-full;
-            background-color: #1F2937;
-            color: #9CA3AF;
+            background-color: var(--admin-surface-3);
+            color: var(--admin-text-secondary);
 
             &.unread {
-              background-color: rgba(55, 104, 168, 0.15);
-              color: $color-accent-blue;
-              border: 1px solid rgba(55, 104, 168, 0.3);
+              background-color: var(--admin-accent-soft);
+              color: var(--admin-accent-text);
             }
           }
         }
@@ -199,68 +214,56 @@
 
       .notif-message {
         font-size: 13px;
-        color: #D1D5DB;
-        line-height: 1.5;
+        color: var(--admin-text-secondary);
+        line-height: 1.55;
         margin: 0;
+        overflow-wrap: anywhere;
       }
 
       .card-footer-row {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-top: $space-2;
+        justify-content: flex-end;
+        margin-top: $space-1;
         padding-top: $space-2;
-        border-top: 1px solid #1E1E26;
-
-        .read-info {
-          font-size: 11px;
-          color: #6B7280;
-        }
+        border-top: 1px solid var(--admin-border);
 
         .action-buttons {
           display: flex;
           align-items: center;
+          flex-wrap: wrap;
           gap: $space-3;
 
           .btn-action-text {
             background: none;
             border: none;
-            color: $color-accent-blue;
+            color: var(--admin-accent-text);
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
             padding: 4px 6px;
 
-            &:hover {
-              text-decoration: underline;
-            }
-
-            &.muted {
-              color: #9CA3AF;
-            }
+            &:hover { text-decoration: underline; }
+            &.muted { color: var(--admin-text-secondary); }
+            &:disabled { opacity: 0.5; cursor: not-allowed; }
           }
 
           .btn-navigate {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            background-color: #1E1E28;
-            border: 1px solid #2D2D3D;
-            color: #FFFFFF;
-            padding: 5px 12px;
+            background-color: var(--admin-surface-2);
+            border: 1px solid var(--admin-border-strong);
+            color: var(--admin-text);
+            padding: 6px 12px;
             border-radius: $radius-sm;
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
-            transition: all $duration-fast ease;
 
             &:hover {
-              background-color: $color-accent-blue;
-              border-color: $color-accent-blue;
-            }
-
-            .arrow {
-              font-size: 12px;
+              background-color: var(--admin-accent);
+              border-color: var(--admin-accent);
+              color: #FFFFFF;
             }
           }
         }
@@ -269,11 +272,14 @@
   }
 }
 
-// Pagination Footer
+:host-context([dir="rtl"]) .dir-arrow {
+  transform: rotate(180deg);
+}
+
 .pagination-footer {
   padding: $space-4 $space-6;
-  background-color: #141418;
-  border: 1px solid #23232A;
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
   border-radius: $radius-lg;
   display: flex;
   align-items: center;
@@ -282,12 +288,9 @@
   gap: $space-3;
 
   .pagination-info {
-    font-size: 12px;
-    color: #9CA3AF;
-
-    strong {
-      color: #FFFFFF;
-    }
+    font-size: 13px;
+    color: var(--admin-text-secondary);
+    strong { color: var(--admin-text); }
   }
 
   .pagination-buttons {
@@ -295,45 +298,39 @@
     gap: $space-2;
 
     .page-btn {
-      background-color: #1C1C24;
-      border: 1px solid #2B2B38;
-      color: #D1D5DB;
-      padding: 5px 12px;
+      background-color: var(--admin-surface-2);
+      border: 1px solid var(--admin-border-strong);
+      color: var(--admin-text);
+      padding: 6px 14px;
       border-radius: $radius-sm;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
 
-      &:hover:not(:disabled) {
-        background-color: #262632;
-        color: #FFFFFF;
-      }
-
-      &:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-      }
+      &:hover:not(:disabled) { background-color: var(--admin-surface-3); }
+      &:disabled { opacity: 0.45; cursor: not-allowed; }
     }
   }
 }
 
-// Error & Loading & Empty
 .error-banner {
-  background-color: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background-color: var(--admin-danger-bg);
+  border: 1px solid var(--admin-danger);
   border-radius: $radius-md;
   padding: $space-3 $space-4;
-  color: #FCA5A5;
+  color: var(--admin-danger);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $space-3;
   font-size: 13px;
 
   .btn-retry {
-    background-color: #EF4444;
+    background-color: var(--admin-danger-solid);
     border: none;
     color: #FFFFFF;
-    padding: 4px 10px;
+    padding: 5px 12px;
     border-radius: $radius-xs;
     font-size: 12px;
     font-weight: 600;
@@ -347,41 +344,34 @@
   justify-content: center;
   gap: $space-3;
   padding: $space-12;
-  color: #9CA3AF;
+  color: var(--admin-text-secondary);
   font-size: 14px;
 
   .spinner {
     width: 20px;
     height: 20px;
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    border-top-color: $color-accent-blue;
+    border: 2px solid var(--admin-border-strong);
+    border-top-color: var(--admin-accent);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
   }
 }
 
 .empty-state-card {
-  background-color: #141418;
-  border: 1px solid #23232A;
-  border-radius: $radius-xl;
-  padding: $space-16 $space-8;
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: $radius-lg;
+  padding: $space-12 $space-6;
   text-align: center;
+  color: var(--admin-text-secondary);
 
   .empty-icon {
-    font-size: 40px;
     margin-bottom: $space-3;
-  }
-
-  .empty-title {
-    font-size: 18px;
-    font-weight: 700;
-    color: #FFFFFF;
-    margin: 0 0 $space-2 0;
+    opacity: 0.6;
   }
 
   .empty-desc {
-    font-size: 13px;
-    color: #9CA3AF;
+    font-size: 14px;
     margin: 0;
   }
 }
@@ -394,11 +384,5 @@
   .notification-card {
     padding: $space-3;
     gap: $space-3;
-
-    .card-footer-row {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: $space-2;
-    }
   }
 }

@@ -1,0 +1,252 @@
+<div class="hero-admin-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ i18n.t('heroSettingsTitle') }}</h1>
+      <p class="page-subtitle">{{ i18n.t('heroSettingsSubtitle') }}</p>
+    </div>
+    @if (lastUpdatedUtc()) {
+      <div class="meta-badge">
+        <span>{{ i18n.t('contactInfoLastUpdated') }}</span>
+        <span class="bidi-ltr" dir="ltr">{{ lastUpdatedUtc() | date: 'medium' }}</span>
+      </div>
+    }
+  </div>
+
+  @if (successMessage()) {
+    <div class="alert alert-success" role="status">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="loading-card">{{ i18n.t('loading') }}</div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <!-- Live Preview Card -->
+      <section class="settings-card preview-card">
+        <div class="preview-header">
+          <div>
+            <h2 class="card-title">{{ i18n.t('heroSettingsPreviewTitle') }}</h2>
+            <p class="card-desc">{{ i18n.t('heroSettingsPreviewDesc') }}</p>
+          </div>
+          <div class="lang-toggle-group" role="group">
+            <button
+              type="button"
+              class="lang-pill"
+              [class.active]="previewLang() === 'ar'"
+              (click)="previewLang.set('ar')">
+              عربي
+            </button>
+            <button
+              type="button"
+              class="lang-pill"
+              [class.active]="previewLang() === 'en'"
+              (click)="previewLang.set('en')">
+              EN
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="hero-preview-stage"
+          [attr.dir]="previewLang() === 'ar' ? 'rtl' : 'ltr'"
+          [style.background-image]="previewBgCss">
+          <div class="hero-preview-overlay" [style.background-color]="previewOverlayRgba"></div>
+          <div class="hero-preview-content">
+            <span class="preview-badge">
+              <span class="dot"></span>
+              {{ previewLang() === 'ar' ? form.get('eyebrowAr')?.value : form.get('eyebrowEn')?.value }}
+            </span>
+            <h3 class="preview-title">
+              {{ previewLang() === 'ar' ? form.get('titleAr')?.value : form.get('titleEn')?.value }}
+            </h3>
+            <p class="preview-subtitle">
+              {{ previewLang() === 'ar' ? form.get('subtitleAr')?.value : form.get('subtitleEn')?.value }}
+            </p>
+            <div class="preview-ctas">
+              <span class="preview-btn-primary">
+                {{ previewLang() === 'ar' ? form.get('primaryCtaAr')?.value : form.get('primaryCtaEn')?.value }}
+              </span>
+              <span class="preview-btn-secondary">
+                {{ previewLang() === 'ar' ? form.get('secondaryCtaAr')?.value : form.get('secondaryCtaEn')?.value }}
+              </span>
+            </div>
+            <div class="preview-highlights">
+              <span>{{ previewLang() === 'ar' ? form.get('highlight1Ar')?.value : form.get('highlight1En')?.value }}</span>
+              <span>{{ previewLang() === 'ar' ? form.get('highlight2Ar')?.value : form.get('highlight2En')?.value }}</span>
+              <span>{{ previewLang() === 'ar' ? form.get('highlight3Ar')?.value : form.get('highlight3En')?.value }}</span>
+              <span>{{ previewLang() === 'ar' ? form.get('highlight4Ar')?.value : form.get('highlight4En')?.value }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Background Image & Overlay Card -->
+      <section class="settings-card">
+        <h2 class="card-title">{{ i18n.t('heroSettingsBgSection') }}</h2>
+        <div class="bg-controls-grid">
+          <div class="field-group">
+            <label for="heroBgUrl">{{ i18n.t('heroSettingsBgUrlLabel') }}</label>
+            <input
+              id="heroBgUrl"
+              type="text"
+              dir="ltr"
+              class="form-input"
+              formControlName="backgroundImageUrl"
+              placeholder="assets/images/hero/hero-bg.jpg" />
+            <div class="upload-actions-row">
+              <label class="btn-outline upload-btn" [class.disabled]="isUploading()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>{{ isUploading() ? i18n.t('portfolioUploading') : i18n.t('heroSettingsUploadBg') }}</span>
+                <input
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp"
+                  hidden
+                  [disabled]="isUploading()"
+                  (change)="onBackgroundSelected($event)" />
+              </label>
+
+              <button type="button" class="btn-ghost" (click)="resetBackgroundToDefault()">
+                {{ i18n.t('heroSettingsResetBg') }}
+              </button>
+            </div>
+            <span class="field-hint">{{ i18n.t('heroSettingsBgHint') }}</span>
+          </div>
+
+          <div class="field-group">
+            <div class="range-label-row">
+              <label for="heroOverlayOpacity">{{ i18n.t('heroSettingsOverlayLabel') }}</label>
+              <span class="opacity-pill" dir="ltr">{{ form.get('overlayOpacity')?.value }}%</span>
+            </div>
+            <input
+              id="heroOverlayOpacity"
+              type="range"
+              min="20"
+              max="92"
+              step="2"
+              class="range-input"
+              formControlName="overlayOpacity" />
+            <span class="field-hint">{{ i18n.t('heroSettingsOverlayHint') }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Texts: Arabic & English Side by Side -->
+      <div class="settings-grid">
+        <!-- Arabic Column -->
+        <section class="settings-card">
+          <h2 class="card-title">{{ i18n.t('heroSettingsArSection') }}</h2>
+
+          <div class="field-group">
+            <label for="eyebrowAr">{{ i18n.t('heroSettingsEyebrowLabel') }}</label>
+            <input id="eyebrowAr" type="text" dir="rtl" class="form-input" formControlName="eyebrowAr" />
+          </div>
+
+          <div class="field-group">
+            <label for="titleAr">{{ i18n.t('heroSettingsMainTitleLabel') }}</label>
+            <input id="titleAr" type="text" dir="rtl" class="form-input" formControlName="titleAr" />
+          </div>
+
+          <div class="field-group">
+            <label for="subtitleAr">{{ i18n.t('heroSettingsSubtitleLabel') }}</label>
+            <textarea id="subtitleAr" rows="3" dir="rtl" class="form-textarea" formControlName="subtitleAr"></textarea>
+          </div>
+
+          <div class="two-col-mini">
+            <div class="field-group">
+              <label for="primaryCtaAr">{{ i18n.t('heroSettingsPrimaryCtaLabel') }}</label>
+              <input id="primaryCtaAr" type="text" dir="rtl" class="form-input" formControlName="primaryCtaAr" />
+            </div>
+            <div class="field-group">
+              <label for="secondaryCtaAr">{{ i18n.t('heroSettingsSecondaryCtaLabel') }}</label>
+              <input id="secondaryCtaAr" type="text" dir="rtl" class="form-input" formControlName="secondaryCtaAr" />
+            </div>
+          </div>
+
+          <div class="highlights-group">
+            <h3 class="sub-section-title">{{ i18n.t('heroSettingsHighlightsLabel') }}</h3>
+            <div class="two-col-mini">
+              <input type="text" dir="rtl" class="form-input" formControlName="highlight1Ar" />
+              <input type="text" dir="rtl" class="form-input" formControlName="highlight2Ar" />
+              <input type="text" dir="rtl" class="form-input" formControlName="highlight3Ar" />
+              <input type="text" dir="rtl" class="form-input" formControlName="highlight4Ar" />
+            </div>
+          </div>
+        </section>
+
+        <!-- English Column -->
+        <section class="settings-card">
+          <h2 class="card-title">{{ i18n.t('heroSettingsEnSection') }}</h2>
+
+          <div class="field-group">
+            <label for="eyebrowEn">{{ i18n.t('heroSettingsEyebrowLabel') }}</label>
+            <input id="eyebrowEn" type="text" dir="ltr" class="form-input" formControlName="eyebrowEn" />
+          </div>
+
+          <div class="field-group">
+            <label for="titleEn">{{ i18n.t('heroSettingsMainTitleLabel') }}</label>
+            <input id="titleEn" type="text" dir="ltr" class="form-input" formControlName="titleEn" />
+          </div>
+
+          <div class="field-group">
+            <label for="subtitleEn">{{ i18n.t('heroSettingsSubtitleLabel') }}</label>
+            <textarea id="subtitleEn" rows="3" dir="ltr" class="form-textarea" formControlName="subtitleEn"></textarea>
+          </div>
+
+          <div class="two-col-mini">
+            <div class="field-group">
+              <label for="primaryCtaEn">{{ i18n.t('heroSettingsPrimaryCtaLabel') }}</label>
+              <input id="primaryCtaEn" type="text" dir="ltr" class="form-input" formControlName="primaryCtaEn" />
+            </div>
+            <div class="field-group">
+              <label for="secondaryCtaEn">{{ i18n.t('heroSettingsSecondaryCtaLabel') }}</label>
+              <input id="secondaryCtaEn" type="text" dir="ltr" class="form-input" formControlName="secondaryCtaEn" />
+            </div>
+          </div>
+
+          <div class="highlights-group">
+            <h3 class="sub-section-title">{{ i18n.t('heroSettingsHighlightsLabel') }}</h3>
+            <div class="two-col-mini">
+              <input type="text" dir="ltr" class="form-input" formControlName="highlight1En" />
+              <input type="text" dir="ltr" class="form-input" formControlName="highlight2En" />
+              <input type="text" dir="ltr" class="form-input" formControlName="highlight3En" />
+              <input type="text" dir="ltr" class="form-input" formControlName="highlight4En" />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Actions Bar -->
+      <div class="actions-bar">
+        <button type="submit" class="btn-primary" [disabled]="isSaving() || isUploading()">
+          {{ isSaving() ? i18n.t('saving') : i18n.t('heroSettingsSaveBtn') }}
+        </button>
+        <button type="button" class="btn-outline" [disabled]="isSaving()" (click)="loadSettings()">
+          {{ i18n.t('reloadSaved') }}
+        </button>
+        <button type="button" class="btn-ghost" [disabled]="isSaving()" (click)="resetTextsToDefault()">
+          {{ i18n.t('heroSettingsResetTexts') }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

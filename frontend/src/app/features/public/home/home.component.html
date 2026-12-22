@@ -6,40 +6,7 @@
   <app-home-hero></app-home-hero>
 
   <!-- ========================================================================= -->
-  <!-- 2. TRUST INDICATORS BAR                                                   -->
-  <!-- ========================================================================= -->
-  <section class="trust-section">
-    <div class="container">
-      <div class="trust-card">
-        <!-- Laurel Wreath Trust Badge -->
-        <div class="trust-badge">
-          <div class="laurel-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none" class="wreath-svg">
-              <path d="M7 16C7 11.0294 11.0294 7 16 7M7 16C7 20.9706 11.0294 25 16 25M7 16H3M25 16C25 11.0294 20.9706 7 16 7M25 16C25 20.9706 20.9706 25 16 25M25 16H29" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <p class="trust-statement">
-            {{ loc.t('trust_statement') }}
-          </p>
-        </div>
-
-        <div class="trust-divider" aria-hidden="true"></div>
-
-        <!-- Metric Counters -->
-        <div class="trust-metrics">
-          @for (stat of trustStatistics(); track stat.labelEn) {
-            <div class="stat-col">
-              <span class="stat-num">{{ stat.value }}</span>
-              <span class="stat-label">{{ loc.isRtl() ? stat.labelAr : stat.labelEn }}</span>
-            </div>
-          }
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================================================================= -->
-  <!-- 3. SERVICES OVERVIEW (3+2 Bento Capabilities Showcase)                    -->
+  <!-- 2. SERVICES OVERVIEW (3+2 Bento Capabilities Showcase)                    -->
   <!-- ========================================================================= -->
   <app-home-services></app-home-services>
 
@@ -120,12 +87,12 @@
         <div class="about-content">
           <div class="about-top-grid">
             <div class="about-narrative">
-              <span class="section-tag">{{ loc.isRtl() ? 'عن الشركة' : 'About INVOX' }}</span>
+              <span class="section-tag">{{ loc.isRtl() ? 'مين إحنا' : 'About INVOX' }}</span>
               <h2 class="text-h2 about-heading">
-                {{ loc.isRtl() ? 'شريكك التقني لتحويل فكرتك إلى مشروع ناجح ينمو بثبات' : 'Your Technology Partner for Sustainable Business Growth' }}
+                {{ loc.isRtl() ? 'شريكك التقني اللي يحوّل فكرتك لمشروع شغّال وبيكبر معاك' : 'Your Technology Partner for Sustainable Business Growth' }}
               </h2>
               <p class="text-body-lg about-text">
-                {{ loc.isRtl() ? 'في إنفوكس (INVOX)، نركز على نجاح مشروعك قبل أي شيء — نبني معك حلولاً رقمية ذكية تضاعف مبيعاتك، توفر وقت فريقك، وتمنح عملاءك تجربة مريحة واحترافية تضعك دائماً في الصدارة.' : 'At INVOX, your business growth comes first. We create smart digital products that boost sales, save your team hours every day, and deliver a smooth customer experience that sets you apart.' }}
+                {{ loc.isRtl() ? 'في إنفوكس، نركز على نجاح مشروعك قبل أي شيء — نبني معك حلولاً رقمية ذكية تضاعف مبيعاتك، توفر وقت فريقك، وتمنح عملاءك تجربة مريحة واحترافية تضعك دائماً في الصدارة.' : 'At INVOX, your business growth comes first. We create smart digital products that boost sales, save your team hours every day, and deliver a smooth customer experience that sets you apart.' }}
               </p>
             </div>
 

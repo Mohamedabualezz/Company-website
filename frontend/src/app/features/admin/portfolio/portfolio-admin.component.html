@@ -2,13 +2,13 @@
   <!-- Page Header -->
   <div class="page-header">
     <div class="header-titles">
-      <h1 class="page-title">Portfolio Management</h1>
-      <p class="page-subtitle">Curate, publish, and structure technical engineering case studies displayed on the public site</p>
+      <h1 class="page-title">{{ i18n.t('portfolioTitle') }}</h1>
+      <p class="page-subtitle">{{ i18n.t('portfolioSubtitle') }}</p>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-create" (click)="openCreateModal()">
         <span class="plus-icon">+</span>
-        <span>Create Case Study</span>
+        <span>{{ i18n.t('portfolioAddBtn') }}</span>
       </button>
     </div>
   </div>
@@ -25,7 +25,7 @@
   @if (errorMessage()) {
     <div class="error-banner">
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> {{ errorMessage() }}</span>
-      <button type="button" class="btn-retry" (click)="loadProjects()">Retry</button>
+      <button type="button" class="btn-retry" (click)="loadProjects()">{{ i18n.t('tryAgain') }}</button>
     </div>
   }
 
@@ -39,14 +39,16 @@
         type="text"
         [(ngModel)]="searchQuery"
         (keyup.enter)="onSearch()"
+        [placeholder]="i18n.t('portfolioSearchPlaceholder')"
+        [attr.aria-label]="i18n.t('search')"
         class="search-input"
       />
       @if (searchQuery) {
-        <button type="button" class="clear-search-btn" (click)="searchQuery = ''; onSearch()" aria-label="Clear Search">
+        <button type="button" class="clear-search-btn" (click)="searchQuery = ''; onSearch()" [attr.aria-label]="i18n.t('close')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       }
-      <button type="button" class="btn-search" (click)="onSearch()">Search</button>
+      <button type="button" class="btn-search" (click)="onSearch()">{{ i18n.t('search') }}</button>
     </div>
 
     <div class="filter-controls">
@@ -58,7 +60,7 @@
           [class.active]="selectedCategory === 'All'"
           (click)="onCategoryChange('All')"
         >
-          All Categories
+          {{ i18n.t('all') }}
         </button>
         @for (cat of categories; track cat.value) {
           <button
@@ -67,7 +69,7 @@
             [class.active]="selectedCategory === cat.value"
             (click)="onCategoryChange(cat.value)"
           >
-            {{ cat.value }}
+            {{ i18n.categoryLabel(cat.value) }}
           </button>
         }
       </div>
@@ -77,11 +79,12 @@
         <select
           [(ngModel)]="selectedPublishedFilter"
           (change)="onPublishedFilterChange(selectedPublishedFilter)"
+          [attr.aria-label]="i18n.t('status')"
           class="status-select"
         >
-          <option value="All">All Visibility</option>
-          <option value="true">Published Only</option>
-          <option value="false">Drafts Only</option>
+          <option value="All">{{ i18n.t('all') }}</option>
+          <option value="true">{{ i18n.t('published') }}</option>
+          <option value="false">{{ i18n.t('draft') }}</option>
         </select>
       </div>
     </div>
@@ -91,7 +94,7 @@
   @if (isLoading()) {
     <div class="loading-panel">
       <div class="spinner"></div>
-      <span>Loading portfolio case studies...</span>
+      <span>{{ i18n.t('loading') }}</span>
     </div>
   }
 
@@ -102,9 +105,9 @@
         <div class="empty-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-empty"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path></svg>
         </div>
-        <h3 class="empty-title">No Case Studies Found</h3>
-        <p class="empty-desc">No portfolio items found matching your current category or search filter.</p>
-        <button type="button" class="btn-create" (click)="openCreateModal()">Create Your First Case Study</button>
+        <h3 class="empty-title">{{ i18n.t('portfolioEmpty') }}</h3>
+        <p class="empty-desc">{{ i18n.isRtl() ? 'لا توجد مشاريع تطابق الفلتر أو البحث الحالي.' : 'No portfolio items found matching your current category or search filter.' }}</p>
+        <button type="button" class="btn-create" (click)="openCreateModal()">+ {{ i18n.t('portfolioAddBtn') }}</button>
       </div>
     } @else {
       <div class="table-card">
@@ -112,12 +115,12 @@
           <table class="projects-table">
             <thead>
               <tr>
-                <th>Project</th>
-                <th>Category</th>
-                <th>Technologies</th>
-                <th>Order</th>
-                <th>Visibility</th>
-                <th class="text-right">Actions</th>
+                <th>{{ i18n.t('portfolioFieldTitle') }}</th>
+                <th>{{ i18n.t('portfolioFieldCategory') }}</th>
+                <th>{{ i18n.isRtl() ? 'التقنيات' : 'Technologies' }}</th>
+                <th>{{ i18n.t('portfolioFieldOrder') }}</th>
+                <th>{{ i18n.t('status') }}</th>
+                <th class="text-right">{{ i18n.t('actions') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -138,16 +141,16 @@
                             </span>
                           }
                         </div>
-                        <span class="project-slug">/projects/{{ item.slug }}</span>
+                        <span class="project-slug" dir="ltr">/projects/{{ item.slug }}</span>
                       </div>
                     </div>
                   </td>
                   <td>
-                    <span class="category-tag">{{ item.category }}</span>
+                    <span class="category-tag">{{ i18n.categoryLabel(item.category) }}</span>
                   </td>
                   <td>
                     <div class="tech-pills">
-                      @for (t of item.technologies | slice:0:3; track t) {
+                      @for (t of item.technologies | slice:0:3; track $index) {
                         <span class="tech-pill">{{ t }}</span>
                       }
                       @if (item.technologies.length > 3) {
@@ -167,16 +170,16 @@
                       title="Click to toggle publish status"
                     >
                       <span class="toggle-dot"></span>
-                      <span>{{ item.isPublished ? 'Published' : 'Draft' }}</span>
+                      <span>{{ item.isPublished ? i18n.t('published') : i18n.t('draft') }}</span>
                     </button>
                   </td>
                   <td class="text-right">
                     <div class="action-buttons">
-                      <button type="button" class="btn-action edit" (click)="openEditModal(item)" title="Edit Case Study">
+                      <button type="button" class="btn-action edit" (click)="openEditModal(item)" [attr.title]="i18n.t('edit')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
-                        <span>Edit</span>
+                        <span>{{ i18n.t('edit') }}</span>
                       </button>
-                      <button type="button" class="btn-action delete" (click)="confirmDelete(item)" title="Delete Case Study">
+                      <button type="button" class="btn-action delete" (click)="confirmDelete(item)" [attr.title]="i18n.t('delete')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                         <span>Delete</span>
                       </button>
@@ -328,7 +331,7 @@
                     }
                     @if (parsedTechnologies().length > 0) {
                       <div class="tech-pills-preview">
-                        @for (tech of parsedTechnologies(); track tech) {
+                        @for (tech of parsedTechnologies(); track $index) {
                           <span class="preview-tech-pill">{{ tech }}</span>
                         }
                       </div>
@@ -436,7 +439,9 @@
                       <label class="form-label" for="proj-thumb">Image URL</label>
                       <input
                         id="proj-thumb"
-                        type="url"
+                        type="text"
+                        dir="ltr"
+                        placeholder="/uploads/portfolio/... or https://..."
                         formControlName="thumbnailUrl"
                         class="form-input"
                       />
@@ -519,8 +524,8 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn-cancel" (click)="closeModal()" [disabled]="isSaving()">Cancel</button>
-            <button type="submit" class="btn-save" [disabled]="isSaving()">
+            <button type="button" class="btn-cancel" (click)="closeModal()" [disabled]="isSaving() || isUploading()">Cancel</button>
+            <button type="submit" class="btn-save" [disabled]="isSaving() || isUploading()">
               @if (isSaving()) {
                 <span class="spinner-sm"></span>
                 <span>Saving Case Study...</span>

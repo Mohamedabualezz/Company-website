@@ -29,6 +29,7 @@ export class ClientAuthComponent implements OnInit {
   readonly isSubmitting = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly showPassword = signal<boolean>(false);
+  readonly regUnlocked = signal<boolean>(false);
   readonly googleEnabled = signal<boolean>(false);
   readonly googleClientId = signal<string | null>(null);
 
@@ -67,6 +68,27 @@ export class ClientAuthComponent implements OnInit {
   switchMode(newMode: 'login' | 'register'): void {
     this.mode.set(newMode);
     this.errorMessage.set(null);
+    this.showPassword.set(false);
+
+    if (newMode === 'register') {
+      this.regUnlocked.set(false);
+      this.registerForm.reset({
+        fullName: '',
+        email: '',
+        phone: '',
+        companyName: '',
+        password: ''
+      });
+    } else {
+      this.loginForm.markAsUntouched();
+      this.loginForm.markAsPristine();
+    }
+  }
+
+  unlockRegisterFields(): void {
+    if (!this.regUnlocked()) {
+      this.regUnlocked.set(true);
+    }
   }
 
   togglePasswordVisibility(): void {

@@ -34,7 +34,7 @@ public class SignalRNotificationDispatcher : INotificationDispatcher
                 CreatedAtUtc = notification.CreatedAtUtc
             };
 
-            await _hubContext.Clients.All.NewProjectRequestReceived(dto);
+            await _hubContext.Clients.Group(DashboardHub.FoundersGroup).NewProjectRequestReceived(dto);
             _logger.LogInformation("SignalR event 'NewProjectRequestReceived' broadcast for notification {Id} (Entity: {EntityId})", 
                 notification.Id, notification.RelatedEntityId);
         }
@@ -59,7 +59,7 @@ public class SignalRNotificationDispatcher : INotificationDispatcher
                 CreatedAtUtc = notification.CreatedAtUtc
             };
 
-            await _hubContext.Clients.All.NewContactMessageReceived(dto);
+            await _hubContext.Clients.Group(DashboardHub.FoundersGroup).NewContactMessageReceived(dto);
             _logger.LogInformation("SignalR event 'NewContactMessageReceived' broadcast for notification {Id} (Entity: {EntityId})", 
                 notification.Id, notification.RelatedEntityId);
         }

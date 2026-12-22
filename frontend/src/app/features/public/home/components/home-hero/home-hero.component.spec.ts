@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { HomeHeroComponent } from './home-hero.component';
 import { LocalizationService } from '../../../../../core/services/localization.service';
 import { ThemeService } from '../../../../../core/services/theme.service';
@@ -13,7 +15,7 @@ describe('HomeHeroComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [HomeHeroComponent],
-      providers: [provideRouter([])]
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomeHeroComponent);
@@ -44,9 +46,10 @@ describe('HomeHeroComponent', () => {
     expect(guaranteeCards.length).toBe(4);
   });
 
-  it('should render the transparent laptop visual asset and confirm old CSS showcase is deleted', () => {
+  it('should confirm the laptop visual asset and old CSS showcase are deleted', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.invox-laptop-image')).toBeTruthy();
+    expect(compiled.querySelector('.invox-laptop-image')).toBeNull();
+    expect(compiled.querySelector('.invox-hero-visual')).toBeNull();
     expect(compiled.querySelector('.invox-hero-showcase')).toBeNull();
     expect(compiled.querySelector('.invox-laptop-device')).toBeNull();
     expect(compiled.querySelector('.invox-laptop-screen')).toBeNull();

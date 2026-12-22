@@ -15,8 +15,8 @@
         </span>
         <h2 class="services-main-title">
           @if (loc.isRtl()) {
-            <span>خدمات متكاملة في هندسة</span>
-            <span class="title-highlight"> وتطوير البرمجيات</span>
+            <span>خدماتنا اللي بتكبّر شغلك</span>
+            <span class="title-highlight"> وتريّح بالك</span>
           } @else {
             <span>End-to-End Software Engineering</span>
             <span class="title-highlight"> Capabilities</span>
@@ -35,13 +35,13 @@
     <div class="services-grid">
       @for (service of services; track service.id; let idx = $index) {
         <a
-          [routerLink]="['/services']"
+          [routerLink]="['/start-project']"
           [queryParams]="{ service: service.id }"
           class="service-card"
           [class.card-wide]="idx >= 3"
           (mouseenter)="setActiveService(idx)"
           (focus)="setActiveService(idx)"
-          [attr.aria-label]="loc.isRtl() ? 'عرض تفاصيل ' + service.titleAr : 'View ' + service.titleEn + ' details'">
+          [attr.aria-label]="loc.isRtl() ? 'طلب خدمة ' + service.titleAr : 'Request ' + service.titleEn">
 
           <div class="card-top">
             <div class="service-icon-box" aria-hidden="true">

@@ -1,4 +1,8 @@
-<section class="invox-hero-stage" [attr.aria-label]="loc.isRtl() ? 'القسم الرئيسي - إنفوكس' : 'Home Hero Section - INVOX'">
+<section
+  class="invox-hero-stage"
+  [style.background-image]="heroBgImageCss()"
+  [style.--hero-overlay-color]="heroOverlayColor()"
+  [attr.aria-label]="loc.isRtl() ? 'القسم الرئيسي - إنفوكس' : 'Home Hero Section - INVOX'">
   <div class="container invox-hero-shell">
     
     <!-- Hero Pitch: Headlines, Description, CTAs & Trust Indicators -->
@@ -8,71 +12,59 @@
       <div class="invox-hero-badge-wrap">
         <span class="invox-hero-badge">
           <span class="invox-hero-badge-dot" aria-hidden="true"></span>
-          {{ loc.t('hero_eyebrow') }}
+          {{ eyebrow() }}
         </span>
       </div>
 
-      <!-- Main Heading -->
-      <h1 class="invox-hero-heading">
-        {{ loc.t('hero_title') }}
+      <!-- Main Heading with Typewriter Animation -->
+      <h1 class="invox-hero-heading" [attr.aria-label]="heroTitle()">
+        <span class="invox-hero-heading-reserve" aria-hidden="true">{{ heroTitle() }}</span>
+        <span class="invox-hero-heading-typed" aria-hidden="true">{{ displayedTitle() }}<span class="invox-typing-cursor" [class.typing]="isTyping()"></span></span>
       </h1>
 
       <!-- Professional Supporting Paragraph -->
       <p class="invox-hero-lead">
-        {{ loc.t('hero_subtitle') }}
+        {{ subtitle() }}
       </p>
 
       <!-- Primary & Secondary CTA Buttons -->
       <div class="invox-hero-cta-group">
         <button type="button" (click)="startModal.open()" class="btn btn-primary invox-hero-btn-primary">
-          <span>{{ loc.t('hero_cta_start') }}</span>
+          <span>{{ primaryCta() }}</span>
         </button>
         <a routerLink="/projects" class="btn btn-secondary invox-hero-btn-secondary">
-          <span>{{ loc.t('hero_cta_explore') }}</span>
+          <span>{{ secondaryCta() }}</span>
         </a>
-      </div>
-
-      <!-- Trust Indicators Under Buttons -->
-      <div class="invox-hero-guarantees">
-        <div class="invox-guarantee-card">
-          <span class="invox-guarantee-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="invox-svg-md"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-          </span>
-          <span class="invox-guarantee-text">{{ loc.t('hero_hl_reliable') }}</span>
-        </div>
-        <div class="invox-guarantee-card">
-          <span class="invox-guarantee-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="invox-svg-md"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-          </span>
-          <span class="invox-guarantee-text">{{ loc.t('hero_hl_performance') }}</span>
-        </div>
-        <div class="invox-guarantee-card">
-          <span class="invox-guarantee-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="invox-svg-md"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="9" y1="22" x2="9" y2="18"></line><line x1="15" y1="22" x2="15" y2="18"></line></svg>
-          </span>
-          <span class="invox-guarantee-text">{{ loc.t('hero_hl_scalable') }}</span>
-        </div>
-        <div class="invox-guarantee-card">
-          <span class="invox-guarantee-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="invox-svg-md"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
-          </span>
-          <span class="invox-guarantee-text">{{ loc.t('hero_hl_support') }}</span>
-        </div>
       </div>
 
     </div>
 
-    <!-- Hero Visual: Transparent Laptop Image with Subtle Floating Animation -->
-    <div class="invox-hero-visual">
-      <div class="invox-laptop-floating-wrap">
-        <img 
-          src="assets/images/hero/invox-laptop.png" 
-          alt="INVOX Software Solutions Platform Showcase"
-          class="invox-laptop-image"
-          loading="eager"
-          width="1200"
-          height="800"
-        />
+    <!-- Trust Indicators Anchored at Bottom of Hero Section -->
+    <div class="invox-hero-guarantees">
+      @let hl = highlights();
+      <div class="invox-guarantee-card">
+        <span class="invox-guarantee-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="invox-svg-md"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </span>
+        <span class="invox-guarantee-text">{{ hl[0] }}</span>
+      </div>
+      <div class="invox-guarantee-card">
+        <span class="invox-guarantee-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="invox-svg-md"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        </span>
+        <span class="invox-guarantee-text">{{ hl[1] }}</span>
+      </div>
+      <div class="invox-guarantee-card">
+        <span class="invox-guarantee-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="invox-svg-md"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="9" y1="22" x2="9" y2="18"></line><line x1="15" y1="22" x2="15" y2="18"></line></svg>
+        </span>
+        <span class="invox-guarantee-text">{{ hl[2] }}</span>
+      </div>
+      <div class="invox-guarantee-card">
+        <span class="invox-guarantee-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="invox-svg-md"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+        </span>
+        <span class="invox-guarantee-text">{{ hl[3] }}</span>
       </div>
     </div>
 

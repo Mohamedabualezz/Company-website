@@ -1,10 +1,12 @@
-import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, HostListener, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AdminAuthService } from '../../../core/services/admin-auth.service';
 import { SignalRNotificationService, ToastAlert } from '../../../core/services/signalr-notification.service';
 import { AdminNotificationsService } from '../../../core/services/admin-notifications.service';
-import { Subscription } from 'rxjs';
+import { AdminI18nService } from '../../../core/services/admin-i18n.service';
+import { ThemeService } from '../../../core/services/theme.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -16,6 +18,8 @@ import { Subscription } from 'rxjs';
 export class AdminLayoutComponent implements OnInit, OnDestroy {
   readonly authService = inject(AdminAuthService);
   readonly signalRService = inject(SignalRNotificationService);
+  readonly i18n = inject(AdminI18nService);
+  readonly themeService = inject(ThemeService);
   private readonly notificationsService = inject(AdminNotificationsService);
   private readonly router = inject(Router);
 
@@ -27,20 +31,15 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   private sub = new Subscription();
 
   ngOnInit(): void {
-    // Start SignalR connection upon entering the admin dashboard
     this.signalRService.startConnection();
-
-    // Fetch initial unread count
     this.refreshUnreadCount();
 
-    // Listen for incoming real-time notifications to increment badge
     this.sub.add(
       this.signalRService.anyNotification$.subscribe(() => {
         this.unreadNotificationsCount.update(c => c + 1);
       })
     );
 
-    // Listen for read state updates from NotificationsComponent
     this.sub.add(
       this.notificationsService.notificationReadStateChanged$.subscribe(() => {
         this.refreshUnreadCount();
@@ -50,6 +49,15 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub.unsubscribe();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.showLogoutConfirm()) {
+      this.cancelLogout();
+    } else if (this.isMobileMenuOpen()) {
+      this.closeMobileMenu();
+    }
   }
 
   toggleSidebar(): void {
@@ -66,12 +74,6 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
 
   onNotificationsNavClick(): void {
     this.closeMobileMenu();
-    if (this.unreadNotificationsCount() > 0) {
-      this.unreadNotificationsCount.set(0);
-      this.notificationsService.markAllAsRead().subscribe({
-        error: () => this.refreshUnreadCount()
-      });
-    }
   }
 
   refreshUnreadCount(): void {
@@ -83,11 +85,6 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     });
   }
 
-  cleanDisplayText(value: string | null | undefined): string {
-    if (!value) return '';
-    return value.replace(/\bINV-REQ-[A-Z0-9-]+\b\s*/gi, '').replace(/\s{2,}/g, ' ').trim();
-  }
-
   confirmLogout(): void {
     this.showLogoutConfirm.set(true);
   }
@@ -97,6 +94,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   }
 
   executeLogout(): void {
+    this.showLogoutConfirm.set(false);
     this.signalRService.stopConnection();
     this.authService.logout(false);
     this.router.navigate(['/']);
@@ -115,8 +113,11 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
       }
       this.dismissToast(toast.id);
     } else if (toast.type === 'contact-message') {
-      if (toast.title?.startsWith('Client Portal Message:') && toast.relatedEntityId) {
+      const isClientPortal = /client portal message/i.test(toast.title || '');
+      if (isClientPortal && toast.relatedEntityId) {
         this.router.navigate(['/admin/clients', toast.relatedEntityId]);
+      } else if (toast.relatedEntityId) {
+        this.router.navigate(['/admin/contact-messages'], { queryParams: { id: toast.relatedEntityId } });
       } else {
         this.router.navigate(['/admin/contact-messages']);
       }

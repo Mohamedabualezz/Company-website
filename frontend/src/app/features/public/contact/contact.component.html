@@ -23,69 +23,82 @@
             </div>
 
             <!-- Dedicated Free Consultation Box -->
+            @let contactInfo = siteContact.contactInfo();
             <div class="consultation-box" id="consultation">
               <span class="consultation-badge">{{ loc.t('contact_consultation_badge') }}</span>
               <h3 class="consultation-title">{{ loc.t('contact_consultation_title') }}</h3>
               <p class="consultation-desc">{{ loc.t('contact_consultation_desc') }}</p>
 
-              <!-- Compact Icon-Only Direct Channels: WhatsApp -> Facebook -> Email -->
-              <div class="social-icon-row" role="group" [attr.aria-label]="loc.t('contact_direct_channels')">
-                <!-- 1. WhatsApp -->
-                <a
-                  href="https://wa.me/201000913380"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="social-icon-btn social-whatsapp"
-                  [attr.aria-label]="loc.t('contact_whatsapp_btn')"
-                  [title]="loc.t('contact_whatsapp_btn')">
-                  <svg viewBox="0 0 24 24" fill="currentColor" class="social-svg" aria-hidden="true">
-                    <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.53c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.12-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.13.17 1.75 2.67 4.24 3.75.59.26 1.05.41 1.41.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.12-.23-.19-.48-.31"/>
-                  </svg>
-                </a>
+              <!-- Compact Icon-Only Direct Channels (supports multiple per platform) -->
+              @if (contactInfo.whatsAppUrls.length > 0 || contactInfo.facebookUrls.length > 0 || contactInfo.instagramUrls.length > 0) {
+                <div class="social-icon-row" style="flex-wrap: wrap;" role="group" [attr.aria-label]="loc.t('contact_direct_channels')">
+                  @for (wa of contactInfo.whatsAppUrls; track $index; let i = $index) {
+                    @let waPhone = siteContact.extractWhatsAppPhone(wa);
+                    <a
+                      [attr.href]="wa"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="social-icon-btn social-whatsapp"
+                      [class.social-wa-pill]="!!waPhone"
+                      [attr.aria-label]="waPhone ? 'WhatsApp ' + waPhone : loc.t('contact_whatsapp_btn')"
+                      [attr.title]="waPhone ? 'WhatsApp ' + waPhone : 'WhatsApp'">
+                      <svg viewBox="0 0 24 24" fill="currentColor" class="social-svg" aria-hidden="true">
+                        <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.53c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.12-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.13.17 1.75 2.67 4.24 3.75.59.26 1.05.41 1.41.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.12-.23-.19-.48-.31"/>
+                      </svg>
+                      @if (waPhone) {
+                        <span class="wa-num" dir="ltr">{{ waPhone }}</span>
+                      }
+                    </a>
+                  }
 
-                <!-- 2. Facebook -->
-                <a
-                  href="about:blank"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="social-icon-btn social-facebook"
-                  [attr.aria-label]="loc.isRtl() ? 'فيسبوك إنفوكس' : 'INVOX on Facebook'"
-                  [title]="loc.isRtl() ? 'فيسبوك' : 'Facebook'">
-                  <svg viewBox="0 0 24 24" fill="currentColor" class="social-svg" aria-hidden="true">
-                    <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
-                  </svg>
-                </a>
+                  @for (fb of contactInfo.facebookUrls; track $index; let i = $index) {
+                    <a
+                      [attr.href]="fb"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="social-icon-btn social-facebook"
+                      [attr.aria-label]="contactInfo.facebookUrls.length > 1 ? 'Facebook ' + (i + 1) : (loc.isRtl() ? 'فيسبوك إنفوكس' : 'INVOX on Facebook')"
+                      [attr.title]="contactInfo.facebookUrls.length > 1 ? 'Facebook ' + (i + 1) : (loc.isRtl() ? 'فيسبوك' : 'Facebook')">
+                      <svg viewBox="0 0 24 24" fill="currentColor" class="social-svg" aria-hidden="true">
+                        <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
+                      </svg>
+                    </a>
+                  }
 
-                <!-- 3. Instagram -->
-                <a
-                  href="https://www.instagram.com/invox.eg?hvrq=MTAyZ3B6NnR1MHUxZQ=="
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="social-icon-btn social-instagram"
-                  [attr.aria-label]="loc.isRtl() ? 'انستغرام إنفوكس' : 'INVOX on Instagram'"
-                  [title]="loc.isRtl() ? 'انستغرام' : 'Instagram'">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="social-svg" aria-hidden="true">
-                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                  </svg>
-                </a>
-              </div>
+                  @for (ig of contactInfo.instagramUrls; track $index; let i = $index) {
+                    <a
+                      [attr.href]="ig"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="social-icon-btn social-instagram"
+                      [attr.aria-label]="contactInfo.instagramUrls.length > 1 ? 'Instagram ' + (i + 1) : (loc.isRtl() ? 'انستغرام إنفوكس' : 'INVOX on Instagram')"
+                      [attr.title]="contactInfo.instagramUrls.length > 1 ? 'Instagram ' + (i + 1) : (loc.isRtl() ? 'انستغرام' : 'Instagram')">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="social-svg" aria-hidden="true">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                      </svg>
+                    </a>
+                  }
+                </div>
+              }
             </div>
 
             <!-- Compact Operating Hours Bar -->
-            <div class="schedule-strip">
-              <div class="schedule-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
+            @if (contactInfo.workingHoursAr || contactInfo.workingHoursEn) {
+              <div class="schedule-strip">
+                <div class="schedule-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                </div>
+                <div class="schedule-text">
+                  <span class="schedule-label">{{ loc.t('contact_operating_hours') }}</span>
+                  <span class="schedule-val">{{ loc.isRtl() ? contactInfo.workingHoursAr : contactInfo.workingHoursEn }}</span>
+                </div>
               </div>
-              <div class="schedule-text">
-                <span class="schedule-label">{{ loc.t('contact_operating_hours') }}</span>
-                <span class="schedule-val">{{ loc.t('contact_operating_val') }}</span>
-              </div>
-            </div>
+            }
 
             <!-- Dedicated Project Builder Callout -->
             <div class="builder-callout">

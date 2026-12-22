@@ -5,6 +5,7 @@ import { RouterLink, ActivatedRoute } from '@angular/router';
 import { ProjectRequestService } from '../../../core/services/project-request.service';
 import { CreateProjectRequest } from '../../../core/models/project-request.model';
 import { LocalizationService } from '../../../core/services/localization.service';
+import { SiteContactService } from '../../../core/services/site-contact.service';
 
 export interface ServiceSelectionItem {
   id: string;
@@ -28,6 +29,7 @@ export class ProjectBuilderComponent implements OnInit {
   private readonly projectRequestService = inject(ProjectRequestService);
   private readonly route = inject(ActivatedRoute);
   readonly loc = inject(LocalizationService);
+  readonly siteContact = inject(SiteContactService);
 
   projectForm: FormGroup;
   isSubmitting = signal<boolean>(false);
@@ -117,6 +119,7 @@ export class ProjectBuilderComponent implements OnInit {
 
   ngOnInit(): void {
     // Read route query params (e.g. ?service=web or ?service=corporate-website)
+    this.siteContact.ensureLoaded();
     this.route.queryParamMap.subscribe(params => {
       const rawService = params.get('service');
       if (rawService) {

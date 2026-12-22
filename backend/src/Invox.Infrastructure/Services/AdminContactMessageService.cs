@@ -30,7 +30,8 @@ public class AdminContactMessageService : IAdminContactMessageService
         // 1. Status Filter
         if (!string.IsNullOrWhiteSpace(filter.Status) && !string.Equals(filter.Status.Trim(), "All", StringComparison.OrdinalIgnoreCase))
         {
-            if (Enum.TryParse<ContactMessageStatus>(filter.Status.Trim(), ignoreCase: true, out var parsedStatus))
+            if (Enum.TryParse<ContactMessageStatus>(filter.Status.Trim(), ignoreCase: true, out var parsedStatus) &&
+                Enum.IsDefined(typeof(ContactMessageStatus), parsedStatus))
             {
                 query = query.Where(m => m.Status == parsedStatus);
             }
@@ -40,14 +41,16 @@ public class AdminContactMessageService : IAdminContactMessageService
             }
         }
 
-        // 2. Search Filter (FullName, Email, Subject)
+        // 2. Search Filter (FullName, Email, Subject, Phone, Message)
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
             var search = filter.Search.Trim().ToLower();
             query = query.Where(m =>
                 m.FullName.ToLower().Contains(search) ||
                 m.Email.ToLower().Contains(search) ||
-                m.Subject.ToLower().Contains(search));
+                m.Subject.ToLower().Contains(search) ||
+                (m.Phone != null && m.Phone.ToLower().Contains(search)) ||
+                m.Message.ToLower().Contains(search));
         }
 
         // 3. Total Count (database-side)
@@ -55,8 +58,8 @@ public class AdminContactMessageService : IAdminContactMessageService
 
         // 4. Sorting (default: newest first)
         query = string.Equals(filter.SortOrder, "asc", StringComparison.OrdinalIgnoreCase)
-            ? query.OrderBy(m => m.CreatedAtUtc)
-            : query.OrderByDescending(m => m.CreatedAtUtc);
+            ? query.OrderBy(m => m.CreatedAtUtc).ThenBy(m => m.Id)
+            : query.OrderByDescending(m => m.CreatedAtUtc).ThenByDescending(m => m.Id);
 
         // 5. Pagination
         var items = await query

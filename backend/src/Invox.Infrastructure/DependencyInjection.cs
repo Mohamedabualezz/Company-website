@@ -9,6 +9,7 @@ using Invox.Application.Features.Admin.ProjectRequests.Services;
 using Invox.Application.Features.ClientPortal.Services;
 using Invox.Application.Features.Contact.Services;
 using Invox.Application.Features.ShowcaseClients.Services;
+using Invox.Application.Features.SiteSettings.Services;
 using Invox.Application.Features.Portfolio.Services;
 using Invox.Application.Features.ProjectRequests.Services;
 using Invox.Infrastructure.BackgroundJobs;
@@ -93,7 +94,6 @@ public static class DependencyInjection
         services.AddScoped<IProjectRequestService, ProjectRequestService>();
         services.AddScoped<IContactMessageService, ContactMessageService>();
         services.AddScoped<IPortfolioService, PortfolioService>();
-        services.AddScoped<IPortfolioDataSeeder, PortfolioDataSeeder>();
 
         // Register Phase 05 Email, Outbox and SignalR Notification Services
         services.Configure<EmailOptions>(options =>
@@ -134,6 +134,22 @@ public static class DependencyInjection
             {
                 options.PickupDirectory = envPickupDir.Trim();
             }
+
+            var envAdminUrl = configuration["INVOX_ADMIN_URL"];
+            if (!string.IsNullOrWhiteSpace(envAdminUrl))
+            {
+                options.AdminDashboardBaseUrl = envAdminUrl.Trim().TrimEnd('/');
+            }
+            else if (string.Equals(options.AdminDashboardBaseUrl, "http://localhost:4200", StringComparison.OrdinalIgnoreCase))
+            {
+                var firstOrigin = configuration["Cors:AllowedOrigins"]?
+                    .Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .FirstOrDefault();
+                if (!string.IsNullOrWhiteSpace(firstOrigin))
+                {
+                    options.AdminDashboardBaseUrl = firstOrigin.TrimEnd('/');
+                }
+            }
         });
 
         services.AddSingleton<IEmailTemplateService, EmailTemplateService>();
@@ -150,6 +166,8 @@ public static class DependencyInjection
         services.AddScoped<IAdminClientService, AdminClientService>();
         services.AddScoped<IClientPortalService, ClientPortalService>();
         services.AddScoped<IShowcaseClientService, ShowcaseClientService>();
+        services.AddScoped<ISiteContactSettingsService, SiteContactSettingsService>();
+        services.AddScoped<ISiteHeroSettingsService, SiteHeroSettingsService>();
 
         return services;
     }

@@ -83,4 +83,10 @@ public class EmailOptions
     /// Whether to allow anonymous SMTP transmission without username/password (e.g. localhost mail sinks like Papercut, Mailpit, MailHog).
     /// </summary>
     public bool AllowAnonymousSmtp { get; set; } = false;
+
+    /// <summary>
+    /// Public base URL of the frontend admin dashboard used in notification email links.
+    /// Can be overridden via INVOX_ADMIN_URL or Email:AdminDashboardBaseUrl.
+    /// </summary>
+    public string AdminDashboardBaseUrl { get; set; } = "http://localhost:4200";
 }

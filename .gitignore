@@ -33,3 +33,6 @@ deploy/monster-publish/
 
 appsettings.Production.json
 appsettings.Development.json
+
+# Runtime user-uploaded files (never commit local/test uploads)
+backend/src/Invox.API/wwwroot/uploads/

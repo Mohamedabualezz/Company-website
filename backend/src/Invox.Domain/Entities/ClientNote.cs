@@ -32,4 +32,10 @@ public class ClientNote : BaseEntity
         Content = content.Trim();
         UpdatedAtUtc = DateTime.UtcNow;
     }
+
+    public void ReassignToClient(Guid targetClientId)
+    {
+        ClientId = targetClientId;
+        UpdatedAtUtc = DateTime.UtcNow;
+    }
 }

@@ -4,6 +4,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { ContactService } from '../../../core/services/contact.service';
 import { LocalizationService } from '../../../core/services/localization.service';
+import { SiteContactService } from '../../../core/services/site-contact.service';
 
 @Component({
   selector: 'app-contact',
@@ -17,6 +18,7 @@ export class ContactComponent implements OnInit {
   private readonly contactService = inject(ContactService);
   private readonly route = inject(ActivatedRoute);
   readonly loc = inject(LocalizationService);
+  readonly siteContact = inject(SiteContactService);
 
   contactForm: FormGroup;
   isSubmitting = signal(false);
@@ -35,6 +37,7 @@ export class ContactComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.siteContact.ensureLoaded();
     this.route.fragment.subscribe(fragment => {
       if (fragment === 'consultation' && typeof document !== 'undefined') {
         setTimeout(() => {

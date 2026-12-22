@@ -17,18 +17,21 @@ export class App implements OnInit {
   private readonly router = inject(Router);
   readonly themeService = inject(ThemeService);
   readonly isAdminRoute = signal<boolean>(false);
+  readonly isHomeRoute = signal<boolean>(false);
 
   ngOnInit(): void {
-    this.updateAdminState(this.router.url);
+    this.updateRouteState(this.router.url);
 
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe(event => {
-        this.updateAdminState(event.urlAfterRedirects || event.url);
+        this.updateRouteState(event.urlAfterRedirects || event.url);
       });
   }
 
-  private updateAdminState(url: string): void {
-    this.isAdminRoute.set(url.startsWith('/admin'));
+  private updateRouteState(url: string): void {
+    const path = (url || '/').split('?')[0].split('#')[0];
+    this.isAdminRoute.set(path.startsWith('/admin'));
+    this.isHomeRoute.set(path === '/' || path === '');
   }
 }

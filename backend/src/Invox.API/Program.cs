@@ -6,9 +6,11 @@ using Invox.Application;
 using Invox.Application.Common.Interfaces;
 using Invox.Infrastructure;
 using Invox.Infrastructure.Hubs;
+using Invox.Infrastructure.Identity;
 using Invox.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
@@ -50,7 +52,7 @@ builder.Services.AddAuthentication(options =>
         ClockSkew = TimeSpan.Zero
     };
 
-    // Support SignalR WebSocket token extraction from query string
+    // Support SignalR WebSocket token extraction from query string and enforce security stamp revocation
     options.Events = new JwtBearerEvents
     {
         OnMessageReceived = context =>
@@ -62,6 +64,31 @@ builder.Services.AddAuthentication(options =>
                 context.Token = accessToken;
             }
             return Task.CompletedTask;
+        },
+        OnTokenValidated = async context =>
+        {
+            var tokenStamp = context.Principal?.FindFirst("sec_stamp")?.Value;
+            if (string.IsNullOrEmpty(tokenStamp))
+            {
+                context.Fail("Token is missing security stamp.");
+                return;
+            }
+
+            var userId = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                ?? context.Principal?.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                context.Fail("Invalid token subject.");
+                return;
+            }
+
+            var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null || !user.IsActive || !string.Equals(user.SecurityStamp, tokenStamp, StringComparison.Ordinal))
+            {
+                context.Fail("Token has been revoked or user is inactive.");
+            }
         }
     };
 });
@@ -310,6 +337,10 @@ app.UseStaticFiles(new StaticFileOptions
         else if (path.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
         {
             ctx.Context.Response.Headers.CacheControl = "public, max-age=604800";
+            if (path.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+            {
+                ctx.Context.Response.Headers["Content-Security-Policy"] = "sandbox; default-src 'none'; style-src 'unsafe-inline'";
+            }
         }
         else if (path.EndsWith(".js", StringComparison.OrdinalIgnoreCase)
                  || path.EndsWith(".css", StringComparison.OrdinalIgnoreCase)
@@ -368,6 +399,11 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var logger = services.GetRequiredService<ILogger<Program>>();
+    var configuredJwtKey = builder.Configuration["Jwt:SecretKey"];
+    if (string.IsNullOrWhiteSpace(configuredJwtKey) || configuredJwtKey.Length < 32)
+    {
+        logger.LogWarning("Jwt:SecretKey is missing or shorter than 32 characters. Login endpoints will fail until configured via user-secrets or environment variables.");
+    }
     try
     {
         var dbContext = services.GetRequiredService<ApplicationDbContext>();

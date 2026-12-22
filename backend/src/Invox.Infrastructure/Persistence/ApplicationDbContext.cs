@@ -24,6 +24,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<ProjectRequest> ProjectRequests => Set<ProjectRequest>();
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
     public DbSet<PortfolioProject> PortfolioProjects => Set<PortfolioProject>();
+    public DbSet<SiteContactSettings> SiteContactSettings => Set<SiteContactSettings>();
+    public DbSet<SiteHeroSettings> SiteHeroSettings => Set<SiteHeroSettings>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<NotificationRead> NotificationReads => Set<NotificationRead>();
     public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();

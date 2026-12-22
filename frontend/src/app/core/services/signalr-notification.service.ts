@@ -30,6 +30,7 @@ export class SignalRNotificationService {
 
   private hubConnection: HubConnection | null = null;
   private isConnecting = false;
+  private readonly toastTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   // Connection State
   readonly connectionStatus = signal<SignalRConnectionStatus>('disconnected');
@@ -98,13 +99,20 @@ export class SignalRNotificationService {
       this.isConnecting = false;
     });
 
-    this.hubConnection
+    const conn = this.hubConnection;
+    conn
       .start()
       .then(() => {
+        if (this.hubConnection !== conn) {
+          return;
+        }
         this.connectionStatus.set('connected');
         this.isConnecting = false;
       })
       .catch(() => {
+        if (this.hubConnection !== conn) {
+          return;
+        }
         this.connectionStatus.set('disconnected');
         this.isConnecting = false;
       });
@@ -118,6 +126,11 @@ export class SignalRNotificationService {
       this.hubConnection.stop().catch(() => {});
       this.hubConnection = null;
     }
+    for (const timer of this.toastTimers.values()) {
+      clearTimeout(timer);
+    }
+    this.toastTimers.clear();
+    this.activeToasts.set([]);
     this.isConnecting = false;
     this.connectionStatus.set('disconnected');
   }
@@ -126,6 +139,11 @@ export class SignalRNotificationService {
    * Dismisses a specific live toast alert by ID.
    */
   dismissToast(id: string): void {
+    const timer = this.toastTimers.get(id);
+    if (timer) {
+      clearTimeout(timer);
+      this.toastTimers.delete(id);
+    }
     this.activeToasts.update(list => list.filter(t => t.id !== id));
   }
 
@@ -156,10 +174,16 @@ export class SignalRNotificationService {
   }
 
   private enqueueToast(toast: ToastAlert): void {
-    this.activeToasts.update(current => [toast, ...current.slice(0, 4)]);
+    this.activeToasts.update(current => [toast, ...current.filter(t => t.id !== toast.id)].slice(0, 5));
+    const existingTimer = this.toastTimers.get(toast.id);
+    if (existingTimer) {
+      clearTimeout(existingTimer);
+    }
     // Auto-dismiss after 7 seconds
-    setTimeout(() => {
+    const timer = setTimeout(() => {
+      this.toastTimers.delete(toast.id);
       this.dismissToast(toast.id);
     }, 7000);
+    this.toastTimers.set(toast.id, timer);
   }
 }

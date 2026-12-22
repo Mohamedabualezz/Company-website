@@ -190,12 +190,19 @@ public class AdminClientsController : ApiControllerBase
             ?? User.FindFirstValue(ClaimTypes.Email)
             ?? "INVOX Team";
 
-        var result = await _clientService.ReplyToClientAsync(id, dto, adminName, cancellationToken);
-        if (result == null)
+        try
         {
-            return NotFound(new { message = $"Client with ID '{id}' was not found." });
-        }
+            var result = await _clientService.ReplyToClientAsync(id, dto, adminName, cancellationToken);
+            if (result == null)
+            {
+                return NotFound(new { message = $"Client with ID '{id}' was not found." });
+            }
 
-        return StatusCode(StatusCodes.Status201Created, result);
+            return StatusCode(StatusCodes.Status201Created, result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 }

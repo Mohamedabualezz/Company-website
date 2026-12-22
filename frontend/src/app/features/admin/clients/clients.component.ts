@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AdminClientsService } from '../../../core/services/admin-clients.service';
+import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 import { AdminClientListItem, ClientFilter, PagedResult } from '../../../core/models/admin.model';
 
 @Component({
@@ -15,6 +16,7 @@ import { AdminClientListItem, ClientFilter, PagedResult } from '../../../core/mo
 export class ClientsComponent implements OnInit {
   private readonly clientsService = inject(AdminClientsService);
   private readonly router = inject(Router);
+  readonly i18n = inject(AdminI18nService);
 
   readonly clientsResult = signal<PagedResult<AdminClientListItem> | null>(null);
   readonly isLoading = signal<boolean>(true);

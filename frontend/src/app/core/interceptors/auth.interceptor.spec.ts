@@ -67,4 +67,22 @@ describe('authInterceptor', () => {
 
     expect(authServiceMock.logout).toHaveBeenCalledWith(true);
   });
+
+  it('should attach Bearer token to all protected founder /api/auth/* endpoints', () => {
+    authServiceMock.getAccessToken.mockReturnValue('founder-jwt-123');
+    const protectedEndpoints = [
+      '/api/auth/me',
+      '/api/auth/change-password',
+      '/api/auth/change-initial-password',
+      '/api/auth/change-email',
+      '/api/auth/profile'
+    ];
+
+    for (const url of protectedEndpoints) {
+      http.post(url, {}).subscribe();
+      const req = httpTesting.expectOne(url);
+      expect(req.request.headers.get('Authorization')).toBe('Bearer founder-jwt-123');
+      req.flush({});
+    }
+  });
 });

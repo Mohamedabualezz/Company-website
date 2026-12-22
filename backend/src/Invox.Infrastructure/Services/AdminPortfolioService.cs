@@ -126,13 +126,24 @@ public class AdminPortfolioService : IAdminPortfolioService
             throw new InvalidOperationException($"A portfolio project with slug '{normalizedSlug}' already exists.");
         }
 
+        var cleanedTechnologies = (dto.Technologies ?? [])
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Select(t => t.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (cleanedTechnologies.Count == 0)
+        {
+            throw new ArgumentException("At least one valid technology is required.", nameof(dto.Technologies));
+        }
+
         var entity = new PortfolioProject(
             title: dto.Title.Trim(),
             slug: normalizedSlug,
             shortDescription: dto.ShortDescription.Trim(),
             description: dto.Description.Trim(),
             category: category,
-            technologies: dto.Technologies.Select(t => t.Trim()).Where(t => !string.IsNullOrEmpty(t)),
+            technologies: cleanedTechnologies,
             thumbnailUrl: dto.ThumbnailUrl.Trim(),
             projectUrl: string.IsNullOrWhiteSpace(dto.ProjectUrl) ? null : dto.ProjectUrl.Trim(),
             isFeatured: dto.IsFeatured,
@@ -140,7 +151,14 @@ public class AdminPortfolioService : IAdminPortfolioService
             isPublished: dto.IsPublished);
 
         _context.PortfolioProjects.Add(entity);
-        await _context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex)
+        {
+            throw new InvalidOperationException($"A portfolio project with slug '{normalizedSlug}' already exists.", ex);
+        }
 
         _logger.LogInformation("Portfolio project {Id} ('{Title}', slug: '{Slug}') created by founder.",
             entity.Id, entity.Title, entity.Slug);
@@ -181,20 +199,38 @@ public class AdminPortfolioService : IAdminPortfolioService
             throw new InvalidOperationException($"A portfolio project with slug '{normalizedSlug}' already exists.");
         }
 
+        var cleanedTechnologies = (dto.Technologies ?? [])
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Select(t => t.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (cleanedTechnologies.Count == 0)
+        {
+            throw new ArgumentException("At least one valid technology is required.", nameof(dto.Technologies));
+        }
+
         entity.Update(
             title: dto.Title.Trim(),
             slug: normalizedSlug,
             shortDescription: dto.ShortDescription.Trim(),
             description: dto.Description.Trim(),
             category: category,
-            technologies: dto.Technologies.Select(t => t.Trim()).Where(t => !string.IsNullOrEmpty(t)),
+            technologies: cleanedTechnologies,
             thumbnailUrl: dto.ThumbnailUrl.Trim(),
             projectUrl: string.IsNullOrWhiteSpace(dto.ProjectUrl) ? null : dto.ProjectUrl.Trim(),
             isFeatured: dto.IsFeatured,
             displayOrder: dto.DisplayOrder,
             isPublished: dto.IsPublished);
 
-        await _context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex)
+        {
+            throw new InvalidOperationException($"A portfolio project with slug '{normalizedSlug}' already exists.", ex);
+        }
 
         _logger.LogInformation("Portfolio project {Id} ('{Title}') updated by founder.", entity.Id, entity.Title);
 

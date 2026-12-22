@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AdminMetricsService } from '../../../core/services/admin-metrics.service';
 import { SignalRNotificationService } from '../../../core/services/signalr-notification.service';
+import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 import { DashboardMetrics } from '../../../core/models/admin.model';
 
 @Component({
@@ -17,20 +18,21 @@ export class OverviewComponent implements OnInit, OnDestroy {
   private readonly metricsService = inject(AdminMetricsService);
   private readonly signalRService = inject(SignalRNotificationService);
   private readonly router = inject(Router);
+  readonly i18n = inject(AdminI18nService);
 
   readonly metrics = signal<DashboardMetrics | null>(null);
   readonly isLoading = signal<boolean>(true);
   readonly errorMessage = signal<string | null>(null);
+  readonly skeletonCards = [1, 2, 3, 4, 5, 6];
 
   private sub = new Subscription();
 
   ngOnInit(): void {
     this.loadMetrics();
 
-    // Auto-refresh metrics whenever real-time event is received via SignalR
     this.sub.add(
       this.signalRService.anyNotification$.subscribe(() => {
-        this.loadMetrics(false); // background refresh without resetting full loading skeleton
+        this.loadMetrics(false);
       })
     );
   }
@@ -54,8 +56,8 @@ export class OverviewComponent implements OnInit, OnDestroy {
         this.isLoading.set(false);
         this.errorMessage.set(
           err.status === 401
-            ? 'Unauthorized session. Please re-authenticate.'
-            : 'Unable to load dashboard metrics from server. Please retry.'
+            ? this.i18n.t('errorUnauthorized')
+            : this.i18n.t('errorGeneric')
         );
       }
     });
@@ -67,19 +69,5 @@ export class OverviewComponent implements OnInit, OnDestroy {
 
   openMessage(id: string): void {
     this.router.navigate(['/admin/contact-messages'], { queryParams: { id } });
-  }
-
-  formatProjectType(type: string): string {
-    const mapping: Record<string, string> = {
-      'corporate-website': 'Corporate Website',
-      'landing-page': 'Landing Page',
-      'ecommerce-store': 'E-commerce Platform',
-      'mobile-app': 'Mobile Application',
-      'saas-platform': 'SaaS Platform',
-      'erp-system': 'ERP / Business System',
-      'custom-software': 'AI & Custom Software',
-      'other': 'Other / Custom Solution'
-    };
-    return mapping[type?.toLowerCase()] || type;
   }
 }

@@ -59,4 +59,10 @@ public class ClientMessage : BaseEntity
             UpdatedAtUtc = DateTime.UtcNow;
         }
     }
+
+    public void ReassignToClient(Guid newClientId)
+    {
+        ClientId = newClientId;
+        UpdatedAtUtc = DateTime.UtcNow;
+    }
 }

@@ -38,6 +38,32 @@
   --code-bg: #EEF3F9;
   --modal-bg: #FFFFFF;
   --color-accent-subtle-bg: #EEF3F9;
+
+  // Unified Admin Flat Theme Tokens (Light Mode)
+  --admin-bg: #F1F5F9;
+  --admin-surface: #FFFFFF;
+  --admin-surface-2: #F8FAFC;
+  --admin-surface-3: #EEF3F9;
+  --admin-border: #E2E8F0;
+  --admin-border-strong: #CBD5E1;
+  --admin-text: #0F172A;
+  --admin-text-secondary: #475569;
+  --admin-text-muted: #64748B;
+  --admin-accent: #244B7A;
+  --admin-accent-hover: #1C3D65;
+  --admin-accent-text: #244B7A;
+  --admin-accent-soft: #EEF3F9;
+  --admin-accent-border: #BFDBFE;
+  --admin-success: #047857;
+  --admin-success-bg: #ECFDF5;
+  --admin-warning: #B45309;
+  --admin-warning-bg: #FFFBEB;
+  --admin-danger: #B91C1C;
+  --admin-danger-bg: #FEF2F2;
+  --admin-danger-solid: #DC2626;
+  --admin-input-bg: #F8FAFC;
+  --admin-shadow: 0 10px 24px rgba(15, 23, 42, 0.10);
+  --admin-backdrop: rgba(15, 23, 42, 0.50);
 }
 
 [data-theme="dark"], .theme-dark {
@@ -68,6 +94,32 @@
   --code-bg: #18191F;
   --modal-bg: #161A22;
   --color-accent-subtle-bg: rgba(55, 104, 168, 0.16);
+
+  // Unified Admin Flat Theme Tokens (Dark Mode)
+  --admin-bg: #0B0E14;
+  --admin-surface: #121721;
+  --admin-surface-2: #181F2C;
+  --admin-surface-3: #20293A;
+  --admin-border: #232C3D;
+  --admin-border-strong: #313E55;
+  --admin-text: #F1F5F9;
+  --admin-text-secondary: #94A3B8;
+  --admin-text-muted: #7C8CA3;
+  --admin-accent: #3B82F6;
+  --admin-accent-hover: #2563EB;
+  --admin-accent-text: #60A5FA;
+  --admin-accent-soft: rgba(59, 130, 246, 0.14);
+  --admin-accent-border: rgba(96, 165, 250, 0.32);
+  --admin-success: #34D399;
+  --admin-success-bg: rgba(16, 185, 129, 0.14);
+  --admin-warning: #FBBF24;
+  --admin-warning-bg: rgba(245, 158, 11, 0.14);
+  --admin-danger: #F87171;
+  --admin-danger-bg: rgba(239, 68, 68, 0.14);
+  --admin-danger-solid: #DC2626;
+  --admin-input-bg: #0E131C;
+  --admin-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  --admin-backdrop: rgba(4, 7, 13, 0.72);
 }
 
 // --- CSS Reset & Global Layout ---
@@ -350,6 +402,271 @@ input, textarea, select {
 .admin-content-area > *:not(router-outlet) {
   display: block;
   animation: pageFadeInUp 220ms ease-out;
+}
+
+// ==============================================================================
+// ADMIN SHARED LIGHT MODE & ACCESSIBILITY POLISH
+// Covers all admin pages seamlessly with zero black boxes in Light Mode
+// ==============================================================================
+[data-theme="light"] .admin-content-area,
+.theme-light .admin-content-area {
+  .page-title,
+  .card-title,
+  .section-title,
+  .client-name,
+  .sender-name,
+  .project-title,
+  .empty-title,
+  .empty-card h3,
+  .drawer-subject,
+  .drawer-ref,
+  .modal-header h2,
+  .modal-card h2,
+  .modal-title,
+  .detail-value,
+  .info-value,
+  .info-item strong,
+  .admin-client-card h3,
+  .subject-title,
+  .type-title,
+  .order-cell {
+    color: var(--admin-text) !important;
+  }
+
+  .page-subtitle,
+  .card-subtitle,
+  .empty-desc,
+  .empty-card p,
+  .status-tip,
+  .pagination-info,
+  .date-cell,
+  .detail-label,
+  .info-label,
+  .client-email,
+  .sender-email,
+  .sender-phone,
+  .project-slug,
+  .client-company,
+  .preview-text,
+  .card-desc,
+  .del-desc,
+  .contact-email,
+  .contact-phone,
+  .form-label,
+  .field label {
+    color: var(--admin-text-secondary) !important;
+  }
+
+  .toolbar-card,
+  .table-card,
+  .empty-state-card,
+  .empty-card,
+  .content-card,
+  .settings-card,
+  .admin-client-card,
+  .drawer-panel,
+  .drawer-header,
+  .drawer-body,
+  .drawer-quick-actions,
+  .modal-card,
+  .modal-container,
+  .modal-header,
+  .modal-footer,
+  .delete-modal,
+  .pagination-footer,
+  .count-pill,
+  .loading-box,
+  .loading-panel,
+  .form-section-card,
+  .options-row {
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border) !important;
+    color: var(--admin-text) !important;
+  }
+
+  .search-box {
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border-strong) !important;
+    color: var(--admin-text) !important;
+
+    .search-icon {
+      color: var(--admin-text-muted) !important;
+    }
+
+    .search-input {
+      background-color: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      color: var(--admin-text) !important;
+    }
+
+    .clear-search-btn {
+      color: var(--admin-text-muted) !important;
+      &:hover { color: var(--admin-text) !important; }
+    }
+  }
+
+  .profile-details-grid,
+  .detail-section,
+  .status-management-card,
+  .upload-dropzone,
+  .preview-box {
+    background-color: var(--admin-surface-2) !important;
+    border-color: var(--admin-border) !important;
+    color: var(--admin-text) !important;
+  }
+
+  .header-icon,
+  .card-header-icon,
+  .card-logo,
+  .logo-thumb {
+    background-color: var(--admin-accent-soft) !important;
+    border-color: var(--admin-accent-border) !important;
+    color: var(--admin-accent-text) !important;
+  }
+
+  .settings-path-badge,
+  .category-tag,
+  .tech-pill,
+  .tech-pill-more,
+  .ref-badge,
+  .requests-badge {
+    background-color: var(--admin-surface-3) !important;
+    border-color: var(--admin-border-strong) !important;
+    color: var(--admin-text) !important;
+  }
+
+  .error-banner {
+    background-color: var(--admin-danger-bg) !important;
+    border-color: var(--admin-danger) !important;
+    color: var(--admin-danger) !important;
+
+    .btn-retry {
+      background-color: var(--admin-danger-solid) !important;
+      border: none !important;
+      color: #FFFFFF !important;
+      opacity: 1 !important;
+    }
+  }
+
+  .success-banner,
+  .drawer-success-banner {
+    background-color: var(--admin-success-bg) !important;
+    border-color: var(--admin-success) !important;
+    color: var(--admin-success) !important;
+  }
+
+  .pill-btn,
+  .btn-sort,
+  .page-btn,
+  .btn-view,
+  .btn-detail,
+  .btn-sm:not(.danger):not(.danger-solid),
+  .btn-cancel,
+  .btn-action.edit,
+  .btn-status-choice,
+  .status-choice-btn,
+  .btn-refresh,
+  .btn-reset,
+  .btn-upload,
+  .status-select,
+  .drawer-close-btn,
+  .close-btn,
+  .visibility-toggle-btn:not(.is-published) {
+    background-color: var(--admin-surface-2) !important;
+    border-color: var(--admin-border-strong) !important;
+    color: var(--admin-text) !important;
+
+    &:hover:not(:disabled) {
+      background-color: var(--admin-surface-3) !important;
+      border-color: var(--admin-accent) !important;
+    }
+
+    &.active,
+    &.current {
+      background-color: var(--admin-accent-soft) !important;
+      border-color: var(--admin-accent) !important;
+      color: var(--admin-accent-text) !important;
+    }
+  }
+
+  .btn-create,
+  .btn-add,
+  .btn-search,
+  .btn-primary,
+  .btn-save {
+    background-color: var(--admin-accent) !important;
+    border-color: var(--admin-accent) !important;
+    color: #FFFFFF !important;
+
+    &:hover:not(:disabled) {
+      background-color: var(--admin-accent-hover) !important;
+    }
+
+    &:disabled {
+      opacity: 0.55 !important;
+      color: #FFFFFF !important;
+    }
+  }
+
+  .toggle-visibility-btn {
+    color: var(--admin-text-secondary) !important;
+    &:hover { color: var(--admin-text) !important; }
+  }
+
+  input:not(.search-input),
+  textarea,
+  select,
+  .form-input,
+  .description-box,
+  .description-text-box,
+  .message-content-box {
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border-strong) !important;
+    color: var(--admin-text) !important;
+  }
+
+  table {
+    th {
+      color: var(--admin-text-secondary) !important;
+      border-bottom-color: var(--admin-border) !important;
+      background-color: var(--admin-surface-2) !important;
+    }
+
+    td {
+      border-bottom-color: var(--admin-border) !important;
+      color: var(--admin-text) !important;
+    }
+
+    tbody tr:hover td {
+      background-color: var(--admin-surface-2) !important;
+    }
+  }
+
+  .role-badge {
+    background-color: var(--admin-accent-soft) !important;
+    color: var(--admin-accent-text) !important;
+    border-color: var(--admin-accent-border) !important;
+  }
+
+  .equality-note {
+    color: var(--admin-text-muted) !important;
+  }
+}
+
+.admin-content-area {
+  table th {
+    text-align: start;
+  }
+
+  .count-pill strong,
+  .detail-link,
+  .info-link,
+  .btn-action-text:not(.muted),
+  .btn-link-action,
+  .card-link {
+    color: var(--admin-accent-text);
+  }
 }
 
 // --- Reduced Motion Global Reset ---

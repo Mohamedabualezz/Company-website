@@ -49,10 +49,14 @@ if (Test-Path $templateInPublish) {
     Remove-Item $templateInPublish -Force
 }
 
-# Clean local dev uploaded project images while preserving the uploads directory
-$publishPortfolioDir = Join-Path $backendPublishDir "wwwroot\uploads\portfolio"
-New-Item -ItemType Directory -Path $publishPortfolioDir -Force | Out-Null
-Get-ChildItem -Path $publishPortfolioDir -Filter "proj_*.*" -ErrorAction SilentlyContinue | Remove-Item -Force
+# Remove any local dev/test uploaded files while preserving empty upload directories
+$publishUploadsDir = Join-Path $backendPublishDir "wwwroot\uploads"
+if (Test-Path $publishUploadsDir) {
+    Remove-Item -Path $publishUploadsDir -Recurse -Force
+}
+foreach ($sub in @("portfolio", "clients", "avatars")) {
+    New-Item -ItemType Directory -Path (Join-Path $publishUploadsDir $sub) -Force | Out-Null
+}
 
 $logsDir = Join-Path $backendPublishDir "logs"
 New-Item -ItemType Directory -Path $logsDir -Force | Out-Null

@@ -220,15 +220,15 @@ export const TRANSLATIONS_EN: Translations = {
   nav_brand_tag: 'ENGINEERING',
 
   // Hero Section
-  hero_eyebrow: 'Software Solutions Company',
-  hero_title: 'Custom Software Solutions for Your Business Growth',
-  hero_subtitle: 'INVOX is an engineering-first software development company that builds scalable, secure, and innovative digital platforms to help businesses grow, operate smarter, and achieve more.',
+  hero_eyebrow: 'Your Tech Partner for Growth',
+  hero_title: 'Custom Software Built to Grow Your Business',
+  hero_subtitle: 'At INVOX, we turn your ideas into fast, secure, and scalable digital platforms that streamline operations and deliver an exceptional experience for your customers.',
   hero_cta_start: 'Start a Project',
   hero_cta_explore: 'View Our Projects',
   hero_cta_consultation: 'Free Consultation',
   hero_hl_reliable: 'Reliable & Secure',
-  hero_hl_performance: 'High Performance',
-  hero_hl_scalable: 'Scalable Solutions',
+  hero_hl_performance: 'Fast & High Performance',
+  hero_hl_scalable: 'Built to Scale',
   hero_hl_support: 'Ongoing Support',
 
   // Trust Section
@@ -428,16 +428,16 @@ export const TRANSLATIONS_AR: Translations = {
   nav_brand_tag: 'هندسة برمجيات',
 
   // Hero Section
-  hero_eyebrow: 'شركة حلول وهندسة البرمجيات',
-  hero_title: 'حلول برمجية مخصصة ومبتكرة لنمو أعمالك',
-  hero_subtitle: 'إنفوكس (INVOX) هي شركة تطوير برمجيات تركز على الهندسة المتقدمة، نبني منصات رقمية قابلة للتوسع وآمنة ومبتكرة لمساعدة الشركات على النمو والعمل بكفاءة وتحقيق أهدافها.',
+  hero_eyebrow: 'شريكك التقني للنمو والنجاح',
+  hero_title: 'نبني برمجيات مخصصة تنمّي أعمالك',
+  hero_subtitle: 'في إنفوكس، نحوّل أفكارك إلى منصات رقمية سريعة وآمنة وقابلة للتوسع، لتدير أعمالك بكفاءة أعلى وتقدّم تجربة استثنائية لعملائك.',
   hero_cta_start: 'ابدأ مشروعك',
   hero_cta_explore: 'شاهد مشاريعنا',
   hero_cta_consultation: 'استشارة مجانية',
-  hero_hl_reliable: 'موثوقية وأمان عالي',
-  hero_hl_performance: 'أداء فائق السرعة',
-  hero_hl_scalable: 'بنية قابلة للتوسع',
-  hero_hl_support: 'دعم تقني متواصل',
+  hero_hl_reliable: 'شغل مضمون وأمان كامل',
+  hero_hl_performance: 'سرعة عالية وأداء سلس',
+  hero_hl_scalable: 'تكبر معاك وقت ما تكبر',
+  hero_hl_support: 'معاك في الدعم علطول',
 
   // Trust Section
   trust_statement: 'موثوقون من قبل كبرى الشركات لتصميم وهندسة حلول برمجية استراتيجية عالية الاعتمادية',
@@ -447,14 +447,14 @@ export const TRANSLATIONS_AR: Translations = {
   trust_stat4_label: 'نسبة رضا الشركاء',
 
   // Home Services Section
-  services_section_tag: 'مجالات اختصاصنا',
-  services_section_title: 'خدمات متكاملة في هندسة وتطوير البرمجيات',
+  services_section_tag: 'بنعملك إيه؟',
+  services_section_title: 'خدماتنا اللي بتكبّر شغلك وتريّح بالك',
   services_section_desc: 'نصمم ونبني برمجيات متطورة عبر خمسة مجالات تقنية متخصصة، محولين رؤيتك التجارية إلى واقع تقني صلب وقابل للنمو.',
   services_card_cta: 'تفاصيل الخدمة',
 
   // Home Process Section
-  process_section_tag: 'منهجيتنا الهندسية',
-  process_section_title: 'من الفكرة حتى الإطلاق التشغيلي الكامل',
+  process_section_tag: 'إزاي بنشتغل',
+  process_section_title: 'من أول فكرة لحد ما مشروعك يشتغل على أرض الواقع',
   process_section_desc: 'نتبع دورة تطوير صارمة ومنهجية تضمن الوضوح التام، والنمذجة السريعة، وضمان الجودة الشامل، والإطلاق السلس دون انقطاع.',
   process_step1_title: 'الاستكشاف ومخطط البنية المعمارية',
   process_step1_desc: 'نحلل متطلبات عملك، ونحدد نطاق النظام، ونرسم المخطط المعماري الهندسي التفصيلي للمشروع.',
@@ -468,15 +468,15 @@ export const TRANSLATIONS_AR: Translations = {
   process_step5_desc: 'نشر مؤتمت بالكامل دون انقطاع الخدمة مع مراقبة حية للأداء ودعم تشغيلي استباقي.',
 
   // Home Portfolio Preview & Testimonials
-  portfolio_preview_tag: 'نماذج من إنجازاتنا',
-  portfolio_preview_title: 'مشاريع حية وأنظمة في بيئة العمل',
+  portfolio_preview_tag: 'شغلنا على أرض الواقع',
+  portfolio_preview_title: 'مشاريع حقيقية شغّالة وبتجيب نتيجة',
   portfolio_preview_desc: 'استكشف دراسات حالة واقعية تعكس عمقنا الهندسي، ومعايير أدائنا، والأثر التجاري الحقيقي الذي أحدثناه.',
-  portfolio_view_all: 'عرض كافة دراسات الحالة',
-  testimonials_tag: 'آراء عملائنا',
-  testimonials_title: 'ماذا يقول شركاؤنا في النجاح',
+  portfolio_view_all: 'شوف باقي المشاريع',
+  testimonials_tag: 'كلام عملائنا',
+  testimonials_title: 'شركاؤنا بيقولوا إيه عن شغلنا',
 
   // Global CTA Banner
-  cta_banner_title: 'جاهز تبدأ مشروعك وتكبر في السوق بثقة؟',
+  cta_banner_title: 'جاهز تبدأ مشروعك وتكبّر شغلك بثقة؟',
   cta_banner_sub: 'شاركنا فكرتك الآن واحصل على استشارة واضحة وخطة تنفيذ عملية تناسب أهدافك وميزانيتك من اليوم الأول.',
   cta_banner_btn: 'ابدأ مشروعك الآن',
 
@@ -540,7 +540,7 @@ export const TRANSLATIONS_AR: Translations = {
   contact_send_btn: 'إرسال الاستفسار',
   contact_sending: 'جاري الإرسال...',
   contact_success_title: 'تم إرسال رسالتك بنجاح',
-  contact_success_desc: 'شكراً لتواصلك مع إنفوكس (INVOX). تم توجيه رسالتك مباشرة لمهندسينا وسنتواصل معك في أقرب وقت.',
+  contact_success_desc: 'شكراً لتواصلك مع إنفوكس. تم توجيه رسالتك مباشرة لمهندسينا وسنتواصل معك في أقرب وقت.',
   contact_send_another: 'إرسال رسالة أخرى',
 
   // Projects Page
@@ -601,7 +601,7 @@ export const TRANSLATIONS_AR: Translations = {
   builder_btn_submit: 'إرسال طلب المشروع',
   builder_submitting: 'جاري إرسال الطلب...',
   builder_conf_tag: 'تم استلام طلبك بنجاح',
-  builder_conf_title: 'شكراً لاختيارك إنفوكس (INVOX)',
+  builder_conf_title: 'شكراً لاختيارك إنفوكس',
   builder_conf_desc: 'تم استلام وتسجيل طلب مشروعك بأمان وإسناده مباشرة إلى الشركاء الهندسيين المؤسسين. سنراجع متطلباتك ونتواصل معك خلال 24 ساعة.',
   builder_conf_ref_label: 'الرمز المرجعي الرسمي:',
   builder_conf_ref_hint: 'يرجى الاحتفاظ بهذا الرقم المرجعي لجميع المتابعات المباشرة مع فريقنا الهندسي.',
@@ -615,14 +615,14 @@ export const TRANSLATIONS_AR: Translations = {
   builder_other_service_placeholder: 'صف الخدمة التي تبحث عنها...',
 
   // Footer
-  footer_desc: 'إنفوكس (INVOX) هي شركة تطوير برمجيات تركز على الهندسة المتقدمة. نبني حلولاً رقمية قابلة للتوسع وآمنة ومبتكرة تصنع فارقاً حقيقياً في نمو أعمالك.',
+  footer_desc: 'إنفوكس هي شركة تطوير برمجيات تركز على الهندسة المتقدمة. نبني حلولاً رقمية قابلة للتوسع وآمنة ومبتكرة تصنع فارقاً حقيقياً في نمو أعمالك.',
   footer_ready_prod: 'جاهز لبيئة الإنتاج',
   footer_enterprise_grade: 'معايير مؤسسية رائدة',
   footer_our_services: 'خدماتنا',
   footer_navigation: 'روابط سريعة',
   footer_direct_inquiries: 'الاستفسارات المباشرة',
   footer_direct_desc: 'تواصل مباشرة مع فريق الهندسة والاستراتيجية لدينا للحصول على استشارة فنية:',
-  footer_rights: 'شركة إنفوكس (INVOX) للبرمجيات. جميع الحقوق محفوظة.',
+  footer_rights: 'شركة إنفوكس للبرمجيات. جميع الحقوق محفوظة.',
   footer_tech_stack: 'حلول برمجية مؤسسية متكاملة'
 };
 

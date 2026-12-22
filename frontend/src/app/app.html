@@ -1,5 +1,5 @@
 @if (!isAdminRoute()) {
-  <div class="app-layout">
+  <div class="app-layout" [class.has-hero-top]="isHomeRoute()">
     <app-header></app-header>
     <main class="site-main">
       <router-outlet></router-outlet>

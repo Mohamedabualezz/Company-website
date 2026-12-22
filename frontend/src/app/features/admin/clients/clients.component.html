@@ -2,12 +2,12 @@
   <!-- Page Header -->
   <div class="page-header">
     <div class="header-titles">
-      <h1 class="page-title">Client Management</h1>
-      <p class="page-subtitle">Inspect client profiles, consolidated request histories, and internal administrative notes</p>
+      <h1 class="page-title">{{ i18n.t('clientsTitle') }}</h1>
+      <p class="page-subtitle">{{ i18n.t('clientsSubtitle') }}</p>
     </div>
     @if (clientsResult(); as res) {
       <div class="count-pill">
-        <span>Total Clients:</span>
+        <span>{{ i18n.isRtl() ? 'الإجمالي:' : 'Total:' }}</span>
         <strong>{{ res.totalCount }}</strong>
       </div>
     }
@@ -23,14 +23,16 @@
         type="text"
         [(ngModel)]="searchQuery"
         (keyup.enter)="onSearch()"
+        [placeholder]="i18n.t('clientsSearchPlaceholder')"
+        [attr.aria-label]="i18n.t('search')"
         class="search-input"
       />
       @if (searchQuery) {
-        <button type="button" class="clear-search-btn" (click)="searchQuery = ''; onSearch()" aria-label="Clear Search">
+        <button type="button" class="clear-search-btn" (click)="searchQuery = ''; onSearch()" [attr.aria-label]="i18n.t('close')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       }
-      <button type="button" class="btn-search" (click)="onSearch()">Search</button>
+      <button type="button" class="btn-search" (click)="onSearch()">{{ i18n.t('search') }}</button>
     </div>
 
     <div class="filter-controls">
@@ -42,7 +44,7 @@
           [class.active]="selectedType === 'All'"
           (click)="onTypeFilterChange('All')"
         >
-          All Clients
+          {{ i18n.t('all') }}
         </button>
         <button
           type="button"
@@ -50,7 +52,7 @@
           [class.active]="selectedType === 'New Client'"
           (click)="onTypeFilterChange('New Client')"
         >
-          New Clients
+          {{ i18n.t('clientsNewClient') }}
         </button>
         <button
           type="button"
@@ -58,13 +60,13 @@
           [class.active]="selectedType === 'Returning Client'"
           (click)="onTypeFilterChange('Returning Client')"
         >
-          Returning Clients
+          {{ i18n.t('clientsReturningClient') }}
         </button>
       </div>
 
       <!-- Sort Toggle -->
-      <button type="button" class="btn-sort" (click)="toggleSortOrder()" title="Toggle registration date sort">
-        <span>Sort: {{ sortOrder === 'desc' ? 'Newest First ↓' : 'Oldest First ↑' }}</span>
+      <button type="button" class="btn-sort" (click)="toggleSortOrder()">
+        <span>{{ i18n.isRtl() ? (sortOrder === 'desc' ? 'الأحدث أولاً ↓' : 'الأقدم أولاً ↑') : (sortOrder === 'desc' ? 'Newest First ↓' : 'Oldest First ↑') }}</span>
       </button>
     </div>
   </div>
@@ -73,7 +75,7 @@
   @if (errorMessage()) {
     <div class="error-banner">
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> {{ errorMessage() }}</span>
-      <button type="button" class="btn-retry" (click)="loadData()">Retry</button>
+      <button type="button" class="btn-retry" (click)="loadData()">{{ i18n.t('tryAgain') }}</button>
     </div>
   }
 
@@ -81,7 +83,7 @@
   @if (isLoading()) {
     <div class="loading-panel">
       <div class="spinner"></div>
-      <span>Loading client accounts...</span>
+      <span>{{ i18n.t('loading') }}</span>
     </div>
   }
 
@@ -92,8 +94,8 @@
         <div class="empty-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-empty"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
         </div>
-        <h3 class="empty-title">No Clients Found</h3>
-        <p class="empty-desc">No clients match your current search query or filter selection.</p>
+        <h3 class="empty-title">{{ i18n.t('clientsEmpty') }}</h3>
+        <p class="empty-desc">{{ i18n.isRtl() ? 'لا يوجد عملاء يطابقون معايير البحث أو الفلتر الحالي.' : 'No clients match your current search query or filter selection.' }}</p>
       </div>
     } @else {
       <div class="table-card">
@@ -101,12 +103,12 @@
           <table class="clients-table">
             <thead>
               <tr>
-                <th>Client / Organization</th>
-                <th>Contact Details</th>
-                <th>Status</th>
-                <th>Total Requests</th>
-                <th>Client Since</th>
-                <th class="text-right">Actions</th>
+                <th>{{ i18n.t('colClient') }}</th>
+                <th>{{ i18n.isRtl() ? 'بيانات التواصل' : 'Contact Details' }}</th>
+                <th>{{ i18n.t('status') }}</th>
+                <th>{{ i18n.t('clientsTotalRequests') }}</th>
+                <th>{{ i18n.t('date') }}</th>
+                <th class="text-right">{{ i18n.t('actions') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -138,20 +140,20 @@
                   </td>
                   <td>
                     <span class="client-badge" [class.returning]="item.isReturning" [class.new-client]="!item.isReturning">
-                      {{ item.clientType }}
+                      {{ item.isReturning ? i18n.t('clientsReturningClient') : i18n.t('clientsNewClient') }}
                     </span>
                   </td>
                   <td>
                     <span class="requests-badge">
-                      {{ item.totalRequests }} {{ item.totalRequests === 1 ? 'request' : 'requests' }}
+                      {{ item.totalRequests }}
                     </span>
                   </td>
-                  <td class="date-cell">
-                    {{ item.createdAtUtc | date:'mediumDate' }}
+                  <td class="date-cell" dir="ltr">
+                    {{ item.createdAtUtc | date:'yyyy-MM-dd' }}
                   </td>
                   <td class="text-right" (click)="$event.stopPropagation()">
                     <button type="button" class="btn-view" (click)="viewClientProfile(item.id)">
-                      View Profile
+                      {{ i18n.t('view') }}
                     </button>
                   </td>
                 </tr>
@@ -163,7 +165,7 @@
         <!-- Pagination Controls -->
         <div class="pagination-footer">
           <div class="pagination-info">
-            Showing Page <strong>{{ result.page }}</strong> of <strong>{{ result.totalPages || 1 }}</strong> ({{ result.totalCount }} total clients)
+            {{ i18n.t('pageOf') }} <strong>{{ result.page }}</strong> / <strong>{{ result.totalPages || 1 }}</strong> ({{ result.totalCount }})
           </div>
           <div class="pagination-buttons">
             <button
@@ -172,7 +174,7 @@
               [disabled]="!result.hasPreviousPage"
               (click)="goToPage(result.page - 1)"
             >
-              ← Previous
+              {{ i18n.t('previous') }}
             </button>
             <button
               type="button"
@@ -180,7 +182,7 @@
               [disabled]="!result.hasNextPage"
               (click)="goToPage(result.page + 1)"
             >
-              Next →
+              {{ i18n.t('next') }}
             </button>
           </div>
         </div>

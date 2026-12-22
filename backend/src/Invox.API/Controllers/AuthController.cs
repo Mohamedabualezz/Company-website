@@ -68,7 +68,8 @@ public class AuthController : ApiControllerBase
         // Enforce account lockout protection against brute-force attacks
         if (await _userManager.IsLockedOutAsync(user))
         {
-            _logger.LogWarning("Authentication failed: User account {Email} is currently locked out.", request.Email);
+            var sanitizedEmail = (request.Email ?? string.Empty).Replace("\r", string.Empty).Replace("\n", string.Empty);
+            _logger.LogWarning("Authentication failed: User account {Email} is currently locked out.", sanitizedEmail);
             return Unauthorized(new { message = "Account is temporarily locked due to multiple failed login attempts. Please try again later." });
         }
 
@@ -81,16 +82,16 @@ public class AuthController : ApiControllerBase
             return Unauthorized(new { message = genericError });
         }
 
-        // Reset failed attempt count on successful password verification
-        await _userManager.ResetAccessFailedCountAsync(user);
-
-        // Validate user belongs to the Founder role
+        // Validate user belongs to the Founder role BEFORE resetting failed attempt counter
         var isFounder = await _userManager.IsInRoleAsync(user, FounderProvisioningService.FounderRoleName);
         if (!isFounder)
         {
             _logger.LogWarning("Authentication failed: Account does not possess Founder privileges.");
             return Unauthorized(new { message = genericError });
         }
+
+        // Reset failed attempt count on successful Founder password verification
+        await _userManager.ResetAccessFailedCountAsync(user);
 
         // Update last login timestamp and ensure no forced password change exists
         user.LastLoginAtUtc = DateTime.UtcNow;
@@ -106,7 +107,8 @@ public class AuthController : ApiControllerBase
             user.Email!,
             user.FullName,
             FounderProvisioningService.FounderRoleName,
-            mustChangePassword: false);
+            mustChangePassword: false,
+            securityStamp: user.SecurityStamp);
 
         var response = new AuthResponse
         {
@@ -220,13 +222,14 @@ public class AuthController : ApiControllerBase
 
         _logger.LogInformation("Founder {Email} successfully changed their initial temporary password.", user.Email);
 
-        // Mint fresh token with must_change_password = false
+        // Mint fresh token with must_change_password = false and updated security stamp
         var (token, expiresAtUtc) = _jwtTokenService.GenerateToken(
             user.Id,
             user.Email!,
             user.FullName,
             FounderProvisioningService.FounderRoleName,
-            mustChangePassword: false);
+            mustChangePassword: false,
+            securityStamp: user.SecurityStamp);
 
         var response = new AuthResponse
         {
@@ -299,7 +302,8 @@ public class AuthController : ApiControllerBase
             user.Email!,
             user.FullName,
             FounderProvisioningService.FounderRoleName,
-            mustChangePassword: false);
+            mustChangePassword: false,
+            securityStamp: user.SecurityStamp);
 
         var response = new AuthResponse
         {
@@ -372,7 +376,8 @@ public class AuthController : ApiControllerBase
             return BadRequest(new { message = "The specified email address is already in use by another founder account." });
         }
 
-        // Update email and username in ASP.NET Core Identity
+        // Update email and username in ASP.NET Core Identity atomically (roll back email if username update fails)
+        var previousEmail = user.Email;
         var setEmailResult = await _userManager.SetEmailAsync(user, normalizedNewEmail);
         if (!setEmailResult.Succeeded)
         {
@@ -386,6 +391,10 @@ public class AuthController : ApiControllerBase
         var setUserNameResult = await _userManager.SetUserNameAsync(user, normalizedNewEmail);
         if (!setUserNameResult.Succeeded)
         {
+            if (!string.IsNullOrEmpty(previousEmail))
+            {
+                await _userManager.SetEmailAsync(user, previousEmail);
+            }
             foreach (var error in setUserNameResult.Errors)
             {
                 ModelState.AddModelError(string.Empty, error.Description);
@@ -399,13 +408,14 @@ public class AuthController : ApiControllerBase
 
         _logger.LogInformation("Founder {Id} successfully updated email to {NewEmail}.", user.Id, normalizedNewEmail);
 
-        // Mint refreshed token with updated email
+        // Mint refreshed token with updated email and security stamp
         var (token, expiresAtUtc) = _jwtTokenService.GenerateToken(
             user.Id,
             user.Email!,
             user.FullName,
             FounderProvisioningService.FounderRoleName,
-            mustChangePassword: false);
+            mustChangePassword: false,
+            securityStamp: user.SecurityStamp);
 
         var response = new AuthResponse
         {

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AdminNotificationsService } from '../../../core/services/admin-notifications.service';
 import { SignalRNotificationService } from '../../../core/services/signalr-notification.service';
+import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 import { AdminNotification, NotificationFilter, PagedResult } from '../../../core/models/admin.model';
 
 @Component({
@@ -17,13 +18,14 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   private readonly notificationsService = inject(AdminNotificationsService);
   private readonly signalRService = inject(SignalRNotificationService);
   private readonly router = inject(Router);
+  readonly i18n = inject(AdminI18nService);
 
   readonly notificationsResult = signal<PagedResult<AdminNotification> | null>(null);
   readonly isLoading = signal<boolean>(true);
+  readonly isMarkingAll = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly activeActionId = signal<string | null>(null);
 
-  // Filter state
   unreadOnlyFilter = false;
   currentPage = 1;
   pageSize = 10;
@@ -33,7 +35,6 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadNotifications();
 
-    // Auto-refresh when new notifications arrive via SignalR
     this.sub.add(
       this.signalRService.anyNotification$.subscribe(() => {
         this.loadNotifications(false);
@@ -61,34 +62,28 @@ export class NotificationsComponent implements OnInit, OnDestroy {
       next: (result) => {
         this.notificationsResult.set(result);
         this.isLoading.set(false);
-        this.autoMarkAllReadIfNeeded(result);
       },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('Failed to load notifications. Please retry.');
+        this.errorMessage.set(this.i18n.t('errorGeneric'));
       }
     });
   }
 
-  private autoMarkAllReadIfNeeded(result: PagedResult<AdminNotification>): void {
-    const hasUnread = result.items.some(item => !item.isRead);
-    if (!hasUnread || this.unreadOnlyFilter) {
-      return;
-    }
+  markAllRead(): void {
+    if (this.isMarkingAll()) return;
+    this.isMarkingAll.set(true);
+    this.errorMessage.set(null);
 
-    const nowIso = new Date().toISOString();
     this.notificationsService.markAllAsRead().subscribe({
       next: () => {
-        const current = this.notificationsResult();
-        if (!current) return;
-        this.notificationsResult.set({
-          ...current,
-          items: current.items.map(item =>
-            item.isRead ? item : { ...item, isRead: true, readAtUtc: item.readAtUtc || nowIso }
-          )
-        });
+        this.isMarkingAll.set(false);
+        this.loadNotifications(false);
       },
-      error: () => {}
+      error: () => {
+        this.isMarkingAll.set(false);
+        this.errorMessage.set(this.i18n.t('errorGeneric'));
+      }
     });
   }
 
@@ -108,19 +103,33 @@ export class NotificationsComponent implements OnInit, OnDestroy {
 
   markAsRead(item: AdminNotification): void {
     this.activeActionId.set(item.id);
+    this.errorMessage.set(null);
     this.notificationsService.markAsRead(item.id).subscribe({
       next: (updated) => {
         this.activeActionId.set(null);
-        this.updateItemInList(updated);
+        if (this.unreadOnlyFilter) {
+          const current = this.notificationsResult();
+          if (current) {
+            this.notificationsResult.set({
+              ...current,
+              items: current.items.filter(x => x.id !== updated.id),
+              totalCount: Math.max(0, current.totalCount - 1)
+            });
+          }
+        } else {
+          this.updateItemInList(updated);
+        }
       },
       error: () => {
         this.activeActionId.set(null);
+        this.errorMessage.set(this.i18n.t('errorGeneric'));
       }
     });
   }
 
   markAsUnread(item: AdminNotification): void {
     this.activeActionId.set(item.id);
+    this.errorMessage.set(null);
     this.notificationsService.markAsUnread(item.id).subscribe({
       next: (updated) => {
         this.activeActionId.set(null);
@@ -128,17 +137,25 @@ export class NotificationsComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.activeActionId.set(null);
+        this.errorMessage.set(this.i18n.t('errorGeneric'));
       }
     });
   }
 
+  hasUnreadOnPage(): boolean {
+    const res = this.notificationsResult();
+    return !!res && res.items.some(i => !i.isRead);
+  }
+
   navigateToRelated(item: AdminNotification): void {
-    // If unread, mark as read on navigation
     if (!item.isRead) {
-      this.markAsRead(item);
+      this.notificationsService.markAsRead(item.id).subscribe({
+        next: (updated) => this.updateItemInList(updated),
+        error: () => {}
+      });
     }
 
-    const type = item.notificationType?.toLowerCase() || '';
+    const type = (item.notificationType || '').toLowerCase();
     if (type.includes('projectrequest')) {
       if (item.relatedEntityId) {
         this.router.navigate(['/admin/project-requests', item.relatedEntityId]);
@@ -146,27 +163,26 @@ export class NotificationsComponent implements OnInit, OnDestroy {
         this.router.navigate(['/admin/project-requests']);
       }
     } else if (type.includes('contactmessage')) {
-      if (item.relatedEntityId) {
+      const isPortal = /client portal message/i.test(item.title || '');
+      if (isPortal && item.relatedEntityId) {
+        this.router.navigate(['/admin/clients', item.relatedEntityId]);
+      } else if (item.relatedEntityId) {
         this.router.navigate(['/admin/contact-messages'], { queryParams: { id: item.relatedEntityId } });
       } else {
         this.router.navigate(['/admin/contact-messages']);
       }
+    } else {
+      this.router.navigate(['/admin']);
     }
-  }
-
-  cleanDisplayText(value: string | null | undefined): string {
-    if (!value) return '';
-    return value.replace(/\bINV-REQ-[A-Z0-9-]+\b\s*/gi, '').replace(/\s{2,}/g, ' ').trim();
   }
 
   private updateItemInList(updated: AdminNotification): void {
     const current = this.notificationsResult();
     if (!current) return;
 
-    const newItems = current.items.map(x => (x.id === updated.id ? updated : x));
     this.notificationsResult.set({
       ...current,
-      items: newItems
+      items: current.items.map(x => (x.id === updated.id ? updated : x))
     });
   }
 }

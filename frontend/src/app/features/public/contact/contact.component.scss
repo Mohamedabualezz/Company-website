@@ -164,6 +164,21 @@
         background-color: rgba(37, 211, 102, 0.1);
         border-color: rgba(37, 211, 102, 0.28);
 
+        &.social-wa-pill {
+          width: auto;
+          height: 44px;
+          padding: 0 14px;
+          gap: 8px;
+          font-size: 0.85rem;
+          font-weight: 700;
+          white-space: nowrap;
+        }
+
+        .wa-num {
+          color: var(--text-primary, #111111);
+          unicode-bidi: isolate;
+        }
+
         &:hover {
           background-color: rgba(37, 211, 102, 0.18);
           border-color: #25D366;

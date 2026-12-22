@@ -140,7 +140,8 @@
       width: 52px;
       height: 52px;
       border-radius: 50%;
-      background: linear-gradient(135deg, rgba(55, 104, 168, 0.28), rgba(235, 114, 24, 0.25));
+      background-color: var(--admin-accent-soft, rgba(59, 130, 246, 0.14));
+  color: var(--admin-accent-text, #60A5FA);
       border: 1px solid rgba(55, 104, 168, 0.45);
       color: #FFFFFF;
       font-size: 20px;
@@ -374,7 +375,18 @@
     gap: $space-3;
     align-items: end;
 
-    @media (max-width: $bp-mobile) {
+    .btn-retry {
+  background-color: var(--admin-danger-solid, #DC2626);
+  border: none;
+  color: #FFFFFF;
+  padding: 6px 14px;
+  border-radius: $radius-sm;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: $bp-mobile) {
       grid-template-columns: 1fr;
     }
 
@@ -395,6 +407,17 @@
     padding-top: $space-2;
     flex-wrap: wrap;
   }
+}
+
+.btn-retry {
+  background-color: var(--admin-danger-solid, #DC2626);
+  border: none;
+  color: #FFFFFF;
+  padding: 6px 14px;
+  border-radius: $radius-sm;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 @media (max-width: $bp-mobile) {

@@ -131,7 +131,7 @@
           <div class="content-card">
             <h2 class="card-title">Specified Details</h2>
             <div class="feature-tags-list">
-              @for (feat of req.selectedFeatures; track feat) {
+              @for (feat of req.selectedFeatures; track $index) {
                 <span class="feature-tag">{{ feat }}</span>
               }
             </div>

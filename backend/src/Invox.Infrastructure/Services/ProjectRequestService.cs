@@ -63,12 +63,20 @@ public class ProjectRequestService : IProjectRequestService
         if (client == null && canonicalPhone.Length >= 7)
         {
             var candidates = await _context.Clients
-                .Include(c => c.ProjectRequests)
+                .AsNoTracking()
                 .Where(c => c.Phone != null && c.Phone != "")
+                .Select(c => new { c.Id, c.Phone })
                 .ToListAsync(cancellationToken);
 
-            client = candidates.FirstOrDefault(c =>
-                NormalizePhoneDigits(c.Phone) == canonicalPhone);
+            var matchedId = candidates
+                .FirstOrDefault(c => NormalizePhoneDigits(c.Phone) == canonicalPhone)?.Id;
+
+            if (matchedId.HasValue)
+            {
+                client = await _context.Clients
+                    .Include(c => c.ProjectRequests)
+                    .FirstOrDefaultAsync(c => c.Id == matchedId.Value, cancellationToken);
+            }
         }
 
         bool isReturningClient;

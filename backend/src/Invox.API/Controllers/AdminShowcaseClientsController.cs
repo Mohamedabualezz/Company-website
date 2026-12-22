@@ -1,3 +1,5 @@
+using System.Xml;
+using System.Xml.Linq;
 using Invox.Application.Features.ShowcaseClients.Dtos;
 using Invox.Application.Features.ShowcaseClients.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -40,7 +42,7 @@ public class AdminShowcaseClientsController : ApiControllerBase
             return BadRequest(new { message = "Logo file size exceeds the 5 MB limit." });
         }
 
-        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var ext = Path.GetExtension(file.FileName ?? string.Empty).ToLowerInvariant();
         var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp", ".svg" };
         if (!allowedExtensions.Contains(ext))
         {
@@ -50,15 +52,22 @@ public class AdminShowcaseClientsController : ApiControllerBase
         if (ext != ".svg")
         {
             var allowedMimes = new[] { "image/jpeg", "image/jpg", "image/png", "image/x-png", "image/webp" };
-            if (!string.IsNullOrWhiteSpace(file.ContentType) && !allowedMimes.Contains(file.ContentType.ToLowerInvariant()))
+            var contentType = (file.ContentType ?? string.Empty).ToLowerInvariant();
+            if (!allowedMimes.Contains(contentType))
             {
                 return BadRequest(new { message = "Invalid content type. Must be JPG, PNG, WEBP, or SVG." });
             }
 
             using var stream = file.OpenReadStream();
             var header = new byte[12];
-            var bytesRead = await stream.ReadAsync(header, 0, header.Length, cancellationToken);
-            if (bytesRead < 4 || !IsValidImageHeader(header, ext))
+            var totalRead = 0;
+            while (totalRead < header.Length)
+            {
+                var read = await stream.ReadAsync(header.AsMemory(totalRead, header.Length - totalRead), cancellationToken);
+                if (read == 0) break;
+                totalRead += read;
+            }
+            if (totalRead < 4 || !IsValidImageHeader(header, ext))
             {
                 return BadRequest(new { message = "File content signature does not match a valid image." });
             }
@@ -66,9 +75,8 @@ public class AdminShowcaseClientsController : ApiControllerBase
         else
         {
             using var reader = new StreamReader(file.OpenReadStream());
-            var svgSnippet = await reader.ReadToEndAsync(cancellationToken);
-            if (!svgSnippet.Contains("<svg", StringComparison.OrdinalIgnoreCase) ||
-                svgSnippet.Contains("<script", StringComparison.OrdinalIgnoreCase))
+            var svgContent = await reader.ReadToEndAsync(cancellationToken);
+            if (!IsSafeSvg(svgContent))
             {
                 return BadRequest(new { message = "Invalid or unsafe SVG logo file." });
             }
@@ -125,8 +133,19 @@ public class AdminShowcaseClientsController : ApiControllerBase
             return BadRequest(ModelState);
         }
 
+        var existing = await _service.GetByIdAsync(id, cancellationToken);
         var updated = await _service.UpdateAsync(id, dto, cancellationToken);
-        return updated == null ? NotFound() : Ok(updated);
+        if (updated == null)
+        {
+            return NotFound();
+        }
+
+        if (!string.Equals(existing?.LogoUrl, updated.LogoUrl, StringComparison.OrdinalIgnoreCase))
+        {
+            TryDeleteLocalClientLogo(existing?.LogoUrl);
+        }
+
+        return Ok(updated);
     }
 
     [HttpDelete("{id:guid}")]
@@ -134,8 +153,127 @@ public class AdminShowcaseClientsController : ApiControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
+        var existing = await _service.GetByIdAsync(id, cancellationToken);
         var deleted = await _service.DeleteAsync(id, cancellationToken);
-        return deleted ? NoContent() : NotFound();
+        if (!deleted)
+        {
+            return NotFound();
+        }
+
+        TryDeleteLocalClientLogo(existing?.LogoUrl);
+        return NoContent();
+    }
+
+    private void TryDeleteLocalClientLogo(string? logoUrl)
+    {
+        if (string.IsNullOrWhiteSpace(logoUrl) || !logoUrl.Contains("/uploads/clients/", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        try
+        {
+            var pathPart = Uri.TryCreate(logoUrl, UriKind.Absolute, out var uri) ? uri.AbsolutePath : logoUrl;
+            var fileName = Path.GetFileName(pathPart);
+            if (!string.IsNullOrWhiteSpace(fileName) && fileName.StartsWith("client_", StringComparison.OrdinalIgnoreCase))
+            {
+                var webRoot = _environment.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+                var fullPath = Path.Combine(webRoot, "uploads", "clients", fileName);
+                if (System.IO.File.Exists(fullPath))
+                {
+                    System.IO.File.Delete(fullPath);
+                }
+            }
+        }
+        catch
+        {
+            // Non-fatal cleanup
+        }
+    }
+
+    private static bool IsSafeSvg(string svgContent)
+    {
+        if (string.IsNullOrWhiteSpace(svgContent)) return false;
+
+        try
+        {
+            var settings = new XmlReaderSettings
+            {
+                DtdProcessing = DtdProcessing.Prohibit,
+                XmlResolver = null,
+                MaxCharactersFromEntities = 1024,
+                MaxCharactersInDocument = 512_000
+            };
+
+            using var stringReader = new StringReader(svgContent);
+            using var xmlReader = XmlReader.Create(stringReader, settings);
+            var doc = XDocument.Load(xmlReader, LoadOptions.None);
+
+            if (doc.Root == null || !string.Equals(doc.Root.Name.LocalName, "svg", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            if (doc.Nodes().OfType<XProcessingInstruction>().Any(pi =>
+                    string.Equals(pi.Target, "xml-stylesheet", StringComparison.OrdinalIgnoreCase)))
+            {
+                return false;
+            }
+
+            var forbiddenElements = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "script", "foreignObject", "iframe", "object", "embed", "applet", "link", "meta", "base",
+                "set", "animate", "animateTransform", "handler", "image", "feImage", "use", "a", "style"
+            };
+
+            foreach (var element in doc.Descendants())
+            {
+                if (forbiddenElements.Contains(element.Name.LocalName))
+                {
+                    return false;
+                }
+
+                foreach (var attr in element.Attributes())
+                {
+                    var name = attr.Name.LocalName;
+                    var value = attr.Value.Trim();
+                    var compact = new string(value.Where(c => !char.IsWhiteSpace(c) && !char.IsControl(c)).ToArray());
+
+                    if (name.StartsWith("on", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return false;
+                    }
+
+                    if (name.Equals("href", StringComparison.OrdinalIgnoreCase) ||
+                        name.Equals("src", StringComparison.OrdinalIgnoreCase) ||
+                        name.Equals("style", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (compact.Contains("javascript:", StringComparison.OrdinalIgnoreCase) ||
+                            compact.Contains("vbscript:", StringComparison.OrdinalIgnoreCase) ||
+                            compact.Contains("data:text/html", StringComparison.OrdinalIgnoreCase) ||
+                            compact.Contains("expression(", StringComparison.OrdinalIgnoreCase) ||
+                            compact.Contains("url(", StringComparison.OrdinalIgnoreCase))
+                        {
+                            return false;
+                        }
+
+                        if (!name.Equals("style", StringComparison.OrdinalIgnoreCase) &&
+                            (compact.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                             compact.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+                             compact.StartsWith("//", StringComparison.Ordinal)))
+                        {
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private static bool IsValidImageHeader(byte[] header, string ext)

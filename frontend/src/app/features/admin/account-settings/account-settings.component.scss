@@ -127,6 +127,11 @@
     flex-direction: column;
     gap: 4px;
 
+    .bidi-ltr-inline {
+      width: fit-content;
+      unicode-bidi: isolate;
+    }
+
     .detail-label {
       font-size: 11px;
       font-weight: 700;
@@ -234,14 +239,19 @@
     position: relative;
     display: flex;
     align-items: center;
+    direction: ltr;
 
     .form-input {
+      direction: ltr;
+      text-align: left;
+      padding-left: $space-4;
       padding-right: 44px;
     }
 
     .toggle-visibility-btn {
       position: absolute;
       right: $space-2;
+      left: auto;
       background: none;
       border: none;
       color: #8E8E93;
@@ -306,7 +316,7 @@
   align-self: flex-start;
   height: 42px;
   padding: 0 $space-5;
-  background-color: #3B82F6;
+  background-color: var(--admin-accent, #3B82F6);
   color: #FFFFFF;
   border: none;
   border-radius: $radius-md;
@@ -320,7 +330,7 @@
   transition: background-color $duration-fast, transform $duration-fast;
 
   &:hover:not(:disabled) {
-    background-color: #E06410;
+    background-color: var(--admin-accent-hover, #2563EB);
   }
 
   &:active:not(:disabled) {

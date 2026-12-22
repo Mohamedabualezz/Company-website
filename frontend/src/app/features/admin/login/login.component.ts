@@ -50,8 +50,9 @@ export class LoginComponent {
     this.authService.login({ email: cleanEmail, password: password! }).subscribe({
       next: () => {
         this.isLoading.set(false);
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/admin';
-        this.router.navigateByUrl(returnUrl);
+        const rawReturnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/admin';
+        const safeReturnUrl = rawReturnUrl.startsWith('/admin') && !rawReturnUrl.startsWith('//') ? rawReturnUrl : '/admin';
+        this.router.navigateByUrl(safeReturnUrl);
       },
       error: (err) => {
         this.isLoading.set(false);

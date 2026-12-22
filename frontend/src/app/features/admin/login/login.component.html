@@ -2,14 +2,14 @@
   <div class="login-card-container">
     <div class="brand-header">
       <a routerLink="/" class="brand-logo" aria-label="Return to INVOX Homepage">
-        <div class="logo-mark">
-          <svg viewBox="0 0 38 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="logo-svg">
-            <path d="M4 26L14 6H20L10 26H4Z" fill="#111111" />
-            <path d="M17 26L27 6H33L23 26H17Z" fill="#111111" />
-            <circle cx="31" cy="7" r="3.5" fill="#3B82F6" />
-          </svg>
-        </div>
-        <span class="brand-name">INVOX</span>
+        <img
+          src="assets/images/logo/invox-logo.png"
+          alt="INVOX"
+          class="brand-logo-img"
+          width="138"
+          height="46"
+          loading="eager"
+        />
       </a>
     </div>
 
@@ -53,7 +53,9 @@
           />
         </div>
         @if (isFieldInvalid('password')) {
-          <span class="field-error">Password is required.</span>
+          <span class="field-error">
+            {{ loginForm.get('password')?.hasError('minlength') ? 'Password must be at least 6 characters.' : 'Password is required.' }}
+          </span>
         }
       </div>
 

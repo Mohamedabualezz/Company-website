@@ -708,6 +708,19 @@
         background-color: rgba(37, 211, 102, 0.1);
         border-color: rgba(37, 211, 102, 0.28);
 
+        &.social-wa-pill {
+          width: auto;
+          padding: 0 12px;
+          gap: 7px;
+
+          .wa-num {
+            font-size: 0.8125rem;
+            font-weight: 700;
+            white-space: nowrap;
+            color: var(--text-primary, #111111);
+          }
+        }
+
         &:hover {
           background-color: rgba(37, 211, 102, 0.18);
           border-color: #25D366;

@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ShowcaseClientsService } from '../../../core/services/showcase-clients.service';
+import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 import { ShowcaseClient, UpsertShowcaseClientDto } from '../../../core/models/showcase-client.model';
 
 @Component({
@@ -14,6 +15,7 @@ import { ShowcaseClient, UpsertShowcaseClientDto } from '../../../core/models/sh
 export class AdminShowcaseClientsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(ShowcaseClientsService);
+  readonly i18n = inject(AdminI18nService);
 
   readonly clients = signal<ShowcaseClient[]>([]);
   readonly isLoading = signal<boolean>(true);
@@ -29,6 +31,7 @@ export class AdminShowcaseClientsComponent implements OnInit {
   readonly logoPreview = signal<string>('');
 
   readonly clientToDelete = signal<ShowcaseClient | null>(null);
+  readonly togglingId = signal<string | null>(null);
   readonly isDeleting = signal<boolean>(false);
 
   form!: FormGroup;
@@ -109,6 +112,17 @@ export class AdminShowcaseClientsComponent implements OnInit {
     const file = input.files[0];
     input.value = '';
 
+    const ext = '.' + (file.name.split('.').pop()?.toLowerCase() || '');
+    const allowed = ['.jpg', '.jpeg', '.png', '.webp', '.svg'];
+    if (!allowed.includes(ext)) {
+      this.formError.set('Only JPG, PNG, WEBP, or SVG logo files are allowed.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      this.formError.set('Logo file size exceeds the 5 MB limit.');
+      return;
+    }
+
     this.isUploading.set(true);
     this.formError.set(null);
 
@@ -184,6 +198,9 @@ export class AdminShowcaseClientsComponent implements OnInit {
   }
 
   togglePublish(c: ShowcaseClient): void {
+    if (this.togglingId()) return;
+    this.togglingId.set(c.id);
+
     const dto: UpsertShowcaseClientDto = {
       name: c.name,
       description: c.description,
@@ -195,10 +212,12 @@ export class AdminShowcaseClientsComponent implements OnInit {
 
     this.service.update(c.id, dto).subscribe({
       next: (updated) => {
+        this.togglingId.set(null);
         this.successMessage.set(`"${updated.name}" is now ${updated.isPublished ? 'Published' : 'Hidden'}.`);
         this.loadClients();
       },
       error: () => {
+        this.togglingId.set(null);
         this.errorMessage.set('Failed to update visibility.');
       }
     });
@@ -226,6 +245,7 @@ export class AdminShowcaseClientsComponent implements OnInit {
       },
       error: () => {
         this.isDeleting.set(false);
+        this.clientToDelete.set(null);
         this.errorMessage.set('Failed to delete client.');
       }
     });

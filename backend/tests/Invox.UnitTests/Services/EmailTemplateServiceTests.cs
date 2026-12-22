@@ -50,6 +50,35 @@ public class EmailTemplateServiceTests
         Assert.Contains("INV-REQ-20261118-8A3F", plainText);
         Assert.Contains("Multi-Tenant Architecture", plainText);
         Assert.Contains("John <Evil> Doe", plainText);
+        Assert.DoesNotContain("* * ", plainText);
+    }
+
+    [Fact]
+    public void RenderProjectRequestEmail_ShouldUseConfiguredAdminDashboardBaseUrl()
+    {
+        var options = Microsoft.Extensions.Options.Options.Create(new Invox.Application.Common.Models.EmailOptions
+        {
+            AdminDashboardBaseUrl = "https://invox-solutions.runasp.net/"
+        });
+        var customService = new EmailTemplateService(options);
+        var request = new ProjectRequest(
+            referenceNumber: "INV-REQ-20261222-ABCD",
+            projectType: "web",
+            projectScope: "Portal",
+            complexity: ProjectComplexity.Intermediate,
+            projectDescription: "Custom dashboard URL test description.",
+            selectedFeatures: new[] { "Auth", "Reports" },
+            fullName: "Jane Doe",
+            email: "jane@example.com",
+            phone: "+201001234567",
+            companyName: null);
+
+        var (html, plainText) = customService.RenderProjectRequestEmail(request);
+
+        Assert.Contains("https://invox-solutions.runasp.net/admin/project-requests?referenceNumber=INV-REQ-20261222-ABCD", html);
+        Assert.Contains("https://invox-solutions.runasp.net/admin/project-requests?referenceNumber=INV-REQ-20261222-ABCD", plainText);
+        Assert.DoesNotContain("localhost:4200", html);
+        Assert.DoesNotContain("* * ", plainText);
     }
 
     [Fact]

@@ -48,6 +48,7 @@ public class AdminNotificationService : IAdminNotificationService
 
         var items = await query
             .OrderByDescending(x => x.Notification.CreatedAtUtc)
+            .ThenByDescending(x => x.Notification.Id)
             .Skip((filter.Page - 1) * filter.PageSize)
             .Take(filter.PageSize)
             .Select(x => new AdminNotificationDto
@@ -95,7 +96,14 @@ public class AdminNotificationService : IAdminNotificationService
             readRecord.MarkAsRead(now);
         }
 
-        await _context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            _logger.LogDebug("Concurrent mark-as-read handled idempotently for Notification {Id} and Founder {FounderId}.", id, founderUserId);
+        }
 
         _logger.LogInformation("Notification {Id} marked as read by Founder {FounderId}.", id, founderUserId);
 
@@ -156,22 +164,23 @@ public class AdminNotificationService : IAdminNotificationService
     {
         var now = DateTime.UtcNow;
 
-        var existingReads = await _context.NotificationReads
-            .Where(r => r.FounderUserId == founderUserId)
+        // 1. Flip any existing unread records for this founder directly in SQL
+        var existingUnread = await _context.NotificationReads
+            .Where(r => r.FounderUserId == founderUserId && !r.IsRead)
             .ToListAsync(cancellationToken);
 
         var markedCount = 0;
-        foreach (var existing in existingReads.Where(r => !r.IsRead))
+        foreach (var existing in existingUnread)
         {
             existing.MarkAsRead(now);
             markedCount++;
         }
 
-        var existingIds = existingReads.Select(r => r.NotificationId).ToHashSet();
-
+        // 2. Find notifications that have no NotificationRead row for this founder yet using SQL NOT EXISTS
         var missingNotificationIds = await _context.Notifications
             .AsNoTracking()
-            .Where(n => !existingIds.Contains(n.Id))
+            .Where(n => !_context.NotificationReads
+                .Any(nr => nr.NotificationId == n.Id && nr.FounderUserId == founderUserId))
             .Select(n => n.Id)
             .ToListAsync(cancellationToken);
 
@@ -183,8 +192,15 @@ public class AdminNotificationService : IAdminNotificationService
 
         if (markedCount > 0)
         {
-            await _context.SaveChangesAsync(cancellationToken);
-            _logger.LogInformation("Marked {Count} notifications as read for Founder {FounderId}.", markedCount, founderUserId);
+            try
+            {
+                await _context.SaveChangesAsync(cancellationToken);
+                _logger.LogInformation("Marked {Count} notifications as read for Founder {FounderId}.", markedCount, founderUserId);
+            }
+            catch (DbUpdateException)
+            {
+                _logger.LogDebug("Concurrent mark-all-as-read handled idempotently for Founder {FounderId}.", founderUserId);
+            }
         }
 
         return markedCount;
