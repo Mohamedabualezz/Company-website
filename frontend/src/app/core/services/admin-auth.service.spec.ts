@@ -12,6 +12,7 @@ describe('AdminAuthService', () => {
   let router: Router;
 
   beforeEach(() => {
+    localStorage.clear();
     sessionStorage.clear();
     TestBed.configureTestingModule({
       providers: [
@@ -28,6 +29,7 @@ describe('AdminAuthService', () => {
 
   afterEach(() => {
     httpTesting.verify();
+    localStorage.clear();
     sessionStorage.clear();
   });
 
@@ -94,10 +96,10 @@ describe('AdminAuthService', () => {
   });
 
   it('should detect expired token and clear session', () => {
-    // Set expired token manually in sessionStorage
+    // Set expired token manually in localStorage
     const pastDate = new Date(Date.now() - 10000).toISOString();
-    sessionStorage.setItem('invox_founder_token', 'expired-token');
-    sessionStorage.setItem('invox_founder_expires_at', pastDate);
+    localStorage.setItem('invox_founder_token', 'expired-token');
+    localStorage.setItem('invox_founder_expires_at', pastDate);
 
     expect(service.isTokenExpired()).toBe(true);
     expect(service.getAccessToken()).toBeNull();

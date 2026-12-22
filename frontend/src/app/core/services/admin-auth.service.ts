@@ -35,7 +35,7 @@ export class AdminAuthService {
 
   /**
    * Authenticates founder credentials against POST /api/auth/login.
-   * Securely saves the access token and user metadata into session storage.
+   * Saves the access token and user metadata into localStorage so sessions persist across tabs.
    */
   login(credentials: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/auth/login`, credentials).pipe(
@@ -153,9 +153,9 @@ export class AdminAuthService {
 
   private saveSession(response: AuthResponse): void {
     try {
-      sessionStorage.setItem(TOKEN_KEY, response.accessToken);
-      sessionStorage.setItem(EXPIRES_KEY, response.expiresAtUtc);
-      sessionStorage.setItem(USER_KEY, JSON.stringify(response.user));
+      localStorage.setItem(TOKEN_KEY, response.accessToken);
+      localStorage.setItem(EXPIRES_KEY, response.expiresAtUtc);
+      localStorage.setItem(USER_KEY, JSON.stringify(response.user));
     } catch {
       // Storage quota or privacy sandbox fallback
     }
@@ -170,7 +170,7 @@ export class AdminAuthService {
 
   private persistUser(user: UserInfo): void {
     try {
-      sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
     } catch {
       // Ignore
     }
@@ -178,6 +178,9 @@ export class AdminAuthService {
 
   private clearSession(): void {
     try {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(EXPIRES_KEY);
+      localStorage.removeItem(USER_KEY);
       sessionStorage.removeItem(TOKEN_KEY);
       sessionStorage.removeItem(EXPIRES_KEY);
       sessionStorage.removeItem(USER_KEY);
@@ -191,7 +194,7 @@ export class AdminAuthService {
 
   private getStoredToken(): string | null {
     try {
-      return sessionStorage.getItem(TOKEN_KEY);
+      return localStorage.getItem(TOKEN_KEY);
     } catch {
       return null;
     }
@@ -199,7 +202,7 @@ export class AdminAuthService {
 
   private getStoredExpiresAt(): string | null {
     try {
-      return sessionStorage.getItem(EXPIRES_KEY);
+      return localStorage.getItem(EXPIRES_KEY);
     } catch {
       return null;
     }
@@ -207,7 +210,7 @@ export class AdminAuthService {
 
   private getStoredUser(): UserInfo | null {
     try {
-      const raw = sessionStorage.getItem(USER_KEY);
+      const raw = localStorage.getItem(USER_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
