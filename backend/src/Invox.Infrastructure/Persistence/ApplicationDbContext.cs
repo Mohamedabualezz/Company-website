@@ -21,6 +21,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<ClientNote> ClientNotes => Set<ClientNote>();
     public DbSet<ClientMessage> ClientMessages => Set<ClientMessage>();
     public DbSet<ShowcaseClient> ShowcaseClients => Set<ShowcaseClient>();
+    public DbSet<FounderProfile> FounderProfiles => Set<FounderProfile>();
     public DbSet<ProjectRequest> ProjectRequests => Set<ProjectRequest>();
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
     public DbSet<PortfolioProject> PortfolioProjects => Set<PortfolioProject>();

@@ -31,6 +31,11 @@ export const routes: Routes = [
     title: 'Our Clients – INVOX'
   },
   {
+    path: 'founders',
+    loadComponent: () => import('./features/public/founders/founders.component').then(m => m.FoundersComponent),
+    title: 'Founders – INVOX'
+  },
+  {
     path: 'contact',
     loadComponent: () => import('./features/public/contact/contact.component').then(m => m.ContactComponent),
     title: 'Contact Engineering – INVOX'
@@ -121,6 +126,11 @@ export const routes: Routes = [
         path: 'our-clients',
         loadComponent: () => import('./features/admin/showcase-clients/admin-showcase-clients.component').then(m => m.AdminShowcaseClientsComponent),
         title: 'Our Clients Showcase – INVOX Founder Admin'
+      },
+      {
+        path: 'founders',
+        loadComponent: () => import('./features/admin/founders/admin-founders.component').then(m => m.AdminFoundersComponent),
+        title: 'Founders Management – INVOX Founder Admin'
       },
       {
         path: 'hero',

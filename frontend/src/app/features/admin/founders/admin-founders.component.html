@@ -1,0 +1,232 @@
+<div class="admin-founders-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ i18n.t('foundersTitle') }}</h1>
+      <p class="page-subtitle">{{ i18n.t('foundersSubtitle') }}</p>
+    </div>
+    <button type="button" class="btn-primary" (click)="openCreateModal()">
+      <span>+ {{ i18n.t('foundersAddBtn') }}</span>
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-error" role="alert">
+      <span>{{ error() }}</span>
+      <button type="button" class="btn-outline btn-sm" (click)="loadFounders()">{{ i18n.t('tryAgain') }}</button>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="state-card">{{ i18n.t('loading') }}</div>
+  } @else if (founders().length === 0) {
+    <div class="state-card empty-card">
+      <h3>{{ i18n.t('foundersEmpty') }}</h3>
+      <button type="button" class="btn-primary" (click)="openCreateModal()">
+        + {{ i18n.t('foundersAddBtn') }}
+      </button>
+    </div>
+  } @else {
+    <div class="founders-grid">
+      @for (f of founders(); track f.id) {
+        <article class="founder-card">
+          <div class="card-top">
+            <div class="avatar-box">
+              @if (f.photoUrl) {
+                <img [src]="f.photoUrl" [alt]="i18n.isRtl() ? f.nameAr : f.nameEn" />
+              } @else {
+                <span>{{ (i18n.isRtl() ? f.nameAr : f.nameEn).charAt(0) }}</span>
+              }
+            </div>
+            <div class="head-meta">
+              <h2 class="founder-name">{{ i18n.isRtl() ? f.nameAr : f.nameEn }}</h2>
+              <span class="founder-role">{{ i18n.isRtl() ? f.roleAr : f.roleEn }}</span>
+              <div class="badges-row">
+                <span class="status-badge" [class.published]="f.isPublished">
+                  {{ f.isPublished ? i18n.t('published') : i18n.t('draft') }}
+                </span>
+                <span class="order-badge">#{{ f.displayOrder }}</span>
+              </div>
+            </div>
+          </div>
+
+          @if (i18n.isRtl() ? f.educationAr : f.educationEn; as edu) {
+            <p class="card-detail"><strong>{{ i18n.t('foundersEducationLabel') }}:</strong> {{ edu }}</p>
+          }
+
+          <div class="contact-summary">
+            @if (f.phone) {
+              <span dir="ltr">{{ f.phone }}</span>
+            }
+            @if (f.email) {
+              <span dir="ltr">{{ f.email }}</span>
+            }
+            @if (f.portfolioUrl) {
+              <a [href]="f.portfolioUrl" target="_blank" rel="noopener noreferrer" class="link-pill">Portfolio ↗</a>
+            }
+          </div>
+
+          <div class="card-actions">
+            <button type="button" class="btn-outline btn-sm" (click)="openEditModal(f)">{{ i18n.t('edit') }}</button>
+            <button type="button" class="btn-danger-outline btn-sm" (click)="confirmDelete(f)">{{ i18n.t('delete') }}</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  <!-- Create / Edit Modal -->
+  @if (isModalOpen()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>{{ editingId() ? i18n.t('foundersEditTitle') : i18n.t('foundersCreateTitle') }}</h2>
+          <button type="button" class="close-btn" (click)="closeModal()" [attr.aria-label]="i18n.t('close')">×</button>
+        </div>
+
+        @if (modalError()) {
+          <div class="alert alert-error">{{ modalError() }}</div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="save()" class="modal-form" novalidate>
+          <!-- Photo Upload Row -->
+          <div class="photo-row">
+            <div class="photo-preview">
+              @if (form.get('photoUrl')?.value) {
+                <img [src]="form.get('photoUrl')?.value" alt="Founder preview" />
+              } @else {
+                <span>{{ (form.get('nameAr')?.value || 'F').charAt(0) }}</span>
+              }
+            </div>
+            <div class="photo-controls">
+              <label class="btn-outline upload-btn" [class.disabled]="isUploading()">
+                <span>{{ isUploading() ? i18n.t('portfolioUploading') : i18n.t('foundersUploadPhoto') }}</span>
+                <input type="file" accept=".jpg,.jpeg,.png,.webp" hidden [disabled]="isUploading()" (change)="onPhotoSelected($event)" />
+              </label>
+              @if (form.get('photoUrl')?.value) {
+                <button type="button" class="btn-danger-outline btn-sm" (click)="clearPhoto()">{{ i18n.t('delete') }}</button>
+              }
+              <input type="text" dir="ltr" class="form-input" formControlName="photoUrl" [placeholder]="i18n.t('foundersPhotoUrlPlaceholder')" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>{{ i18n.t('foundersNameAr') }} *</label>
+              <input type="text" dir="rtl" class="form-input" formControlName="nameAr" />
+            </div>
+            <div class="field">
+              <label>{{ i18n.t('foundersNameEn') }} *</label>
+              <input type="text" dir="ltr" class="form-input" formControlName="nameEn" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>{{ i18n.t('foundersRoleAr') }} *</label>
+              <input type="text" dir="rtl" class="form-input" formControlName="roleAr" />
+            </div>
+            <div class="field">
+              <label>{{ i18n.t('foundersRoleEn') }} *</label>
+              <input type="text" dir="ltr" class="form-input" formControlName="roleEn" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>{{ i18n.t('foundersEducationAr') }}</label>
+              <textarea rows="2" dir="rtl" class="form-textarea" formControlName="educationAr"></textarea>
+            </div>
+            <div class="field">
+              <label>{{ i18n.t('foundersEducationEn') }}</label>
+              <textarea rows="2" dir="ltr" class="form-textarea" formControlName="educationEn"></textarea>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>{{ i18n.t('foundersBioAr') }}</label>
+              <textarea rows="3" dir="rtl" class="form-textarea" formControlName="bioAr"></textarea>
+            </div>
+            <div class="field">
+              <label>{{ i18n.t('foundersBioEn') }}</label>
+              <textarea rows="3" dir="ltr" class="form-textarea" formControlName="bioEn"></textarea>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>{{ i18n.t('phone') }}</label>
+              <input type="tel" dir="ltr" class="form-input" formControlName="phone" placeholder="+20 100 000 0000" />
+            </div>
+            <div class="field">
+              <label>{{ i18n.t('email') }}</label>
+              <input type="email" dir="ltr" class="form-input" formControlName="email" placeholder="founder@invox.eg" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>{{ i18n.t('foundersPortfolioUrl') }}</label>
+              <input type="url" dir="ltr" class="form-input" formControlName="portfolioUrl" placeholder="https://portfolio.example.com" />
+            </div>
+            <div class="field">
+              <label>{{ i18n.t('contactInfoWhatsappLabel') }}</label>
+              <input type="url" dir="ltr" class="form-input" formControlName="whatsAppUrl" placeholder="https://wa.me/201000000000" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>LinkedIn URL</label>
+              <input type="url" dir="ltr" class="form-input" formControlName="linkedInUrl" placeholder="https://linkedin.com/in/..." />
+            </div>
+            <div class="field">
+              <label>GitHub URL</label>
+              <input type="url" dir="ltr" class="form-input" formControlName="gitHubUrl" placeholder="https://github.com/..." />
+            </div>
+          </div>
+
+          <div class="grid-2 bottom-meta">
+            <div class="field">
+              <label>{{ i18n.t('showcaseFieldOrder') }}</label>
+              <input type="number" class="form-input" formControlName="displayOrder" />
+            </div>
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="isPublished" />
+              <span>{{ i18n.t('showcaseFieldPublished') }}</span>
+            </label>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline" (click)="closeModal()">{{ i18n.t('cancel') }}</button>
+            <button type="submit" class="btn-primary" [disabled]="isSaving() || isUploading()">
+              {{ isSaving() ? i18n.t('saving') : i18n.t('save') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirm Modal -->
+  @if (deleteTarget(); as target) {
+    <div class="modal-backdrop" (click)="cancelDelete()">
+      <div class="modal-dialog modal-sm" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>{{ i18n.t('foundersDeleteTitle') }}</h2>
+          <button type="button" class="close-btn" (click)="cancelDelete()">×</button>
+        </div>
+        <p class="confirm-text">
+          {{ i18n.t('foundersDeleteText') }}
+          <strong>{{ i18n.isRtl() ? target.nameAr : target.nameEn }}</strong>
+        </p>
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" (click)="cancelDelete()">{{ i18n.t('cancel') }}</button>
+          <button type="button" class="btn-danger" [disabled]="isDeleting()" (click)="executeDelete()">
+            {{ isDeleting() ? i18n.t('deleting') : i18n.t('delete') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

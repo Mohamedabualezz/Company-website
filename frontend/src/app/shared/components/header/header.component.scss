@@ -124,7 +124,7 @@
   display: none;
   align-items: center;
   justify-content: center;
-  gap: $space-8;
+  gap: $space-6;
 
   @include desktop-up {
     display: flex;
@@ -135,6 +135,7 @@
     font-weight: 600;
     color: var(--text-secondary, #4B5563);
     text-decoration: none;
+    white-space: nowrap;
     position: relative;
     padding: $space-2 0;
     transition: color $duration-normal $ease-out-expo, transform $duration-normal $ease-out-expo;

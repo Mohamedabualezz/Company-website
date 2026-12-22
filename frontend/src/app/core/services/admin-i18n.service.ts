@@ -11,6 +11,7 @@ export interface AdminStrings {
   navContactMessages: string;
   navPortfolio: string;
   navShowcaseClients: string;
+  navFounders: string;
   navHeroSettings: string;
   navContactInfo: string;
   navNotifications: string;
@@ -143,6 +144,31 @@ export interface AdminStrings {
   heroSettingsLoadError: string;
   heroSettingsSaveError: string;
   heroSettingsFileError: string;
+
+  // Founders Management
+  foundersTitle: string;
+  foundersSubtitle: string;
+  foundersAddBtn: string;
+  foundersEmpty: string;
+  foundersEditTitle: string;
+  foundersCreateTitle: string;
+  foundersUploadPhoto: string;
+  foundersPhotoUrlPlaceholder: string;
+  foundersPhotoError: string;
+  foundersNameAr: string;
+  foundersNameEn: string;
+  foundersRoleAr: string;
+  foundersRoleEn: string;
+  foundersEducationLabel: string;
+  foundersEducationAr: string;
+  foundersEducationEn: string;
+  foundersBioAr: string;
+  foundersBioEn: string;
+  foundersPortfolioUrl: string;
+  foundersDeleteTitle: string;
+  foundersDeleteText: string;
+  foundersValidationError: string;
+  foundersSaveError: string;
 
   // Notifications
   notificationsTitle: string;
@@ -301,6 +327,7 @@ const EN_STRINGS: AdminStrings = {
   navContactMessages: 'Contact Messages',
   navPortfolio: 'Portfolio Projects',
   navShowcaseClients: 'Our Clients (Public)',
+  navFounders: 'Founders',
   navHeroSettings: 'Hero Section',
   navContactInfo: 'Contact Info & Links',
   navNotifications: 'Notifications',
@@ -429,6 +456,30 @@ const EN_STRINGS: AdminStrings = {
   heroSettingsLoadError: 'Could not load hero section settings.',
   heroSettingsSaveError: 'Failed to save hero settings. Please fill in all required fields.',
   heroSettingsFileError: 'Only JPG, PNG, or WEBP images up to 8 MB are allowed.',
+
+  foundersTitle: 'Founders Directory',
+  foundersSubtitle: 'Manage founder photos, education, personal portfolios, and direct contact details',
+  foundersAddBtn: 'Add Founder',
+  foundersEmpty: 'No founders added yet.',
+  foundersEditTitle: 'Edit Founder',
+  foundersCreateTitle: 'Add Founder Profile',
+  foundersUploadPhoto: 'Upload Photo',
+  foundersPhotoUrlPlaceholder: 'Or paste photo URL...',
+  foundersPhotoError: 'Only JPG, PNG, or WEBP images up to 5 MB are allowed.',
+  foundersNameAr: 'Full Name (Arabic)',
+  foundersNameEn: 'Full Name (English)',
+  foundersRoleAr: 'Role / Title (Arabic)',
+  foundersRoleEn: 'Role / Title (English)',
+  foundersEducationLabel: 'Education',
+  foundersEducationAr: 'Education (Arabic)',
+  foundersEducationEn: 'Education (English)',
+  foundersBioAr: 'Bio / Portfolio Summary (Arabic)',
+  foundersBioEn: 'Bio / Portfolio Summary (English)',
+  foundersPortfolioUrl: 'Personal Portfolio URL',
+  foundersDeleteTitle: 'Delete Founder Profile',
+  foundersDeleteText: 'Are you sure you want to delete this founder profile:',
+  foundersValidationError: 'Please fill in the required Arabic & English name and role fields.',
+  foundersSaveError: 'Failed to save founder profile. Please check URLs and email format.',
 
   notificationsTitle: 'Notifications Center',
   notificationsSubtitle: 'Real-time alerts for new project requests and inquiries',
@@ -579,6 +630,7 @@ const AR_STRINGS: AdminStrings = {
   navContactMessages: 'رسائل التواصل',
   navPortfolio: 'أعمالنا (Portfolio)',
   navShowcaseClients: 'شعارات العملاء',
+  navFounders: 'المؤسسون',
   navHeroSettings: 'القسم الرئيسي (الهيرو)',
   navContactInfo: 'بيانات التواصل والروابط',
   navNotifications: 'الإشعارات',
@@ -707,6 +759,30 @@ const AR_STRINGS: AdminStrings = {
   heroSettingsLoadError: 'تعذر تحميل إعدادات الهيرو.',
   heroSettingsSaveError: 'فشل حفظ الإعدادات. يرجى التأكد من ملء جميع الحقول المطلوبة.',
   heroSettingsFileError: 'يُسمح فقط بصور JPG أو PNG أو WEBP بحد أقصى 8 ميجابايت.',
+
+  foundersTitle: 'إدارة المؤسسين',
+  foundersSubtitle: 'تحكم في صور المؤسسين، التعليم، روابط البورتفوليو، وأرقام ووسائل التواصل الظاهرة في صفحة المؤسسين',
+  foundersAddBtn: 'إضافة مؤسس',
+  foundersEmpty: 'لم تتم إضافة بيانات المؤسسين بعد.',
+  foundersEditTitle: 'تعديل بيانات المؤسس',
+  foundersCreateTitle: 'إضافة مؤسس جديد',
+  foundersUploadPhoto: 'رفع صورة شخصية',
+  foundersPhotoUrlPlaceholder: 'أو الصق رابط الصورة مباشرة...',
+  foundersPhotoError: 'يُسمح فقط بصور JPG أو PNG أو WEBP بحد أقصى 5 ميجابايت.',
+  foundersNameAr: 'الاسم الكامل (عربي)',
+  foundersNameEn: 'الاسم الكامل (إنجليزي)',
+  foundersRoleAr: 'المسمى الوظيفي (عربي)',
+  foundersRoleEn: 'المسمى الوظيفي (إنجليزي)',
+  foundersEducationLabel: 'التعليم',
+  foundersEducationAr: 'التعليم والمؤهل (عربي)',
+  foundersEducationEn: 'التعليم والمؤهل (إنجليزي)',
+  foundersBioAr: 'نبذة / خبرات وبورتفوليو (عربي)',
+  foundersBioEn: 'نبذة / خبرات وبورتفوليو (إنجليزي)',
+  foundersPortfolioUrl: 'رابط البورتفوليو الشخصي',
+  foundersDeleteTitle: 'حذف ملف المؤسس',
+  foundersDeleteText: 'هل أنت متأكد من حذف بيانات المؤسس:',
+  foundersValidationError: 'يرجى إدخال الاسم والمسمى الوظيفي بالعربي والإنجليزي بشكل صحيح.',
+  foundersSaveError: 'تعذر حفظ البيانات. تأكد من صحة الروابط والبريد الإلكتروني.',
 
   notificationsTitle: 'مركز الإشعارات',
   notificationsSubtitle: 'تنبيهات لحظية لطلبات المشاريع ورسائل العملاء الجديدة',

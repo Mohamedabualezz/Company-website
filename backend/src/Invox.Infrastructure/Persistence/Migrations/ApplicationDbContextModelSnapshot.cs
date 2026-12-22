@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222135207_AddSiteHeroSettings";
+    public override string LastMigrationId => "20261222140123_AddFounderProfiles";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -216,6 +216,101 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Status");
 
                 b.ToTable("ContactMessages");
+            });
+
+        modelBuilder.Entity("Invox.Domain.Entities.FounderProfile", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("BioAr")
+                    .HasMaxLength(1500)
+                    .HasColumnType("nvarchar(1500)");
+
+                b.Property<string>("BioEn")
+                    .HasMaxLength(1500)
+                    .HasColumnType("nvarchar(1500)");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("DisplayOrder")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasDefaultValue(0);
+
+                b.Property<string>("EducationAr")
+                    .HasMaxLength(600)
+                    .HasColumnType("nvarchar(600)");
+
+                b.Property<string>("EducationEn")
+                    .HasMaxLength(600)
+                    .HasColumnType("nvarchar(600)");
+
+                b.Property<string>("Email")
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
+
+                b.Property<string>("GitHubUrl")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<bool>("IsPublished")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(true);
+
+                b.Property<string>("LinkedInUrl")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("NameAr")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("NameEn")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("Phone")
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)");
+
+                b.Property<string>("PhotoUrl")
+                    .HasMaxLength(600)
+                    .HasColumnType("nvarchar(600)");
+
+                b.Property<string>("PortfolioUrl")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("RoleAr")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("RoleEn")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<DateTime?>("UpdatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("WhatsAppUrl")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DisplayOrder");
+
+                b.HasIndex("IsPublished");
+
+                b.ToTable("FounderProfiles");
             });
 
         modelBuilder.Entity("Invox.Domain.Entities.Notification", b =>
