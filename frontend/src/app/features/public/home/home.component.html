@@ -19,15 +19,21 @@
   <!-- 5. FEATURED PROJECTS (Portfolio Highlights)                               -->
   <!-- ========================================================================= -->
   <section class="projects-section section-padding">
-    <div class="container">
-      <div class="section-header-split">
+    <div class="projects-bg-glow" aria-hidden="true"></div>
+    <div class="container projects-container">
+      <div class="section-header-split projects-header">
         <div class="header-left">
           <span class="section-tag">{{ loc.t('portfolio_preview_tag') }}</span>
           <h2 class="text-h2">{{ loc.t('portfolio_preview_title') }}</h2>
+          <p class="projects-section-desc">{{ loc.t('portfolio_preview_desc') }}</p>
         </div>
         <div class="header-right">
-          <a routerLink="/projects" class="btn btn-secondary">
+          <a routerLink="/projects" class="btn-view-all">
             <span>{{ loc.t('portfolio_view_all') }}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="view-all-arrow" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
           </a>
         </div>
       </div>
@@ -35,39 +41,70 @@
       <div class="featured-grid">
         @for (proj of featuredProjects(); track proj.id) {
           <article class="project-showcase-card">
-            <!-- 75% Image Container -->
             <a [routerLink]="['/projects', proj.slug]" class="card-media-link" [attr.aria-label]="proj.title">
               <div class="card-media">
-                @if (proj.thumbnailUrl && !brokenImages()[proj.id]) {
-                  <img
-                    [src]="proj.thumbnailUrl"
-                    [alt]="proj.title"
-                    (error)="handleImageError(proj.id)"
-                    class="project-thumbnail-img"
-                    loading="lazy"
-                  />
-                } @else {
-                  <div class="media-artwork">
-                    <span class="artwork-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                    </span>
-                    <span class="artwork-slug">{{ proj.slug }}</span>
-                  </div>
-                }
+                <div class="media-frame">
+                  @if (proj.thumbnailUrl && !brokenImages()[proj.id]) {
+                    <img
+                      [src]="proj.thumbnailUrl"
+                      [alt]="proj.title"
+                      (error)="handleImageError(proj.id)"
+                      class="project-thumbnail-img"
+                      loading="lazy"
+                    />
+                  } @else {
+                    <div class="media-artwork">
+                      <span class="artwork-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-lg">
+                          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                          <line x1="8" y1="21" x2="16" y2="21"></line>
+                          <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                      </span>
+                      <span class="artwork-slug" dir="ltr">{{ proj.slug }}</span>
+                    </div>
+                  }
+
+                  @if (proj.category) {
+                    <span class="card-category-badge">{{ formatCategory(proj.category) }}</span>
+                  }
+                  <div class="media-overlay" aria-hidden="true"></div>
+                </div>
               </div>
             </a>
 
-            <!-- 25% Info Section -->
             <div class="card-content">
-              <h3 class="project-title">
-                <a [routerLink]="['/projects', proj.slug]">{{ proj.title }}</a>
-              </h3>
-              <p class="project-summary">{{ proj.shortDescription || proj.description }}</p>
+              <div class="card-copy">
+                <h3 class="project-title" dir="auto">
+                  <a [routerLink]="['/projects', proj.slug]">{{ proj.title }}</a>
+                </h3>
+                <p class="project-summary" dir="auto">{{ proj.shortDescription || proj.description }}</p>
+              </div>
+
               <div class="card-actions">
                 <a [routerLink]="['/projects', proj.slug]" class="link-detail">
                   <span>{{ loc.t('projects_view_study') }}</span>
-                  <span class="arrow" aria-hidden="true">{{ loc.isRtl() ? '←' : '→' }}</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="action-arrow" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
                 </a>
+                @if (proj.projectUrl) {
+                  <a
+                    [href]="proj.projectUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link-external"
+                    [attr.aria-label]="loc.t('projects_visit_website') + ': ' + proj.title"
+                    [title]="loc.t('projects_visit_website')"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                      <polyline points="15 3 21 3 21 9"></polyline>
+                      <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                  </a>
+                }
               </div>
             </div>
           </article>

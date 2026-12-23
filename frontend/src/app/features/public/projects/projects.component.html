@@ -63,47 +63,72 @@
         <div class="portfolio-grid projects-grid">
           @for (project of projects(); track project.id) {
             <article class="portfolio-card project-card">
-              <!-- 75% Large Showcase Image -->
-              <a [routerLink]="['/projects', project.slug]" class="portfolio-media-link card-media-link" tabindex="-1" aria-hidden="true">
+              <a [routerLink]="['/projects', project.slug]" class="portfolio-media-link card-media-link" [attr.aria-label]="project.title">
                 <div class="card-media media-container">
-                  @if (project.thumbnailUrl && !brokenImages()[project.id]) {
-                    <img
-                      [src]="project.thumbnailUrl"
-                      [alt]="project.title"
-                      (error)="handleImageError(project.id)"
-                      class="project-thumbnail-img portfolio-img"
-                      loading="lazy"
-                    />
-                  } @else {
-                    <div class="media-artwork portfolio-fallback">
-                      <span class="artwork-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="ui-svg ui-svg-lg">
-                          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                          <line x1="8" y1="21" x2="16" y2="21"></line>
-                          <line x1="12" y1="17" x2="12" y2="21"></line>
-                        </svg>
-                      </span>
-                      <span class="artwork-slug">{{ project.title }}</span>
-                    </div>
-                  }
+                  <div class="media-frame">
+                    @if (project.thumbnailUrl && !brokenImages()[project.id]) {
+                      <img
+                        [src]="project.thumbnailUrl"
+                        [alt]="project.title"
+                        (error)="handleImageError(project.id)"
+                        class="project-thumbnail-img portfolio-img"
+                        loading="lazy"
+                      />
+                    } @else {
+                      <div class="media-artwork portfolio-fallback">
+                        <span class="artwork-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="ui-svg ui-svg-lg">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                          </svg>
+                        </span>
+                        <span class="artwork-slug" dir="auto">{{ project.title }}</span>
+                      </div>
+                    }
+                    @if (project.category) {
+                      <span class="card-category-badge">{{ project.category }}</span>
+                    }
+                    <div class="media-overlay" aria-hidden="true"></div>
+                  </div>
                 </div>
               </a>
 
-              <!-- 25% Project Info -->
               <div class="portfolio-details card-content">
-                <h2 class="portfolio-title project-title">
-                  <a [routerLink]="['/projects', project.slug]">{{ project.title }}</a>
-                </h2>
+                <div class="card-copy">
+                  <h2 class="portfolio-title project-title" dir="auto">
+                    <a [routerLink]="['/projects', project.slug]">{{ project.title }}</a>
+                  </h2>
 
-                <p class="portfolio-highlight project-summary">
-                  {{ project.shortDescription || project.description }}
-                </p>
+                  <p class="portfolio-highlight project-summary" dir="auto">
+                    {{ project.shortDescription || project.description }}
+                  </p>
+                </div>
 
                 <div class="card-actions">
                   <a [routerLink]="['/projects', project.slug]" class="link-detail">
                     <span>{{ loc.t('projects_view_study') }}</span>
-                    <span class="arrow" aria-hidden="true">{{ loc.isRtl() ? '←' : '→' }}</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="action-arrow" aria-hidden="true">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
                   </a>
+                  @if (project.projectUrl) {
+                    <a
+                      [href]="project.projectUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link-external"
+                      [attr.aria-label]="loc.t('projects_visit_website') + ': ' + project.title"
+                      [title]="loc.t('projects_visit_website')"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                      </svg>
+                    </a>
+                  }
                 </div>
               </div>
             </article>

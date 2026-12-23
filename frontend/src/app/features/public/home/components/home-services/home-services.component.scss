@@ -26,7 +26,7 @@
   background-color: var(--srv-bg);
 
   :host-context([data-theme="dark"]) & {
-    --srv-bg: #0E1420;
+    --srv-bg: #0B101A;
     --srv-pill-bg: rgba(55, 104, 168, 0.14);
     --srv-pill-border: rgba(96, 165, 250, 0.3);
     --srv-accent: #60A5FA;

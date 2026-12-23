@@ -71,27 +71,22 @@
   }
 }
 
-// --- Agency Portfolio Grid (75% Image / 25% Info) ---
+// --- Agency Portfolio Grid (Inset 16:10 Media + Balanced Info) ---
 .portfolio-grid,
 .projects-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: $space-8;
+  gap: $space-6;
   align-items: stretch;
 
-  @include tablet {
+  @include tablet-up {
     grid-template-columns: repeat(2, 1fr);
     gap: $space-6;
   }
 
   @include laptop-up {
-    grid-template-columns: repeat(2, 1fr);
-    gap: $space-8;
-  }
-
-  @media (min-width: 1400px) {
     grid-template-columns: repeat(3, 1fr);
-    gap: $space-8;
+    gap: 28px;
   }
 }
 
@@ -99,78 +94,107 @@
 .project-card {
   display: flex;
   flex-direction: column;
-  height: 560px;
-  min-height: 560px;
-  max-height: 560px;
   width: 100%;
+  height: 100%;
   box-sizing: border-box;
   min-width: 0;
   overflow: hidden;
-  border-radius: $radius-2xl;
+  border-radius: 22px;
   background-color: $color-bg-card;
   border: 1px solid $color-border-subtle;
   box-shadow: $shadow-card;
-  transition: transform $duration-normal $ease-out-expo, box-shadow $duration-normal $ease-out-expo, border-color $duration-normal ease;
-
-  @include tablet {
-    height: 520px;
-    min-height: 520px;
-    max-height: 520px;
-  }
-
-  @include mobile {
-    height: 480px;
-    min-height: 480px;
-    max-height: 480px;
-  }
+  transition: transform $duration-normal $ease-out-expo, box-shadow $duration-normal $ease-out-expo, border-color $duration-normal ease, background-color $duration-normal ease;
 
   &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.12);
+    transform: translateY(-6px);
+    box-shadow: $shadow-card-hover;
     border-color: $color-dark-muted-blue;
 
     .card-media .project-thumbnail-img,
     .media-container .portfolio-img {
-      transform: scale(1.03);
+      transform: scale(1.045);
+    }
+
+    .media-overlay {
+      opacity: 1;
+    }
+
+    .card-actions .link-detail .action-arrow {
+      transform: translateX(4px);
+
+      :host-context([dir="rtl"]) & {
+        transform: scaleX(-1) translateX(4px);
+      }
     }
   }
 
-  // 1. 75% — LARGE PROJECT IMAGE
   .portfolio-media-link,
   .card-media-link {
     display: block;
     width: 100%;
-    height: 75%;
-    min-height: 75%;
-    max-height: 75%;
-    flex: 0 0 75%;
     text-decoration: none;
-    overflow: hidden;
     cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+      border-radius: 20px;
+    }
   }
 
   .card-media,
   .media-container {
-    width: 100%;
-    height: 100%;
+    padding: 12px 12px 0;
+    box-sizing: border-box;
+  }
+
+  .media-frame {
     position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
     overflow: hidden;
+    border-radius: 14px;
     background: radial-gradient(circle at center, #1B2232 0%, #0D121D 100%);
+    border: 1px solid rgba(15, 23, 42, 0.08);
     display: flex;
     align-items: center;
     justify-content: center;
-    border-bottom: 1px solid $color-border-subtle;
-    box-sizing: border-box;
-    padding: $space-4;
 
     .project-thumbnail-img,
     .portfolio-img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
       object-position: center;
       display: block;
-      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: scale(1.01);
+      transition: transform 0.55s $ease-out-expo;
+    }
+
+    .media-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(180deg, rgba(14, 29, 52, 0.04) 0%, rgba(14, 29, 52, 0.24) 100%);
+      transition: opacity $duration-normal ease;
+    }
+
+    .card-category-badge {
+      position: absolute;
+      top: 12px;
+      inset-inline-start: 12px;
+      z-index: 2;
+      padding: 4px 11px;
+      border-radius: $radius-full;
+      background-color: rgba(10, 17, 29, 0.72);
+      border: 1px solid rgba(147, 197, 253, 0.3);
+      color: #E2EEFC;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.3;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
     }
 
     .media-artwork,
@@ -180,53 +204,58 @@
       align-items: center;
       justify-content: center;
       gap: $space-2;
+      padding: $space-4;
 
       .artwork-icon {
-        font-size: 2.25rem;
-        color: $color-dark-muted-blue;
+        color: #60A5FA;
       }
 
       .artwork-slug {
         font-size: 0.75rem;
         font-family: $font-mono;
-        color: #94A3B8;
-        background-color: rgba(0, 0, 0, 0.5);
-        padding: 3px 10px;
-        border-radius: 4px;
+        color: #CBD5E1;
+        background-color: rgba(0, 0, 0, 0.45);
+        padding: 4px 10px;
+        border-radius: $radius-sm;
         max-width: 90%;
         text-overflow: ellipsis;
         overflow: hidden;
         white-space: nowrap;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.12);
       }
     }
   }
 
-  // 2. 25% — PROJECT NAME + SHORT DESCRIPTION + VIEW PROJECT
   .portfolio-details,
   .card-content {
-    height: 25%;
-    min-height: 25%;
-    max-height: 25%;
-    flex: 0 0 25%;
-    padding: $space-4 $space-6;
+    flex: 1 1 auto;
+    padding: 20px 22px 18px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    gap: 14px;
     box-sizing: border-box;
-    overflow: hidden;
+    min-width: 0;
     background-color: $color-bg-card;
+
+    .card-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
 
     .portfolio-title,
     .project-title {
-      font-size: 1.125rem;
+      font-size: 1.15rem;
       font-weight: 700;
       color: $color-text-primary;
       margin: 0;
       line-height: 1.35;
-      white-space: nowrap;
+      text-align: start;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
 
       a {
         color: inherit;
@@ -241,46 +270,76 @@
 
     .portfolio-highlight,
     .project-summary {
-      font-size: 0.8125rem;
-      line-height: 1.45;
+      font-size: 0.875rem;
+      line-height: 1.6;
       color: $color-text-secondary;
       margin: 0;
+      text-align: start;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      min-height: 2.8em;
     }
 
     .card-actions {
       margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid $color-border-subtle;
       display: flex;
       align-items: center;
-      padding-top: 2px;
+      justify-content: space-between;
+      gap: $space-3;
       min-width: 0;
-      width: 100%;
-      box-sizing: border-box;
 
       .link-detail {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        font-size: 0.8125rem;
+        gap: 7px;
+        font-size: 0.875rem;
         font-weight: 700;
         text-decoration: none;
         color: $color-dark-muted-blue;
-        transition: color $duration-fast ease, transform $duration-fast ease;
+        transition: color $duration-fast ease;
 
-        .arrow {
-          transition: transform $duration-fast ease;
+        .action-arrow {
+          width: 16px;
+          height: 16px;
+          flex-shrink: 0;
+          transition: transform $duration-normal $ease-out-expo;
+
+          :host-context([dir="rtl"]) & {
+            transform: scaleX(-1);
+          }
         }
 
         &:hover {
           color: $color-deep-blue;
-          transform: translateX(3px);
+        }
+      }
 
-          :host-context([dir="rtl"]) & {
-            transform: translateX(-3px);
-          }
+      .link-external {
+        width: 34px;
+        height: 34px;
+        border-radius: $radius-full;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: $color-text-secondary;
+        background-color: #F8FAFC;
+        border: 1px solid $color-border-subtle;
+        transition: background-color $duration-fast ease, border-color $duration-fast ease, color $duration-fast ease, transform $duration-fast ease;
+
+        svg {
+          width: 15px;
+          height: 15px;
+        }
+
+        &:hover {
+          color: $color-dark-muted-blue;
+          background-color: #EEF3F9;
+          border-color: #BFD3EC;
+          transform: translateY(-1px);
         }
       }
     }
@@ -290,50 +349,58 @@
 :host-context([data-theme="dark"]) {
   .portfolio-card,
   .project-card {
-    background-color: #131317;
-    border-color: #242B38;
+    background-color: #131A26;
+    border-color: #242E40;
 
     &:hover {
-      border-color: $color-dark-muted-blue;
-      box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.45);
+      border-color: rgba(96, 165, 250, 0.5);
+      box-shadow: 0 20px 42px -12px rgba(0, 0, 0, 0.6);
     }
 
-    .card-media,
-    .media-container {
+    .media-frame {
       background: radial-gradient(circle at center, #161D2B 0%, #0A0E17 100%);
-      border-bottom-color: #242B38;
-
-      .media-artwork,
-      .portfolio-fallback {
-        .artwork-icon {
-          color: #60A5FA;
-        }
-      }
+      border-color: rgba(255, 255, 255, 0.08);
     }
 
     .portfolio-details,
     .card-content {
-      background-color: #131317;
+      background-color: transparent;
 
       .portfolio-title,
       .project-title {
         color: #F8FAFC;
 
         a:hover {
-          color: #60A5FA;
+          color: #93C5FD;
         }
       }
 
       .portfolio-highlight,
       .project-summary {
-        color: #94A3B8;
+        color: #A8BDD9;
       }
 
-      .card-actions .link-detail {
-        color: #60A5FA;
+      .card-actions {
+        border-top-color: rgba(148, 184, 232, 0.14);
 
-        &:hover {
+        .link-detail {
           color: #93C5FD;
+
+          &:hover {
+            color: #FFFFFF;
+          }
+        }
+
+        .link-external {
+          color: #9FB2CC;
+          background-color: rgba(255, 255, 255, 0.05);
+          border-color: rgba(148, 184, 232, 0.18);
+
+          &:hover {
+            color: #FFFFFF;
+            background-color: rgba(55, 104, 168, 0.35);
+            border-color: rgba(147, 197, 253, 0.5);
+          }
         }
       }
     }

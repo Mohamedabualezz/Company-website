@@ -2,7 +2,7 @@
 @use '../../../../../../styles/mixins' as *;
 
 .methodology-section {
-  --mth-bg: #EEF3FA;
+  --mth-bg: #DCE7F5;
   --mth-card-bg: #FFFFFF;
   --mth-callout-bg: #FFFFFF;
   --mth-card-border: #DCE5F2;
@@ -30,7 +30,7 @@
   border-bottom: 1px solid var(--border-subtle, #E2E8F0);
 
   :host-context([data-theme="dark"]) & {
-    --mth-bg: #161F30;
+    --mth-bg: #162235;
     --mth-card-bg: #121722;
     --mth-callout-bg: #121722;
     --mth-card-border: #232C3D;

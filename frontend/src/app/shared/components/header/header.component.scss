@@ -52,8 +52,13 @@
 
   @include desktop-up {
     display: grid;
-    grid-template-columns: 150px 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
+    gap: $space-3;
+    padding: 0 20px;
+  }
+
+  @media (min-width: 1200px) {
     gap: $space-4;
     padding: 0 28px;
   }
@@ -68,7 +73,12 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: $space-3;
+  gap: $space-2;
+  min-width: 0;
+
+  @media (min-width: 1200px) {
+    gap: $space-3;
+  }
 }
 
 // --- Brand Logo ---
@@ -128,11 +138,24 @@
 
   @include desktop-up {
     display: flex;
+    gap: $space-3;
+  }
+
+  @media (min-width: 1160px) {
+    gap: $space-5;
+  }
+
+  @media (min-width: 1260px) {
+    gap: $space-6;
   }
 
   .nav-link {
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     font-weight: 600;
+
+    @media (min-width: 1160px) {
+      font-size: 0.9375rem;
+    }
     color: var(--text-secondary, #4B5563);
     text-decoration: none;
     white-space: nowrap;
@@ -243,8 +266,12 @@
   padding: 6px 12px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--text-secondary, #6B7280);
+  color: #334155;
   cursor: pointer;
+
+  :host-context([data-theme="dark"]) & {
+    color: #CBD5E1;
+  }
   transition: all $duration-fast ease;
   min-height: 38px;
 
@@ -383,10 +410,17 @@
 
 // --- Actions & Hamburger ---
 .nav-cta {
-  padding: 10px 20px;
-  font-size: 0.875rem;
+  padding: 10px 16px;
+  font-size: 0.84rem;
   min-height: 40px;
   border-radius: $radius-full;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  @media (min-width: 1200px) {
+    padding: 10px 20px;
+    font-size: 0.875rem;
+  }
 
   @include mobile {
     display: none;

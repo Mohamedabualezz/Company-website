@@ -31,6 +31,25 @@ export class HomeComponent implements OnInit {
     this.brokenImages.update(map => ({ ...map, [id]: true }));
   }
 
+  formatCategory(category: string): string {
+    if (!category) return '';
+    const mapEn: Record<string, string> = {
+      Web: 'Web App',
+      Mobile: 'Mobile App',
+      AI: 'AI Solution',
+      SaaS: 'SaaS Platform',
+      ERP: 'ERP System'
+    };
+    const mapAr: Record<string, string> = {
+      Web: 'تطبيق ويب',
+      Mobile: 'تطبيق موبايل',
+      AI: 'حلول AI',
+      SaaS: 'منصة SaaS',
+      ERP: 'نظام ERP'
+    };
+    return (this.loc.isRtl() ? mapAr : mapEn)[category] || category;
+  }
+
   readonly aboutAssurances = [
     {
       icon: 'target',

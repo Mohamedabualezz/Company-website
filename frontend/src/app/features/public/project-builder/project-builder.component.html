@@ -23,6 +23,12 @@
           <div class="conf-summary-card">
             <h2 class="summ-title">{{ loc.t('builder_conf_summ_title') }}</h2>
             <div class="summ-grid">
+              @if (submittedRef()) {
+                <div class="summ-row">
+                  <span class="label">{{ loc.isRtl() ? 'رقم مرجع الطلب:' : 'Reference Number:' }}</span>
+                  <span class="val" dir="ltr" style="font-family: monospace; font-weight: 700;">{{ submittedRef() }}</span>
+                </div>
+              }
               <div class="summ-row">
                 <span class="label">{{ loc.isRtl() ? 'الخدمة المطلوبة:' : 'Selected Service:' }}</span>
                 <span class="val">{{ getSelectedServiceTitle() }}</span>
