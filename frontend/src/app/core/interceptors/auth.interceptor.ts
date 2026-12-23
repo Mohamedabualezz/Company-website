@@ -3,10 +3,12 @@ import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { AdminAuthService } from '../services/admin-auth.service';
 import { ClientAuthService } from '../services/client-auth.service';
+import { LocalizationService } from '../services/localization.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const adminAuth = inject(AdminAuthService);
   const clientAuth = inject(ClientAuthService);
+  const loc = inject(LocalizationService);
 
   const isAdminEndpoint =
     req.url.includes('/api/admin') ||
@@ -19,23 +21,23 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     req.url.includes('/api/client-portal') ||
     req.url.includes('/api/client-auth/change-password');
 
-  let authReq = req;
+  const headersToSet: Record<string, string> = {
+    'Accept-Language': loc.currentLang()
+  };
 
   if (isAdminEndpoint) {
     const token = adminAuth.getAccessToken();
     if (token) {
-      authReq = req.clone({
-        setHeaders: { Authorization: `Bearer ${token}` }
-      });
+      headersToSet['Authorization'] = `Bearer ${token}`;
     }
   } else if (isClientEndpoint) {
     const clientToken = clientAuth.getAccessToken();
     if (clientToken) {
-      authReq = req.clone({
-        setHeaders: { Authorization: `Bearer ${clientToken}` }
-      });
+      headersToSet['Authorization'] = `Bearer ${clientToken}`;
     }
   }
+
+  const authReq = req.clone({ setHeaders: headersToSet });
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {

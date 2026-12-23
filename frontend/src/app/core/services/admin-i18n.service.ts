@@ -628,7 +628,7 @@ const AR_STRINGS: AdminStrings = {
   navProjectRequests: 'طلبات المشاريع',
   navClients: 'العملاء',
   navContactMessages: 'رسائل التواصل',
-  navPortfolio: 'أعمالنا (Portfolio)',
+  navPortfolio: 'معرض الأعمال',
   navShowcaseClients: 'شعارات العملاء',
   navFounders: 'المؤسسون',
   navHeroSettings: 'القسم الرئيسي (الهيرو)',
@@ -855,7 +855,7 @@ const AR_STRINGS: AdminStrings = {
   clientsBack: 'العودة للعملاء',
   clientsFullName: 'الاسم الكامل',
 
-  portfolioTitle: 'أعمالنا (Portfolio)',
+  portfolioTitle: 'معرض الأعمال',
   portfolioSubtitle: 'إضافة وتعديل ونشر دراسات الحالة والمشاريع في الموقع العام',
   portfolioAddBtn: 'إضافة مشروع',
   portfolioSearchPlaceholder: 'ابحث بالعنوان أو الرابط أو الوصف...',
@@ -973,22 +973,44 @@ export class AdminI18nService {
     const key = type.toLowerCase();
     const mapAr: Record<string, string> = {
       'corporate-website': 'موقع شركة',
+      'web application': 'تطبيق ويب',
+      'web-app': 'تطبيق ويب',
+      'web': 'تطبيق ويب',
       'landing-page': 'صفحة هبوط',
       'ecommerce-store': 'متجر إلكتروني',
       'mobile-app': 'تطبيق موبايل',
+      'mobile application': 'تطبيق موبايل',
+      'mobile': 'تطبيق موبايل',
       'saas-platform': 'منصة SaaS',
+      'saas platform': 'منصة SaaS',
+      'saas': 'منصة SaaS',
       'erp-system': 'نظام ERP وإدارة أعمال',
+      'erp system': 'نظام ERP وإدارة أعمال',
+      'erp': 'نظام ERP',
       'custom-software': 'ذكاء اصطناعي وبرمجيات خاصة',
+      'ai solution': 'حلول ذكاء اصطناعي',
+      'ai': 'ذكاء اصطناعي',
       'other': 'حل مخصص آخر'
     };
     const mapEn: Record<string, string> = {
       'corporate-website': 'Corporate Website',
+      'web application': 'Web Application',
+      'web-app': 'Web Application',
+      'web': 'Web Application',
       'landing-page': 'Landing Page',
       'ecommerce-store': 'E-commerce Platform',
       'mobile-app': 'Mobile Application',
+      'mobile application': 'Mobile Application',
+      'mobile': 'Mobile Application',
       'saas-platform': 'SaaS Platform',
+      'saas platform': 'SaaS Platform',
+      'saas': 'SaaS Platform',
       'erp-system': 'ERP / Business System',
+      'erp system': 'ERP / Business System',
+      'erp': 'ERP / Business System',
       'custom-software': 'AI & Custom Software',
+      'ai solution': 'AI Solution',
+      'ai': 'AI Solution',
       'other': 'Other / Custom Solution'
     };
     return (this.loc.isRtl() ? mapAr : mapEn)[key] ?? type;

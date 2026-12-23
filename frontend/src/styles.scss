@@ -105,9 +105,9 @@
   --admin-text: #F1F5F9;
   --admin-text-secondary: #94A3B8;
   --admin-text-muted: #7C8CA3;
-  --admin-accent: #3B82F6;
-  --admin-accent-hover: #2563EB;
-  --admin-accent-text: #60A5FA;
+  --admin-accent: #2563EB;
+  --admin-accent-hover: #1D4ED8;
+  --admin-accent-text: #93C5FD;
   --admin-accent-soft: rgba(59, 130, 246, 0.14);
   --admin-accent-border: rgba(96, 165, 250, 0.32);
   --admin-success: #34D399;
@@ -185,6 +185,7 @@ ul, ol {
 button {
   border: none;
   background: none;
+  color: inherit;
   font: inherit;
   cursor: pointer;
 }
