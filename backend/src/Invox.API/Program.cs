@@ -337,7 +337,8 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = ctx =>
     {
         var path = ctx.Context.Request.Path.Value ?? string.Empty;
-        if (path.Equals("/index.html", StringComparison.OrdinalIgnoreCase))
+        if (path.Equals("/index.html", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("/sw.js", StringComparison.OrdinalIgnoreCase))
         {
             ctx.Context.Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
         }

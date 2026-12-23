@@ -20,6 +20,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const isClientEndpoint =
     req.url.includes('/api/client-portal') ||
     req.url.includes('/api/client-auth/change-password');
+  const isPushEndpoint =
+    req.url.includes('/api/push/') &&
+    !req.url.includes('/api/push/public-key');
 
   const headersToSet: Record<string, string> = {
     'Accept-Language': loc.currentLang()
@@ -34,6 +37,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     const clientToken = clientAuth.getAccessToken();
     if (clientToken) {
       headersToSet['Authorization'] = `Bearer ${clientToken}`;
+    }
+  } else if (isPushEndpoint) {
+    const onAdminRoute = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+    const token = onAdminRoute
+      ? (adminAuth.getAccessToken() || clientAuth.getAccessToken())
+      : (clientAuth.getAccessToken() || adminAuth.getAccessToken());
+    if (token) {
+      headersToSet['Authorization'] = `Bearer ${token}`;
     }
   }
 

@@ -14,15 +14,18 @@ public class AdminClientService : IAdminClientService
 {
     private readonly IApplicationDbContext _context;
     private readonly ApplicationDbContext _dbContext;
+    private readonly IWebPushService _webPushService;
     private readonly ILogger<AdminClientService> _logger;
 
     public AdminClientService(
         IApplicationDbContext context,
         ApplicationDbContext dbContext,
+        IWebPushService webPushService,
         ILogger<AdminClientService> logger)
     {
         _context = context;
         _dbContext = dbContext;
+        _webPushService = webPushService;
         _logger = logger;
     }
 
@@ -381,6 +384,34 @@ public class AdminClientService : IAdminClientService
         await _context.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation("Founder replied to Client {ClientId} with message {MessageId}.", clientId, message.Id);
+
+        try
+        {
+            var preview = message.Body.Trim();
+            if (preview.Length > 140)
+            {
+                preview = preview[..137] + "...";
+            }
+
+            var body = string.IsNullOrWhiteSpace(message.Subject)
+                ? preview
+                : $"{message.Subject.Trim()}: {preview}";
+
+            await _webPushService.SendToClientAsync(clientId, new WebPushPayload
+            {
+                Title = "New Reply from INVOX",
+                Body = body,
+                Url = "/portal?tab=messages",
+                Tag = $"client-reply-{message.Id}",
+                Type = "client-reply",
+                EntityId = message.Id.ToString(),
+                CreatedAtUtc = message.CreatedAtUtc
+            }, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to send Web Push notification to Client {ClientId} for reply {MessageId}.", clientId, message.Id);
+        }
 
         return new ClientMessageDto
         {

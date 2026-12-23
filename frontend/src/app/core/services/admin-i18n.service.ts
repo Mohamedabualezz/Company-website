@@ -186,6 +186,21 @@ export interface AdminStrings {
   typeSystem: string;
   readLabel: string;
   unreadLabel: string;
+  pushTitle: string;
+  pushSubtitle: string;
+  pushEnabled: string;
+  pushDisabled: string;
+  pushBlocked: string;
+  pushUnsupported: string;
+  pushNotConfigured: string;
+  pushEnableBtn: string;
+  pushDisableBtn: string;
+  pushTestBtn: string;
+  pushTestSent: string;
+  pushTestFailed: string;
+  pushEnabledSuccess: string;
+  pushDisabledSuccess: string;
+  pushErrorGeneric: string;
 
   // Project Requests
   requestsTitle: string;
@@ -496,6 +511,21 @@ const EN_STRINGS: AdminStrings = {
   typeSystem: 'System',
   readLabel: 'Read',
   unreadLabel: 'Unread',
+  pushTitle: 'Browser Push Notifications',
+  pushSubtitle: 'Receive instant desktop/mobile alerts even when the dashboard tab is closed',
+  pushEnabled: 'Active on this device',
+  pushDisabled: 'Not enabled on this device',
+  pushBlocked: 'Blocked in browser settings — please allow notifications for this site',
+  pushUnsupported: 'This browser does not support Web Push notifications',
+  pushNotConfigured: 'Web Push keys are not configured on the server yet',
+  pushEnableBtn: 'Enable Notifications',
+  pushDisableBtn: 'Disable Notifications',
+  pushTestBtn: 'Send Test',
+  pushTestSent: 'Test notification sent.',
+  pushTestFailed: 'Could not send test notification.',
+  pushEnabledSuccess: 'Browser notifications enabled on this device.',
+  pushDisabledSuccess: 'Browser notifications disabled on this device.',
+  pushErrorGeneric: 'Unable to update push notification settings. Please try again.',
 
   requestsTitle: 'Project Requests',
   requestsSubtitle: 'Review and manage submitted project specifications',
@@ -799,6 +829,21 @@ const AR_STRINGS: AdminStrings = {
   typeSystem: 'نظام',
   readLabel: 'مقروء',
   unreadLabel: 'غير مقروء',
+  pushTitle: 'إشعارات المتصفح الفورية (Web Push)',
+  pushSubtitle: 'استقبل تنبيهات فورية على الكمبيوتر أو الموبايل حتى لو كانت الصفحة مغلقة',
+  pushEnabled: 'مفعّلة على هذا الجهاز',
+  pushDisabled: 'غير مفعّلة على هذا الجهاز',
+  pushBlocked: 'الإشعارات محظورة من إعدادات المتصفح — يرجى السماح بها لهذا الموقع',
+  pushUnsupported: 'هذا المتصفح لا يدعم إشعارات الويب (Web Push)',
+  pushNotConfigured: 'مفاتيح الإشعارات (VAPID) غير مُعدّة على السيرفر بعد',
+  pushEnableBtn: 'تفعيل الإشعارات',
+  pushDisableBtn: 'إيقاف الإشعارات',
+  pushTestBtn: 'إرسال إشعار تجريبي',
+  pushTestSent: 'تم إرسال الإشعار التجريبي.',
+  pushTestFailed: 'تعذر إرسال الإشعار التجريبي.',
+  pushEnabledSuccess: 'تم تفعيل إشعارات المتصفح على هذا الجهاز.',
+  pushDisabledSuccess: 'تم إيقاف إشعارات المتصفح على هذا الجهاز.',
+  pushErrorGeneric: 'تعذر تحديث إعدادات الإشعارات. يرجى المحاولة مرة أخرى.',
 
   requestsTitle: 'طلبات المشاريع',
   requestsSubtitle: 'مراجعة وإدارة جميع طلبات المشاريع الواردة',

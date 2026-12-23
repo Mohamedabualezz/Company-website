@@ -85,4 +85,18 @@ describe('authInterceptor', () => {
       req.flush({});
     }
   });
+
+  it('should attach Bearer token to /api/push/* endpoints except /api/push/public-key', () => {
+    authServiceMock.getAccessToken.mockReturnValue('push-jwt-456');
+
+    http.get('/api/push/public-key').subscribe();
+    const publicReq = httpTesting.expectOne('/api/push/public-key');
+    expect(publicReq.request.headers.has('Authorization')).toBe(false);
+    publicReq.flush({ enabled: true, publicKey: 'abc' });
+
+    http.post('/api/push/subscribe', {}).subscribe();
+    const subReq = httpTesting.expectOne('/api/push/subscribe');
+    expect(subReq.request.headers.get('Authorization')).toBe('Bearer push-jwt-456');
+    subReq.flush({ enabled: true, isSubscribed: true, deviceCount: 1 });
+  });
 });

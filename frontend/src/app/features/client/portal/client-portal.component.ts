@@ -6,6 +6,7 @@ import { ClientAuthService } from '../../../core/services/client-auth.service';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 import { LocalizationService } from '../../../core/services/localization.service';
 import { SiteContactService } from '../../../core/services/site-contact.service';
+import { WebPushService } from '../../../core/services/web-push.service';
 import {
   ClientMessage,
   ClientProfile,
@@ -29,6 +30,7 @@ export class ClientPortalComponent implements OnInit {
   private readonly portalService = inject(ClientPortalService);
   readonly loc = inject(LocalizationService);
   readonly siteContact = inject(SiteContactService);
+  readonly webPush = inject(WebPushService);
 
   readonly activeTab = signal<PortalTab>('projects');
   readonly profile = signal<ClientProfile | null>(this.clientAuth.currentClient());
@@ -61,6 +63,7 @@ export class ClientPortalComponent implements OnInit {
   readonly isSavingPassword = signal<boolean>(false);
   readonly settingsNotice = signal<{ ar: string; en: string } | string | null>(null);
   readonly settingsError = signal<{ ar: string; en: string } | string | null>(null);
+  readonly pushFeedback = signal<{ type: 'success' | 'error'; text: string } | null>(null);
 
   readonly unreadCount = computed(() => this.profile()?.unreadMessagesCount ?? 0);
 
@@ -88,6 +91,7 @@ export class ClientPortalComponent implements OnInit {
 
     this.loadProfile();
     this.loadProjects();
+    void this.webPush.initialize();
   }
 
   private initForms(): void {
@@ -395,9 +399,79 @@ export class ClientPortalComponent implements OnInit {
     });
   }
 
+  async enablePush(): Promise<void> {
+    this.pushFeedback.set(null);
+    const ok = await this.webPush.subscribe();
+    if (ok) {
+      this.pushFeedback.set({
+        type: 'success',
+        text: this.loc.isRtl()
+          ? 'تم تفعيل إشعارات المتصفح على هذا الجهاز بنجاح.'
+          : 'Browser notifications enabled on this device.'
+      });
+    } else {
+      this.pushFeedback.set({ type: 'error', text: this.resolvePushError() });
+    }
+  }
+
+  async disablePush(): Promise<void> {
+    this.pushFeedback.set(null);
+    const ok = await this.webPush.unsubscribe();
+    if (ok) {
+      this.pushFeedback.set({
+        type: 'success',
+        text: this.loc.isRtl()
+          ? 'تم إيقاف إشعارات المتصفح على هذا الجهاز.'
+          : 'Browser notifications disabled on this device.'
+      });
+    } else {
+      this.pushFeedback.set({ type: 'error', text: this.resolvePushError() });
+    }
+  }
+
+  async testPush(): Promise<void> {
+    this.pushFeedback.set(null);
+    const delivered = await this.webPush.sendTest();
+    if (delivered > 0) {
+      this.pushFeedback.set({
+        type: 'success',
+        text: this.loc.isRtl()
+          ? 'تم إرسال الإشعار التجريبي.'
+          : 'Test notification sent.'
+      });
+    } else {
+      this.pushFeedback.set({
+        type: 'error',
+        text: this.loc.isRtl()
+          ? 'تعذر إرسال الإشعار التجريبي.'
+          : 'Could not send test notification.'
+      });
+    }
+  }
+
+  private resolvePushError(): string {
+    const isAr = this.loc.isRtl();
+    switch (this.webPush.errorKey()) {
+      case 'unsupported':
+        return isAr ? 'هذا المتصفح لا يدعم إشعارات الويب.' : 'This browser does not support Web Push notifications.';
+      case 'notConfigured':
+        return isAr ? 'إشعارات المتصفح غير مُعدّة على السيرفر بعد.' : 'Browser notifications are not configured on the server yet.';
+      case 'denied':
+        return isAr
+          ? 'الإشعارات محظورة من إعدادات المتصفح — يرجى السماح بها لهذا الموقع.'
+          : 'Notifications are blocked in your browser settings. Please allow them for this site.';
+      default:
+        return isAr
+          ? 'تعذر تحديث إعدادات الإشعارات. حاول مرة أخرى.'
+          : 'Could not update notification settings. Please try again.';
+    }
+  }
+
   logout(): void {
-    this.clientAuth.logout(false);
-    this.router.navigate(['/']);
+    void this.webPush.unsubscribeSilently().finally(() => {
+      this.clientAuth.logout(false);
+      this.router.navigate(['/']);
+    });
   }
 
   formatProjectType(type: string): string {

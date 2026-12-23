@@ -20,6 +20,66 @@
     </div>
   </div>
 
+  <div class="push-banner-card">
+    <div class="push-info">
+      <div class="push-icon" [class.active]="webPush.isSubscribed()" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+      </div>
+      <div class="push-copy">
+        <div class="push-heading-row">
+          <h2 class="push-title">{{ i18n.t('pushTitle') }}</h2>
+          @if (!webPush.isSupported()) {
+            <span class="push-status-pill muted">{{ i18n.t('pushUnsupported') }}</span>
+          } @else if (!webPush.serverEnabled()) {
+            <span class="push-status-pill warn">{{ i18n.t('pushNotConfigured') }}</span>
+          } @else if (webPush.permission() === 'denied') {
+            <span class="push-status-pill danger">{{ i18n.t('pushBlocked') }}</span>
+          } @else if (webPush.isSubscribed()) {
+            <span class="push-status-pill success">{{ i18n.t('pushEnabled') }}</span>
+          } @else {
+            <span class="push-status-pill muted">{{ i18n.t('pushDisabled') }}</span>
+          }
+        </div>
+        <p class="push-subtitle">{{ i18n.t('pushSubtitle') }}</p>
+        @if (pushFeedback(); as fb) {
+          <p class="push-feedback" [class.is-error]="fb.type === 'error'">{{ fb.text }}</p>
+        }
+      </div>
+    </div>
+
+    @if (webPush.isSupported() && webPush.serverEnabled() && webPush.permission() !== 'denied') {
+      <div class="push-actions">
+        @if (webPush.isSubscribed()) {
+          <button
+            type="button"
+            class="btn-push-secondary"
+            [disabled]="webPush.isBusy()"
+            (click)="testPush()">
+            {{ i18n.t('pushTestBtn') }}
+          </button>
+          <button
+            type="button"
+            class="btn-push-danger"
+            [disabled]="webPush.isBusy()"
+            (click)="disablePush()">
+            {{ i18n.t('pushDisableBtn') }}
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="btn-push-primary"
+            [disabled]="webPush.isBusy()"
+            (click)="enablePush()">
+            {{ i18n.t('pushEnableBtn') }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+
   <div class="toolbar-card">
     <div class="filter-pills">
       <button

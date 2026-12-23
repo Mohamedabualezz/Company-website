@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222140123_AddFounderProfiles";
+    public override string LastMigrationId => "20261223211021_AddWebPushSubscriptions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -828,6 +828,70 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SiteHeroSettings");
             });
 
+        modelBuilder.Entity("Invox.Domain.Entities.UserPushSubscription", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("AudienceRole")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("nvarchar(32)");
+
+                b.Property<string>("Auth")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)");
+
+                b.Property<Guid?>("ClientId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Endpoint")
+                    .IsRequired()
+                    .HasMaxLength(2048)
+                    .HasColumnType("nvarchar(2048)");
+
+                b.Property<string>("EndpointHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<DateTime?>("LastUsedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("P256dh")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)");
+
+                b.Property<DateTime?>("UpdatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("UserAgent")
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ClientId");
+
+                b.HasIndex("EndpointHash")
+                    .IsUnique();
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("AudienceRole", "UserId");
+
+                b.ToTable("PushSubscriptions");
+            });
+
         modelBuilder.Entity("Invox.Infrastructure.Identity.ApplicationUser", b =>
             {
                 b.Property<Guid>("Id")
@@ -1096,6 +1160,15 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.SetNull);
 
                 b.Navigation("Client");
+            });
+
+        modelBuilder.Entity("Invox.Domain.Entities.UserPushSubscription", b =>
+            {
+                b.HasOne("Invox.Infrastructure.Identity.ApplicationUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

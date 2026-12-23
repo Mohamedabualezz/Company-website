@@ -7,6 +7,7 @@ import { SignalRNotificationService, ToastAlert } from '../../../core/services/s
 import { AdminNotificationsService } from '../../../core/services/admin-notifications.service';
 import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 import { ThemeService } from '../../../core/services/theme.service';
+import { WebPushService } from '../../../core/services/web-push.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -20,6 +21,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   readonly signalRService = inject(SignalRNotificationService);
   readonly i18n = inject(AdminI18nService);
   readonly themeService = inject(ThemeService);
+  private readonly webPush = inject(WebPushService);
   private readonly notificationsService = inject(AdminNotificationsService);
   private readonly router = inject(Router);
 
@@ -96,8 +98,10 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   executeLogout(): void {
     this.showLogoutConfirm.set(false);
     this.signalRService.stopConnection();
-    this.authService.logout(false);
-    this.router.navigate(['/']);
+    void this.webPush.unsubscribeSilently().finally(() => {
+      this.authService.logout(false);
+      this.router.navigate(['/']);
+    });
   }
 
   dismissToast(toastId: string): void {

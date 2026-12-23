@@ -396,6 +396,52 @@
           <div class="portal-alert alert-error">{{ resolveText(settingsError()) }}</div>
         }
 
+        <div class="push-settings-card">
+          <div class="push-settings-info">
+            <h3 class="card-heading">
+              {{ loc.isRtl() ? 'إشعارات المتصفح الفورية' : 'Browser Push Notifications' }}
+            </h3>
+            <p class="card-note">
+              {{ loc.isRtl()
+                ? 'استلم تنبيهاً فورياً عند رد فريق INVOX على رسائلك أو تحديث حالة مشروعك حتى لو كانت الصفحة مغلقة.'
+                : 'Get instant alerts when the INVOX team replies to your messages or updates your project status, even when this tab is closed.' }}
+            </p>
+            <div class="push-status-row">
+              @if (!webPush.isSupported()) {
+                <span class="push-pill muted">{{ loc.isRtl() ? 'غير مدعوم في هذا المتصفح' : 'Not supported on this browser' }}</span>
+              } @else if (!webPush.serverEnabled()) {
+                <span class="push-pill warn">{{ loc.isRtl() ? 'غير مُعدّ على السيرفر بعد' : 'Not configured yet' }}</span>
+              } @else if (webPush.permission() === 'denied') {
+                <span class="push-pill danger">{{ loc.isRtl() ? 'محظور من إعدادات المتصفح' : 'Blocked in browser settings' }}</span>
+              } @else if (webPush.isSubscribed()) {
+                <span class="push-pill success">{{ loc.isRtl() ? 'مفعّلة على هذا الجهاز' : 'Active on this device' }}</span>
+              } @else {
+                <span class="push-pill muted">{{ loc.isRtl() ? 'غير مفعّلة على هذا الجهاز' : 'Off on this device' }}</span>
+              }
+            </div>
+            @if (pushFeedback(); as fb) {
+              <p class="push-feedback" [class.is-error]="fb.type === 'error'">{{ fb.text }}</p>
+            }
+          </div>
+
+          @if (webPush.isSupported() && webPush.serverEnabled() && webPush.permission() !== 'denied') {
+            <div class="push-settings-actions">
+              @if (webPush.isSubscribed()) {
+                <button type="button" class="btn btn-secondary btn-sm" [disabled]="webPush.isBusy()" (click)="testPush()">
+                  {{ loc.isRtl() ? 'إشعار تجريبي' : 'Send Test' }}
+                </button>
+                <button type="button" class="btn btn-push-off btn-sm" [disabled]="webPush.isBusy()" (click)="disablePush()">
+                  {{ loc.isRtl() ? 'إيقاف الإشعارات' : 'Disable' }}
+                </button>
+              } @else {
+                <button type="button" class="btn btn-primary btn-sm" [disabled]="webPush.isBusy()" (click)="enablePush()">
+                  {{ loc.isRtl() ? 'تفعيل الإشعارات' : 'Enable Notifications' }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+
         <div class="settings-grid">
           <!-- Avatar & Personal Details Card -->
           <div class="settings-card">

@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import { AdminNotificationsService } from '../../../core/services/admin-notifications.service';
 import { SignalRNotificationService } from '../../../core/services/signalr-notification.service';
 import { AdminI18nService } from '../../../core/services/admin-i18n.service';
+import { WebPushService } from '../../../core/services/web-push.service';
 import { AdminNotification, NotificationFilter, PagedResult } from '../../../core/models/admin.model';
 
 @Component({
@@ -19,12 +20,14 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   private readonly signalRService = inject(SignalRNotificationService);
   private readonly router = inject(Router);
   readonly i18n = inject(AdminI18nService);
+  readonly webPush = inject(WebPushService);
 
   readonly notificationsResult = signal<PagedResult<AdminNotification> | null>(null);
   readonly isLoading = signal<boolean>(true);
   readonly isMarkingAll = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly activeActionId = signal<string | null>(null);
+  readonly pushFeedback = signal<{ type: 'success' | 'error'; text: string } | null>(null);
 
   unreadOnlyFilter = false;
   currentPage = 1;
@@ -34,6 +37,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadNotifications();
+    void this.webPush.initialize();
 
     this.sub.add(
       this.signalRService.anyNotification$.subscribe(() => {
@@ -173,6 +177,51 @@ export class NotificationsComponent implements OnInit, OnDestroy {
       }
     } else {
       this.router.navigate(['/admin']);
+    }
+  }
+
+  async enablePush(): Promise<void> {
+    this.pushFeedback.set(null);
+    const ok = await this.webPush.subscribe();
+    if (ok) {
+      this.pushFeedback.set({ type: 'success', text: this.i18n.t('pushEnabledSuccess') });
+    } else {
+      this.pushFeedback.set({ type: 'error', text: this.resolvePushError() });
+    }
+  }
+
+  async disablePush(): Promise<void> {
+    this.pushFeedback.set(null);
+    const ok = await this.webPush.unsubscribe();
+    if (ok) {
+      this.pushFeedback.set({ type: 'success', text: this.i18n.t('pushDisabledSuccess') });
+    } else {
+      this.pushFeedback.set({ type: 'error', text: this.resolvePushError() });
+    }
+  }
+
+  async testPush(): Promise<void> {
+    this.pushFeedback.set(null);
+    const delivered = await this.webPush.sendTest();
+    if (delivered > 0) {
+      this.pushFeedback.set({ type: 'success', text: this.i18n.t('pushTestSent') });
+    } else {
+      this.pushFeedback.set({ type: 'error', text: this.i18n.t('pushTestFailed') });
+    }
+  }
+
+  private resolvePushError(): string {
+    switch (this.webPush.errorKey()) {
+      case 'unsupported':
+        return this.i18n.t('pushUnsupported');
+      case 'notConfigured':
+        return this.i18n.t('pushNotConfigured');
+      case 'denied':
+        return this.i18n.t('pushBlocked');
+      case 'testFailed':
+        return this.i18n.t('pushTestFailed');
+      default:
+        return this.i18n.t('pushErrorGeneric');
     }
   }
 

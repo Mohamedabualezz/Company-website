@@ -20,6 +20,7 @@ public interface IApplicationDbContext
     DbSet<PortfolioProject> PortfolioProjects { get; }
     DbSet<Notification> Notifications { get; }
     DbSet<NotificationRead> NotificationReads { get; }
+    DbSet<UserPushSubscription> PushSubscriptions { get; }
     DbSet<OutboxEmail> OutboxEmails { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

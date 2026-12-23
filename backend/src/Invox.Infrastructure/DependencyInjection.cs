@@ -155,8 +155,41 @@ public static class DependencyInjection
 
         services.AddSingleton<IEmailTemplateService, EmailTemplateService>();
         services.AddTransient<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<IWebPushService, WebPushService>();
         services.AddScoped<INotificationDispatcher, SignalRNotificationDispatcher>();
         services.AddHostedService<OutboxEmailBackgroundWorker>();
+
+        // Register VAPID Web Push configuration (supports appsettings and environment variables)
+        services.Configure<WebPushOptions>(options =>
+        {
+            configuration.GetSection(WebPushOptions.SectionName).Bind(options);
+
+            var envPublicKey = configuration["INVOX_VAPID_PUBLIC_KEY"];
+            if (!string.IsNullOrWhiteSpace(envPublicKey))
+            {
+                options.PublicKey = envPublicKey.Trim();
+            }
+
+            var envPrivateKey = configuration["INVOX_VAPID_PRIVATE_KEY"];
+            if (!string.IsNullOrWhiteSpace(envPrivateKey))
+            {
+                options.PrivateKey = envPrivateKey.Trim();
+            }
+
+            var envSubject = configuration["INVOX_VAPID_SUBJECT"];
+            if (!string.IsNullOrWhiteSpace(envSubject))
+            {
+                options.Subject = envSubject.Trim();
+            }
+            else if (string.IsNullOrWhiteSpace(options.Subject) || options.Subject == "mailto:notifications@invox.local")
+            {
+                var companyEmail = configuration["INVOX_COMPANY_EMAIL"] ?? configuration["Email:CompanyEmail"];
+                if (!string.IsNullOrWhiteSpace(companyEmail))
+                {
+                    options.Subject = $"mailto:{companyEmail.Trim()}";
+                }
+            }
+        });
 
         // Register Phase 06 Admin Management Services
         services.AddScoped<IAdminProjectRequestService, AdminProjectRequestService>();

@@ -11,13 +11,16 @@ namespace Invox.Infrastructure.Services;
 public class AdminProjectRequestService : IAdminProjectRequestService
 {
     private readonly IApplicationDbContext _context;
+    private readonly IWebPushService _webPushService;
     private readonly ILogger<AdminProjectRequestService> _logger;
 
     public AdminProjectRequestService(
         IApplicationDbContext context,
+        IWebPushService webPushService,
         ILogger<AdminProjectRequestService> logger)
     {
         _context = context;
+        _webPushService = webPushService;
         _logger = logger;
     }
 
@@ -153,11 +156,45 @@ public class AdminProjectRequestService : IAdminProjectRequestService
             return null;
         }
 
+        var previousStatus = entity.Status;
         entity.UpdateStatus(parsedStatus);
         await _context.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation("ProjectRequest {Id} ({ReferenceNumber}) status updated to {Status}.",
             entity.Id, entity.ReferenceNumber, entity.Status);
+
+        if (entity.ClientId.HasValue && previousStatus != parsedStatus)
+        {
+            try
+            {
+                var statusLabel = parsedStatus switch
+                {
+                    ProjectRequestStatus.New => "Received",
+                    ProjectRequestStatus.InReview => "In Review",
+                    ProjectRequestStatus.Contacted => "Contacted",
+                    ProjectRequestStatus.InProgress => "In Progress",
+                    ProjectRequestStatus.Completed => "Completed",
+                    ProjectRequestStatus.Archived => "Archived",
+                    _ => parsedStatus.ToString()
+                };
+
+                await _webPushService.SendToClientAsync(entity.ClientId.Value, new WebPushPayload
+                {
+                    Title = $"Project Update: {entity.ReferenceNumber}",
+                    Body = $"Your project request status is now: {statusLabel}.",
+                    Url = "/portal?tab=projects",
+                    Tag = $"project-status-{entity.ReferenceNumber}",
+                    Type = "project-status",
+                    EntityId = entity.ReferenceNumber,
+                    CreatedAtUtc = DateTime.UtcNow
+                }, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to send Web Push notification to Client {ClientId} for project status update {ReferenceNumber}.",
+                    entity.ClientId.Value, entity.ReferenceNumber);
+            }
+        }
 
         return MapToDto(entity);
     }
