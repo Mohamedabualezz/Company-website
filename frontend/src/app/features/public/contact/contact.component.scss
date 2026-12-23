@@ -119,94 +119,93 @@
     }
   }
 
-  // Compact Icon-Only Social Row (WhatsApp -> Facebook -> Email)
-  .social-icon-row {
+  .contact-channels-list {
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: $space-3;
-    flex-wrap: wrap;
 
-    .social-icon-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: $radius-md;
-      display: inline-flex;
+    .channel-row {
+      display: flex;
       align-items: center;
-      justify-content: center;
+      gap: $space-3;
+      padding: $space-3 $space-4;
+      border-radius: $radius-md;
+      border: 1px solid var(--border-subtle, $color-border-subtle);
+      background-color: var(--bg-primary, #FFFFFF);
       text-decoration: none;
-      border: 1px solid $color-border-subtle;
-      background-color: $color-bg-primary;
       transition: transform $duration-fast $ease-out-expo,
-                  background-color $duration-fast ease,
                   border-color $duration-fast ease,
                   box-shadow $duration-fast ease;
 
-      .social-svg {
-        width: 20px;
-        height: 20px;
-        transition: transform $duration-fast ease;
+      &:hover {
+        transform: translateY(-1px);
+        border-color: $color-accent-blue;
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
       }
 
       &:focus-visible {
         @include focus-ring;
       }
 
-      &:hover {
-        transform: translateY(-2px);
+      .ch-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: $radius-md;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background-color: rgba($color-accent-blue, 0.1);
+        color: $color-accent-blue;
 
         .social-svg {
-          transform: scale(1.08);
+          width: 20px;
+          height: 20px;
         }
       }
 
-      &.social-whatsapp {
-        color: #25D366;
-        background-color: rgba(37, 211, 102, 0.1);
-        border-color: rgba(37, 211, 102, 0.28);
-
-        &.social-wa-pill {
-          width: auto;
-          height: 44px;
-          padding: 0 14px;
-          gap: 8px;
-          font-size: 0.85rem;
-          font-weight: 700;
-          white-space: nowrap;
-        }
-
-        .wa-num {
-          color: var(--text-primary, #111111);
-          unicode-bidi: isolate;
-        }
-
-        &:hover {
-          background-color: rgba(37, 211, 102, 0.18);
-          border-color: #25D366;
-          box-shadow: 0 6px 16px rgba(37, 211, 102, 0.22);
-        }
+      &.channel-wa .ch-icon {
+        background-color: rgba(37, 211, 102, 0.12);
+        color: #16A34A;
       }
 
-      &.social-facebook {
+      &.channel-phone .ch-icon {
+        background-color: rgba(55, 104, 168, 0.12);
+        color: #2563EB;
+      }
+
+      &.channel-email .ch-icon {
+        background-color: rgba(14, 165, 233, 0.12);
+        color: #0284C7;
+      }
+
+      &.channel-fb .ch-icon {
+        background-color: rgba(24, 119, 242, 0.12);
         color: #1877F2;
-        background-color: rgba(24, 119, 242, 0.1);
-        border-color: rgba(24, 119, 242, 0.28);
-
-        &:hover {
-          background-color: rgba(24, 119, 242, 0.18);
-          border-color: #1877F2;
-          box-shadow: 0 6px 16px rgba(24, 119, 242, 0.22);
-        }
       }
 
-      &.social-instagram {
+      &.channel-ig .ch-icon {
+        background-color: rgba(225, 48, 108, 0.12);
         color: #E1306C;
-        background-color: rgba(225, 48, 108, 0.1);
-        border-color: rgba(225, 48, 108, 0.28);
+      }
 
-        &:hover {
-          background-color: rgba(225, 48, 108, 0.18);
-          border-color: #E1306C;
-          box-shadow: 0 6px 16px rgba(225, 48, 108, 0.22);
+      .ch-info {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        gap: 2px;
+
+        .ch-label {
+          font-size: 0.75rem;
+          color: var(--text-secondary, $color-text-secondary);
+        }
+
+        .ch-val {
+          font-size: 0.9rem;
+          font-weight: 700;
+          color: var(--text-primary, $color-text-primary);
+          overflow-wrap: anywhere;
+          unicode-bidi: isolate;
         }
       }
     }
@@ -256,11 +255,11 @@
   }
 
   .builder-callout {
-    background: linear-gradient(145deg, #11151E 0%, #161C28 100%);
-    border: 1px solid #242B38;
+    background: linear-gradient(145deg, #EEF4FC 0%, #F7FAFE 100%);
+    border: 1px solid rgba($color-accent-blue, 0.25);
     border-radius: $radius-lg;
     padding: $space-5;
-    color: $color-text-white;
+    color: $color-text-primary;
 
     @include tablet-up {
       padding: $space-6;
@@ -272,9 +271,9 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #93C5FD;
-      background-color: rgba(55, 104, 168, 0.24);
-      border: 1px solid rgba(96, 165, 250, 0.28);
+      color: $color-dark-muted-blue;
+      background-color: rgba($color-accent-blue, 0.12);
+      border: 1px solid rgba($color-accent-blue, 0.26);
       padding: 3px 10px;
       border-radius: $radius-full;
       margin-bottom: $space-2;
@@ -282,15 +281,15 @@
 
     .callout-title {
       font-size: 1.05rem;
-      font-weight: 700;
-      color: $color-text-white;
+      font-weight: 800;
+      color: $color-text-primary;
       margin-bottom: $space-2;
     }
 
     .callout-desc {
       font-size: 0.8125rem;
-      color: #94A3B8;
-      line-height: 1.55;
+      color: $color-text-secondary;
+      line-height: 1.6;
       margin-bottom: $space-4;
     }
 
@@ -499,42 +498,60 @@
     border-color: rgba(96, 165, 250, 0.22);
   }
 
-  .social-icon-row {
-    .social-icon-btn {
+  .contact-channels-list {
+    .channel-row {
       background-color: #161A22;
       border-color: #262E3D;
 
-      &.social-whatsapp {
-        background-color: rgba(37, 211, 102, 0.12);
-        border-color: rgba(37, 211, 102, 0.28);
-
-        &:hover {
-          background-color: rgba(37, 211, 102, 0.22);
-          border-color: #25D366;
-        }
+      &:hover {
+        border-color: #60A5FA;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
       }
 
-      &.social-facebook {
+      &.channel-wa .ch-icon {
+        background-color: rgba(37, 211, 102, 0.14);
+        color: #4ADE80;
+      }
+
+      &.channel-phone .ch-icon {
+        background-color: rgba(59, 130, 246, 0.16);
+        color: #93C5FD;
+      }
+
+      &.channel-email .ch-icon {
+        background-color: rgba(14, 165, 233, 0.16);
+        color: #38BDF8;
+      }
+
+      &.channel-fb .ch-icon {
+        background-color: rgba(24, 119, 242, 0.16);
         color: #60A5FA;
-        background-color: rgba(24, 119, 242, 0.14);
-        border-color: rgba(96, 165, 250, 0.28);
-
-        &:hover {
-          background-color: rgba(24, 119, 242, 0.24);
-          border-color: #3B82F6;
-        }
       }
 
-      &.social-instagram {
+      &.channel-ig .ch-icon {
+        background-color: rgba(244, 63, 94, 0.14);
         color: #FB7185;
-        background-color: rgba(244, 63, 94, 0.12);
-        border-color: rgba(251, 113, 133, 0.28);
-
-        &:hover {
-          background-color: rgba(244, 63, 94, 0.22);
-          border-color: #FB7185;
-        }
       }
+    }
+  }
+
+  .builder-callout {
+    background: linear-gradient(145deg, #161F30 0%, #111722 100%);
+    border-color: rgba(96, 165, 250, 0.25);
+    color: $color-text-white;
+
+    .callout-badge {
+      color: #93C5FD;
+      background-color: rgba(55, 104, 168, 0.24);
+      border-color: rgba(96, 165, 250, 0.28);
+    }
+
+    .callout-title {
+      color: #FFFFFF;
+    }
+
+    .callout-desc {
+      color: #CBD5E1;
     }
   }
 
