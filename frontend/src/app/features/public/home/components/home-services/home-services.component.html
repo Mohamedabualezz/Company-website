@@ -6,27 +6,32 @@
   <div class="container services-container">
     <div class="section-header-split">
       <div class="header-left">
+        @let hs = siteHero.heroSettings();
         <span class="services-eyebrow-pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pill-svg" aria-hidden="true">
             <polyline points="16 18 22 12 16 6"></polyline>
             <polyline points="8 6 2 12 8 18"></polyline>
           </svg>
-          <span>{{ loc.t('services_section_tag') }}</span>
+          <span>{{ loc.isRtl() ? hs.servicesTagAr : hs.servicesTagEn }}</span>
         </span>
         <h2 class="services-main-title">
           @if (loc.isRtl()) {
-            <span>خدماتنا اللي بتكبّر شغلك</span>
-            <span class="title-highlight"> وتريّح بالك</span>
+            <span>{{ hs.servicesTitleAr }}</span>
+            @if (hs.servicesTitleHighlightAr) {
+              <span class="title-highlight"> {{ hs.servicesTitleHighlightAr }}</span>
+            }
           } @else {
-            <span>End-to-End Software Engineering</span>
-            <span class="title-highlight"> Capabilities</span>
+            <span>{{ hs.servicesTitleEn }}</span>
+            @if (hs.servicesTitleHighlightEn) {
+              <span class="title-highlight"> {{ hs.servicesTitleHighlightEn }}</span>
+            }
           }
         </h2>
         <span class="title-accent-bar" aria-hidden="true"></span>
       </div>
       <div class="header-right">
         <p class="text-body-lg header-desc">
-          {{ loc.t('services_section_desc') }}
+          {{ loc.isRtl() ? hs.servicesSubtitleAr : hs.servicesSubtitleEn }}
         </p>
       </div>
     </div>

@@ -46,6 +46,40 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
                 Highlight3En = SiteHeroSettings.DefaultHighlight3En,
                 Highlight4Ar = SiteHeroSettings.DefaultHighlight4Ar,
                 Highlight4En = SiteHeroSettings.DefaultHighlight4En,
+                ServicesTagAr = SiteHeroSettings.DefaultServicesTagAr,
+                ServicesTagEn = SiteHeroSettings.DefaultServicesTagEn,
+                ServicesTitleAr = SiteHeroSettings.DefaultServicesTitleAr,
+                ServicesTitleEn = SiteHeroSettings.DefaultServicesTitleEn,
+                ServicesTitleHighlightAr = SiteHeroSettings.DefaultServicesTitleHighlightAr,
+                ServicesTitleHighlightEn = SiteHeroSettings.DefaultServicesTitleHighlightEn,
+                ServicesSubtitleAr = SiteHeroSettings.DefaultServicesSubtitleAr,
+                ServicesSubtitleEn = SiteHeroSettings.DefaultServicesSubtitleEn,
+                MethodologyTagAr = SiteHeroSettings.DefaultMethodologyTagAr,
+                MethodologyTagEn = SiteHeroSettings.DefaultMethodologyTagEn,
+                MethodologyTitleAr = SiteHeroSettings.DefaultMethodologyTitleAr,
+                MethodologyTitleEn = SiteHeroSettings.DefaultMethodologyTitleEn,
+                MethodologyTitleHighlightAr = SiteHeroSettings.DefaultMethodologyTitleHighlightAr,
+                MethodologyTitleHighlightEn = SiteHeroSettings.DefaultMethodologyTitleHighlightEn,
+                MethodologySubtitleAr = SiteHeroSettings.DefaultMethodologySubtitleAr,
+                MethodologySubtitleEn = SiteHeroSettings.DefaultMethodologySubtitleEn,
+                ProjectsTagAr = SiteHeroSettings.DefaultProjectsTagAr,
+                ProjectsTagEn = SiteHeroSettings.DefaultProjectsTagEn,
+                ProjectsTitleAr = SiteHeroSettings.DefaultProjectsTitleAr,
+                ProjectsTitleEn = SiteHeroSettings.DefaultProjectsTitleEn,
+                ProjectsSubtitleAr = SiteHeroSettings.DefaultProjectsSubtitleAr,
+                ProjectsSubtitleEn = SiteHeroSettings.DefaultProjectsSubtitleEn,
+                AboutTagAr = SiteHeroSettings.DefaultAboutTagAr,
+                AboutTagEn = SiteHeroSettings.DefaultAboutTagEn,
+                AboutTitleAr = SiteHeroSettings.DefaultAboutTitleAr,
+                AboutTitleEn = SiteHeroSettings.DefaultAboutTitleEn,
+                AboutSubtitleAr = SiteHeroSettings.DefaultAboutSubtitleAr,
+                AboutSubtitleEn = SiteHeroSettings.DefaultAboutSubtitleEn,
+                CtaTitleAr = SiteHeroSettings.DefaultCtaTitleAr,
+                CtaTitleEn = SiteHeroSettings.DefaultCtaTitleEn,
+                CtaSubtitleAr = SiteHeroSettings.DefaultCtaSubtitleAr,
+                CtaSubtitleEn = SiteHeroSettings.DefaultCtaSubtitleEn,
+                CtaButtonAr = SiteHeroSettings.DefaultCtaButtonAr,
+                CtaButtonEn = SiteHeroSettings.DefaultCtaButtonEn,
                 UpdatedAtUtc = null
             };
         }
@@ -93,6 +127,8 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
                 dto.Highlight4Ar, dto.Highlight4En);
         }
 
+        ApplySectionTitles(entity, dto);
+
         try
         {
             await _context.SaveChangesAsync(cancellationToken);
@@ -115,6 +151,7 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
                 dto.Highlight2Ar, dto.Highlight2En,
                 dto.Highlight3Ar, dto.Highlight3En,
                 dto.Highlight4Ar, dto.Highlight4En);
+            ApplySectionTitles(existing, dto);
 
             await _context.SaveChangesAsync(cancellationToken);
             return MapToDto(existing);
@@ -158,6 +195,28 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
         throw new ArgumentException("Background image URL must be a valid local path or http(s) URL.");
     }
 
+    private static void ApplySectionTitles(SiteHeroSettings entity, UpdateSiteHeroSettingsDto dto)
+    {
+        entity.UpdateSectionTitles(
+            dto.ServicesTagAr, dto.ServicesTagEn,
+            dto.ServicesTitleAr, dto.ServicesTitleEn,
+            dto.ServicesTitleHighlightAr, dto.ServicesTitleHighlightEn,
+            dto.ServicesSubtitleAr, dto.ServicesSubtitleEn,
+            dto.MethodologyTagAr, dto.MethodologyTagEn,
+            dto.MethodologyTitleAr, dto.MethodologyTitleEn,
+            dto.MethodologyTitleHighlightAr, dto.MethodologyTitleHighlightEn,
+            dto.MethodologySubtitleAr, dto.MethodologySubtitleEn,
+            dto.ProjectsTagAr, dto.ProjectsTagEn,
+            dto.ProjectsTitleAr, dto.ProjectsTitleEn,
+            dto.ProjectsSubtitleAr, dto.ProjectsSubtitleEn,
+            dto.AboutTagAr, dto.AboutTagEn,
+            dto.AboutTitleAr, dto.AboutTitleEn,
+            dto.AboutSubtitleAr, dto.AboutSubtitleEn,
+            dto.CtaTitleAr, dto.CtaTitleEn,
+            dto.CtaSubtitleAr, dto.CtaSubtitleEn,
+            dto.CtaButtonAr, dto.CtaButtonEn);
+    }
+
     private static SiteHeroSettingsDto MapToDto(SiteHeroSettings entity)
     {
         return new SiteHeroSettingsDto
@@ -182,6 +241,40 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
             Highlight3En = entity.Highlight3En,
             Highlight4Ar = entity.Highlight4Ar,
             Highlight4En = entity.Highlight4En,
+            ServicesTagAr = entity.ServicesTagAr,
+            ServicesTagEn = entity.ServicesTagEn,
+            ServicesTitleAr = entity.ServicesTitleAr,
+            ServicesTitleEn = entity.ServicesTitleEn,
+            ServicesTitleHighlightAr = entity.ServicesTitleHighlightAr,
+            ServicesTitleHighlightEn = entity.ServicesTitleHighlightEn,
+            ServicesSubtitleAr = entity.ServicesSubtitleAr,
+            ServicesSubtitleEn = entity.ServicesSubtitleEn,
+            MethodologyTagAr = entity.MethodologyTagAr,
+            MethodologyTagEn = entity.MethodologyTagEn,
+            MethodologyTitleAr = entity.MethodologyTitleAr,
+            MethodologyTitleEn = entity.MethodologyTitleEn,
+            MethodologyTitleHighlightAr = entity.MethodologyTitleHighlightAr,
+            MethodologyTitleHighlightEn = entity.MethodologyTitleHighlightEn,
+            MethodologySubtitleAr = entity.MethodologySubtitleAr,
+            MethodologySubtitleEn = entity.MethodologySubtitleEn,
+            ProjectsTagAr = entity.ProjectsTagAr,
+            ProjectsTagEn = entity.ProjectsTagEn,
+            ProjectsTitleAr = entity.ProjectsTitleAr,
+            ProjectsTitleEn = entity.ProjectsTitleEn,
+            ProjectsSubtitleAr = entity.ProjectsSubtitleAr,
+            ProjectsSubtitleEn = entity.ProjectsSubtitleEn,
+            AboutTagAr = entity.AboutTagAr,
+            AboutTagEn = entity.AboutTagEn,
+            AboutTitleAr = entity.AboutTitleAr,
+            AboutTitleEn = entity.AboutTitleEn,
+            AboutSubtitleAr = entity.AboutSubtitleAr,
+            AboutSubtitleEn = entity.AboutSubtitleEn,
+            CtaTitleAr = entity.CtaTitleAr,
+            CtaTitleEn = entity.CtaTitleEn,
+            CtaSubtitleAr = entity.CtaSubtitleAr,
+            CtaSubtitleEn = entity.CtaSubtitleEn,
+            CtaButtonAr = entity.CtaButtonAr,
+            CtaButtonEn = entity.CtaButtonEn,
             UpdatedAtUtc = entity.UpdatedAtUtc ?? entity.CreatedAtUtc
         };
     }

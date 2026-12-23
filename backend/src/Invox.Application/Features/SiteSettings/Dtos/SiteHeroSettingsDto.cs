@@ -34,6 +34,45 @@ public class SiteHeroSettingsDto
     public string Highlight4Ar { get; set; } = string.Empty;
     public string Highlight4En { get; set; } = string.Empty;
 
+    public string ServicesTagAr { get; set; } = string.Empty;
+    public string ServicesTagEn { get; set; } = string.Empty;
+    public string ServicesTitleAr { get; set; } = string.Empty;
+    public string ServicesTitleEn { get; set; } = string.Empty;
+    public string ServicesTitleHighlightAr { get; set; } = string.Empty;
+    public string ServicesTitleHighlightEn { get; set; } = string.Empty;
+    public string ServicesSubtitleAr { get; set; } = string.Empty;
+    public string ServicesSubtitleEn { get; set; } = string.Empty;
+
+    public string MethodologyTagAr { get; set; } = string.Empty;
+    public string MethodologyTagEn { get; set; } = string.Empty;
+    public string MethodologyTitleAr { get; set; } = string.Empty;
+    public string MethodologyTitleEn { get; set; } = string.Empty;
+    public string MethodologyTitleHighlightAr { get; set; } = string.Empty;
+    public string MethodologyTitleHighlightEn { get; set; } = string.Empty;
+    public string MethodologySubtitleAr { get; set; } = string.Empty;
+    public string MethodologySubtitleEn { get; set; } = string.Empty;
+
+    public string ProjectsTagAr { get; set; } = string.Empty;
+    public string ProjectsTagEn { get; set; } = string.Empty;
+    public string ProjectsTitleAr { get; set; } = string.Empty;
+    public string ProjectsTitleEn { get; set; } = string.Empty;
+    public string ProjectsSubtitleAr { get; set; } = string.Empty;
+    public string ProjectsSubtitleEn { get; set; } = string.Empty;
+
+    public string AboutTagAr { get; set; } = string.Empty;
+    public string AboutTagEn { get; set; } = string.Empty;
+    public string AboutTitleAr { get; set; } = string.Empty;
+    public string AboutTitleEn { get; set; } = string.Empty;
+    public string AboutSubtitleAr { get; set; } = string.Empty;
+    public string AboutSubtitleEn { get; set; } = string.Empty;
+
+    public string CtaTitleAr { get; set; } = string.Empty;
+    public string CtaTitleEn { get; set; } = string.Empty;
+    public string CtaSubtitleAr { get; set; } = string.Empty;
+    public string CtaSubtitleEn { get; set; } = string.Empty;
+    public string CtaButtonAr { get; set; } = string.Empty;
+    public string CtaButtonEn { get; set; } = string.Empty;
+
     public DateTime? UpdatedAtUtc { get; set; }
 }
 
@@ -98,4 +137,43 @@ public class UpdateSiteHeroSettingsDto
 
     [Required, MaxLength(120)]
     public string Highlight4En { get; set; } = string.Empty;
+
+    [MaxLength(120)] public string? ServicesTagAr { get; set; }
+    [MaxLength(120)] public string? ServicesTagEn { get; set; }
+    [MaxLength(200)] public string? ServicesTitleAr { get; set; }
+    [MaxLength(200)] public string? ServicesTitleEn { get; set; }
+    [MaxLength(120)] public string? ServicesTitleHighlightAr { get; set; }
+    [MaxLength(120)] public string? ServicesTitleHighlightEn { get; set; }
+    [MaxLength(500)] public string? ServicesSubtitleAr { get; set; }
+    [MaxLength(500)] public string? ServicesSubtitleEn { get; set; }
+
+    [MaxLength(120)] public string? MethodologyTagAr { get; set; }
+    [MaxLength(120)] public string? MethodologyTagEn { get; set; }
+    [MaxLength(200)] public string? MethodologyTitleAr { get; set; }
+    [MaxLength(200)] public string? MethodologyTitleEn { get; set; }
+    [MaxLength(120)] public string? MethodologyTitleHighlightAr { get; set; }
+    [MaxLength(120)] public string? MethodologyTitleHighlightEn { get; set; }
+    [MaxLength(500)] public string? MethodologySubtitleAr { get; set; }
+    [MaxLength(500)] public string? MethodologySubtitleEn { get; set; }
+
+    [MaxLength(120)] public string? ProjectsTagAr { get; set; }
+    [MaxLength(120)] public string? ProjectsTagEn { get; set; }
+    [MaxLength(200)] public string? ProjectsTitleAr { get; set; }
+    [MaxLength(200)] public string? ProjectsTitleEn { get; set; }
+    [MaxLength(500)] public string? ProjectsSubtitleAr { get; set; }
+    [MaxLength(500)] public string? ProjectsSubtitleEn { get; set; }
+
+    [MaxLength(120)] public string? AboutTagAr { get; set; }
+    [MaxLength(120)] public string? AboutTagEn { get; set; }
+    [MaxLength(200)] public string? AboutTitleAr { get; set; }
+    [MaxLength(200)] public string? AboutTitleEn { get; set; }
+    [MaxLength(600)] public string? AboutSubtitleAr { get; set; }
+    [MaxLength(600)] public string? AboutSubtitleEn { get; set; }
+
+    [MaxLength(200)] public string? CtaTitleAr { get; set; }
+    [MaxLength(200)] public string? CtaTitleEn { get; set; }
+    [MaxLength(500)] public string? CtaSubtitleAr { get; set; }
+    [MaxLength(500)] public string? CtaSubtitleEn { get; set; }
+    [MaxLength(80)] public string? CtaButtonAr { get; set; }
+    [MaxLength(80)] public string? CtaButtonEn { get; set; }
 }

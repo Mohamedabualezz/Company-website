@@ -22,10 +22,11 @@
     <div class="projects-bg-glow" aria-hidden="true"></div>
     <div class="container projects-container">
       <div class="section-header-split projects-header">
+        @let hs = siteHero.heroSettings();
         <div class="header-left">
-          <span class="section-tag">{{ loc.t('portfolio_preview_tag') }}</span>
-          <h2 class="text-h2">{{ loc.t('portfolio_preview_title') }}</h2>
-          <p class="projects-section-desc">{{ loc.t('portfolio_preview_desc') }}</p>
+          <span class="section-tag">{{ loc.isRtl() ? hs.projectsTagAr : hs.projectsTagEn }}</span>
+          <h2 class="text-h2">{{ loc.isRtl() ? hs.projectsTitleAr : hs.projectsTitleEn }}</h2>
+          <p class="projects-section-desc">{{ loc.isRtl() ? hs.projectsSubtitleAr : hs.projectsSubtitleEn }}</p>
         </div>
         <div class="header-right">
           <a routerLink="/projects" class="btn-view-all">
@@ -123,13 +124,14 @@
 
         <div class="about-content">
           <div class="about-top-grid">
+            @let hsAbout = siteHero.heroSettings();
             <div class="about-narrative">
-              <span class="section-tag">{{ loc.isRtl() ? 'مين إحنا' : 'About INVOX' }}</span>
+              <span class="section-tag">{{ loc.isRtl() ? hsAbout.aboutTagAr : hsAbout.aboutTagEn }}</span>
               <h2 class="text-h2 about-heading">
-                {{ loc.isRtl() ? 'شريكك التقني اللي يحوّل فكرتك لمشروع شغّال وبيكبر معاك' : 'Your Technology Partner for Sustainable Business Growth' }}
+                {{ loc.isRtl() ? hsAbout.aboutTitleAr : hsAbout.aboutTitleEn }}
               </h2>
               <p class="text-body-lg about-text">
-                {{ loc.isRtl() ? 'في إنفوكس، نركز على نجاح مشروعك قبل أي شيء — نبني معك حلولاً رقمية ذكية تضاعف مبيعاتك، توفر وقت فريقك، وتمنح عملاءك تجربة مريحة واحترافية تضعك دائماً في الصدارة.' : 'At INVOX, your business growth comes first. We create smart digital products that boost sales, save your team hours every day, and deliver a smooth customer experience that sets you apart.' }}
+                {{ loc.isRtl() ? hsAbout.aboutSubtitleAr : hsAbout.aboutSubtitleEn }}
               </p>
             </div>
 
@@ -197,14 +199,15 @@
   <section class="conversion-banner-section">
     <div class="container">
       <div class="conversion-banner">
+        @let hsCta = siteHero.heroSettings();
         <div class="banner-glow-orb" aria-hidden="true"></div>
         <div class="banner-text">
-          <h2 class="banner-title">{{ loc.t('cta_banner_title') }}</h2>
-          <p class="banner-sub">{{ loc.t('cta_banner_sub') }}</p>
+          <h2 class="banner-title">{{ loc.isRtl() ? hsCta.ctaTitleAr : hsCta.ctaTitleEn }}</h2>
+          <p class="banner-sub">{{ loc.isRtl() ? hsCta.ctaSubtitleAr : hsCta.ctaSubtitleEn }}</p>
         </div>
         <div class="banner-cta">
           <button type="button" (click)="startModal.open()" class="btn btn-banner">
-            <span>{{ loc.t('cta_banner_btn') }}</span>
+            <span>{{ loc.isRtl() ? hsCta.ctaButtonAr : hsCta.ctaButtonEn }}</span>
           </button>
         </div>
       </div>

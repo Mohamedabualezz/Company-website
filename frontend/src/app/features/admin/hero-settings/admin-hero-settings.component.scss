@@ -332,15 +332,16 @@ form {
 .highlights-group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-top: $space-2;
+  gap: 12px;
+  padding-top: $space-4;
+  margin-top: $space-2;
   border-top: 1px solid var(--admin-border);
 
   .sub-section-title {
     margin: 0;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
-    color: var(--admin-text-secondary);
+    color: var(--admin-accent-text, var(--admin-text));
   }
 }
 

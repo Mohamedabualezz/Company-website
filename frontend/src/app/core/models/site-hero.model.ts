@@ -19,6 +19,41 @@ export interface SiteHeroSettings {
   highlight3En: string;
   highlight4Ar: string;
   highlight4En: string;
+  // Home page section titles (editable from Hero Settings)
+  servicesTagAr: string;
+  servicesTagEn: string;
+  servicesTitleAr: string;
+  servicesTitleEn: string;
+  servicesTitleHighlightAr: string;
+  servicesTitleHighlightEn: string;
+  servicesSubtitleAr: string;
+  servicesSubtitleEn: string;
+  methodologyTagAr: string;
+  methodologyTagEn: string;
+  methodologyTitleAr: string;
+  methodologyTitleEn: string;
+  methodologyTitleHighlightAr: string;
+  methodologyTitleHighlightEn: string;
+  methodologySubtitleAr: string;
+  methodologySubtitleEn: string;
+  projectsTagAr: string;
+  projectsTagEn: string;
+  projectsTitleAr: string;
+  projectsTitleEn: string;
+  projectsSubtitleAr: string;
+  projectsSubtitleEn: string;
+  aboutTagAr: string;
+  aboutTagEn: string;
+  aboutTitleAr: string;
+  aboutTitleEn: string;
+  aboutSubtitleAr: string;
+  aboutSubtitleEn: string;
+  ctaTitleAr: string;
+  ctaTitleEn: string;
+  ctaSubtitleAr: string;
+  ctaSubtitleEn: string;
+  ctaButtonAr: string;
+  ctaButtonEn: string;
   updatedAtUtc: string | null;
 }
 

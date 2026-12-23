@@ -235,6 +235,139 @@
         </section>
       </div>
 
+      <!-- Home Page Section Titles (Services, Methodology, Projects, About, CTA Banner) -->
+      <section class="settings-card">
+        <h2 class="card-title">{{ i18n.isRtl() ? 'عناوين سكاشن الصفحة الرئيسية' : 'Home Page Section Titles' }}</h2>
+        <p class="card-desc">
+          {{ i18n.isRtl()
+            ? 'تحكم في العناوين والوصف والشارات الخاصة بكل سكاشن الصفحة الرئيسية بالعربي والإنجليزي.'
+            : 'Edit the tag, heading, highlight, and subtitle for every homepage section in Arabic and English.' }}
+        </p>
+
+        <!-- 1. Services Section -->
+        <div class="highlights-group">
+          <h3 class="sub-section-title">{{ i18n.isRtl() ? '1. سكشن الخدمات' : '1. Services Section' }}</h3>
+          <div class="settings-grid">
+            <div class="field-group">
+              <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (Arabic)' }}</label>
+              <input type="text" dir="rtl" class="form-input" formControlName="servicesTagAr" />
+              <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (عربي)' : 'Title (Arabic)' }}</label>
+              <input type="text" dir="rtl" class="form-input" formControlName="servicesTitleAr" />
+              <label>{{ i18n.isRtl() ? 'الجزء الملوّن من العنوان (اختياري - عربي)' : 'Highlighted Part (Optional - AR)' }}</label>
+              <input type="text" dir="rtl" class="form-input" formControlName="servicesTitleHighlightAr" />
+              <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (Arabic)' }}</label>
+              <textarea rows="2" dir="rtl" class="form-textarea" formControlName="servicesSubtitleAr"></textarea>
+            </div>
+            <div class="field-group">
+              <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (English)' }}</label>
+              <input type="text" dir="ltr" class="form-input" formControlName="servicesTagEn" />
+              <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (إنجليزي)' : 'Title (English)' }}</label>
+              <input type="text" dir="ltr" class="form-input" formControlName="servicesTitleEn" />
+              <label>{{ i18n.isRtl() ? 'الجزء الملوّن من العنوان (اختياري - إنجليزي)' : 'Highlighted Part (Optional - EN)' }}</label>
+              <input type="text" dir="ltr" class="form-input" formControlName="servicesTitleHighlightEn" />
+              <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (English)' }}</label>
+              <textarea rows="2" dir="ltr" class="form-textarea" formControlName="servicesSubtitleEn"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Methodology Section -->
+        <div class="highlights-group">
+          <h3 class="sub-section-title">{{ i18n.isRtl() ? '2. سكشن إزاي بنشتغل (منهجية العمل)' : '2. Methodology Section' }}</h3>
+          <div class="settings-grid">
+            <div class="field-group">
+              <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (Arabic)' }}</label>
+              <input type="text" dir="rtl" class="form-input" formControlName="methodologyTagAr" />
+              <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (عربي)' : 'Title (Arabic)' }}</label>
+              <input type="text" dir="rtl" class="form-input" formControlName="methodologyTitleAr" />
+              <label>{{ i18n.isRtl() ? 'الجزء الملوّن من العنوان (اختياري - عربي)' : 'Highlighted Part (Optional - AR)' }}</label>
+              <input type="text" dir="rtl" class="form-input" formControlName="methodologyTitleHighlightAr" />
+              <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (Arabic)' }}</label>
+              <textarea rows="2" dir="rtl" class="form-textarea" formControlName="methodologySubtitleAr"></textarea>
+            </div>
+            <div class="field-group">
+              <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (English)' }}</label>
+              <input type="text" dir="ltr" class="form-input" formControlName="methodologyTagEn" />
+              <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (إنجليزي)' : 'Title (English)' }}</label>
+              <input type="text" dir="ltr" class="form-input" formControlName="methodologyTitleEn" />
+              <label>{{ i18n.isRtl() ? 'الجزء الملوّن من العنوان (اختياري - إنجليزي)' : 'Highlighted Part (Optional - EN)' }}</label>
+              <input type="text" dir="ltr" class="form-input" formControlName="methodologyTitleHighlightEn" />
+              <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (English)' }}</label>
+              <textarea rows="2" dir="ltr" class="form-textarea" formControlName="methodologySubtitleEn"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Featured Projects Section -->
+        <div class="highlights-group">
+          <h3 class="sub-section-title">{{ i18n.isRtl() ? '3. سكشن المشاريع المميزة' : '3. Featured Projects Section' }}</h3>
+          <div class="settings-grid">
+            <div class="field-group">
+              <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (Arabic)' }}</label>
+              <input type="text" dir="rtl" class="form-input" formControlName="projectsTagAr" />
+              <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (Arabic)' }}</label>
+              <input type="text" dir="rtl" class="form-input" formControlName="projectsTitleAr" />
+              <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (Arabic)' }}</label>
+              <textarea rows="2" dir="rtl" class="form-textarea" formControlName="projectsSubtitleAr"></textarea>
+            </div>
+            <div class="field-group">
+              <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (English)' }}</label>
+              <input type="text" dir="ltr" class="form-input" formControlName="projectsTagEn" />
+              <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (English)' }}</label>
+              <input type="text" dir="ltr" class="form-input" formControlName="projectsTitleEn" />
+              <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (English)' }}</label>
+              <textarea rows="2" dir="ltr" class="form-textarea" formControlName="projectsSubtitleEn"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. About INVOX Section -->
+        <div class="highlights-group">
+          <h3 class="sub-section-title">{{ i18n.isRtl() ? '4. سكشن مين إحنا (عن INVOX)' : '4. About INVOX Section' }}</h3>
+          <div class="settings-grid">
+            <div class="field-group">
+              <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (Arabic)' }}</label>
+              <input type="text" dir="rtl" class="form-input" formControlName="aboutTagAr" />
+              <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (Arabic)' }}</label>
+              <input type="text" dir="rtl" class="form-input" formControlName="aboutTitleAr" />
+              <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (Arabic)' }}</label>
+              <textarea rows="2" dir="rtl" class="form-textarea" formControlName="aboutSubtitleAr"></textarea>
+            </div>
+            <div class="field-group">
+              <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (English)' }}</label>
+              <input type="text" dir="ltr" class="form-input" formControlName="aboutTagEn" />
+              <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (English)' }}</label>
+              <input type="text" dir="ltr" class="form-input" formControlName="aboutTitleEn" />
+              <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (English)' }}</label>
+              <textarea rows="2" dir="ltr" class="form-textarea" formControlName="aboutSubtitleEn"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Bottom CTA Banner -->
+        <div class="highlights-group">
+          <h3 class="sub-section-title">{{ i18n.isRtl() ? '5. بانر الدعوة لاتخاذ إجراء (أسفل الصفحة)' : '5. Bottom Conversion Banner' }}</h3>
+          <div class="settings-grid">
+            <div class="field-group">
+              <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (Arabic)' }}</label>
+              <input type="text" dir="rtl" class="form-input" formControlName="ctaTitleAr" />
+              <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (Arabic)' }}</label>
+              <textarea rows="2" dir="rtl" class="form-textarea" formControlName="ctaSubtitleAr"></textarea>
+              <label>{{ i18n.isRtl() ? 'نص الزر (عربي)' : 'Button Text (Arabic)' }}</label>
+              <input type="text" dir="rtl" class="form-input" formControlName="ctaButtonAr" />
+            </div>
+            <div class="field-group">
+              <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (English)' }}</label>
+              <input type="text" dir="ltr" class="form-input" formControlName="ctaTitleEn" />
+              <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (English)' }}</label>
+              <textarea rows="2" dir="ltr" class="form-textarea" formControlName="ctaSubtitleEn"></textarea>
+              <label>{{ i18n.isRtl() ? 'نص الزر (إنجليزي)' : 'Button Text (English)' }}</label>
+              <input type="text" dir="ltr" class="form-input" formControlName="ctaButtonEn" />
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Actions Bar -->
       <div class="actions-bar">
         <button type="submit" class="btn-primary" [disabled]="isSaving() || isUploading()">

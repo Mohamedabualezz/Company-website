@@ -1,6 +1,7 @@
-import { Component, signal, inject } from '@angular/core';
+import { Component, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LocalizationService } from '../../../../../core/services/localization.service';
+import { SiteHeroService } from '../../../../../core/services/site-hero.service';
 
 export interface MethodologyStage {
   step: string;
@@ -25,9 +26,14 @@ export interface MethodologyStage {
   templateUrl: './home-methodology.component.html',
   styleUrl: './home-methodology.component.scss'
 })
-export class HomeMethodologyComponent {
+export class HomeMethodologyComponent implements OnInit {
   readonly loc = inject(LocalizationService);
+  readonly siteHero = inject(SiteHeroService);
   hoveredStage = signal<number | null>(null);
+
+  ngOnInit(): void {
+    this.siteHero.ensureLoaded();
+  }
 
   setHoveredStage(index: number | null): void {
     this.hoveredStage.set(index);
