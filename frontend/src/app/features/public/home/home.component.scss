@@ -141,6 +141,12 @@
   -webkit-backdrop-filter: blur(8px);
   transition: background-color $duration-fast ease, border-color $duration-fast ease, transform $duration-normal $ease-out-expo, box-shadow $duration-normal ease;
 
+  @include mobile {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: rgba(15, 23, 42, 0.72);
+  }
+
   .view-all-arrow {
     width: 16px;
     height: 16px;
@@ -297,6 +303,12 @@
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     pointer-events: none;
+
+    @include mobile {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background-color: rgba(10, 17, 29, 0.86);
+    }
   }
 
   .media-artwork {
@@ -612,6 +624,11 @@
     padding: $space-5;
     box-shadow: 0 12px 28px -10px rgba(36, 75, 122, 0.14);
     transition: transform $duration-slow $ease-out-expo, border-color $duration-normal ease;
+
+    @include mobile {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
 
     &:hover {
       transform: translateY(-3px);

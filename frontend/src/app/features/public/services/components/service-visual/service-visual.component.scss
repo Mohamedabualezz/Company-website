@@ -33,6 +33,10 @@
   background-color: rgba(18, 18, 23, 0.95);
   backdrop-filter: blur(8px);
   border: 1px solid #2E2E38;
+
+  @include mobile {
+    backdrop-filter: none;
+  }
   border-radius: $radius-full;
   padding: 6px 14px;
   font-size: 11px;

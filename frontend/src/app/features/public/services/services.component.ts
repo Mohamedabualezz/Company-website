@@ -53,7 +53,7 @@ export class ServicesComponent implements OnInit {
       titleAr: 'تطوير تطبيقات ومواقع الويب',
       descriptionEn: 'Fast, secure, and SEO-ready web platforms—from corporate sites and landing pages to full-scale e-commerce and custom web apps.',
       descriptionAr: 'مواقع وتطبيقات ويب سريعة وآمنة ومتوافقة مع محركات البحث، بدءاً من مواقع الشركات وصفحات الهبوط وحتى المتاجر والمنصات المتكاملة.',
-      image: '/assets/images/services/web.png',
+      image: '/assets/images/services/web.webp',
       highlightsEn: ['High Performance', 'Advanced Security', 'Responsive UI', 'SEO Ready'],
       highlightsAr: ['أداء فائق', 'حماية متقدمة', 'تصميم متجاوب', 'متوافق مع SEO'],
       capabilitiesEn: [
@@ -78,7 +78,7 @@ export class ServicesComponent implements OnInit {
       titleAr: 'تطوير تطبيقات الهواتف الذكية',
       descriptionEn: 'Smooth, intuitive mobile apps for iOS and Android built for high user engagement, offline resilience, and seamless cloud sync.',
       descriptionAr: 'تطبيقات هواتف ذكية سلسة لنظامي iOS وأندرويد، مصممة لسرعة الأداء وتجربة استخدام مريحة ومزامنة سحابية موثوقة.',
-      image: '/assets/images/services/mobile-app.png',
+      image: '/assets/images/services/mobile-app.webp',
       highlightsEn: ['iOS & Android', 'Modern UI/UX', 'Cloud Sync', 'Offline Ready'],
       highlightsAr: ['iOS وأندرويد', 'واجهات حديثة', 'مزامنة سحابية', 'عمل دون إنترنت'],
       capabilitiesEn: [
@@ -103,7 +103,7 @@ export class ServicesComponent implements OnInit {
       titleAr: 'حلول الذكاء الاصطناعي',
       descriptionEn: 'Practical AI integration, smart assistants, and workflow automation that eliminate manual tasks and turn company data into clear decisions.',
       descriptionAr: 'دمج عملي للذكاء الاصطناعي والمساعدين الأذكياء وأتمتة العمليات لتقليل العمل اليدوي وتحويل بيانات شركتك إلى قرارات دقيقة.',
-      image: '/assets/images/services/ai-solution.png',
+      image: '/assets/images/services/ai-solution.webp',
       highlightsEn: ['Workflow Automation', 'Smart Assistants', 'Data Insights', 'Custom AI Tools'],
       highlightsAr: ['أتمتة العمليات', 'مساعدون أذكياء', 'تحليل البيانات', 'أدوات مخصصة'],
       capabilitiesEn: [
@@ -128,7 +128,7 @@ export class ServicesComponent implements OnInit {
       titleAr: 'تطوير المنصات السحابية SaaS',
       descriptionEn: 'Scalable, multi-tenant cloud SaaS products engineered with tenant data isolation, subscription billing, and role-based access control.',
       descriptionAr: 'منصات SaaS سحابية متعددة المستأجرين بعزل تام للبيانات، وإدارة الاشتراكات والفوترة، وصلاحيات دقيقة للنمو السريع.',
-      image: '/assets/images/services/saas.png',
+      image: '/assets/images/services/saas.webp',
       highlightsEn: ['Multi-Tenant', 'Subscriptions & Billing', 'Elastic Scale', 'RBAC Security'],
       highlightsAr: ['متعددة المستأجرين', 'الاشتراكات والفوترة', 'توسع مرن', 'صلاحيات دقيقة'],
       capabilitiesEn: [
@@ -153,7 +153,7 @@ export class ServicesComponent implements OnInit {
       titleAr: 'أنظمة إدارة المؤسسات وتخطيط الموارد (ERP)',
       descriptionEn: 'Tailored ERP and POS platforms unifying sales, inventory, accounting, HR, and multi-branch operations into one central command system.',
       descriptionAr: 'أنظمة ERP ونقاط بيع مخصصة توحّد المبيعات والمخازن والمحاسبة والموارد البشرية وإدارة الفروع في نظام مركزي واحد.',
-      image: '/assets/images/services/erp.png',
+      image: '/assets/images/services/erp.webp',
       highlightsEn: ['POS & Sales', 'Accounting', 'Inventory', 'HR & Payroll', 'Multi-Branch'],
       highlightsAr: ['نقاط البيع', 'المحاسبة', 'المخازن', 'الموارد البشرية', 'تعدد الفروع'],
       capabilitiesEn: [

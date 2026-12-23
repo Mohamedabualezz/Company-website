@@ -1,11 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Subject } from 'rxjs';
-import {
-  HubConnection,
-  HubConnectionBuilder,
-  HubConnectionState,
-  LogLevel
-} from '@microsoft/signalr';
+import type { HubConnection } from '@microsoft/signalr';
 import { environment } from '../../../environments/environment';
 import { AdminAuthService } from './admin-auth.service';
 import { RealtimeNotificationPayload } from '../models/admin.model';
@@ -30,6 +25,7 @@ export class SignalRNotificationService {
 
   private hubConnection: HubConnection | null = null;
   private isConnecting = false;
+  private connectionGeneration = 0;
   private readonly toastTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   // Connection State
@@ -45,18 +41,18 @@ export class SignalRNotificationService {
 
   /**
    * Starts the SignalR hub connection if authenticated and not already connected.
+   * Dynamically imports @microsoft/signalr so public visitors do not download it in the main bundle.
    */
   startConnection(): void {
     if (!this.authService.isAuthenticated()) {
       return;
     }
 
-    if (this.hubConnection && (
-      this.hubConnection.state === HubConnectionState.Connected ||
-      this.hubConnection.state === HubConnectionState.Connecting ||
-      this.hubConnection.state === HubConnectionState.Reconnecting
-    )) {
-      return; // Prevent duplicate connections
+    if (this.hubConnection) {
+      const state = this.hubConnection.state;
+      if (state === 'Connected' || state === 'Connecting' || state === 'Reconnecting') {
+        return; // Prevent duplicate connections
+      }
     }
 
     if (this.isConnecting) {
@@ -65,63 +61,77 @@ export class SignalRNotificationService {
 
     this.isConnecting = true;
     this.connectionStatus.set('connecting');
+    const generation = ++this.connectionGeneration;
 
-    this.hubConnection = new HubConnectionBuilder()
-      .withUrl(this.hubUrl, {
-        accessTokenFactory: () => {
-          return this.authService.getAccessToken() || '';
+    void this.initAndStartConnection(generation);
+  }
+
+  private async initAndStartConnection(generation: number): Promise<void> {
+    try {
+      const { HubConnectionBuilder, LogLevel } = await import('@microsoft/signalr');
+
+      if (generation !== this.connectionGeneration || !this.authService.isAuthenticated()) {
+        if (generation === this.connectionGeneration) {
+          this.isConnecting = false;
+          this.connectionStatus.set('disconnected');
         }
-      })
-      .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
-      .configureLogging(LogLevel.Warning)
-      .build();
+        return;
+      }
 
-    // Register Hub Events
-    this.hubConnection.on('NewProjectRequestReceived', (data: RealtimeNotificationPayload) => {
-      this.handleNewProjectRequest(data);
-    });
+      const conn = new HubConnectionBuilder()
+        .withUrl(this.hubUrl, {
+          accessTokenFactory: () => this.authService.getAccessToken() || ''
+        })
+        .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
+        .configureLogging(LogLevel.Warning)
+        .build();
 
-    this.hubConnection.on('NewContactMessageReceived', (data: RealtimeNotificationPayload) => {
-      this.handleNewContactMessage(data);
-    });
+      this.hubConnection = conn;
 
-    // Lifecycle Handlers
-    this.hubConnection.onreconnecting(() => {
-      this.connectionStatus.set('reconnecting');
-    });
+      // Register Hub Events
+      conn.on('NewProjectRequestReceived', (data: RealtimeNotificationPayload) => {
+        this.handleNewProjectRequest(data);
+      });
 
-    this.hubConnection.onreconnected(() => {
-      this.connectionStatus.set('connected');
-    });
+      conn.on('NewContactMessageReceived', (data: RealtimeNotificationPayload) => {
+        this.handleNewContactMessage(data);
+      });
 
-    this.hubConnection.onclose(() => {
-      this.connectionStatus.set('disconnected');
-      this.isConnecting = false;
-    });
+      // Lifecycle Handlers
+      conn.onreconnecting(() => {
+        this.connectionStatus.set('reconnecting');
+      });
 
-    const conn = this.hubConnection;
-    conn
-      .start()
-      .then(() => {
-        if (this.hubConnection !== conn) {
-          return;
-        }
+      conn.onreconnected(() => {
         this.connectionStatus.set('connected');
-        this.isConnecting = false;
-      })
-      .catch(() => {
-        if (this.hubConnection !== conn) {
-          return;
-        }
+      });
+
+      conn.onclose(() => {
         this.connectionStatus.set('disconnected');
         this.isConnecting = false;
       });
+
+      await conn.start();
+
+      if (this.hubConnection !== conn || generation !== this.connectionGeneration) {
+        return;
+      }
+      this.connectionStatus.set('connected');
+      this.isConnecting = false;
+    } catch {
+      if (generation !== this.connectionGeneration) {
+        return;
+      }
+      this.connectionStatus.set('disconnected');
+      this.isConnecting = false;
+    }
   }
 
   /**
    * Stops and tears down the SignalR hub connection cleanly.
    */
   stopConnection(): void {
+    this.connectionGeneration++;
     if (this.hubConnection) {
       this.hubConnection.stop().catch(() => {});
       this.hubConnection = null;
