@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text.Json;
+using Invox.API.Localization;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
 using Invox.Application.Features.ClientPortal.Dtos;
@@ -81,7 +82,13 @@ public class ClientAuthController : ApiControllerBase
         var existingUser = await _userManager.FindByEmailAsync(email);
         if (existingUser != null)
         {
-            return Conflict(new { message = "An account with this email address already exists. Please sign in instead." });
+            return Conflict(new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "An account with this email address already exists. Please sign in instead.",
+                    "يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل. يرجى تسجيل الدخول بدلاً من ذلك.")
+            });
         }
 
         await EnsureClientRoleExistsAsync();
@@ -140,7 +147,11 @@ public class ClientAuthController : ApiControllerBase
             return BadRequest(ModelState);
         }
 
-        const string genericError = "Invalid email or password.";
+        var genericError = ApiLocalizer.Pick(HttpContext, "Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+        var lockedError = ApiLocalizer.Pick(
+            HttpContext,
+            "Account is temporarily locked due to multiple failed login attempts. Please try again later.",
+            "تم قفل الحساب مؤقتاً بسبب عدة محاولات دخول فاشلة. يرجى المحاولة لاحقاً.");
         var email = NormalizeEmail(request.Email);
 
         var user = await _userManager.FindByEmailAsync(email);
@@ -151,7 +162,7 @@ public class ClientAuthController : ApiControllerBase
 
         if (await _userManager.IsLockedOutAsync(user))
         {
-            return Unauthorized(new { message = "Account is temporarily locked due to multiple failed login attempts. Please try again later." });
+            return Unauthorized(new { message = lockedError });
         }
 
         if (!await _userManager.CheckPasswordAsync(user, request.Password))
@@ -189,7 +200,11 @@ public class ClientAuthController : ApiControllerBase
             return BadRequest(ModelState);
         }
 
-        const string genericError = "Invalid email or password.";
+        var genericError = ApiLocalizer.Pick(HttpContext, "Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+        var lockedError = ApiLocalizer.Pick(
+            HttpContext,
+            "Account is temporarily locked due to multiple failed login attempts. Please try again later.",
+            "تم قفل الحساب مؤقتاً بسبب عدة محاولات دخول فاشلة. يرجى المحاولة لاحقاً.");
         var email = NormalizeEmail(request.Email);
 
         var user = await _userManager.FindByEmailAsync(email);
@@ -200,7 +215,7 @@ public class ClientAuthController : ApiControllerBase
 
         if (await _userManager.IsLockedOutAsync(user))
         {
-            return Unauthorized(new { message = "Account is temporarily locked due to multiple failed login attempts. Please try again later." });
+            return Unauthorized(new { message = lockedError });
         }
 
         if (!await _userManager.CheckPasswordAsync(user, request.Password))
@@ -304,12 +319,21 @@ public class ClientAuthController : ApiControllerBase
             if (await _userManager.IsInRoleAsync(user, FounderProvisioningService.FounderRoleName) &&
                 !await _userManager.IsInRoleAsync(user, ClientRoleName))
             {
-                return Unauthorized(new { message = "This email belongs to an administrative account. Please use the admin login." });
+                return Unauthorized(new
+                {
+                    message = ApiLocalizer.Pick(
+                        HttpContext,
+                        "This email belongs to an administrative account. Please sign in with your email and password.",
+                        "هذا البريد خاص بحساب إداري. يرجى تسجيل الدخول بالبريد الإلكتروني وكلمة المرور.")
+                });
             }
 
             if (!user.IsActive)
             {
-                return Unauthorized(new { message = "Account is deactivated." });
+                return Unauthorized(new
+                {
+                    message = ApiLocalizer.Pick(HttpContext, "Account is deactivated.", "هذا الحساب معطّل حالياً.")
+                });
             }
         }
         else
@@ -373,7 +397,7 @@ public class ClientAuthController : ApiControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> ChangePassword([FromBody] ClientChangePasswordRequest request)
+    public async Task<IActionResult> ChangePassword([FromBody] ClientChangePasswordRequest request, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
@@ -401,7 +425,10 @@ public class ClientAuthController : ApiControllerBase
         {
             if (string.IsNullOrWhiteSpace(request.CurrentPassword))
             {
-                return BadRequest(new { message = "Current password is required." });
+                return BadRequest(new
+                {
+                    message = ApiLocalizer.Pick(HttpContext, "Current password is required.", "كلمة المرور الحالية مطلوبة.")
+                });
             }
 
             result = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
@@ -417,7 +444,26 @@ public class ClientAuthController : ApiControllerBase
         }
 
         await _userManager.UpdateSecurityStampAsync(user);
-        return Ok(new { message = "Password updated successfully.", hasPassword = true });
+
+        // Mint refreshed JWT with updated security stamp so the client session stays valid
+        var client = await EnsureLinkedClientForUserAsync(user, cancellationToken);
+        await _userManager.UpdateAsync(user);
+        var (token, expiresAtUtc) = _jwtTokenService.GenerateToken(
+            user.Id,
+            user.Email!,
+            client.FullName,
+            ClientRoleName,
+            mustChangePassword: false,
+            securityStamp: user.SecurityStamp);
+
+        return Ok(new
+        {
+            message = "Password updated successfully.",
+            hasPassword = true,
+            accessToken = token,
+            tokenType = "Bearer",
+            expiresAtUtc
+        });
     }
 
     private async Task EnsureClientRoleExistsAsync()

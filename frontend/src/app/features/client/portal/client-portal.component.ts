@@ -37,8 +37,8 @@ export class ClientPortalComponent implements OnInit {
 
   readonly isLoadingProjects = signal<boolean>(true);
   readonly isLoadingMessages = signal<boolean>(false);
-  readonly bannerMessage = signal<string | null>(null);
-  readonly errorBanner = signal<string | null>(null);
+  readonly bannerMessage = signal<{ ar: string; en: string } | string | null>(null);
+  readonly errorBanner = signal<{ ar: string; en: string } | string | null>(null);
 
   // Simplified New Project Request state
   readonly selectedService = signal<string>('corporate-website');
@@ -59,8 +59,8 @@ export class ClientPortalComponent implements OnInit {
   readonly isSavingProfile = signal<boolean>(false);
   readonly isUploadingAvatar = signal<boolean>(false);
   readonly isSavingPassword = signal<boolean>(false);
-  readonly settingsNotice = signal<string | null>(null);
-  readonly settingsError = signal<string | null>(null);
+  readonly settingsNotice = signal<{ ar: string; en: string } | string | null>(null);
+  readonly settingsError = signal<{ ar: string; en: string } | string | null>(null);
 
   readonly unreadCount = computed(() => this.profile()?.unreadMessagesCount ?? 0);
 
@@ -226,11 +226,10 @@ export class ClientPortalComponent implements OnInit {
         this.projectDetailsInput = '';
         this.selectedService.set('corporate-website');
         this.activeTab.set('projects');
-        this.bannerMessage.set(
-          this.loc.isRtl()
-            ? 'تم استلام طلب مشروعك بنجاح.'
-            : 'Project request submitted successfully.'
-        );
+        this.bannerMessage.set({
+          ar: 'تم استلام طلب مشروعك بنجاح.',
+          en: 'Project request submitted successfully.'
+        });
         this.loadProjects();
       },
       error: (err) => {
@@ -242,8 +241,16 @@ export class ClientPortalComponent implements OnInit {
     });
   }
 
+  resolveText(val: { ar: string; en: string } | string | null): string {
+    if (!val) return '';
+    if (typeof val === 'string') return val;
+    return this.loc.isRtl() ? val.ar : val.en;
+  }
+
   openMessageAboutProject(project: ClientProjectSummary): void {
-    this.linkedProjectRef.set({ id: project.id, ref: this.formatProjectType(project.projectType) });
+    const label = this.formatProjectType(project.projectType);
+    const refLabel = project.referenceNumber ? `${label} (${project.referenceNumber})` : label;
+    this.linkedProjectRef.set({ id: project.id, ref: refLabel });
     this.switchTab('messages');
   }
 
@@ -260,7 +267,9 @@ export class ClientPortalComponent implements OnInit {
 
     const linked = this.linkedProjectRef();
     this.portalService.sendMessage({
-      subject: linked ? `بخصوص ${linked.ref}` : null,
+      subject: linked
+        ? (this.loc.isRtl() ? `بخصوص ${linked.ref}` : `Regarding ${linked.ref}`)
+        : null,
       body,
       projectRequestId: linked ? linked.id : null
     }).subscribe({
@@ -292,7 +301,7 @@ export class ClientPortalComponent implements OnInit {
         this.isUploadingAvatar.set(false);
         const p = this.profile();
         if (p) this.profile.set({ ...p, avatarUrl: res.avatarUrl });
-        this.settingsNotice.set(this.loc.isRtl() ? 'تم تحديث الصورة الشخصية بنجاح.' : 'Profile photo updated.');
+        this.settingsNotice.set({ ar: 'تم تحديث الصورة الشخصية بنجاح.', en: 'Profile photo updated.' });
       },
       error: (err) => {
         this.isUploadingAvatar.set(false);
@@ -310,7 +319,7 @@ export class ClientPortalComponent implements OnInit {
         this.isUploadingAvatar.set(false);
         const p = this.profile();
         if (p) this.profile.set({ ...p, avatarUrl: null });
-        this.settingsNotice.set(this.loc.isRtl() ? 'تمت إزالة الصورة الشخصية.' : 'Profile photo removed.');
+        this.settingsNotice.set({ ar: 'تمت إزالة الصورة الشخصية.', en: 'Profile photo removed.' });
       },
       error: () => {
         this.isUploadingAvatar.set(false);
@@ -338,7 +347,7 @@ export class ClientPortalComponent implements OnInit {
         this.isSavingProfile.set(false);
         this.profile.set(updated);
         this.contactPhoneInput = updated.phone;
-        this.settingsNotice.set(this.loc.isRtl() ? 'تم حفظ بياناتك بنجاح.' : 'Profile details updated.');
+        this.settingsNotice.set({ ar: 'تم حفظ بياناتك بنجاح.', en: 'Profile details updated.' });
       },
       error: (err) => {
         this.isSavingProfile.set(false);
@@ -377,7 +386,7 @@ export class ClientPortalComponent implements OnInit {
         this.passwordForm.reset();
         const p = this.profile();
         if (p) this.profile.set({ ...p, hasPassword: res.hasPassword });
-        this.settingsNotice.set(this.loc.isRtl() ? 'تم تحديث كلمة المرور بنجاح.' : 'Password updated successfully.');
+        this.settingsNotice.set({ ar: 'تم تحديث كلمة المرور بنجاح.', en: 'Password updated successfully.' });
       },
       error: (err) => {
         this.isSavingPassword.set(false);
@@ -392,9 +401,39 @@ export class ClientPortalComponent implements OnInit {
   }
 
   formatProjectType(type: string): string {
-    const match = this.projectTypes.find(t => (t.backendValue || t.value) === type?.toLowerCase());
+    const normalized = (type || '').trim().toLowerCase();
+    const aliasMap: Record<string, string> = {
+      'web application': 'corporate-website',
+      'web-app': 'corporate-website',
+      'web': 'corporate-website',
+      'mobile application': 'mobile-app',
+      'mobile': 'mobile-app',
+      'saas platform': 'saas-platform',
+      'saas': 'saas-platform',
+      'erp system': 'erp-system',
+      'erp': 'erp-system',
+      'ai solution': 'custom-software',
+      'ai': 'custom-software'
+    };
+    const lookupKey = aliasMap[normalized] || normalized;
+    const match = this.projectTypes.find(t => (t.backendValue || t.value) === lookupKey);
     if (!match) return type;
     return this.loc.isRtl() ? match.labelAr : match.labelEn;
+  }
+
+  formatDate(dateIso: string | null | undefined): string {
+    if (!dateIso) return '';
+    try {
+      const date = new Date(dateIso);
+      if (isNaN(date.getTime())) return String(dateIso);
+      return new Intl.DateTimeFormat(this.loc.isRtl() ? 'ar-EG' : 'en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      }).format(date);
+    } catch {
+      return String(dateIso);
+    }
   }
 
   formatStatusLabel(status: string): string {

@@ -189,12 +189,12 @@
         <div class="drawer-header">
           <div class="header-main">
             <span class="drawer-ref">{{ formatProjectType(req.projectType) }}</span>
-            <span class="status-badge" [attr.data-status]="req.status">{{ req.status }}</span>
+            <span class="status-badge" [attr.data-status]="req.status">{{ i18n.statusLabel(req.status) }}</span>
             <span class="client-pill" [class.returning]="req.isReturningClient" [class.new]="!req.isReturningClient">
-              {{ req.isReturningClient ? 'Returning Client' : 'New Client' }}
+              {{ req.isReturningClient ? (i18n.isRtl() ? 'عميل متكرر' : 'Returning Client') : (i18n.isRtl() ? 'عميل جديد' : 'New Client') }}
             </span>
           </div>
-          <button type="button" class="drawer-close-btn" (click)="closeDetails()" aria-label="Close Inspector">
+          <button type="button" class="drawer-close-btn" (click)="closeDetails()" [attr.aria-label]="i18n.isRtl() ? 'إغلاق التفاصيل' : 'Close Inspector'">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -202,11 +202,11 @@
         <!-- Quick Action Bar in Drawer -->
         <div class="drawer-quick-actions">
           <button type="button" class="btn-drawer-open-full" (click)="openDedicatedDetailPage(req.id)">
-            Open Dedicated Details Page &rarr;
+            {{ i18n.isRtl() ? 'فتح صفحة التفاصيل الكاملة ←' : 'Open Dedicated Details Page →' }}
           </button>
           @if (req.clientId) {
             <button type="button" class="btn-drawer-client" (click)="openClientProfile(req.clientId)">
-              View Client Profile &rarr;
+              {{ i18n.isRtl() ? 'عرض ملف العميل ←' : 'View Client Profile →' }}
             </button>
           }
         </div>
@@ -226,43 +226,43 @@
         <div class="drawer-body">
           <!-- Client Profile -->
           <div class="detail-section">
-            <h3 class="section-title">Client Profile</h3>
+            <h3 class="section-title">{{ i18n.isRtl() ? 'ملف العميل' : 'Client Profile' }}</h3>
             <div class="details-grid">
               <div class="detail-item">
-                <span class="detail-label">Full Name</span>
+                <span class="detail-label">{{ i18n.isRtl() ? 'الاسم الكامل' : 'Full Name' }}</span>
                 <span class="detail-value">{{ req.fullName }}</span>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Company / Organization</span>
-                <span class="detail-value">{{ req.companyName || 'Not specified' }}</span>
+                <span class="detail-label">{{ i18n.isRtl() ? 'الشركة / المؤسسة' : 'Company / Organization' }}</span>
+                <span class="detail-value">{{ req.companyName || (i18n.isRtl() ? 'غير محدد' : 'Not specified') }}</span>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Email Address</span>
+                <span class="detail-label">{{ i18n.isRtl() ? 'البريد الإلكتروني' : 'Email Address' }}</span>
                 <a [href]="'mailto:' + req.email" class="detail-link" dir="ltr">{{ req.email }}</a>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Phone</span>
-                <span class="detail-value" dir="ltr">{{ req.phone || 'Not provided' }}</span>
+                <span class="detail-label">{{ i18n.isRtl() ? 'رقم الهاتف' : 'Phone' }}</span>
+                <span class="detail-value" dir="ltr">{{ req.phone || (i18n.isRtl() ? 'غير متوفر' : 'Not provided') }}</span>
               </div>
             </div>
           </div>
 
           <!-- Project Specifications -->
           <div class="detail-section">
-            <h3 class="section-title">Requested Service</h3>
+            <h3 class="section-title">{{ i18n.isRtl() ? 'الخدمة المطلوبة' : 'Requested Service' }}</h3>
             <div class="details-grid">
               <div class="detail-item">
-                <span class="detail-label">Service</span>
+                <span class="detail-label">{{ i18n.isRtl() ? 'الخدمة' : 'Service' }}</span>
                 <span class="detail-value font-highlight">{{ formatProjectType(req.projectType) }}</span>
               </div>
               @if (req.projectScope && req.projectScope !== formatProjectType(req.projectType)) {
                 <div class="detail-item">
-                  <span class="detail-label">Custom Scope</span>
+                  <span class="detail-label">{{ i18n.isRtl() ? 'النطاق المخصص' : 'Custom Scope' }}</span>
                   <span class="detail-value">{{ req.projectScope }}</span>
                 </div>
               }
               <div class="detail-item">
-                <span class="detail-label">Submission Date</span>
+                <span class="detail-label">{{ i18n.isRtl() ? 'تاريخ الإرسال' : 'Submission Date' }}</span>
                 <span class="detail-value">{{ req.createdAtUtc | date:'medium' }}</span>
               </div>
             </div>
@@ -271,7 +271,7 @@
           <!-- Selected Features (only shown when present) -->
           @if (req.selectedFeatures.length > 0) {
             <div class="detail-section">
-              <h3 class="section-title">Specified Details</h3>
+              <h3 class="section-title">{{ i18n.isRtl() ? 'التفاصيل المحددة' : 'Specified Details' }}</h3>
               <div class="feature-tags">
                 @for (feat of req.selectedFeatures; track $index) {
                   <span class="feature-tag">{{ feat }}</span>
@@ -282,16 +282,16 @@
 
           <!-- Client Description -->
           <div class="detail-section">
-            <h3 class="section-title">Project Narrative &amp; Requirements</h3>
-            <div class="description-box">
+            <h3 class="section-title">{{ i18n.isRtl() ? 'وصف المشروع والمتطلبات' : 'Project Narrative & Requirements' }}</h3>
+            <div class="description-box" dir="auto">
               {{ req.projectDescription }}
             </div>
           </div>
 
           <!-- Status Update Management -->
           <div class="detail-section status-management-card">
-            <h3 class="section-title">Lifecycle Status Management</h3>
-            <p class="status-tip">Update customer review status. Immutable reference numbers and submissions remain preserved.</p>
+            <h3 class="section-title">{{ i18n.isRtl() ? 'إدارة حالة الطلب' : 'Lifecycle Status Management' }}</h3>
+            <p class="status-tip">{{ i18n.isRtl() ? 'حدّث حالة مراجعة الطلب. أرقام المراجع وبيانات العميل الأصلية تبقى محفوظة دون تغيير.' : 'Update customer review status. Immutable reference numbers and submissions remain preserved.' }}</p>
             
             <div class="status-actions">
               @for (st of availableStatuses; track st) {
@@ -305,7 +305,7 @@
                   @if (isUpdatingStatus() && req.status !== st) {
                     <span>...</span>
                   } @else {
-                    <span>Set to {{ st }}</span>
+                    <span>{{ i18n.isRtl() ? ('تغيير إلى ' + i18n.statusLabel(st)) : ('Set to ' + i18n.statusLabel(st)) }}</span>
                   }
                 </button>
               }

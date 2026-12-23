@@ -73,6 +73,43 @@ public abstract class AdminTestBase : IClassFixture<WebApplicationFactory<Progra
         return user?.Id ?? Guid.Empty;
     }
 
+    protected async Task<string> GetNonFounderTokenAsync()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<Invox.Infrastructure.Identity.ApplicationUser>>();
+        var jwtService = scope.ServiceProvider.GetRequiredService<IJwtTokenService>();
+
+        const string email = "regularuser@example.com";
+        var user = await userManager.FindByEmailAsync(email);
+        if (user == null)
+        {
+            user = new Invox.Infrastructure.Identity.ApplicationUser
+            {
+                Id = Guid.NewGuid(),
+                UserName = email,
+                Email = email,
+                FullName = "Regular User",
+                EmailConfirmed = true,
+                IsActive = true,
+                CreatedAtUtc = DateTime.UtcNow
+            };
+            var result = await userManager.CreateAsync(user, "RegularUser@2026!");
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException($"Failed to create non-founder test user: {string.Join("; ", result.Errors.Select(e => e.Description))}");
+            }
+        }
+
+        var (token, _) = jwtService.GenerateToken(
+            user.Id,
+            user.Email!,
+            user.FullName,
+            "RegularUser", // Non-founder role
+            mustChangePassword: false,
+            securityStamp: user.SecurityStamp);
+        return token;
+    }
+
     protected string GetNonFounderToken()
     {
         using var scope = Factory.Services.CreateScope();

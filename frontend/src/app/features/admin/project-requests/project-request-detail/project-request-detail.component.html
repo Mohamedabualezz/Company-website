@@ -1,8 +1,8 @@
-<div class="request-detail-page">
+<div class="request-detail-page" [dir]="i18n.isRtl() ? 'rtl' : 'ltr'">
   <!-- Top Navigation & Back Button -->
   <div class="detail-top-nav">
     <button type="button" class="btn-back" (click)="goBack()">
-      ← Back to Project Requests
+      {{ i18n.isRtl() ? '→ العودة إلى طلبات المشاريع' : '← Back to Project Requests' }}
     </button>
   </div>
 
@@ -10,7 +10,7 @@
   @if (isLoading()) {
     <div class="loading-panel">
       <div class="spinner"></div>
-      <span>Loading project request specifications...</span>
+      <span>{{ i18n.isRtl() ? 'جاري تحميل تفاصيل طلب المشروع...' : 'Loading project request specifications...' }}</span>
     </div>
   }
 
@@ -18,7 +18,7 @@
   @if (errorMessage()) {
     <div class="error-banner">
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> {{ errorMessage() }}</span>
-      <button type="button" class="btn-retry" (click)="goBack()">Return to List</button>
+      <button type="button" class="btn-retry" (click)="goBack()">{{ i18n.isRtl() ? 'العودة للقائمة' : 'Return to List' }}</button>
     </div>
   }
 
@@ -35,18 +35,19 @@
     <div class="header-card">
       <div class="header-titles">
         <div class="ref-row">
-          <span class="ref-badge">{{ formatProjectType(req.projectType) }}</span>
-          <span class="status-badge" [attr.data-status]="req.status">{{ req.status }}</span>
+          <span class="req-header-title">{{ formatProjectType(req.projectType) }}</span>
+          <span class="req-ref-pill" dir="ltr">{{ req.referenceNumber }}</span>
+          <span class="status-badge" [attr.data-status]="req.status">{{ i18n.statusLabel(req.status) }}</span>
           @if (req.isReturningClient) {
-            <span class="client-pill returning">Returning Client</span>
+            <span class="client-pill returning">{{ i18n.isRtl() ? 'عميل متكرر' : 'Returning Client' }}</span>
           } @else {
-            <span class="client-pill new">New Client</span>
+            <span class="client-pill new">{{ i18n.isRtl() ? 'عميل جديد' : 'New Client' }}</span>
           }
         </div>
         <p class="submission-subtitle">
-          Submitted on <strong>{{ req.createdAtUtc | date:'medium' }}</strong>
+          {{ i18n.isRtl() ? 'تاريخ الإرسال:' : 'Submitted on' }} <strong>{{ req.createdAtUtc | date:'medium' }}</strong>
           @if (req.updatedAtUtc) {
-            &bull; Last updated: {{ req.updatedAtUtc | date:'short' }}
+            &bull; {{ i18n.isRtl() ? 'آخر تحديث:' : 'Last updated:' }} {{ req.updatedAtUtc | date:'short' }}
           }
         </p>
       </div>
@@ -55,7 +56,7 @@
         @if (req.clientId) {
           <button type="button" class="btn-client-profile" (click)="viewClientProfile(req.clientId)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            View Client Profile & History &rarr;
+            {{ i18n.isRtl() ? 'عرض ملف العميل والسجل ←' : 'View Client Profile & History →' }}
           </button>
         }
       </div>
@@ -63,43 +64,43 @@
 
     <!-- Main Grid -->
     <div class="details-grid-layout">
-      <!-- Left Column: Client Info & Status Management -->
+      <!-- Primary Column: Client Info & Service Details -->
       <div class="main-column">
         <!-- Client Information Card -->
         <div class="content-card">
           <div class="card-header-flex">
-            <h2 class="card-title">Client Information</h2>
+            <h2 class="card-title">{{ i18n.isRtl() ? 'بيانات العميل' : 'Client Information' }}</h2>
             @if (req.isReturningClient) {
-              <span class="client-status-indicator returning">Returning Client</span>
+              <span class="client-status-indicator returning">{{ i18n.isRtl() ? 'عميل متكرر' : 'Returning Client' }}</span>
             } @else {
-              <span class="client-status-indicator new">New Client</span>
+              <span class="client-status-indicator new">{{ i18n.isRtl() ? 'عميل جديد' : 'New Client' }}</span>
             }
           </div>
 
           <div class="info-grid">
             <div class="info-item">
-              <span class="info-label">Full Name</span>
+              <span class="info-label">{{ i18n.isRtl() ? 'الاسم الكامل' : 'Full Name' }}</span>
               <span class="info-value">{{ req.fullName }}</span>
             </div>
             <div class="info-item">
-              <span class="info-label">Company / Organization</span>
-              <span class="info-value">{{ req.companyName || 'Not specified' }}</span>
+              <span class="info-label">{{ i18n.isRtl() ? 'الشركة / المؤسسة' : 'Company / Organization' }}</span>
+              <span class="info-value">{{ req.companyName || (i18n.isRtl() ? 'غير محدد' : 'Not specified') }}</span>
             </div>
             <div class="info-item">
-              <span class="info-label">Email Address</span>
+              <span class="info-label">{{ i18n.isRtl() ? 'البريد الإلكتروني' : 'Email Address' }}</span>
               <a [href]="'mailto:' + req.email" class="info-link" dir="ltr">{{ req.email }}</a>
             </div>
             <div class="info-item">
-              <span class="info-label">Phone</span>
-              <a [href]="'tel:' + req.phone" class="info-link" dir="ltr">{{ req.phone || 'Not provided' }}</a>
+              <span class="info-label">{{ i18n.isRtl() ? 'رقم الهاتف' : 'Phone' }}</span>
+              <a [href]="'tel:' + req.phone" class="info-link" dir="ltr">{{ req.phone || (i18n.isRtl() ? 'غير متوفر' : 'Not provided') }}</a>
             </div>
           </div>
 
           @if (req.clientId) {
             <div class="client-link-box">
-              <p class="client-link-hint">Linked to client profile with full request history and internal notes.</p>
+              <p class="client-link-hint">{{ i18n.isRtl() ? 'مرتبط بملف العميل مع كامل سجل الطلبات والملاحظات الداخلية.' : 'Linked to client profile with full request history and internal notes.' }}</p>
               <button type="button" class="btn-link-action" (click)="viewClientProfile(req.clientId)">
-                Open Client Profile &rarr;
+                {{ i18n.isRtl() ? 'فتح ملف العميل ←' : 'Open Client Profile →' }}
               </button>
             </div>
           }
@@ -107,29 +108,29 @@
 
         <!-- Requested Service Card -->
         <div class="content-card">
-          <h2 class="card-title">Requested Service</h2>
+          <h2 class="card-title">{{ i18n.isRtl() ? 'الخدمة المطلوبة' : 'Requested Service' }}</h2>
           <div class="info-grid">
             <div class="info-item">
-              <span class="info-label">Service</span>
+              <span class="info-label">{{ i18n.isRtl() ? 'الخدمة' : 'Service' }}</span>
               <span class="info-value font-highlight">{{ formatProjectType(req.projectType) }}</span>
             </div>
             @if (req.projectScope && req.projectScope !== formatProjectType(req.projectType)) {
               <div class="info-item">
-                <span class="info-label">Custom Scope</span>
+                <span class="info-label">{{ i18n.isRtl() ? 'النطاق المخصص' : 'Custom Scope' }}</span>
                 <span class="info-value">{{ req.projectScope }}</span>
               </div>
             }
             <div class="info-item">
-              <span class="info-label">Submission Date</span>
+              <span class="info-label">{{ i18n.isRtl() ? 'تاريخ الإرسال' : 'Submission Date' }}</span>
               <span class="info-value">{{ req.createdAtUtc | date:'medium' }}</span>
             </div>
           </div>
         </div>
 
-        <!-- Requested Features Card (only shown if custom details exist) -->
+        <!-- Requested Features Card -->
         @if (req.selectedFeatures.length > 0) {
           <div class="content-card">
-            <h2 class="card-title">Specified Details</h2>
+            <h2 class="card-title">{{ i18n.isRtl() ? 'التفاصيل المحددة' : 'Specified Details' }}</h2>
             <div class="feature-tags-list">
               @for (feat of req.selectedFeatures; track $index) {
                 <span class="feature-tag">{{ feat }}</span>
@@ -140,18 +141,18 @@
 
         <!-- Project Description & Narrative -->
         <div class="content-card">
-          <h2 class="card-title">Project Narrative &amp; Requirements</h2>
-          <div class="description-text-box">
+          <h2 class="card-title">{{ i18n.isRtl() ? 'وصف المشروع والمتطلبات' : 'Project Narrative & Requirements' }}</h2>
+          <div class="description-text-box" dir="auto">
             {{ req.projectDescription }}
           </div>
         </div>
       </div>
 
-      <!-- Right Column: Status Lifecycle Management -->
+      <!-- Side Column: Status Lifecycle Management -->
       <div class="side-column">
         <div class="content-card status-card">
-          <h2 class="card-title">Lifecycle Status Management</h2>
-          <p class="status-desc">Update the operational review state of this independent inquiry. Customer submissions and reference numbers remain immutable.</p>
+          <h2 class="card-title">{{ i18n.isRtl() ? 'إدارة حالة الطلب' : 'Lifecycle Status Management' }}</h2>
+          <p class="status-desc">{{ i18n.isRtl() ? 'حدّث مرحلة مراجعة هذا الطلب. بيانات العميل وأرقام المراجع الأصلية تبقى محفوظة دون تغيير.' : 'Update the operational review state of this independent inquiry. Customer submissions and reference numbers remain immutable.' }}</p>
 
           <div class="status-action-list">
             @for (st of availableStatuses; track st) {
@@ -168,17 +169,8 @@
                   }
                 </div>
                 <div class="status-choice-text">
-                  <span class="status-choice-name">{{ st }}</span>
-                  <span class="status-choice-desc">
-                    @switch (st) {
-                      @case ('New') { Newly received, awaiting initial founder review }
-                      @case ('InReview') { Currently undergoing engineering scoping }
-                      @case ('Contacted') { Client has been contacted with inquiry follow-up }
-                      @case ('InProgress') { Project is actively under development }
-                      @case ('Completed') { Project delivery completed }
-                      @case ('Archived') { Archived or closed requirement }
-                    }
-                  </span>
+                  <span class="status-choice-name">{{ i18n.statusLabel(st) }}</span>
+                  <span class="status-choice-desc">{{ statusDescription(st) }}</span>
                 </div>
               </button>
             }

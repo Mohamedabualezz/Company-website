@@ -31,6 +31,22 @@ export class AdminAuthService {
     if (this.token() && this.isTokenExpired()) {
       this.clearSession();
     }
+
+    // Synchronize login/logout across browser tabs
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', (event) => {
+        if (event.key === TOKEN_KEY || event.key === USER_KEY || event.key === EXPIRES_KEY || event.key === null) {
+          const nextToken = this.getStoredToken();
+          if (!nextToken || this.isTokenExpired()) {
+            this.token.set(null);
+            this.currentUser.set(null);
+          } else {
+            this.token.set(nextToken);
+            this.currentUser.set(this.getStoredUser());
+          }
+        }
+      });
+    }
   }
 
   /**
@@ -115,12 +131,12 @@ export class AdminAuthService {
   }
 
   /**
-   * Clears founder session storage, resets signals, and redirects to /admin/login.
+   * Clears founder session storage, resets signals, and redirects to the unified login page (/portal/login).
    */
   logout(redirect: boolean = true): void {
     this.clearSession();
     if (redirect) {
-      this.router.navigate(['/admin/login']);
+      this.router.navigate(['/portal/login']);
     }
   }
 

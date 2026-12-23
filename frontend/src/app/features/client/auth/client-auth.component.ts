@@ -128,10 +128,13 @@ export class ClientAuthComponent implements OnInit {
     this.clientAuth.unifiedLogin(this.loginForm.value).subscribe({
       next: (res) => {
         this.isSubmitting.set(false);
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
         if (res.accountType === 'Founder') {
-          this.router.navigate(['/admin']);
+          const target = returnUrl && returnUrl.startsWith('/admin') ? returnUrl : '/admin';
+          this.router.navigateByUrl(target);
         } else {
-          this.router.navigate(['/portal']);
+          const target = returnUrl && returnUrl.startsWith('/portal') ? returnUrl : '/portal';
+          this.router.navigateByUrl(target);
         }
       },
       error: (err) => {

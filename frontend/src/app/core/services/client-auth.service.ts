@@ -35,6 +35,22 @@ export class ClientAuthService {
     if (this.token() && this.isTokenExpired()) {
       this.clearSession();
     }
+
+    // Synchronize client login/logout across browser tabs
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', (event) => {
+        if (event.key === CLIENT_TOKEN_KEY || event.key === CLIENT_PROFILE_KEY || event.key === CLIENT_EXPIRES_KEY || event.key === null) {
+          const nextToken = this.getStoredToken();
+          if (!nextToken || this.isTokenExpired()) {
+            this.token.set(null);
+            this.currentClient.set(null);
+          } else {
+            this.token.set(nextToken);
+            this.currentClient.set(this.getStoredProfile());
+          }
+        }
+      });
+    }
   }
 
   getAuthConfig(): Observable<ClientAuthConfig> {
@@ -57,8 +73,12 @@ export class ClientAuthService {
     return this.http.post<UnifiedLoginResponse>(`${this.apiUrl}/unified-login`, payload).pipe(
       tap(res => {
         if (res.accountType === 'Founder' && res.founderAuth) {
+          // Ensure no stale client session stays active alongside the founder session
+          this.clearSession();
           this.adminAuth.applySession(res.founderAuth);
         } else if (res.clientAuth) {
+          // Ensure no stale founder session stays active alongside the client session
+          this.adminAuth.logout(false);
           this.saveSession(res.clientAuth);
         }
       })
@@ -71,9 +91,20 @@ export class ClientAuthService {
     );
   }
 
-  changePassword(payload: ClientChangePasswordRequest): Observable<{ message: string; hasPassword: boolean }> {
-    return this.http.post<{ message: string; hasPassword: boolean }>(`${this.apiUrl}/change-password`, payload).pipe(
+  changePassword(payload: ClientChangePasswordRequest): Observable<{ message: string; hasPassword: boolean; accessToken?: string; expiresAtUtc?: string }> {
+    return this.http.post<{ message: string; hasPassword: boolean; accessToken?: string; expiresAtUtc?: string }>(`${this.apiUrl}/change-password`, payload).pipe(
       tap(res => {
+        if (res.accessToken && res.expiresAtUtc) {
+          try {
+            localStorage.setItem(CLIENT_TOKEN_KEY, res.accessToken);
+            localStorage.setItem(CLIENT_EXPIRES_KEY, res.expiresAtUtc);
+            sessionStorage.removeItem(CLIENT_TOKEN_KEY);
+            sessionStorage.removeItem(CLIENT_EXPIRES_KEY);
+          } catch {
+            // Ignore storage errors
+          }
+          this.token.set(res.accessToken);
+        }
         const current = this.currentClient();
         if (current) {
           this.updateStoredProfile({ ...current, hasPassword: res.hasPassword });
@@ -85,7 +116,8 @@ export class ClientAuthService {
   updateStoredProfile(profile: ClientProfile): void {
     this.currentClient.set(profile);
     try {
-      sessionStorage.setItem(CLIENT_PROFILE_KEY, JSON.stringify(profile));
+      localStorage.setItem(CLIENT_PROFILE_KEY, JSON.stringify(profile));
+      sessionStorage.removeItem(CLIENT_PROFILE_KEY);
     } catch {
       // Ignore storage errors
     }
@@ -116,9 +148,12 @@ export class ClientAuthService {
 
   private saveSession(res: ClientAuthResponse): void {
     try {
-      sessionStorage.setItem(CLIENT_TOKEN_KEY, res.accessToken);
-      sessionStorage.setItem(CLIENT_EXPIRES_KEY, res.expiresAtUtc);
-      sessionStorage.setItem(CLIENT_PROFILE_KEY, JSON.stringify(res.profile));
+      localStorage.setItem(CLIENT_TOKEN_KEY, res.accessToken);
+      localStorage.setItem(CLIENT_EXPIRES_KEY, res.expiresAtUtc);
+      localStorage.setItem(CLIENT_PROFILE_KEY, JSON.stringify(res.profile));
+      sessionStorage.removeItem(CLIENT_TOKEN_KEY);
+      sessionStorage.removeItem(CLIENT_EXPIRES_KEY);
+      sessionStorage.removeItem(CLIENT_PROFILE_KEY);
     } catch {
       // Ignore storage errors
     }
@@ -128,6 +163,9 @@ export class ClientAuthService {
 
   private clearSession(): void {
     try {
+      localStorage.removeItem(CLIENT_TOKEN_KEY);
+      localStorage.removeItem(CLIENT_EXPIRES_KEY);
+      localStorage.removeItem(CLIENT_PROFILE_KEY);
       sessionStorage.removeItem(CLIENT_TOKEN_KEY);
       sessionStorage.removeItem(CLIENT_EXPIRES_KEY);
       sessionStorage.removeItem(CLIENT_PROFILE_KEY);
@@ -140,7 +178,7 @@ export class ClientAuthService {
 
   private getStoredToken(): string | null {
     try {
-      return sessionStorage.getItem(CLIENT_TOKEN_KEY);
+      return localStorage.getItem(CLIENT_TOKEN_KEY) ?? sessionStorage.getItem(CLIENT_TOKEN_KEY);
     } catch {
       return null;
     }
@@ -148,7 +186,7 @@ export class ClientAuthService {
 
   private getStoredExpiresAt(): string | null {
     try {
-      return sessionStorage.getItem(CLIENT_EXPIRES_KEY);
+      return localStorage.getItem(CLIENT_EXPIRES_KEY) ?? sessionStorage.getItem(CLIENT_EXPIRES_KEY);
     } catch {
       return null;
     }
@@ -156,7 +194,7 @@ export class ClientAuthService {
 
   private getStoredProfile(): ClientProfile | null {
     try {
-      const raw = sessionStorage.getItem(CLIENT_PROFILE_KEY);
+      const raw = localStorage.getItem(CLIENT_PROFILE_KEY) ?? sessionStorage.getItem(CLIENT_PROFILE_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AdminClientsService } from '../../../../core/services/admin-clients.service';
+import { AdminI18nService } from '../../../../core/services/admin-i18n.service';
 import { AdminClientDetail, AdminClientListItem } from '../../../../core/models/admin.model';
 
 @Component({
@@ -16,6 +17,7 @@ export class ClientDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly clientsService = inject(AdminClientsService);
+  readonly i18n = inject(AdminI18nService);
 
   readonly client = signal<AdminClientDetail | null>(null);
   readonly duplicatePhoneClients = signal<AdminClientListItem[]>([]);
@@ -169,7 +171,7 @@ export class ClientDetailComponent implements OnInit {
         this.isSavingEdit.set(false);
         this.isEditModalOpen.set(false);
         this.client.set(updated);
-        this.actionSuccessMessage.set('Client details updated.');
+        this.actionSuccessMessage.set(this.i18n.isRtl() ? 'تم تحديث بيانات العميل.' : 'Client details updated.');
         this.findDuplicatePhoneClients(updated);
       },
       error: (err) => {
@@ -242,7 +244,7 @@ export class ClientDetailComponent implements OnInit {
       next: (newNote) => {
         this.isAddingNote.set(false);
         this.newNoteContent = '';
-        this.noteSuccessMessage.set('Internal note saved successfully.');
+        this.noteSuccessMessage.set(this.i18n.isRtl() ? 'تم حفظ الملاحظة الداخلية بنجاح.' : 'Internal note saved successfully.');
 
         const current = this.client();
         if (current) {
@@ -278,7 +280,7 @@ export class ClientDetailComponent implements OnInit {
         this.isSendingReply.set(false);
         this.replyBody = '';
         this.replySubject = '';
-        this.replySuccessMessage.set('Reply sent to client portal.');
+        this.replySuccessMessage.set(this.i18n.isRtl() ? 'تم إرسال الرد لبوابة العميل.' : 'Reply sent to client portal.');
 
         const current = this.client();
         if (current) {
@@ -304,16 +306,6 @@ export class ClientDetailComponent implements OnInit {
   }
 
   formatProjectType(type: string): string {
-    const mapping: Record<string, string> = {
-      'corporate-website': 'Corporate Website',
-      'landing-page': 'Landing Page',
-      'ecommerce-store': 'E-commerce Platform',
-      'mobile-app': 'Mobile Application',
-      'saas-platform': 'SaaS Platform',
-      'erp-system': 'ERP / Business System',
-      'custom-software': 'AI & Custom Software',
-      'other': 'Other / Custom Solution'
-    };
-    return mapping[type?.toLowerCase()] || type;
+    return this.i18n.projectTypeLabel(type);
   }
 }

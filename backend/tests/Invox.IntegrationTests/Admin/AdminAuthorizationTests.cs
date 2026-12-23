@@ -35,7 +35,7 @@ public class AdminAuthorizationTests : AdminTestBase
     public async Task AdminEndpoints_WhenNonFounderToken_Return403Forbidden(string endpoint)
     {
         // Arrange
-        var nonFounderToken = GetNonFounderToken();
+        var nonFounderToken = await GetNonFounderTokenAsync();
         var client = Factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", nonFounderToken);
 

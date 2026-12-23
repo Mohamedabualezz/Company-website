@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AdminProjectRequestsService } from '../../../../core/services/admin-project-requests.service';
+import { AdminI18nService } from '../../../../core/services/admin-i18n.service';
 import { AdminProjectRequest } from '../../../../core/models/admin.model';
 
 @Component({
@@ -17,6 +18,7 @@ export class ProjectRequestDetailComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly projectRequestsService = inject(AdminProjectRequestsService);
+  readonly i18n = inject(AdminI18nService);
   private paramSub?: Subscription;
 
   readonly request = signal<AdminProjectRequest | null>(null);
@@ -81,11 +83,15 @@ export class ProjectRequestDetailComponent implements OnInit, OnDestroy {
       next: (updated) => {
         this.isUpdatingStatus.set(false);
         this.request.set(updated);
-        this.successMessage.set(`Lifecycle status changed to "${updated.status}" successfully.`);
+        this.successMessage.set(
+          this.i18n.isRtl()
+            ? `تم تغيير حالة الطلب إلى "${this.i18n.statusLabel(updated.status)}" بنجاح.`
+            : `Lifecycle status changed to "${this.i18n.statusLabel(updated.status)}" successfully.`
+        );
       },
       error: (err) => {
         this.isUpdatingStatus.set(false);
-        this.errorMessage.set(err.error?.message || 'Failed to update request status.');
+        this.errorMessage.set(err.error?.message || (this.i18n.isRtl() ? 'فشل تحديث حالة الطلب.' : 'Failed to update request status.'));
       }
     });
   }
@@ -101,16 +107,29 @@ export class ProjectRequestDetailComponent implements OnInit, OnDestroy {
   }
 
   formatProjectType(type: string): string {
-    const mapping: Record<string, string> = {
-      'corporate-website': 'Corporate Website',
-      'landing-page': 'Landing Page',
-      'ecommerce-store': 'E-commerce Platform',
-      'mobile-app': 'Mobile Application',
-      'saas-platform': 'SaaS Platform',
-      'erp-system': 'ERP / Business System',
-      'custom-software': 'AI & Custom Software',
-      'other': 'Other / Custom Solution'
+    return this.i18n.projectTypeLabel(type);
+  }
+
+  statusDescription(status: string): string {
+    if (this.i18n.isRtl()) {
+      const ar: Record<string, string> = {
+        New: 'طلب جديد بانتظار المراجعة المبدئية من المؤسسين',
+        InReview: 'قيد المراجعة والدراسة الهندسية حاليًا',
+        Contacted: 'تم التواصل مع العميل لمتابعة تفاصيل الطلب',
+        InProgress: 'المشروع قيد التنفيذ والتطوير الفعلي',
+        Completed: 'تم إكمال تسليم المشروع بنجاح',
+        Archived: 'طلب مؤرشف أو مغلق'
+      };
+      return ar[status] || '';
+    }
+    const en: Record<string, string> = {
+      New: 'Newly received, awaiting initial founder review',
+      InReview: 'Currently undergoing engineering scoping',
+      Contacted: 'Client has been contacted with inquiry follow-up',
+      InProgress: 'Project is actively under development',
+      Completed: 'Project delivery completed',
+      Archived: 'Archived or closed requirement'
     };
-    return mapping[type?.toLowerCase()] || type;
+    return en[status] || '';
   }
 }

@@ -92,7 +92,7 @@ describe('AdminAuthService', () => {
     expect(service.isAuthenticated()).toBe(false);
     expect(service.currentUser()).toBeNull();
     expect(service.getAccessToken()).toBeNull();
-    expect(navigateSpy).toHaveBeenCalledWith(['/admin/login']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/portal/login']);
   });
 
   it('should detect expired token and clear session', () => {

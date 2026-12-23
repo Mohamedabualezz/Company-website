@@ -176,10 +176,10 @@
         <!-- Drawer Header -->
         <div class="drawer-header">
           <div class="header-main">
-            <span class="drawer-subject">{{ msg.subject }}</span>
-            <span class="status-badge" [attr.data-status]="msg.status">{{ msg.status }}</span>
+            <span class="drawer-subject" dir="auto">{{ msg.subject }}</span>
+            <span class="status-badge" [attr.data-status]="msg.status">{{ i18n.statusLabel(msg.status) }}</span>
           </div>
-          <button type="button" class="drawer-close-btn" (click)="closeDetails()" aria-label="Close Inspector">
+          <button type="button" class="drawer-close-btn" (click)="closeDetails()" [attr.aria-label]="i18n.isRtl() ? 'إغلاق التفاصيل' : 'Close Inspector'">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -199,22 +199,22 @@
         <div class="drawer-body">
           <!-- Sender Details -->
           <div class="detail-section">
-            <h3 class="section-title">Sender Information</h3>
+            <h3 class="section-title">{{ i18n.isRtl() ? 'بيانات المرسل' : 'Sender Information' }}</h3>
             <div class="details-grid">
               <div class="detail-item">
-                <span class="detail-label">Full Name</span>
+                <span class="detail-label">{{ i18n.isRtl() ? 'الاسم الكامل' : 'Full Name' }}</span>
                 <span class="detail-value">{{ msg.fullName }}</span>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Email Address</span>
+                <span class="detail-label">{{ i18n.isRtl() ? 'البريد الإلكتروني' : 'Email Address' }}</span>
                 <a [href]="'mailto:' + msg.email" class="detail-link" dir="ltr">{{ msg.email }}</a>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Phone</span>
-                <span class="detail-value" dir="ltr">{{ msg.phone || 'Not provided' }}</span>
+                <span class="detail-label">{{ i18n.isRtl() ? 'رقم الهاتف' : 'Phone' }}</span>
+                <span class="detail-value" dir="ltr">{{ msg.phone || (i18n.isRtl() ? 'غير متوفر' : 'Not provided') }}</span>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Received Timestamp</span>
+                <span class="detail-label">{{ i18n.isRtl() ? 'تاريخ الاستلام' : 'Received Timestamp' }}</span>
                 <span class="detail-value">{{ msg.createdAtUtc | date:'medium' }}</span>
               </div>
             </div>
@@ -222,8 +222,8 @@
 
           <!-- Message Body -->
           <div class="detail-section">
-            <h3 class="section-title">Submitted Inquiry Content</h3>
-            <div class="message-content-box">
+            <h3 class="section-title">{{ i18n.isRtl() ? 'محتوى الرسالة' : 'Submitted Inquiry Content' }}</h3>
+            <div class="message-content-box" dir="auto">
               {{ msg.message }}
             </div>
           </div>
@@ -235,14 +235,14 @@
               class="btn-reply-email"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-              <span>Reply to Customer via Email</span>
+              <span>{{ i18n.isRtl() ? 'الرد على العميل عبر البريد الإلكتروني' : 'Reply to Customer via Email' }}</span>
             </a>
           </div>
 
           <!-- Status Update Management -->
           <div class="detail-section status-management-card">
-            <h3 class="section-title">Inquiry Status Lifecycle</h3>
-            <p class="status-tip">Track operational follow-up. Message text is permanently immutable.</p>
+            <h3 class="section-title">{{ i18n.isRtl() ? 'حالة متابعة الرسالة' : 'Inquiry Status Lifecycle' }}</h3>
+            <p class="status-tip">{{ i18n.isRtl() ? 'تابع حالة الرد على الرسالة. نص الرسالة الأصلي محفوظ ولا يمكن تعديله.' : 'Track operational follow-up. Message text is permanently immutable.' }}</p>
             
             <div class="status-actions">
               @for (st of availableStatuses; track st) {
@@ -256,7 +256,7 @@
                   @if (isUpdatingStatus() && msg.status !== st) {
                     <span>...</span>
                   } @else {
-                    <span>Mark {{ st }}</span>
+                    <span>{{ i18n.isRtl() ? ('تحديد كـ ' + i18n.statusLabel(st)) : ('Mark ' + i18n.statusLabel(st)) }}</span>
                   }
                 </button>
               }

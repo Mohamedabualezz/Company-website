@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
-import { loginGuard } from './core/guards/login.guard';
 import { clientAuthGuard, clientLoginGuard } from './core/guards/client-auth.guard';
 
 export const routes: Routes = [
@@ -68,12 +67,11 @@ export const routes: Routes = [
     title: 'My Projects Portal – INVOX'
   },
 
-  // --- Founder Admin Authentication ---
+  // --- Legacy Admin Login Redirect (Unified Login lives at /portal/login) ---
   {
     path: 'admin/login',
-    canActivate: [loginGuard],
-    loadComponent: () => import('./features/admin/login/login.component').then(m => m.LoginComponent),
-    title: 'Founder Sign In – INVOX Admin'
+    redirectTo: 'portal/login',
+    pathMatch: 'full'
   },
   {
     path: 'admin/change-password',

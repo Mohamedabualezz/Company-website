@@ -49,10 +49,10 @@
     </nav>
 
     @if (bannerMessage()) {
-      <div class="portal-alert alert-success">{{ bannerMessage() }}</div>
+      <div class="portal-alert alert-success">{{ resolveText(bannerMessage()) }}</div>
     }
     @if (errorBanner()) {
-      <div class="portal-alert alert-error">{{ errorBanner() }}</div>
+      <div class="portal-alert alert-error">{{ resolveText(errorBanner()) }}</div>
     }
 
     <!-- TAB 1: MY PROJECTS & PREVIOUS REQUESTS -->
@@ -86,15 +86,15 @@
               <article class="project-item-card">
                 <div class="proj-top">
                   <div class="proj-id-group">
-                    <span class="ref-code">#{{ projects().length - $index }}</span>
+                    <span class="ref-code" dir="ltr">{{ proj.referenceNumber || ('#' + (projects().length - $index)) }}</span>
                     <span class="status-pill" [attr.data-status]="proj.status">{{ formatStatusLabel(proj.status) }}</span>
                   </div>
-                  <span class="proj-date">{{ proj.createdAtUtc | date:'mediumDate' }}</span>
+                  <span class="proj-date">{{ formatDate(proj.createdAtUtc) }}</span>
                 </div>
 
-                <h3 class="proj-title">{{ formatProjectType(proj.projectType) }}@if (proj.projectScope && proj.projectScope !== formatProjectType(proj.projectType)) { — {{ proj.projectScope }} }</h3>
+                <h3 class="proj-title" dir="auto">{{ formatProjectType(proj.projectType) }}@if (proj.projectScope && proj.projectScope !== formatProjectType(proj.projectType)) { — {{ proj.projectScope }} }</h3>
                 @if (proj.projectDescription) {
-                  <p class="proj-desc">{{ proj.projectDescription }}</p>
+                  <p class="proj-desc" dir="auto">{{ proj.projectDescription }}</p>
                 }
 
                 @if (proj.status !== 'Archived') {
@@ -390,10 +390,10 @@
         </div>
 
         @if (settingsNotice()) {
-          <div class="portal-alert alert-success">{{ settingsNotice() }}</div>
+          <div class="portal-alert alert-success">{{ resolveText(settingsNotice()) }}</div>
         }
         @if (settingsError()) {
-          <div class="portal-alert alert-error">{{ settingsError() }}</div>
+          <div class="portal-alert alert-error">{{ resolveText(settingsError()) }}</div>
         }
 
         <div class="settings-grid">
