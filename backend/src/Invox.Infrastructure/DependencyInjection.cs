@@ -85,11 +85,19 @@ public static class DependencyInjection
         services.AddScoped<IContactMessageService, ContactMessageService>();
         services.AddScoped<IPortfolioService, PortfolioService>();
 
-        // Derive canonical URLs once from APP_URL and API_URL
-        var frontendUrl = ResolveFirstNonEmpty(configuration, "APP_URL", "App:FrontendUrl")?.TrimEnd('/') ?? string.Empty;
-        var apiUrl = ResolveFirstNonEmpty(configuration, "API_URL", "App:ApiUrl")?.TrimEnd('/') ?? string.Empty;
-        var emailFrom = ResolveFirstNonEmpty(configuration, "EMAIL_FROM", "Email:FromAddress") ?? string.Empty;
+        // Resolve URLs automatically from environment (with optional APP_URL / API_URL override)
+        var isDevelopment = string.Equals(configuration["ASPNETCORE_ENVIRONMENT"], "Development", StringComparison.OrdinalIgnoreCase);
+        var frontendUrl = ResolveFirstNonEmpty(configuration, "APP_URL", "App:FrontendUrl")?.TrimEnd('/')
+            ?? AppConfig.Urls.GetFrontendUrl(isProduction: !isDevelopment);
+        var apiUrl = ResolveFirstNonEmpty(configuration, "API_URL", "App:ApiUrl")?.TrimEnd('/')
+            ?? AppConfig.Urls.GetApiUrl(isProduction: !isDevelopment);
+
+        // EMAIL_FROM doubles as SMTP_USERNAME, COMPANY_EMAIL, and VAPID subject (ideal for Gmail SMTP)
+        var emailFrom = ResolveFirstNonEmpty(configuration, "EMAIL_FROM", "SMTP_USERNAME", "INVOX_SMTP_USERNAME", "Email:FromAddress") ?? string.Empty;
+        var smtpUser = ResolveFirstNonEmpty(configuration, "SMTP_USERNAME", "INVOX_SMTP_USERNAME", "Email:Username") ?? emailFrom;
         var companyEmail = ResolveFirstNonEmpty(configuration, "COMPANY_EMAIL", "Email:CompanyEmail") ?? emailFrom;
+        var smtpPassword = ResolveFirstNonEmpty(configuration, "SMTP_PASSWORD", "INVOX_SMTP_PASSWORD", "Email:Password");
+        var configuredSmtpHost = ResolveFirstNonEmpty(configuration, "SMTP_HOST", "INVOX_SMTP_HOST", "Email:SmtpHost");
 
         services.Configure<AppOptions>(options =>
         {
@@ -99,9 +107,9 @@ public static class DependencyInjection
 
         services.Configure<EmailOptions>(options =>
         {
-            options.SmtpHost = ResolveFirstNonEmpty(configuration, "SMTP_HOST", "INVOX_SMTP_HOST", "Email:SmtpHost");
-            options.Username = ResolveFirstNonEmpty(configuration, "SMTP_USERNAME", "INVOX_SMTP_USERNAME", "Email:Username");
-            options.Password = ResolveFirstNonEmpty(configuration, "SMTP_PASSWORD", "INVOX_SMTP_PASSWORD", "Email:Password");
+            options.SmtpHost = configuredSmtpHost ?? (isDevelopment && string.IsNullOrWhiteSpace(smtpPassword) ? null : AppConfig.Email.DefaultSmtpHost);
+            options.Username = smtpUser;
+            options.Password = smtpPassword;
             options.FromAddress = emailFrom;
             options.CompanyEmail = companyEmail;
             options.FromName = AppConfig.Email.DefaultFromName;
@@ -118,8 +126,7 @@ public static class DependencyInjection
             var configuredPickup = configuration["Email:PickupDirectory"];
             options.PickupDirectory = !string.IsNullOrWhiteSpace(configuredPickup)
                 ? configuredPickup.Trim()
-                : (string.IsNullOrWhiteSpace(options.SmtpHost) &&
-                   string.Equals(configuration["ASPNETCORE_ENVIRONMENT"], "Development", StringComparison.OrdinalIgnoreCase)
+                : (string.IsNullOrWhiteSpace(options.SmtpHost) && isDevelopment
                     ? AppConfig.Email.DevPickupDirectory
                     : null);
         });

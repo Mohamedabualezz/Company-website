@@ -41,17 +41,11 @@ if (string.IsNullOrWhiteSpace(otpSecretKey) || otpSecretKey.Length < 32)
     missingSettings.Add("OTP_SECRET (min 32 random chars)");
 }
 
-var appUrl = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "APP_URL", "App:FrontendUrl")?.TrimEnd('/');
-if (string.IsNullOrWhiteSpace(appUrl) || !Uri.TryCreate(appUrl, UriKind.Absolute, out _))
-{
-    missingSettings.Add("APP_URL (absolute frontend URL, e.g. https://invox.doasp.net)");
-}
-
-var apiUrl = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "API_URL", "App:ApiUrl")?.TrimEnd('/');
-if (string.IsNullOrWhiteSpace(apiUrl) || !Uri.TryCreate(apiUrl, UriKind.Absolute, out _))
-{
-    missingSettings.Add("API_URL (absolute backend URL, e.g. https://invoxbackend.flyasp.net)");
-}
+var isDev = builder.Environment.IsDevelopment();
+var appUrl = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "APP_URL", "App:FrontendUrl")?.TrimEnd('/')
+    ?? AppConfig.Urls.GetFrontendUrl(isProduction: !isDev);
+var apiUrl = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "API_URL", "App:ApiUrl")?.TrimEnd('/')
+    ?? AppConfig.Urls.GetApiUrl(isProduction: !isDev);
 
 var dbConn = InfraDI.ResolveDefaultConnectionString(builder.Configuration);
 if (string.IsNullOrWhiteSpace(dbConn))
@@ -75,17 +69,13 @@ if (string.IsNullOrWhiteSpace(vapidPublicKey) != string.IsNullOrWhiteSpace(vapid
     missingSettings.Add("Both VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY must be set together");
 }
 
-// SMTP is mandatory in Production (in Development, EmailDrop pickup works automatically)
+// Gmail SMTP credentials are mandatory in Production (EMAIL_FROM doubles as SMTP_USERNAME & COMPANY_EMAIL)
 if (builder.Environment.IsProduction())
 {
-    var smtpHost = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "SMTP_HOST", "INVOX_SMTP_HOST", "Email:SmtpHost");
-    var smtpUser = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "SMTP_USERNAME", "INVOX_SMTP_USERNAME", "Email:Username");
+    var emailFrom = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "EMAIL_FROM", "SMTP_USERNAME", "INVOX_SMTP_USERNAME", "Email:FromAddress");
     var smtpPass = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "SMTP_PASSWORD", "INVOX_SMTP_PASSWORD", "Email:Password");
-    var emailFrom = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "EMAIL_FROM", "Email:FromAddress");
-    if (string.IsNullOrWhiteSpace(smtpHost)) missingSettings.Add("SMTP_HOST");
-    if (string.IsNullOrWhiteSpace(smtpUser)) missingSettings.Add("SMTP_USERNAME");
-    if (string.IsNullOrWhiteSpace(smtpPass)) missingSettings.Add("SMTP_PASSWORD");
     if (string.IsNullOrWhiteSpace(emailFrom)) missingSettings.Add("EMAIL_FROM");
+    if (string.IsNullOrWhiteSpace(smtpPass)) missingSettings.Add("SMTP_PASSWORD");
 }
 
 if (missingSettings.Count > 0)

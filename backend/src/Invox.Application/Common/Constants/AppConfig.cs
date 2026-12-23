@@ -9,6 +9,20 @@ public static class AppConfig
     public const string AppName = "INVOX";
     public const string CompanyDisplayName = "INVOX Software Company";
 
+    public static class Urls
+    {
+        public const string ProductionFrontendUrl = "https://invox.doasp.net";
+        public const string ProductionApiUrl = "https://invoxbackend.flyasp.net";
+        public const string DevelopmentFrontendUrl = "http://localhost:4200";
+        public const string DevelopmentApiUrl = "http://localhost:5159";
+
+        public static string GetFrontendUrl(bool isProduction)
+            => isProduction ? ProductionFrontendUrl : DevelopmentFrontendUrl;
+
+        public static string GetApiUrl(bool isProduction)
+            => isProduction ? ProductionApiUrl : DevelopmentApiUrl;
+    }
+
     public static class Auth
     {
         public const int AccessTokenExpirationMinutes = 60;
@@ -42,6 +56,7 @@ public static class AppConfig
 
     public static class Email
     {
+        public const string DefaultSmtpHost = "smtp.gmail.com";
         public const int DefaultSmtpPort = 587;
         public const bool EnableSsl = true;
         public const int SmtpTimeoutMs = 15000;

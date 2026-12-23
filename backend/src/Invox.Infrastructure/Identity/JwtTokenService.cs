@@ -34,10 +34,11 @@ public class JwtTokenService : IJwtTokenService
                 "Missing required secret 'SESSION_SECRET' (or 'Jwt:SecretKey'). It must be at least 32 characters.");
         }
 
+        var isDev = string.Equals(_configuration["ASPNETCORE_ENVIRONMENT"], "Development", StringComparison.OrdinalIgnoreCase);
         var issuer = DependencyInjection.ResolveFirstNonEmpty(_configuration, "API_URL", "App:ApiUrl", "Jwt:Issuer")?.TrimEnd('/')
-            ?? throw new InvalidOperationException("Missing required setting 'API_URL' for JWT issuer.");
+            ?? AppConfig.Urls.GetApiUrl(isProduction: !isDev);
         var audience = DependencyInjection.ResolveFirstNonEmpty(_configuration, "APP_URL", "App:FrontendUrl", "Jwt:Audience")?.TrimEnd('/')
-            ?? throw new InvalidOperationException("Missing required setting 'APP_URL' for JWT audience.");
+            ?? AppConfig.Urls.GetFrontendUrl(isProduction: !isDev);
 
         var now = _dateTimeProvider.UtcNow;
         var expiresAtUtc = now.AddMinutes(AppConfig.Auth.AccessTokenExpirationMinutes);
