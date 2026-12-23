@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Invox.API.Localization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Invox.API.Middleware;
@@ -46,11 +47,14 @@ public class GlobalExceptionHandlerMiddleware
         context.Response.ContentType = "application/problem+json";
         context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 
+        var isAr = ApiLocalizer.IsArabic(context);
         var problemDetails = new ProblemDetails
         {
             Status = StatusCodes.Status500InternalServerError,
-            Title = "An unexpected error occurred",
-            Detail = _environment.IsDevelopment() ? exception.Message : "An unexpected server error occurred. Please try again later.",
+            Title = isAr ? "حدث خطأ غير متوقع" : "An unexpected error occurred",
+            Detail = _environment.IsDevelopment()
+                ? exception.Message
+                : (isAr ? "حدث خطأ غير متوقع في الخادم. يرجى المحاولة لاحقاً." : "An unexpected server error occurred. Please try again later."),
             Instance = context.Request.Path
         };
 

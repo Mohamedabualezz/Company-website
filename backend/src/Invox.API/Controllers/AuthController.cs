@@ -1,5 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using Invox.API.Localization;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
 using Invox.Infrastructure.Identity;
@@ -49,7 +50,7 @@ public class AuthController : ApiControllerBase
         }
 
         // Generic error message to prevent account enumeration
-        const string genericError = "Invalid email or password.";
+        var genericError = ApiLocalizer.Pick(HttpContext, "Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
 
         // Normalize email input and handle accidental .cim typo
         var inputEmail = request.Email?.Trim();
@@ -70,7 +71,13 @@ public class AuthController : ApiControllerBase
         {
             var sanitizedEmail = (request.Email ?? string.Empty).Replace("\r", string.Empty).Replace("\n", string.Empty);
             _logger.LogWarning("Authentication failed: User account {Email} is currently locked out.", sanitizedEmail);
-            return Unauthorized(new { message = "Account is temporarily locked due to multiple failed login attempts. Please try again later." });
+            return Unauthorized(new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "Account is temporarily locked due to multiple failed login attempts. Please try again later.",
+                    "تم قفل الحساب مؤقتاً بسبب عدة محاولات دخول فاشلة. يرجى المحاولة لاحقاً.")
+            });
         }
 
         // Validate password using ASP.NET Core Identity secure hasher

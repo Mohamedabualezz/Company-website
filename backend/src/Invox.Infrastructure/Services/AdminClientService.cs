@@ -4,6 +4,7 @@ using Invox.Application.Features.Admin.Clients.Dtos;
 using Invox.Application.Features.Admin.Clients.Services;
 using Invox.Application.Features.ClientPortal.Dtos;
 using Invox.Domain.Entities;
+using Invox.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -12,13 +13,16 @@ namespace Invox.Infrastructure.Services;
 public class AdminClientService : IAdminClientService
 {
     private readonly IApplicationDbContext _context;
+    private readonly ApplicationDbContext _dbContext;
     private readonly ILogger<AdminClientService> _logger;
 
     public AdminClientService(
         IApplicationDbContext context,
+        ApplicationDbContext dbContext,
         ILogger<AdminClientService> logger)
     {
         _context = context;
+        _dbContext = dbContext;
         _logger = logger;
     }
 
@@ -245,6 +249,15 @@ public class AdminClientService : IAdminClientService
             return false;
         }
 
+        // Prevent dangling ClientId references on Identity user accounts
+        var linkedUsers = await _dbContext.Users
+            .Where(u => u.ClientId == id)
+            .ToListAsync(cancellationToken);
+        foreach (var user in linkedUsers)
+        {
+            user.ClientId = null;
+        }
+
         _context.Clients.Remove(client);
         await _context.SaveChangesAsync(cancellationToken);
 
@@ -310,6 +323,15 @@ public class AdminClientService : IAdminClientService
         foreach (var msg in source.Messages.ToList())
         {
             msg.ReassignToClient(target.Id);
+        }
+
+        // Re-link any Identity user accounts pointing to source client so they retain access to merged history
+        var linkedSourceUsers = await _dbContext.Users
+            .Where(u => u.ClientId == sourceClientId)
+            .ToListAsync(cancellationToken);
+        foreach (var user in linkedSourceUsers)
+        {
+            user.ClientId = target.Id;
         }
 
         _context.Clients.Remove(source);

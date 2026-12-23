@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Text;
 using System.Threading.RateLimiting;
+using Invox.API.Localization;
 using Invox.API.Middleware;
 using Invox.Application;
 using Invox.Application.Common.Interfaces;
@@ -189,7 +190,13 @@ builder.Services.AddRateLimiter(options =>
             context.HttpContext.Response.Headers.RetryAfter = Math.Max(1, (int)retryAfter.TotalSeconds).ToString();
         }
         await context.HttpContext.Response.WriteAsJsonAsync(
-            new { message = "Too many requests. Please wait a moment and try again." },
+            new
+            {
+                message = ApiLocalizer.Pick(
+                    context.HttpContext,
+                    "Too many requests. Please wait a moment and try again.",
+                    "تم إرسال طلبات كثيرة جداً. يرجى الانتظار لحظة والمحاولة مرة أخرى.")
+            },
             cancellationToken);
     };
 
