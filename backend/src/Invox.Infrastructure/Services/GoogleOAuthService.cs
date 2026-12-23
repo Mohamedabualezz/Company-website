@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Google.Apis.Auth;
+using Invox.Application.Common.Constants;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
 using Invox.Application.Features.ClientPortal.Dtos;
@@ -43,7 +44,7 @@ public interface IGoogleTokenProtocolClient
 
 public sealed class GoogleTokenProtocolClient : IGoogleTokenProtocolClient
 {
-    private const string TokenEndpoint = "https://oauth2.googleapis.com/token";
+    private const string TokenEndpoint = AppConfig.GoogleOAuth.TokenEndpoint;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<GoogleTokenProtocolClient> _logger;
 
@@ -170,9 +171,9 @@ public sealed class GoogleTokenProtocolClient : IGoogleTokenProtocolClient
 
 public class GoogleOAuthService : IGoogleOAuthService
 {
-    public const string GoogleProviderName = "Google";
+    public const string GoogleProviderName = AppConfig.GoogleOAuth.ProviderName;
     public const string ClientRoleName = "Client";
-    private const string AuthorizationEndpoint = "https://accounts.google.com/o/oauth2/v2/auth";
+    private const string AuthorizationEndpoint = AppConfig.GoogleOAuth.AuthorizationEndpoint;
     private const string DataProtectorPurpose = "Invox.GoogleOAuth.PkceVerifier.v1";
 
     private readonly ApplicationDbContext _dbContext;
@@ -225,7 +226,7 @@ public class GoogleOAuthService : IGoogleOAuthService
         }
 
         var now = _dateTimeProvider.UtcNow;
-        var expiresAt = now.AddMinutes(10);
+        var expiresAt = now.AddMinutes(AppConfig.GoogleOAuth.TransactionExpiryMinutes);
 
         var safeReturnUrl = SanitizeReturnUrl(returnUrl);
         var state = GenerateRandomUrlToken(32);
@@ -250,7 +251,7 @@ public class GoogleOAuthService : IGoogleOAuthService
             ["client_id"] = _options.ClientId.Trim(),
             ["redirect_uri"] = _options.RedirectUri.Trim(),
             ["response_type"] = "code",
-            ["scope"] = "openid email profile",
+            ["scope"] = AppConfig.GoogleOAuth.Scopes,
             ["state"] = state,
             ["nonce"] = nonce,
             ["code_challenge"] = codeChallenge,
@@ -466,7 +467,7 @@ public class GoogleOAuthService : IGoogleOAuthService
             userId: user.Id,
             codeHash: ComputeSha256Hex(exchangeCode),
             returnUrl: tx.ReturnUrl,
-            expiresAtUtc: now.AddSeconds(60));
+            expiresAtUtc: now.AddSeconds(AppConfig.GoogleOAuth.ExchangeCodeExpirySeconds));
 
         _dbContext.OAuthExchangeCodes.Add(exchangeEntity);
         await _dbContext.SaveChangesAsync(cancellationToken);

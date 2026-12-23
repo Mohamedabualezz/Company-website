@@ -12,10 +12,10 @@ public class EmailOptionsTests
         var options = new EmailOptions();
 
         // Assert
-        Assert.Equal("mohamedebrahim24556@gmail.com", options.CompanyEmail);
+        Assert.Equal(string.Empty, options.CompanyEmail);
         Assert.Equal(587, options.SmtpPort);
         Assert.True(options.EnableSsl);
-        Assert.Equal("noreply@invox.local", options.FromAddress);
+        Assert.Equal(string.Empty, options.FromAddress);
         Assert.Equal("INVOX Software Company", options.FromName);
         Assert.Equal(5, options.PollingIntervalSeconds);
         Assert.Equal(10, options.BatchSize);

@@ -4,8 +4,10 @@ using System.Threading.RateLimiting;
 using Invox.API.Localization;
 using Invox.API.Middleware;
 using Invox.Application;
+using Invox.Application.Common.Constants;
 using Invox.Application.Common.Interfaces;
 using Invox.Infrastructure;
+using InfraDI = Invox.Infrastructure.DependencyInjection;
 using Invox.Infrastructure.Hubs;
 using Invox.Infrastructure.Identity;
 using Invox.Infrastructure.Persistence;
@@ -24,60 +26,77 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddHttpClient();
 
-// Configure JWT Bearer Authentication (supports both Jwt:SecretKey and SESSION_SECRET)
-var jwtSecretKey = builder.Configuration["Jwt:SecretKey"];
-if (string.IsNullOrWhiteSpace(jwtSecretKey))
+// Fail-fast validation for required environment variables (ZERO fallback secrets in code)
+var missingSettings = new List<string>();
+
+var jwtSecretKey = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "SESSION_SECRET", "Jwt:SecretKey");
+if (string.IsNullOrWhiteSpace(jwtSecretKey) || jwtSecretKey.Length < 32)
 {
-    jwtSecretKey = builder.Configuration["SESSION_SECRET"];
+    missingSettings.Add("SESSION_SECRET (min 32 random chars)");
 }
+
+var otpSecretKey = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "OTP_SECRET", "Otp:SecretKey");
+if (string.IsNullOrWhiteSpace(otpSecretKey) || otpSecretKey.Length < 32)
+{
+    missingSettings.Add("OTP_SECRET (min 32 random chars)");
+}
+
+var appUrl = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "APP_URL", "App:FrontendUrl")?.TrimEnd('/');
+if (string.IsNullOrWhiteSpace(appUrl) || !Uri.TryCreate(appUrl, UriKind.Absolute, out _))
+{
+    missingSettings.Add("APP_URL (absolute frontend URL, e.g. https://invox-solutions.runasp.net)");
+}
+
+var apiUrl = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "API_URL", "App:ApiUrl")?.TrimEnd('/');
+if (string.IsNullOrWhiteSpace(apiUrl) || !Uri.TryCreate(apiUrl, UriKind.Absolute, out _))
+{
+    missingSettings.Add("API_URL (absolute backend URL, e.g. https://invoxapi.runasp.net)");
+}
+
+var dbConn = InfraDI.ResolveDefaultConnectionString(builder.Configuration);
+if (string.IsNullOrWhiteSpace(dbConn))
+{
+    missingSettings.Add("DATABASE_URL");
+}
+
+// Fail fast if Google OAuth is only half-configured
+var googleClientId = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "GOOGLE_CLIENT_ID", "GoogleAuth:ClientId");
+var googleClientSecret = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "GOOGLE_CLIENT_SECRET", "GoogleAuth:ClientSecret");
+if (string.IsNullOrWhiteSpace(googleClientId) != string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    missingSettings.Add("Both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set together");
+}
+
+// Fail fast if Web Push VAPID keys are only half-configured
+var vapidPublicKey = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "VAPID_PUBLIC_KEY", "WebPush:PublicKey");
+var vapidPrivateKey = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "VAPID_PRIVATE_KEY", "WebPush:PrivateKey");
+if (string.IsNullOrWhiteSpace(vapidPublicKey) != string.IsNullOrWhiteSpace(vapidPrivateKey))
+{
+    missingSettings.Add("Both VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY must be set together");
+}
+
+// SMTP is mandatory in Production (in Development, EmailDrop pickup works automatically)
 if (builder.Environment.IsProduction())
 {
-    var missing = new List<string>();
-    if (string.IsNullOrWhiteSpace(jwtSecretKey) || jwtSecretKey.Length < 32 || jwtSecretKey.Contains("DefaultDevelopmentSecretKey") || jwtSecretKey.Contains("REPLACE_WITH_"))
-        missing.Add("Jwt:SecretKey / SESSION_SECRET (min 32 chars)");
-
-    var otpSecret = builder.Configuration["Otp:SecretKey"] ?? builder.Configuration["OTP_SECRET"] ?? builder.Configuration["INVOX_OTP_SECRET"];
-    if (string.IsNullOrWhiteSpace(otpSecret) || otpSecret.Length < 32 || otpSecret.Contains("REPLACE_WITH_"))
-        missing.Add("Otp:SecretKey / OTP_SECRET (min 32 chars)");
-
-    var appUrl = builder.Configuration["App:FrontendUrl"] ?? builder.Configuration["APP_URL"];
-    if (string.IsNullOrWhiteSpace(appUrl))
-        missing.Add("App:FrontendUrl / APP_URL");
-
-    var conn = builder.Configuration.GetConnectionString("DefaultConnection")
-        ?? builder.Configuration["DATABASE_URL"]
-        ?? builder.Configuration["INVOX_CONNECTION_STRING"];
-    if (string.IsNullOrWhiteSpace(conn) || conn.Contains("YOUR_MONSTERASP_DB_SERVER", StringComparison.OrdinalIgnoreCase))
-        missing.Add("ConnectionStrings:DefaultConnection / DATABASE_URL");
-
-    var smtpHost = builder.Configuration["INVOX_SMTP_HOST"] ?? builder.Configuration["Email:SmtpHost"];
-    var smtpUser = builder.Configuration["INVOX_SMTP_USERNAME"] ?? builder.Configuration["Email:Username"];
-    var smtpPass = builder.Configuration["INVOX_SMTP_PASSWORD"] ?? builder.Configuration["Email:Password"];
-    if (string.IsNullOrWhiteSpace(smtpHost) || string.IsNullOrWhiteSpace(smtpUser) || string.IsNullOrWhiteSpace(smtpPass))
-        missing.Add("Email SMTP (INVOX_SMTP_HOST, INVOX_SMTP_USERNAME, INVOX_SMTP_PASSWORD)");
-
-    var googleEnabled = !bool.TryParse(builder.Configuration["GOOGLE_AUTH_ENABLED"] ?? builder.Configuration["GoogleAuth:Enabled"], out var parsedG) || parsedG;
-    if (googleEnabled)
-    {
-        var gId = builder.Configuration["GOOGLE_CLIENT_ID"] ?? builder.Configuration["GoogleAuth:ClientId"];
-        var gSecret = builder.Configuration["GOOGLE_CLIENT_SECRET"] ?? builder.Configuration["GoogleAuth:ClientSecret"];
-        var gRedirect = builder.Configuration["GOOGLE_REDIRECT_URI"] ?? builder.Configuration["GoogleAuth:RedirectUri"];
-        if (string.IsNullOrWhiteSpace(gId) || gId.Contains("REPLACE_WITH_"))
-            missing.Add("GOOGLE_CLIENT_ID / GoogleAuth:ClientId");
-        if (string.IsNullOrWhiteSpace(gSecret) || gSecret.Contains("REPLACE_WITH_"))
-            missing.Add("GOOGLE_CLIENT_SECRET / GoogleAuth:ClientSecret");
-        if (string.IsNullOrWhiteSpace(gRedirect) || gRedirect.Contains("REPLACE_WITH_"))
-            missing.Add("GOOGLE_REDIRECT_URI / GoogleAuth:RedirectUri");
-    }
-
-    if (missing.Count > 0)
-    {
-        throw new InvalidOperationException($"CRITICAL: Missing required production environment settings: {string.Join(", ", missing)}.");
-    }
+    var smtpHost = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "SMTP_HOST", "INVOX_SMTP_HOST", "Email:SmtpHost");
+    var smtpUser = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "SMTP_USERNAME", "INVOX_SMTP_USERNAME", "Email:Username");
+    var smtpPass = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "SMTP_PASSWORD", "INVOX_SMTP_PASSWORD", "Email:Password");
+    var emailFrom = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "EMAIL_FROM", "Email:FromAddress");
+    if (string.IsNullOrWhiteSpace(smtpHost)) missingSettings.Add("SMTP_HOST");
+    if (string.IsNullOrWhiteSpace(smtpUser)) missingSettings.Add("SMTP_USERNAME");
+    if (string.IsNullOrWhiteSpace(smtpPass)) missingSettings.Add("SMTP_PASSWORD");
+    if (string.IsNullOrWhiteSpace(emailFrom)) missingSettings.Add("EMAIL_FROM");
 }
-jwtSecretKey ??= "DefaultDevelopmentSecretKeyMustBeOverriddenInProduction32BytesLong!";
-var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "https://localhost:7140";
-var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "http://localhost:4200";
+
+if (missingSettings.Count > 0)
+{
+    throw new InvalidOperationException(
+        $"Startup aborted — missing required environment variable(s): {string.Join(", ", missingSettings)}. " +
+        "Configure them via server environment variables or local 'dotnet user-secrets' (never hardcode secrets in code).");
+}
+
+var jwtIssuer = apiUrl!;
+var jwtAudience = appUrl!;
 
 builder.Services.AddAuthentication(options =>
 {
@@ -94,7 +113,7 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtAudience,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecretKey)),
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecretKey!)),
         ClockSkew = TimeSpan.Zero
     };
 
@@ -257,8 +276,8 @@ builder.Services.AddRateLimiter(options =>
             partitionKey: remoteIp.ToString(),
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 10,
-                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = AppConfig.RateLimits.AuthLoginPermitLimit,
+                Window = TimeSpan.FromMinutes(AppConfig.RateLimits.AuthLoginWindowMinutes),
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
                 QueueLimit = 0
             });
@@ -276,8 +295,8 @@ builder.Services.AddRateLimiter(options =>
             partitionKey: remoteIp.ToString(),
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 5,
-                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = AppConfig.RateLimits.PublicSubmissionPermitLimit,
+                Window = TimeSpan.FromMinutes(AppConfig.RateLimits.PublicSubmissionWindowMinutes),
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
                 QueueLimit = 0
             });
@@ -295,8 +314,8 @@ builder.Services.AddRateLimiter(options =>
             partitionKey: $"otp-req:{remoteIp}",
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 5,
-                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = AppConfig.RateLimits.OtpRequestPermitLimit,
+                Window = TimeSpan.FromMinutes(AppConfig.RateLimits.OtpRequestWindowMinutes),
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
                 QueueLimit = 0
             });
@@ -314,18 +333,16 @@ builder.Services.AddRateLimiter(options =>
             partitionKey: $"otp-ver:{remoteIp}",
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 10,
-                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = AppConfig.RateLimits.OtpVerifyPermitLimit,
+                Window = TimeSpan.FromMinutes(AppConfig.RateLimits.OtpVerifyWindowMinutes),
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
                 QueueLimit = 0
             });
     });
 });
 
-// Configure CORS with configurable origins and strict credential handling
-var configuredOrigins = (builder.Configuration["INVOX_ALLOWED_ORIGINS"] ?? builder.Configuration["Cors:AllowedOrigins"])?
-    .Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-    ?? ["http://localhost:4200", "https://localhost:4200", "http://127.0.0.1:4200", "https://127.0.0.1:4200"];
+// Derive CORS allowed origins directly from APP_URL (plus localhost/127.0.0.1 in Development)
+string[] configuredOrigins = [appUrl!];
 
 builder.Services.AddCors(options =>
 {
@@ -490,11 +507,6 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var logger = services.GetRequiredService<ILogger<Program>>();
-    var configuredJwtKey = builder.Configuration["Jwt:SecretKey"];
-    if (string.IsNullOrWhiteSpace(configuredJwtKey) || configuredJwtKey.Length < 32)
-    {
-        logger.LogWarning("Jwt:SecretKey is missing or shorter than 32 characters. Login endpoints will fail until configured via user-secrets or environment variables.");
-    }
     try
     {
         var dbContext = services.GetRequiredService<ApplicationDbContext>();

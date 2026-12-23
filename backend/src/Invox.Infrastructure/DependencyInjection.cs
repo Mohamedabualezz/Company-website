@@ -1,3 +1,4 @@
+using Invox.Application.Common.Constants;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
 using Invox.Application.Features.Admin.Clients.Services;
@@ -9,12 +10,11 @@ using Invox.Application.Features.Admin.ProjectRequests.Services;
 using Invox.Application.Features.ClientPortal.Services;
 using Invox.Application.Features.Contact.Services;
 using Invox.Application.Features.Founders.Services;
-using Invox.Application.Features.ShowcaseClients.Services;
-using Invox.Application.Features.SiteSettings.Services;
 using Invox.Application.Features.Portfolio.Services;
 using Invox.Application.Features.ProjectRequests.Services;
+using Invox.Application.Features.ShowcaseClients.Services;
+using Invox.Application.Features.SiteSettings.Services;
 using Invox.Infrastructure.BackgroundJobs;
-using Invox.Infrastructure.Hubs;
 using Invox.Infrastructure.Identity;
 using Invox.Infrastructure.Persistence;
 using Invox.Infrastructure.Services;
@@ -27,26 +27,21 @@ namespace Invox.Infrastructure;
 
 public static class DependencyInjection
 {
-    /// <summary>
-    /// Registers infrastructure services, database context, Identity, and authentication services.
-    /// </summary>
     public static IServiceCollection AddInfrastructureServices(
         this IServiceCollection services,
         IConfiguration configuration)
     {
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
-
-        // Register Entity Framework Core ApplicationDbContext
         services.AddDataProtection();
-        services.AddDbContext<ApplicationDbContext>((sp, options) =>
+
+        // Database connection (DATABASE_URL or ConnectionStrings:DefaultConnection)
+        services.AddDbContext<ApplicationDbContext>((_, options) =>
         {
             var connectionString = ResolveDefaultConnectionString(configuration);
-
             if (string.IsNullOrWhiteSpace(connectionString))
             {
                 throw new InvalidOperationException(
-                    "Database connection string 'DefaultConnection' was not found. " +
-                    "Please configure 'ConnectionStrings:DefaultConnection' (or 'ConnectionStrings__DefaultConnection' / 'INVOX_CONNECTION_STRING') via .NET User Secrets or environment variables.");
+                    "Missing required database setting: set 'DATABASE_URL' (or 'ConnectionStrings:DefaultConnection').");
             }
 
             options.UseSqlServer(connectionString, sqlServerOptions =>
@@ -59,26 +54,22 @@ public static class DependencyInjection
             });
         });
 
-        // Register interface mapping for Clean Architecture separation
         services.AddScoped<IApplicationDbContext>(sp =>
             sp.GetRequiredService<ApplicationDbContext>());
 
-        // Configure ASP.NET Core Identity with Guid keys
+        // ASP.NET Core Identity using centralized AppConfig policy constants
         services.AddIdentityCore<ApplicationUser>(options =>
         {
-            // Password requirements: Minimum 6 characters and at least one letter (enforced by RequireLetterPasswordValidator)
             options.Password.RequireDigit = false;
             options.Password.RequireLowercase = false;
             options.Password.RequireUppercase = false;
             options.Password.RequireNonAlphanumeric = false;
-            options.Password.RequiredLength = 6;
+            options.Password.RequiredLength = AppConfig.Auth.PasswordMinLength;
 
-            // Unique email requirement
             options.User.RequireUniqueEmail = true;
 
-            // Brute-force lockout protections
-            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
-            options.Lockout.MaxFailedAccessAttempts = 5;
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(AppConfig.Auth.LockoutDurationMinutes);
+            options.Lockout.MaxFailedAccessAttempts = AppConfig.Auth.LockoutMaxFailedAttempts;
             options.Lockout.AllowedForNewUsers = true;
         })
         .AddRoles<IdentityRole<Guid>>()
@@ -86,91 +77,89 @@ public static class DependencyInjection
         .AddDefaultTokenProviders()
         .AddPasswordValidator<RequireLetterPasswordValidator>();
 
-        // Register JWT Token generation service
         services.AddScoped<IJwtTokenService, JwtTokenService>();
-
-        // Register Founder bootstrap provisioning service
         services.AddScoped<IFounderProvisioningService, FounderProvisioningService>();
 
-        // Register Phase 04 Public API Services
         services.AddScoped<IReferenceNumberGenerator, ReferenceNumberGenerator>();
         services.AddScoped<IProjectRequestService, ProjectRequestService>();
         services.AddScoped<IContactMessageService, ContactMessageService>();
         services.AddScoped<IPortfolioService, PortfolioService>();
 
-        // Register Phase 05 Email, Outbox and SignalR Notification Services
+        // Derive canonical URLs once from APP_URL and API_URL
+        var frontendUrl = ResolveFirstNonEmpty(configuration, "APP_URL", "App:FrontendUrl")?.TrimEnd('/') ?? string.Empty;
+        var apiUrl = ResolveFirstNonEmpty(configuration, "API_URL", "App:ApiUrl")?.TrimEnd('/') ?? string.Empty;
+        var emailFrom = ResolveFirstNonEmpty(configuration, "EMAIL_FROM", "Email:FromAddress") ?? string.Empty;
+        var companyEmail = ResolveFirstNonEmpty(configuration, "COMPANY_EMAIL", "Email:CompanyEmail") ?? emailFrom;
+
+        services.Configure<AppOptions>(options =>
+        {
+            options.FrontendUrl = frontendUrl;
+            options.ApiUrl = apiUrl;
+        });
+
         services.Configure<EmailOptions>(options =>
         {
-            configuration.GetSection(EmailOptions.SectionName).Bind(options);
-            var envCompanyEmail = configuration["INVOX_COMPANY_EMAIL"];
-            if (!string.IsNullOrWhiteSpace(envCompanyEmail))
-            {
-                options.CompanyEmail = envCompanyEmail.Trim();
-            }
+            options.SmtpHost = ResolveFirstNonEmpty(configuration, "SMTP_HOST", "INVOX_SMTP_HOST", "Email:SmtpHost");
+            options.Username = ResolveFirstNonEmpty(configuration, "SMTP_USERNAME", "INVOX_SMTP_USERNAME", "Email:Username");
+            options.Password = ResolveFirstNonEmpty(configuration, "SMTP_PASSWORD", "INVOX_SMTP_PASSWORD", "Email:Password");
+            options.FromAddress = emailFrom;
+            options.CompanyEmail = companyEmail;
+            options.FromName = AppConfig.Email.DefaultFromName;
+            options.SmtpPort = AppConfig.Email.DefaultSmtpPort;
+            options.EnableSsl = AppConfig.Email.EnableSsl;
+            options.PollingIntervalSeconds = AppConfig.Email.OutboxPollingIntervalSeconds;
+            options.BatchSize = AppConfig.Email.OutboxBatchSize;
+            options.MaxRetryAttempts = AppConfig.Email.OutboxMaxRetryAttempts;
+            options.BaseRetryDelaySeconds = AppConfig.Email.OutboxBaseRetryDelaySeconds;
+            options.MaxRetryDelaySeconds = AppConfig.Email.OutboxMaxRetryDelaySeconds;
+            options.AdminDashboardBaseUrl = frontendUrl;
 
-            var envSmtpHost = configuration["INVOX_SMTP_HOST"];
-            if (!string.IsNullOrWhiteSpace(envSmtpHost))
-            {
-                options.SmtpHost = envSmtpHost.Trim();
-            }
+            // Optional local-only pickup folder when SMTP is not configured in Development
+            var configuredPickup = configuration["Email:PickupDirectory"];
+            options.PickupDirectory = !string.IsNullOrWhiteSpace(configuredPickup)
+                ? configuredPickup.Trim()
+                : (string.IsNullOrWhiteSpace(options.SmtpHost) &&
+                   string.Equals(configuration["ASPNETCORE_ENVIRONMENT"], "Development", StringComparison.OrdinalIgnoreCase)
+                    ? AppConfig.Email.DevPickupDirectory
+                    : null);
+        });
 
-            var envSmtpUser = configuration["INVOX_SMTP_USERNAME"];
-            if (!string.IsNullOrWhiteSpace(envSmtpUser))
-            {
-                options.Username = envSmtpUser.Trim();
-            }
+        services.Configure<GoogleAuthOptions>(options =>
+        {
+            var clientId = ResolveFirstNonEmpty(configuration, "GOOGLE_CLIENT_ID", "GoogleAuth:ClientId");
+            var clientSecret = ResolveFirstNonEmpty(configuration, "GOOGLE_CLIENT_SECRET", "GoogleAuth:ClientSecret");
+            var hasBoth = !string.IsNullOrWhiteSpace(clientId) && !string.IsNullOrWhiteSpace(clientSecret);
 
-            var envSmtpPass = configuration["INVOX_SMTP_PASSWORD"];
-            if (!string.IsNullOrWhiteSpace(envSmtpPass))
-            {
-                options.Password = envSmtpPass.Trim();
-            }
+            options.Enabled = hasBoth;
+            options.ClientId = clientId ?? string.Empty;
+            options.ClientSecret = clientSecret ?? string.Empty;
+            options.RedirectUri = !string.IsNullOrWhiteSpace(apiUrl)
+                ? $"{apiUrl}{AppConfig.GoogleOAuth.CallbackPath}"
+                : string.Empty;
+        });
 
-            var envSmtpPort = configuration["INVOX_SMTP_PORT"];
-            if (int.TryParse(envSmtpPort, out var parsedPort))
-            {
-                options.SmtpPort = parsedPort;
-            }
+        services.Configure<OtpOptions>(options =>
+        {
+            options.SecretKey = ResolveFirstNonEmpty(configuration, "OTP_SECRET", "Otp:SecretKey") ?? string.Empty;
+            options.ExpiryMinutes = AppConfig.Otp.ExpiryMinutes;
+            options.MaxAttempts = AppConfig.Otp.MaxAttempts;
+            options.ResendCooldownSeconds = AppConfig.Otp.ResendCooldownSeconds;
+            options.ResetTokenExpiryMinutes = AppConfig.Otp.ResetTokenExpiryMinutes;
+            options.MaxRequestsPerEmailPerHour = AppConfig.Otp.MaxRequestsPerEmailPerHour;
+        });
 
-            var envFromAddress = configuration["INVOX_EMAIL_FROM_ADDRESS"];
-            if (!string.IsNullOrWhiteSpace(envFromAddress))
-            {
-                options.FromAddress = envFromAddress.Trim();
-            }
+        services.Configure<WebPushOptions>(options =>
+        {
+            var publicKey = ResolveFirstNonEmpty(configuration, "VAPID_PUBLIC_KEY", "WebPush:PublicKey");
+            var privateKey = ResolveFirstNonEmpty(configuration, "VAPID_PRIVATE_KEY", "WebPush:PrivateKey");
+            var hasBoth = !string.IsNullOrWhiteSpace(publicKey) && !string.IsNullOrWhiteSpace(privateKey);
 
-            var envFromName = configuration["INVOX_EMAIL_FROM_NAME"];
-            if (!string.IsNullOrWhiteSpace(envFromName))
-            {
-                options.FromName = envFromName.Trim();
-            }
-
-            var envEnableSsl = configuration["INVOX_EMAIL_ENABLE_SSL"];
-            if (bool.TryParse(envEnableSsl, out var parsedEnableSsl))
-            {
-                options.EnableSsl = parsedEnableSsl;
-            }
-
-            var envPickupDir = configuration["INVOX_EMAIL_PICKUP_DIR"];
-            if (!string.IsNullOrWhiteSpace(envPickupDir))
-            {
-                options.PickupDirectory = envPickupDir.Trim();
-            }
-
-            var envAdminUrl = configuration["INVOX_ADMIN_URL"];
-            if (!string.IsNullOrWhiteSpace(envAdminUrl))
-            {
-                options.AdminDashboardBaseUrl = envAdminUrl.Trim().TrimEnd('/');
-            }
-            else if (string.Equals(options.AdminDashboardBaseUrl, "http://localhost:4200", StringComparison.OrdinalIgnoreCase))
-            {
-                var firstOrigin = configuration["Cors:AllowedOrigins"]?
-                    .Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .FirstOrDefault();
-                if (!string.IsNullOrWhiteSpace(firstOrigin))
-                {
-                    options.AdminDashboardBaseUrl = firstOrigin.TrimEnd('/');
-                }
-            }
+            options.Enabled = hasBoth;
+            options.PublicKey = publicKey ?? string.Empty;
+            options.PrivateKey = privateKey ?? string.Empty;
+            options.Subject = !string.IsNullOrWhiteSpace(companyEmail)
+                ? $"mailto:{companyEmail}"
+                : string.Empty;
         });
 
         services.AddSingleton<IEmailTemplateService, EmailTemplateService>();
@@ -179,102 +168,10 @@ public static class DependencyInjection
         services.AddScoped<INotificationDispatcher, SignalRNotificationDispatcher>();
         services.AddHostedService<OutboxEmailBackgroundWorker>();
 
-        // Register App, Google OAuth (PKCE/OIDC), and Password Reset OTP options & services
-        services.Configure<AppOptions>(options =>
-        {
-            configuration.GetSection(AppOptions.SectionName).Bind(options);
-            var envAppUrl = configuration["APP_URL"];
-            if (!string.IsNullOrWhiteSpace(envAppUrl))
-            {
-                options.FrontendUrl = envAppUrl.Trim().TrimEnd('/');
-            }
-            else if (string.IsNullOrWhiteSpace(options.FrontendUrl))
-            {
-                var firstOrigin = (configuration["INVOX_ALLOWED_ORIGINS"] ?? configuration["Cors:AllowedOrigins"])?
-                    .Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .FirstOrDefault();
-                if (!string.IsNullOrWhiteSpace(firstOrigin))
-                {
-                    options.FrontendUrl = firstOrigin.TrimEnd('/');
-                }
-            }
-        });
-
-        services.Configure<GoogleAuthOptions>(options =>
-        {
-            configuration.GetSection(GoogleAuthOptions.SectionName).Bind(options);
-            var envEnabled = configuration["GOOGLE_AUTH_ENABLED"];
-            if (bool.TryParse(envEnabled, out var parsedEnabled))
-            {
-                options.Enabled = parsedEnabled;
-            }
-
-            var envClientId = configuration["GOOGLE_CLIENT_ID"] ?? configuration["INVOX_GOOGLE_CLIENT_ID"];
-            if (!string.IsNullOrWhiteSpace(envClientId))
-            {
-                options.ClientId = envClientId.Trim();
-            }
-
-            var envClientSecret = configuration["GOOGLE_CLIENT_SECRET"] ?? configuration["INVOX_GOOGLE_CLIENT_SECRET"];
-            if (!string.IsNullOrWhiteSpace(envClientSecret))
-            {
-                options.ClientSecret = envClientSecret.Trim();
-            }
-
-            var envRedirectUri = configuration["GOOGLE_REDIRECT_URI"] ?? configuration["INVOX_GOOGLE_REDIRECT_URI"];
-            if (!string.IsNullOrWhiteSpace(envRedirectUri))
-            {
-                options.RedirectUri = envRedirectUri.Trim();
-            }
-        });
-
-        services.Configure<OtpOptions>(options =>
-        {
-            configuration.GetSection(OtpOptions.SectionName).Bind(options);
-            var envOtpSecret = configuration["OTP_SECRET"] ?? configuration["INVOX_OTP_SECRET"];
-            if (!string.IsNullOrWhiteSpace(envOtpSecret))
-            {
-                options.SecretKey = envOtpSecret.Trim();
-            }
-        });
-
         services.AddScoped<IGoogleTokenProtocolClient, GoogleTokenProtocolClient>();
         services.AddScoped<IGoogleOAuthService, GoogleOAuthService>();
         services.AddScoped<IPasswordResetOtpService, PasswordResetOtpService>();
 
-        // Register VAPID Web Push configuration (supports appsettings and environment variables)
-        services.Configure<WebPushOptions>(options =>
-        {
-            configuration.GetSection(WebPushOptions.SectionName).Bind(options);
-
-            var envPublicKey = configuration["INVOX_VAPID_PUBLIC_KEY"];
-            if (!string.IsNullOrWhiteSpace(envPublicKey))
-            {
-                options.PublicKey = envPublicKey.Trim();
-            }
-
-            var envPrivateKey = configuration["INVOX_VAPID_PRIVATE_KEY"];
-            if (!string.IsNullOrWhiteSpace(envPrivateKey))
-            {
-                options.PrivateKey = envPrivateKey.Trim();
-            }
-
-            var envSubject = configuration["INVOX_VAPID_SUBJECT"];
-            if (!string.IsNullOrWhiteSpace(envSubject))
-            {
-                options.Subject = envSubject.Trim();
-            }
-            else if (string.IsNullOrWhiteSpace(options.Subject) || options.Subject == "mailto:notifications@invox.local")
-            {
-                var companyEmail = configuration["INVOX_COMPANY_EMAIL"] ?? configuration["Email:CompanyEmail"];
-                if (!string.IsNullOrWhiteSpace(companyEmail))
-                {
-                    options.Subject = $"mailto:{companyEmail.Trim()}";
-                }
-            }
-        });
-
-        // Register Phase 06 Admin Management Services
         services.AddScoped<IAdminProjectRequestService, AdminProjectRequestService>();
         services.AddScoped<IAdminContactMessageService, AdminContactMessageService>();
         services.AddScoped<IAdminNotificationService, AdminNotificationService>();
@@ -290,17 +187,15 @@ public static class DependencyInjection
         return services;
     }
 
-    private static string? ResolveDefaultConnectionString(IConfiguration configuration)
+    public static string? ResolveDefaultConnectionString(IConfiguration configuration)
     {
         var candidates = new[]
         {
-            configuration.GetConnectionString("DefaultConnection"),
             configuration["DATABASE_URL"],
-            configuration["INVOX_CONNECTION_STRING"],
-            configuration["DefaultConnection"]
+            configuration.GetConnectionString("DefaultConnection"),
+            configuration["INVOX_CONNECTION_STRING"]
         };
 
-        string? placeholderCandidate = null;
         foreach (var candidate in candidates)
         {
             if (string.IsNullOrWhiteSpace(candidate))
@@ -308,15 +203,29 @@ public static class DependencyInjection
                 continue;
             }
 
-            if (candidate.Contains("YOUR_MONSTERASP_DB_SERVER", StringComparison.OrdinalIgnoreCase))
+            if (candidate.Contains("YOUR_MONSTERASP_DB_SERVER", StringComparison.OrdinalIgnoreCase)
+                || candidate.Contains("REPLACE_WITH_", StringComparison.OrdinalIgnoreCase))
             {
-                placeholderCandidate ??= candidate;
                 continue;
             }
 
-            return candidate;
+            return candidate.Trim();
         }
 
-        return placeholderCandidate;
+        return null;
+    }
+
+    public static string? ResolveFirstNonEmpty(IConfiguration configuration, params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            var value = configuration[key];
+            if (!string.IsNullOrWhiteSpace(value) && !value.Contains("REPLACE_WITH_", StringComparison.OrdinalIgnoreCase))
+            {
+                return value.Trim();
+            }
+        }
+
+        return null;
     }
 }

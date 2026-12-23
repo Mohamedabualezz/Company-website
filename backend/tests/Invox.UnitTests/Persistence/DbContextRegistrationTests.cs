@@ -23,7 +23,7 @@ public class DbContextRegistrationTests
         var exception = Assert.Throws<InvalidOperationException>(() =>
             serviceProvider.GetRequiredService<ApplicationDbContext>());
 
-        Assert.Contains("Database connection string 'DefaultConnection' was not found", exception.Message);
+        Assert.Contains("Missing required database setting", exception.Message);
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Invox.Application.Common.Constants;
 using Invox.Application.Common.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
@@ -26,27 +27,20 @@ public class JwtTokenService : IJwtTokenService
         bool mustChangePassword = false,
         string? securityStamp = null)
     {
-        var secretKey = _configuration["Jwt:SecretKey"];
-        if (string.IsNullOrWhiteSpace(secretKey))
-        {
-            secretKey = _configuration["SESSION_SECRET"];
-        }
+        var secretKey = DependencyInjection.ResolveFirstNonEmpty(_configuration, "SESSION_SECRET", "Jwt:SecretKey");
         if (string.IsNullOrWhiteSpace(secretKey) || secretKey.Length < 32)
         {
             throw new InvalidOperationException(
-                "JWT signing key 'Jwt:SecretKey' (or 'SESSION_SECRET') is missing or too short. It must be at least 32 characters (256 bits).");
+                "Missing required secret 'SESSION_SECRET' (or 'Jwt:SecretKey'). It must be at least 32 characters.");
         }
 
-        var issuer = _configuration["Jwt:Issuer"] ?? "https://localhost:7140";
-        var audience = _configuration["Jwt:Audience"] ?? "http://localhost:4200";
-
-        var expirationMinutesStr = _configuration["Jwt:AccessTokenExpirationMinutes"];
-        var expirationMinutes = int.TryParse(expirationMinutesStr, out var parsedMinutes) && parsedMinutes > 0
-            ? parsedMinutes
-            : 60;
+        var issuer = DependencyInjection.ResolveFirstNonEmpty(_configuration, "API_URL", "App:ApiUrl", "Jwt:Issuer")?.TrimEnd('/')
+            ?? throw new InvalidOperationException("Missing required setting 'API_URL' for JWT issuer.");
+        var audience = DependencyInjection.ResolveFirstNonEmpty(_configuration, "APP_URL", "App:FrontendUrl", "Jwt:Audience")?.TrimEnd('/')
+            ?? throw new InvalidOperationException("Missing required setting 'APP_URL' for JWT audience.");
 
         var now = _dateTimeProvider.UtcNow;
-        var expiresAtUtc = now.AddMinutes(expirationMinutes);
+        var expiresAtUtc = now.AddMinutes(AppConfig.Auth.AccessTokenExpirationMinutes);
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

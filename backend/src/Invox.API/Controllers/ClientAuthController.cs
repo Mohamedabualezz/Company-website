@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Invox.API.Localization;
+using Invox.Application.Common.Constants;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
 using Invox.Application.Features.ClientPortal.Dtos;
@@ -24,7 +25,7 @@ namespace Invox.API.Controllers;
 public class ClientAuthController : ApiControllerBase
 {
     public const string ClientRoleName = "Client";
-    private const string OAuthStateCookieName = "invox_oauth_state";
+    private const string OAuthStateCookieName = AppConfig.GoogleOAuth.StateCookieName;
 
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<IdentityRole<Guid>> _roleManager;

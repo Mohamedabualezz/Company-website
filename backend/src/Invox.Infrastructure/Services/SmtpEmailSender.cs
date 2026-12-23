@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Mail;
+using Invox.Application.Common.Constants;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
 using Microsoft.Extensions.Logging;
@@ -73,7 +74,7 @@ public class SmtpEmailSender : IEmailSender
         using var client = new SmtpClient(_options.SmtpHost, _options.SmtpPort)
         {
             EnableSsl = _options.EnableSsl,
-            Timeout = 15000 // 15 second timeout
+            Timeout = AppConfig.Email.SmtpTimeoutMs
         };
 
         if (!string.IsNullOrWhiteSpace(_options.Username) && !string.IsNullOrWhiteSpace(_options.Password))
