@@ -58,7 +58,7 @@ public class EmailTemplateServiceTests
     {
         var options = Microsoft.Extensions.Options.Options.Create(new Invox.Application.Common.Models.EmailOptions
         {
-            AdminDashboardBaseUrl = "https://invox-solutions.runasp.net/"
+            AdminDashboardBaseUrl = "https://invox.doasp.net/"
         });
         var customService = new EmailTemplateService(options);
         var request = new ProjectRequest(
@@ -75,8 +75,8 @@ public class EmailTemplateServiceTests
 
         var (html, plainText) = customService.RenderProjectRequestEmail(request);
 
-        Assert.Contains("https://invox-solutions.runasp.net/admin/project-requests?referenceNumber=INV-REQ-20261222-ABCD", html);
-        Assert.Contains("https://invox-solutions.runasp.net/admin/project-requests?referenceNumber=INV-REQ-20261222-ABCD", plainText);
+        Assert.Contains("https://invox.doasp.net/admin/project-requests?referenceNumber=INV-REQ-20261222-ABCD", html);
+        Assert.Contains("https://invox.doasp.net/admin/project-requests?referenceNumber=INV-REQ-20261222-ABCD", plainText);
         Assert.DoesNotContain("localhost:4200", html);
         Assert.DoesNotContain("* * ", plainText);
     }

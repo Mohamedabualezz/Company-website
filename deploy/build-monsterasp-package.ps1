@@ -66,5 +66,5 @@ if (-not (Test-Path (Join-Path $backendPublishDir "web.config"))) {
 }
 
 Write-Host "Split deployment packages ready:" -ForegroundColor Green
-Write-Host "  Backend  (http://invoxapi.runasp.net/)        -> $backendPublishDir" -ForegroundColor Green
-Write-Host "  Frontend (http://invox-solutions.runasp.net/) -> $frontendPublishDir" -ForegroundColor Green
+Write-Host "  Backend  (https://invoxbackend.flyasp.net/) -> $backendPublishDir" -ForegroundColor Green
+Write-Host "  Frontend (https://invox.doasp.net/)          -> $frontendPublishDir" -ForegroundColor Green

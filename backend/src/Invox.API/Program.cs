@@ -44,13 +44,13 @@ if (string.IsNullOrWhiteSpace(otpSecretKey) || otpSecretKey.Length < 32)
 var appUrl = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "APP_URL", "App:FrontendUrl")?.TrimEnd('/');
 if (string.IsNullOrWhiteSpace(appUrl) || !Uri.TryCreate(appUrl, UriKind.Absolute, out _))
 {
-    missingSettings.Add("APP_URL (absolute frontend URL, e.g. https://invox-solutions.runasp.net)");
+    missingSettings.Add("APP_URL (absolute frontend URL, e.g. https://invox.doasp.net)");
 }
 
 var apiUrl = InfraDI.ResolveFirstNonEmpty(builder.Configuration, "API_URL", "App:ApiUrl")?.TrimEnd('/');
 if (string.IsNullOrWhiteSpace(apiUrl) || !Uri.TryCreate(apiUrl, UriKind.Absolute, out _))
 {
-    missingSettings.Add("API_URL (absolute backend URL, e.g. https://invoxapi.runasp.net)");
+    missingSettings.Add("API_URL (absolute backend URL, e.g. https://invoxbackend.flyasp.net)");
 }
 
 var dbConn = InfraDI.ResolveDefaultConnectionString(builder.Configuration);

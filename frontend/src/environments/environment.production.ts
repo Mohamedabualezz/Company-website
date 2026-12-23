@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://invoxapi.runasp.net/api',
-  hubUrl: 'https://invoxapi.runasp.net/hubs/dashboard'
+  apiUrl: 'https://invoxbackend.flyasp.net/api',
+  hubUrl: 'https://invoxbackend.flyasp.net/hubs/dashboard'
 };
