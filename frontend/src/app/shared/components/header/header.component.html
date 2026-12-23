@@ -109,72 +109,99 @@
       </button>
     </div>
   </div>
-
-  <!-- Mobile Drawer Menu -->
-  @if (isMobileMenuOpen()) {
-    <div class="mobile-drawer-overlay" (click)="closeMobileMenu()"></div>
-    <div class="mobile-drawer" role="dialog" aria-modal="true" [attr.aria-label]="loc.isRtl() ? 'قائمة الموبايل' : 'Mobile Navigation'">
-      <nav class="mobile-nav">
-        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_home }}</a>
-        <a routerLink="/services" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_services }}</a>
-        <a routerLink="/projects" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_projects }}</a>
-        <a routerLink="/clients" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.isRtl() ? 'عملاؤنا' : 'Clients' }}</a>
-        <a routerLink="/founders" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.isRtl() ? 'المؤسسون' : 'Founders' }}</a>
-        <a routerLink="/contact" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_contact }}</a>
-        
-        <!-- Mobile Theme Row -->
-        <div class="mobile-theme-row">
-          <span class="mobile-row-label">{{ loc.isRtl() ? 'المظهر / Theme:' : 'Theme / المظهر:' }}</span>
-          <button 
-            type="button" 
-            class="theme-switch-btn mobile-theme-switch" 
-            (click)="toggleTheme()"
-            [attr.aria-label]="themeService.isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
-          >
-            @if (themeService.isDarkMode()) {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="theme-icon sun-icon"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-              <span>{{ loc.isRtl() ? 'الوضع الفاتح' : 'Light Mode' }}</span>
-            } @else {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="theme-icon moon-icon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-              <span>{{ loc.isRtl() ? 'الوضع الداكن' : 'Dark Mode' }}</span>
-            }
-          </button>
-        </div>
-
-        <!-- Mobile Language Selector Row -->
-        <div class="mobile-lang-row">
-          <span class="mobile-row-label">{{ loc.isRtl() ? 'اللغة / Language:' : 'Language / اللغة:' }}</span>
-          <button 
-            type="button" 
-            class="lang-switch-btn mobile-lang-switch" 
-            (click)="loc.toggleLanguage()"
-            [attr.aria-label]="loc.isRtl() ? 'Switch to English language' : 'التحويل إلى اللغة العربية'"
-          >
-            <span class="lang-opt" [class.active]="loc.currentLang() === 'en'">English</span>
-            <span class="lang-divider">/</span>
-            <span class="lang-opt" [class.active]="loc.currentLang() === 'ar'">العربية</span>
-          </button>
-        </div>
-
-        <div class="mobile-cta-wrap">
-          @if (clientAuth.isAuthenticated()) {
-            <a routerLink="/portal" (click)="closeMobileMenu()" class="btn btn-secondary btn-block mobile-portal-btn">
-              <span>{{ loc.isRtl() ? 'حسابي ومشاريعي' : 'My Portal' }}</span>
-            </a>
-          } @else if (adminAuth.isAuthenticated()) {
-            <a routerLink="/admin" (click)="closeMobileMenu()" class="btn btn-secondary btn-block mobile-portal-btn">
-              <span>{{ loc.isRtl() ? 'لوحة الإدارة' : 'Admin Dashboard' }}</span>
-            </a>
-          } @else {
-            <a routerLink="/portal/login" (click)="closeMobileMenu()" class="btn btn-secondary btn-block mobile-portal-btn">
-              <span>{{ loc.isRtl() ? 'تسجيل الدخول / إنشاء حساب' : 'Login / Register' }}</span>
-            </a>
-          }
-          <button type="button" (click)="openStartProjectModal()" class="btn btn-primary btn-block">
-            <span>{{ loc.t().nav_start_project }}</span>
-          </button>
-        </div>
-      </nav>
-    </div>
-  }
 </header>
+
+<!-- Mobile Side Drawer (rendered outside blurred header so position: fixed covers the full viewport) -->
+@if (isMobileMenuOpen()) {
+  <div class="mobile-drawer-overlay" (click)="closeMobileMenu()"></div>
+  <aside
+    class="mobile-drawer"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="loc.isRtl() ? 'قائمة الموبايل' : 'Mobile Navigation'">
+    <div class="mobile-drawer-header">
+      <a routerLink="/" class="brand-logo" (click)="onLogoClick($event); closeMobileMenu()" [attr.aria-label]="loc.isRtl() ? 'الصفحة الرئيسية إنفوكس' : 'INVOX Homepage'">
+        <img
+          src="assets/images/logo/invox-logo.png"
+          alt="INVOX Software Company Logo"
+          class="brand-logo-img"
+          loading="eager"
+          width="82"
+          height="32"
+        />
+      </a>
+      <button
+        type="button"
+        class="mobile-drawer-close"
+        (click)="closeMobileMenu()"
+        [attr.aria-label]="loc.isRtl() ? 'إغلاق القائمة' : 'Close menu'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="mobile-nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_home }}</a>
+      <a routerLink="/services" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_services }}</a>
+      <a routerLink="/projects" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_projects }}</a>
+      <a routerLink="/clients" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.isRtl() ? 'عملاؤنا' : 'Clients' }}</a>
+      <a routerLink="/founders" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.isRtl() ? 'المؤسسون' : 'Founders' }}</a>
+      <a routerLink="/contact" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_contact }}</a>
+
+      <!-- Mobile Theme Row -->
+      <div class="mobile-theme-row">
+        <span class="mobile-row-label">{{ loc.isRtl() ? 'المظهر / Theme:' : 'Theme / المظهر:' }}</span>
+        <button
+          type="button"
+          class="theme-switch-btn mobile-theme-switch"
+          (click)="toggleTheme()"
+          [attr.aria-label]="themeService.isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+        >
+          @if (themeService.isDarkMode()) {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="theme-icon sun-icon"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            <span>{{ loc.isRtl() ? 'الوضع الفاتح' : 'Light Mode' }}</span>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="theme-icon moon-icon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            <span>{{ loc.isRtl() ? 'الوضع الداكن' : 'Dark Mode' }}</span>
+          }
+        </button>
+      </div>
+
+      <!-- Mobile Language Selector Row -->
+      <div class="mobile-lang-row">
+        <span class="mobile-row-label">{{ loc.isRtl() ? 'اللغة / Language:' : 'Language / اللغة:' }}</span>
+        <button
+          type="button"
+          class="lang-switch-btn mobile-lang-switch"
+          (click)="loc.toggleLanguage()"
+          [attr.aria-label]="loc.isRtl() ? 'Switch to English language' : 'التحويل إلى اللغة العربية'"
+        >
+          <span class="lang-opt" [class.active]="loc.currentLang() === 'en'">English</span>
+          <span class="lang-divider">/</span>
+          <span class="lang-opt" [class.active]="loc.currentLang() === 'ar'">العربية</span>
+        </button>
+      </div>
+
+      <div class="mobile-cta-wrap">
+        @if (clientAuth.isAuthenticated()) {
+          <a routerLink="/portal" (click)="closeMobileMenu()" class="btn btn-secondary btn-block mobile-portal-btn">
+            <span>{{ loc.isRtl() ? 'حسابي ومشاريعي' : 'My Portal' }}</span>
+          </a>
+        } @else if (adminAuth.isAuthenticated()) {
+          <a routerLink="/admin" (click)="closeMobileMenu()" class="btn btn-secondary btn-block mobile-portal-btn">
+            <span>{{ loc.isRtl() ? 'لوحة الإدارة' : 'Admin Dashboard' }}</span>
+          </a>
+        } @else {
+          <a routerLink="/portal/login" (click)="closeMobileMenu()" class="btn btn-secondary btn-block mobile-portal-btn">
+            <span>{{ loc.isRtl() ? 'تسجيل الدخول / إنشاء حساب' : 'Login / Register' }}</span>
+          </a>
+        }
+        <button type="button" (click)="openStartProjectModal()" class="btn btn-primary btn-block">
+          <span>{{ loc.t().nav_start_project }}</span>
+        </button>
+      </div>
+    </nav>
+  </aside>
+}
