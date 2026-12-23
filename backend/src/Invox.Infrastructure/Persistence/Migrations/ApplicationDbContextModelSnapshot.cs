@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223211021_AddWebPushSubscriptions";
+    public override string LastMigrationId => "20261223212036_AddGoogleOAuthAndPasswordResetOtp";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -387,6 +387,107 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("NotificationReads");
             });
 
+        modelBuilder.Entity("Invox.Domain.Entities.OAuthAuthTransaction", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime?>("ConsumedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("ExpiresAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(8)
+                    .HasColumnType("nvarchar(8)");
+
+                b.Property<string>("NonceHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<string>("ProtectedCodeVerifier")
+                    .IsRequired()
+                    .HasMaxLength(1024)
+                    .HasColumnType("nvarchar(1024)");
+
+                b.Property<string>("Provider")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("nvarchar(32)");
+
+                b.Property<string>("ReturnUrl")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)");
+
+                b.Property<string>("StateHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<DateTime?>("UpdatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ExpiresAtUtc");
+
+                b.HasIndex("StateHash")
+                    .IsUnique();
+
+                b.ToTable("OAuthAuthTransactions");
+            });
+
+        modelBuilder.Entity("Invox.Domain.Entities.OAuthExchangeCode", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("CodeHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<DateTime?>("ConsumedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("ExpiresAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("ReturnUrl")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)");
+
+                b.Property<DateTime?>("UpdatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CodeHash")
+                    .IsUnique();
+
+                b.HasIndex("ExpiresAtUtc");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("OAuthExchangeCodes");
+            });
+
         modelBuilder.Entity("Invox.Domain.Entities.OutboxEmail", b =>
             {
                 b.Property<Guid>("Id")
@@ -438,6 +539,77 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Status");
 
                 b.ToTable("OutboxEmails");
+            });
+
+        modelBuilder.Entity("Invox.Domain.Entities.PasswordResetOtp", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("AttemptCount")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("ConsumedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("EmailHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<DateTime>("ExpiresAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("LastSentAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("OtpHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<string>("OtpSalt")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<string>("RequestedIpHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<DateTime?>("ResetTokenConsumedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("ResetTokenExpiresAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("ResetTokenHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<DateTime?>("UpdatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ExpiresAtUtc");
+
+                b.HasIndex("ResetTokenHash")
+                    .IsUnique()
+                    .HasFilter("[ResetTokenHash] IS NOT NULL");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("EmailHash", "CreatedAtUtc");
+
+                b.ToTable("PasswordResetOtps");
             });
 
         modelBuilder.Entity("Invox.Domain.Entities.PortfolioProject", b =>
@@ -1148,6 +1320,24 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Invox.Domain.Entities.Notification", null)
                     .WithMany()
                     .HasForeignKey("NotificationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Invox.Domain.Entities.OAuthExchangeCode", b =>
+            {
+                b.HasOne("Invox.Infrastructure.Identity.ApplicationUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Invox.Domain.Entities.PasswordResetOtp", b =>
+            {
+                b.HasOne("Invox.Infrastructure.Identity.ApplicationUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });

@@ -94,3 +94,27 @@ export interface SendClientMessageRequest {
   body: string;
   projectRequestId?: string | null;
 }
+
+export interface GoogleExchangeResponse {
+  returnUrl: string;
+  clientAuth: ClientAuthResponse;
+}
+
+export interface PasswordResetGenericResponse {
+  accepted: boolean;
+  resendCooldownSeconds: number;
+  message: string;
+}
+
+export interface PasswordResetVerifyResponse {
+  resetToken: string;
+  expiresAtUtc: string;
+  message: string;
+}
+
+export interface PasswordResetConfirmRequest {
+  email: string;
+  resetToken: string;
+  newPassword: string;
+  confirmPassword: string;
+}

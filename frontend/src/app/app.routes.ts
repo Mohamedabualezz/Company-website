@@ -61,6 +61,11 @@ export const routes: Routes = [
     title: 'Create Client Account – INVOX'
   },
   {
+    path: 'portal/forgot-password',
+    loadComponent: () => import('./features/client/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent),
+    title: 'Reset Password – INVOX'
+  },
+  {
     path: 'portal',
     canActivate: [clientAuthGuard],
     loadComponent: () => import('./features/client/portal/client-portal.component').then(m => m.ClientPortalComponent),

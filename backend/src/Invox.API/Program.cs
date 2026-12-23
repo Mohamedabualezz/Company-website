@@ -24,11 +24,56 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddHttpClient();
 
-// Configure JWT Bearer Authentication
+// Configure JWT Bearer Authentication (supports both Jwt:SecretKey and SESSION_SECRET)
 var jwtSecretKey = builder.Configuration["Jwt:SecretKey"];
-if (builder.Environment.IsProduction() && (string.IsNullOrWhiteSpace(jwtSecretKey) || jwtSecretKey.Contains("DefaultDevelopmentSecretKey")))
+if (string.IsNullOrWhiteSpace(jwtSecretKey))
 {
-    throw new InvalidOperationException("CRITICAL: 'Jwt:SecretKey' must be configured with a secure 256-bit key in production.");
+    jwtSecretKey = builder.Configuration["SESSION_SECRET"];
+}
+if (builder.Environment.IsProduction())
+{
+    var missing = new List<string>();
+    if (string.IsNullOrWhiteSpace(jwtSecretKey) || jwtSecretKey.Length < 32 || jwtSecretKey.Contains("DefaultDevelopmentSecretKey") || jwtSecretKey.Contains("REPLACE_WITH_"))
+        missing.Add("Jwt:SecretKey / SESSION_SECRET (min 32 chars)");
+
+    var otpSecret = builder.Configuration["Otp:SecretKey"] ?? builder.Configuration["OTP_SECRET"] ?? builder.Configuration["INVOX_OTP_SECRET"];
+    if (string.IsNullOrWhiteSpace(otpSecret) || otpSecret.Length < 32 || otpSecret.Contains("REPLACE_WITH_"))
+        missing.Add("Otp:SecretKey / OTP_SECRET (min 32 chars)");
+
+    var appUrl = builder.Configuration["App:FrontendUrl"] ?? builder.Configuration["APP_URL"];
+    if (string.IsNullOrWhiteSpace(appUrl))
+        missing.Add("App:FrontendUrl / APP_URL");
+
+    var conn = builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? builder.Configuration["DATABASE_URL"]
+        ?? builder.Configuration["INVOX_CONNECTION_STRING"];
+    if (string.IsNullOrWhiteSpace(conn) || conn.Contains("YOUR_MONSTERASP_DB_SERVER", StringComparison.OrdinalIgnoreCase))
+        missing.Add("ConnectionStrings:DefaultConnection / DATABASE_URL");
+
+    var smtpHost = builder.Configuration["INVOX_SMTP_HOST"] ?? builder.Configuration["Email:SmtpHost"];
+    var smtpUser = builder.Configuration["INVOX_SMTP_USERNAME"] ?? builder.Configuration["Email:Username"];
+    var smtpPass = builder.Configuration["INVOX_SMTP_PASSWORD"] ?? builder.Configuration["Email:Password"];
+    if (string.IsNullOrWhiteSpace(smtpHost) || string.IsNullOrWhiteSpace(smtpUser) || string.IsNullOrWhiteSpace(smtpPass))
+        missing.Add("Email SMTP (INVOX_SMTP_HOST, INVOX_SMTP_USERNAME, INVOX_SMTP_PASSWORD)");
+
+    var googleEnabled = !bool.TryParse(builder.Configuration["GOOGLE_AUTH_ENABLED"] ?? builder.Configuration["GoogleAuth:Enabled"], out var parsedG) || parsedG;
+    if (googleEnabled)
+    {
+        var gId = builder.Configuration["GOOGLE_CLIENT_ID"] ?? builder.Configuration["GoogleAuth:ClientId"];
+        var gSecret = builder.Configuration["GOOGLE_CLIENT_SECRET"] ?? builder.Configuration["GoogleAuth:ClientSecret"];
+        var gRedirect = builder.Configuration["GOOGLE_REDIRECT_URI"] ?? builder.Configuration["GoogleAuth:RedirectUri"];
+        if (string.IsNullOrWhiteSpace(gId) || gId.Contains("REPLACE_WITH_"))
+            missing.Add("GOOGLE_CLIENT_ID / GoogleAuth:ClientId");
+        if (string.IsNullOrWhiteSpace(gSecret) || gSecret.Contains("REPLACE_WITH_"))
+            missing.Add("GOOGLE_CLIENT_SECRET / GoogleAuth:ClientSecret");
+        if (string.IsNullOrWhiteSpace(gRedirect) || gRedirect.Contains("REPLACE_WITH_"))
+            missing.Add("GOOGLE_REDIRECT_URI / GoogleAuth:RedirectUri");
+    }
+
+    if (missing.Count > 0)
+    {
+        throw new InvalidOperationException($"CRITICAL: Missing required production environment settings: {string.Join(", ", missing)}.");
+    }
 }
 jwtSecretKey ??= "DefaultDevelopmentSecretKeyMustBeOverriddenInProduction32BytesLong!";
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "https://localhost:7140";
@@ -237,10 +282,48 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0
             });
     });
+
+    options.AddPolicy("otp-request", httpContext =>
+    {
+        var remoteIp = httpContext.Connection.RemoteIpAddress;
+        if (remoteIp is null)
+        {
+            return RateLimitPartition.GetNoLimiter("test-server");
+        }
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: $"otp-req:{remoteIp}",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 0
+            });
+    });
+
+    options.AddPolicy("otp-verify", httpContext =>
+    {
+        var remoteIp = httpContext.Connection.RemoteIpAddress;
+        if (remoteIp is null)
+        {
+            return RateLimitPartition.GetNoLimiter("test-server");
+        }
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: $"otp-ver:{remoteIp}",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 0
+            });
+    });
 });
 
 // Configure CORS with configurable origins and strict credential handling
-var configuredOrigins = builder.Configuration["Cors:AllowedOrigins"]?
+var configuredOrigins = (builder.Configuration["INVOX_ALLOWED_ORIGINS"] ?? builder.Configuration["Cors:AllowedOrigins"])?
     .Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
     ?? ["http://localhost:4200", "https://localhost:4200", "http://127.0.0.1:4200", "https://127.0.0.1:4200"];
 

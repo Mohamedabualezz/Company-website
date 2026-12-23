@@ -21,6 +21,9 @@ public interface IApplicationDbContext
     DbSet<Notification> Notifications { get; }
     DbSet<NotificationRead> NotificationReads { get; }
     DbSet<UserPushSubscription> PushSubscriptions { get; }
+    DbSet<OAuthAuthTransaction> OAuthAuthTransactions { get; }
+    DbSet<OAuthExchangeCode> OAuthExchangeCodes { get; }
+    DbSet<PasswordResetOtp> PasswordResetOtps { get; }
     DbSet<OutboxEmail> OutboxEmails { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

@@ -46,8 +46,10 @@ public class AuthEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
                 user.FullName = name;
                 user.MustChangePassword = false;
                 user.IsActive = true;
-                await userManager.RemovePasswordAsync(user);
-                await userManager.AddPasswordAsync(user, "123456");
+                user.LockoutEnd = null;
+                user.AccessFailedCount = 0;
+                user.PasswordHash = userManager.PasswordHasher.HashPassword(user, "123456");
+                await userManager.UpdateSecurityStampAsync(user);
                 await userManager.UpdateAsync(user);
             }
         }
@@ -137,11 +139,8 @@ public class AuthEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
         };
 
         var response = await _client.PostAsJsonAsync("/api/auth/login", loginRequest);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-
-        var auth = await response.Content.ReadFromJsonAsync<AuthResponse>(JsonOptions);
-        Assert.NotNull(auth);
-        Assert.Equal("ali@gmail.com", auth.User.Email);
+        // Silent .cim -> .com rewrite was removed for security hygiene
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
@@ -400,7 +399,8 @@ public class AuthEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
             var doc = await response.Content.ReadFromJsonAsync<JsonDocument>();
             var message = doc?.RootElement.GetProperty("message").GetString();
             Assert.NotNull(message);
-            Assert.Contains("temporarily locked", message);
+            // Generic error avoids leaking account existence/lockout state
+            Assert.Contains("Invalid email or password", message);
         }
         finally
         {

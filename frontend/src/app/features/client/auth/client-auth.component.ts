@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -23,15 +23,13 @@ export class ClientAuthComponent implements OnInit {
   readonly loc = inject(LocalizationService);
   readonly themeService = inject(ThemeService);
 
-  @ViewChild('googleAuthBtn') googleAuthBtn?: ElementRef<HTMLDivElement>;
-
   readonly mode = signal<'login' | 'register'>('login');
   readonly isSubmitting = signal<boolean>(false);
+  readonly isGoogleRedirecting = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly showPassword = signal<boolean>(false);
   readonly regUnlocked = signal<boolean>(false);
   readonly googleEnabled = signal<boolean>(false);
-  readonly googleClientId = signal<string | null>(null);
 
   loginForm!: FormGroup;
   registerForm!: FormGroup;
@@ -50,16 +48,14 @@ export class ClientAuthComponent implements OnInit {
       email: ['', [Validators.required, Validators.email, Validators.maxLength(256)]],
       phone: ['', [Validators.required, Validators.pattern(/^[+0-9\s-]{7,20}$/)]],
       companyName: ['', [Validators.maxLength(150)]],
-      password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(100)]]
+      password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(100), Validators.pattern(/[A-Za-z\u0600-\u06FF]/)]]
     });
+
+    this.handleGoogleCallbackFromUrl();
 
     this.clientAuth.getAuthConfig().subscribe({
       next: (cfg) => {
         this.googleEnabled.set(cfg.googleEnabled);
-        this.googleClientId.set(cfg.googleClientId ?? null);
-        if (cfg.googleEnabled && cfg.googleClientId) {
-          setTimeout(() => this.mountGoogleBtn(cfg.googleClientId!), 80);
-        }
       },
       error: () => this.googleEnabled.set(false)
     });
@@ -95,25 +91,81 @@ export class ClientAuthComponent implements OnInit {
     this.showPassword.update(v => !v);
   }
 
-  private mountGoogleBtn(clientId: string): void {
-    const el = this.googleAuthBtn?.nativeElement;
-    if (!el) return;
-    this.googleIdentity
-      .renderButton(el, clientId, this.themeService.isDarkMode(), this.loc.isRtl(), (idToken) => {
-        this.isSubmitting.set(true);
-        this.errorMessage.set(null);
-        this.clientAuth.googleLogin(idToken).subscribe({
-          next: () => {
-            this.isSubmitting.set(false);
-            this.router.navigate(['/portal']);
-          },
-          error: (err) => {
-            this.isSubmitting.set(false);
-            this.errorMessage.set(err.error?.message || (this.loc.isRtl() ? 'تعذر الدخول بحساب Google.' : 'Google sign-in failed.'));
-          }
-        });
-      })
-      .catch(() => {});
+  startGoogleSignIn(): void {
+    this.errorMessage.set(null);
+    this.isGoogleRedirecting.set(true);
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/portal';
+    this.googleIdentity.startLogin(returnUrl);
+  }
+
+  private handleGoogleCallbackFromUrl(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    const googleError = this.route.snapshot.queryParamMap.get('googleError');
+    if (googleError) {
+      this.errorMessage.set(this.mapGoogleError(googleError));
+      window.history.replaceState({}, document.title, window.location.pathname);
+      return;
+    }
+
+    const hash = window.location.hash || '';
+    const match = hash.match(/exchange=([^&]+)/);
+    if (!match) {
+      return;
+    }
+
+    const exchangeCode = decodeURIComponent(match[1]);
+    // Immediately scrub one-time exchange code from browser URL/history
+    window.history.replaceState({}, document.title, window.location.pathname);
+
+    this.isSubmitting.set(true);
+    this.errorMessage.set(null);
+
+    this.clientAuth.exchangeGoogleCode(exchangeCode).subscribe({
+      next: (res) => {
+        this.isSubmitting.set(false);
+        const target = res.returnUrl && res.returnUrl.startsWith('/portal') ? res.returnUrl : '/portal';
+        this.router.navigateByUrl(target);
+      },
+      error: (err) => {
+        this.isSubmitting.set(false);
+        this.errorMessage.set(
+          err.error?.message ||
+          (this.loc.isRtl() ? 'تعذر إكمال تسجيل الدخول بحساب Google. حاول مرة أخرى.' : 'Could not complete Google sign-in. Please try again.')
+        );
+      }
+    });
+  }
+
+  private mapGoogleError(code: string): string {
+    const isAr = this.loc.isRtl();
+    switch (code) {
+      case 'google_cancelled':
+        return isAr ? 'تم إلغاء تسجيل الدخول بحساب Google.' : 'Google sign-in was cancelled.';
+      case 'google_admin_account':
+        return isAr
+          ? 'هذا البريد خاص بحساب إداري. يرجى تسجيل الدخول بالبريد الإلكتروني وكلمة المرور.'
+          : 'This email belongs to an administrative account. Please sign in with email and password.';
+      case 'account_disabled':
+        return isAr ? 'هذا الحساب معطّل حالياً.' : 'This account is currently deactivated.';
+      case 'google_link_requires_verification':
+        return isAr
+          ? 'يوجد حساب مسجّل بهذا البريد لكن ملكيته غير مؤكدة بعد. سجّل الدخول بكلمة المرور أو استخدم استعادة كلمة المرور لتأكيد البريد أولاً.'
+          : 'An account already exists with this email, but its email ownership is not verified yet. Sign in with password or reset your password first.';
+      case 'google_invalid_state':
+      case 'google_invalid_token':
+        return isAr
+          ? 'انتهت جلسة التحقق من Google أو لم تعد صالحة. يرجى المحاولة مرة أخرى.'
+          : 'Your Google verification session expired or was invalid. Please try again.';
+      case 'google_email_unverified':
+        return isAr
+          ? 'حساب Google هذا لا يحتوي على بريد إلكتروني موثّق.'
+          : 'Your Google account email is not verified.';
+      default:
+        return isAr ? 'تعذر تسجيل الدخول بحساب Google. حاول مرة أخرى.' : 'Google sign-in failed. Please try again.';
+    }
   }
 
   submitLogin(): void {

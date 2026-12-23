@@ -16,4 +16,24 @@ public interface IEmailTemplateService
     /// Renders branded HTML and plain-text email bodies for a Contact form submission.
     /// </summary>
     (string HtmlBody, string PlainTextBody) RenderContactMessageEmail(ContactMessage message);
+
+    /// <summary>
+    /// Renders a bilingual (Arabic RTL / English LTR) password reset OTP email.
+    /// When <paramref name="isGoogleOnlyAccount"/> is true, explains that the user can sign in with Google
+    /// or use the OTP code to set a local password.
+    /// </summary>
+    (string Subject, string HtmlBody, string PlainTextBody) RenderPasswordResetOtpEmail(
+        string fullName,
+        string otpCode,
+        int expiryMinutes,
+        string language,
+        bool isGoogleOnlyAccount);
+
+    /// <summary>
+    /// Renders a bilingual security alert email sent immediately after a password reset/change.
+    /// </summary>
+    (string Subject, string HtmlBody, string PlainTextBody) RenderPasswordChangedAlertEmail(
+        string fullName,
+        DateTime changedAtUtc,
+        string language);
 }

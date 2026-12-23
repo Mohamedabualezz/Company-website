@@ -52,12 +52,8 @@ public class AuthController : ApiControllerBase
         // Generic error message to prevent account enumeration
         var genericError = ApiLocalizer.Pick(HttpContext, "Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
 
-        // Normalize email input and handle accidental .cim typo
-        var inputEmail = request.Email?.Trim();
-        if (!string.IsNullOrEmpty(inputEmail) && inputEmail.EndsWith(".cim", StringComparison.OrdinalIgnoreCase))
-        {
-            inputEmail = inputEmail[..^4] + ".com";
-        }
+        // Normalize email input without altering domain typos silently
+        var inputEmail = request.Email?.Trim().ToLowerInvariant();
 
         var user = await _userManager.FindByEmailAsync(inputEmail ?? string.Empty);
         if (user == null || !user.IsActive)
@@ -66,18 +62,11 @@ public class AuthController : ApiControllerBase
             return Unauthorized(new { message = genericError });
         }
 
-        // Enforce account lockout protection against brute-force attacks
+        // Enforce account lockout protection against brute-force attacks (generic response avoids account enumeration)
         if (await _userManager.IsLockedOutAsync(user))
         {
-            var sanitizedEmail = (request.Email ?? string.Empty).Replace("\r", string.Empty).Replace("\n", string.Empty);
-            _logger.LogWarning("Authentication failed: User account {Email} is currently locked out.", sanitizedEmail);
-            return Unauthorized(new
-            {
-                message = ApiLocalizer.Pick(
-                    HttpContext,
-                    "Account is temporarily locked due to multiple failed login attempts. Please try again later.",
-                    "تم قفل الحساب مؤقتاً بسبب عدة محاولات دخول فاشلة. يرجى المحاولة لاحقاً.")
-            });
+            _logger.LogWarning("Authentication failed: Account is currently locked out.");
+            return Unauthorized(new { message = genericError });
         }
 
         // Validate password using ASP.NET Core Identity secure hasher

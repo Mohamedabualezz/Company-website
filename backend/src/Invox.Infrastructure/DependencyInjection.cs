@@ -37,6 +37,7 @@ public static class DependencyInjection
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
 
         // Register Entity Framework Core ApplicationDbContext
+        services.AddDataProtection();
         services.AddDbContext<ApplicationDbContext>((sp, options) =>
         {
             var connectionString = ResolveDefaultConnectionString(configuration);
@@ -65,7 +66,7 @@ public static class DependencyInjection
         // Configure ASP.NET Core Identity with Guid keys
         services.AddIdentityCore<ApplicationUser>(options =>
         {
-            // Password requirements: Minimum 6 characters (permits initial temporary password '123456')
+            // Password requirements: Minimum 6 characters and at least one letter (enforced by RequireLetterPasswordValidator)
             options.Password.RequireDigit = false;
             options.Password.RequireLowercase = false;
             options.Password.RequireUppercase = false;
@@ -82,7 +83,8 @@ public static class DependencyInjection
         })
         .AddRoles<IdentityRole<Guid>>()
         .AddEntityFrameworkStores<ApplicationDbContext>()
-        .AddDefaultTokenProviders();
+        .AddDefaultTokenProviders()
+        .AddPasswordValidator<RequireLetterPasswordValidator>();
 
         // Register JWT Token generation service
         services.AddScoped<IJwtTokenService, JwtTokenService>();
@@ -130,6 +132,24 @@ public static class DependencyInjection
                 options.SmtpPort = parsedPort;
             }
 
+            var envFromAddress = configuration["INVOX_EMAIL_FROM_ADDRESS"];
+            if (!string.IsNullOrWhiteSpace(envFromAddress))
+            {
+                options.FromAddress = envFromAddress.Trim();
+            }
+
+            var envFromName = configuration["INVOX_EMAIL_FROM_NAME"];
+            if (!string.IsNullOrWhiteSpace(envFromName))
+            {
+                options.FromName = envFromName.Trim();
+            }
+
+            var envEnableSsl = configuration["INVOX_EMAIL_ENABLE_SSL"];
+            if (bool.TryParse(envEnableSsl, out var parsedEnableSsl))
+            {
+                options.EnableSsl = parsedEnableSsl;
+            }
+
             var envPickupDir = configuration["INVOX_EMAIL_PICKUP_DIR"];
             if (!string.IsNullOrWhiteSpace(envPickupDir))
             {
@@ -158,6 +178,69 @@ public static class DependencyInjection
         services.AddScoped<IWebPushService, WebPushService>();
         services.AddScoped<INotificationDispatcher, SignalRNotificationDispatcher>();
         services.AddHostedService<OutboxEmailBackgroundWorker>();
+
+        // Register App, Google OAuth (PKCE/OIDC), and Password Reset OTP options & services
+        services.Configure<AppOptions>(options =>
+        {
+            configuration.GetSection(AppOptions.SectionName).Bind(options);
+            var envAppUrl = configuration["APP_URL"];
+            if (!string.IsNullOrWhiteSpace(envAppUrl))
+            {
+                options.FrontendUrl = envAppUrl.Trim().TrimEnd('/');
+            }
+            else if (string.IsNullOrWhiteSpace(options.FrontendUrl))
+            {
+                var firstOrigin = (configuration["INVOX_ALLOWED_ORIGINS"] ?? configuration["Cors:AllowedOrigins"])?
+                    .Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .FirstOrDefault();
+                if (!string.IsNullOrWhiteSpace(firstOrigin))
+                {
+                    options.FrontendUrl = firstOrigin.TrimEnd('/');
+                }
+            }
+        });
+
+        services.Configure<GoogleAuthOptions>(options =>
+        {
+            configuration.GetSection(GoogleAuthOptions.SectionName).Bind(options);
+            var envEnabled = configuration["GOOGLE_AUTH_ENABLED"];
+            if (bool.TryParse(envEnabled, out var parsedEnabled))
+            {
+                options.Enabled = parsedEnabled;
+            }
+
+            var envClientId = configuration["GOOGLE_CLIENT_ID"] ?? configuration["INVOX_GOOGLE_CLIENT_ID"];
+            if (!string.IsNullOrWhiteSpace(envClientId))
+            {
+                options.ClientId = envClientId.Trim();
+            }
+
+            var envClientSecret = configuration["GOOGLE_CLIENT_SECRET"] ?? configuration["INVOX_GOOGLE_CLIENT_SECRET"];
+            if (!string.IsNullOrWhiteSpace(envClientSecret))
+            {
+                options.ClientSecret = envClientSecret.Trim();
+            }
+
+            var envRedirectUri = configuration["GOOGLE_REDIRECT_URI"] ?? configuration["INVOX_GOOGLE_REDIRECT_URI"];
+            if (!string.IsNullOrWhiteSpace(envRedirectUri))
+            {
+                options.RedirectUri = envRedirectUri.Trim();
+            }
+        });
+
+        services.Configure<OtpOptions>(options =>
+        {
+            configuration.GetSection(OtpOptions.SectionName).Bind(options);
+            var envOtpSecret = configuration["OTP_SECRET"] ?? configuration["INVOX_OTP_SECRET"];
+            if (!string.IsNullOrWhiteSpace(envOtpSecret))
+            {
+                options.SecretKey = envOtpSecret.Trim();
+            }
+        });
+
+        services.AddScoped<IGoogleTokenProtocolClient, GoogleTokenProtocolClient>();
+        services.AddScoped<IGoogleOAuthService, GoogleOAuthService>();
+        services.AddScoped<IPasswordResetOtpService, PasswordResetOtpService>();
 
         // Register VAPID Web Push configuration (supports appsettings and environment variables)
         services.Configure<WebPushOptions>(options =>
@@ -212,6 +295,7 @@ public static class DependencyInjection
         var candidates = new[]
         {
             configuration.GetConnectionString("DefaultConnection"),
+            configuration["DATABASE_URL"],
             configuration["INVOX_CONNECTION_STRING"],
             configuration["DefaultConnection"]
         };

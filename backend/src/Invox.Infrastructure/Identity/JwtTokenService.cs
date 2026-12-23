@@ -27,10 +27,14 @@ public class JwtTokenService : IJwtTokenService
         string? securityStamp = null)
     {
         var secretKey = _configuration["Jwt:SecretKey"];
+        if (string.IsNullOrWhiteSpace(secretKey))
+        {
+            secretKey = _configuration["SESSION_SECRET"];
+        }
         if (string.IsNullOrWhiteSpace(secretKey) || secretKey.Length < 32)
         {
             throw new InvalidOperationException(
-                "JWT signing key 'Jwt:SecretKey' is missing or too short. It must be at least 32 characters (256 bits).");
+                "JWT signing key 'Jwt:SecretKey' (or 'SESSION_SECRET') is missing or too short. It must be at least 32 characters (256 bits).");
         }
 
         var issuer = _configuration["Jwt:Issuer"] ?? "https://localhost:7140";

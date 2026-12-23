@@ -1,6 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text.Json;
 using Invox.API.Localization;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
@@ -18,20 +17,21 @@ using Microsoft.EntityFrameworkCore;
 namespace Invox.API.Controllers;
 
 /// <summary>
-/// Endpoints for client portal authentication (registration, login, Google Sign-In, and password management).
+/// Endpoints for client portal authentication (registration, login, Google OAuth 2.0 PKCE/OIDC, OTP password reset, and password management).
 /// Strictly isolated from Founder administrative authentication.
 /// </summary>
 [Route("api/client-auth")]
 public class ClientAuthController : ApiControllerBase
 {
     public const string ClientRoleName = "Client";
+    private const string OAuthStateCookieName = "invox_oauth_state";
 
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<IdentityRole<Guid>> _roleManager;
     private readonly ApplicationDbContext _dbContext;
     private readonly IJwtTokenService _jwtTokenService;
-    private readonly IConfiguration _configuration;
-    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IGoogleOAuthService _googleOAuthService;
+    private readonly IPasswordResetOtpService _passwordResetOtpService;
     private readonly ILogger<ClientAuthController> _logger;
 
     public ClientAuthController(
@@ -39,16 +39,16 @@ public class ClientAuthController : ApiControllerBase
         RoleManager<IdentityRole<Guid>> roleManager,
         ApplicationDbContext dbContext,
         IJwtTokenService jwtTokenService,
-        IConfiguration configuration,
-        IHttpClientFactory httpClientFactory,
+        IGoogleOAuthService googleOAuthService,
+        IPasswordResetOtpService passwordResetOtpService,
         ILogger<ClientAuthController> logger)
     {
         _userManager = userManager;
         _roleManager = roleManager;
         _dbContext = dbContext;
         _jwtTokenService = jwtTokenService;
-        _configuration = configuration;
-        _httpClientFactory = httpClientFactory;
+        _googleOAuthService = googleOAuthService;
+        _passwordResetOtpService = passwordResetOtpService;
         _logger = logger;
     }
 
@@ -57,11 +57,10 @@ public class ClientAuthController : ApiControllerBase
     [ProducesResponseType(typeof(ClientAuthConfigDto), StatusCodes.Status200OK)]
     public IActionResult GetAuthConfig()
     {
-        var googleClientId = ResolveGoogleClientId();
         return Ok(new ClientAuthConfigDto
         {
-            GoogleEnabled = !string.IsNullOrWhiteSpace(googleClientId),
-            GoogleClientId = string.IsNullOrWhiteSpace(googleClientId) ? null : googleClientId
+            GoogleEnabled = _googleOAuthService.IsConfigured,
+            GoogleClientId = _googleOAuthService.ClientId
         });
     }
 
@@ -148,10 +147,6 @@ public class ClientAuthController : ApiControllerBase
         }
 
         var genericError = ApiLocalizer.Pick(HttpContext, "Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
-        var lockedError = ApiLocalizer.Pick(
-            HttpContext,
-            "Account is temporarily locked due to multiple failed login attempts. Please try again later.",
-            "تم قفل الحساب مؤقتاً بسبب عدة محاولات دخول فاشلة. يرجى المحاولة لاحقاً.");
         var email = NormalizeEmail(request.Email);
 
         var user = await _userManager.FindByEmailAsync(email);
@@ -162,7 +157,7 @@ public class ClientAuthController : ApiControllerBase
 
         if (await _userManager.IsLockedOutAsync(user))
         {
-            return Unauthorized(new { message = lockedError });
+            return Unauthorized(new { message = genericError });
         }
 
         if (!await _userManager.CheckPasswordAsync(user, request.Password))
@@ -201,10 +196,6 @@ public class ClientAuthController : ApiControllerBase
         }
 
         var genericError = ApiLocalizer.Pick(HttpContext, "Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
-        var lockedError = ApiLocalizer.Pick(
-            HttpContext,
-            "Account is temporarily locked due to multiple failed login attempts. Please try again later.",
-            "تم قفل الحساب مؤقتاً بسبب عدة محاولات دخول فاشلة. يرجى المحاولة لاحقاً.");
         var email = NormalizeEmail(request.Email);
 
         var user = await _userManager.FindByEmailAsync(email);
@@ -215,7 +206,7 @@ public class ClientAuthController : ApiControllerBase
 
         if (await _userManager.IsLockedOutAsync(user))
         {
-            return Unauthorized(new { message = lockedError });
+            return Unauthorized(new { message = genericError });
         }
 
         if (!await _userManager.CheckPasswordAsync(user, request.Password))
@@ -285,111 +276,265 @@ public class ClientAuthController : ApiControllerBase
         return Unauthorized(new { message = genericError });
     }
 
-    [HttpPost("google")]
+    /// <summary>
+    /// Initiates Google OAuth 2.0 Authorization Code flow with PKCE (S256), state, and nonce.
+    /// </summary>
+    [HttpGet("google/start")]
     [AllowAnonymous]
     [EnableRateLimiting("auth-login")]
-    [ProducesResponseType(typeof(ClientAuthResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GoogleStart(
+        [FromQuery] string? returnUrl,
+        CancellationToken cancellationToken)
+    {
+        if (!_googleOAuthService.IsConfigured)
+        {
+            return BadRequest(new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "Google Sign-In is not configured on this server.",
+                    "تسجيل الدخول بحساب Google غير مُعدّ على السيرفر حالياً.")
+            });
+        }
+
+        var lang = ApiLocalizer.IsArabic(HttpContext) ? "ar" : "en";
+        var start = await _googleOAuthService.StartAuthorizationAsync(returnUrl, lang, cancellationToken);
+
+        Response.Cookies.Append(OAuthStateCookieName, start.StateCookieValue, new CookieOptions
+        {
+            HttpOnly = true,
+            IsEssential = true,
+            SameSite = SameSiteMode.Lax,
+            Secure = Request.IsHttps,
+            Expires = start.ExpiresAtUtc,
+            Path = "/api/client-auth/google"
+        });
+
+        return Redirect(start.AuthorizationUrl);
+    }
+
+    /// <summary>
+    /// Handles Google's OAuth callback, validates state/nonce/PKCE/signature, and redirects back to the frontend
+    /// with a single-use short-lived exchange code inside the URL fragment (#exchange=...).
+    /// </summary>
+    [HttpGet("google/callback")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GoogleCallback(
+        [FromQuery] string? code,
+        [FromQuery] string? state,
+        [FromQuery] string? error,
+        CancellationToken cancellationToken)
+    {
+        Request.Cookies.TryGetValue(OAuthStateCookieName, out var stateCookie);
+
+        Response.Cookies.Delete(OAuthStateCookieName, new CookieOptions
+        {
+            HttpOnly = true,
+            SameSite = SameSiteMode.Lax,
+            Secure = Request.IsHttps,
+            Path = "/api/client-auth/google"
+        });
+
+        var lang = ApiLocalizer.IsArabic(HttpContext) ? "ar" : "en";
+        var result = await _googleOAuthService.HandleCallbackAsync(
+            code: code,
+            state: state,
+            stateCookieValue: stateCookie,
+            providerError: error,
+            fallbackLanguage: lang,
+            cancellationToken: cancellationToken);
+
+        return Redirect(result.RedirectUrl);
+    }
+
+    /// <summary>
+    /// Exchanges a short-lived single-use OAuth exchange code for the client JWT session.
+    /// </summary>
+    [HttpPost("google/exchange")]
+    [AllowAnonymous]
+    [EnableRateLimiting("auth-login")]
+    [ProducesResponseType(typeof(GoogleExchangeResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> GoogleLogin([FromBody] ClientGoogleAuthRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> GoogleExchange(
+        [FromBody] GoogleExchangeRequestDto request,
+        CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
         }
 
-        var googleClientId = ResolveGoogleClientId();
-        if (string.IsNullOrWhiteSpace(googleClientId))
+        var response = await _googleOAuthService.ExchangeCodeAsync(request.ExchangeCode, cancellationToken);
+        if (response == null)
         {
-            return BadRequest(new { message = "Google Sign-In is not configured on this server." });
-        }
-
-        var tokenPayload = await ValidateGoogleIdTokenAsync(request.IdToken, googleClientId, cancellationToken);
-        if (tokenPayload == null)
-        {
-            return Unauthorized(new { message = "Invalid or expired Google sign-in token." });
-        }
-
-        var email = NormalizeEmail(tokenPayload.Email);
-        var user = await _userManager.FindByEmailAsync(email);
-
-        if (user != null)
-        {
-            // Prevent Founder accounts from logging into Client portal via Google
-            if (await _userManager.IsInRoleAsync(user, FounderProvisioningService.FounderRoleName) &&
-                !await _userManager.IsInRoleAsync(user, ClientRoleName))
+            return Unauthorized(new
             {
-                return Unauthorized(new
-                {
-                    message = ApiLocalizer.Pick(
-                        HttpContext,
-                        "This email belongs to an administrative account. Please sign in with your email and password.",
-                        "هذا البريد خاص بحساب إداري. يرجى تسجيل الدخول بالبريد الإلكتروني وكلمة المرور.")
-                });
-            }
-
-            if (!user.IsActive)
-            {
-                return Unauthorized(new
-                {
-                    message = ApiLocalizer.Pick(HttpContext, "Account is deactivated.", "هذا الحساب معطّل حالياً.")
-                });
-            }
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "Invalid or expired Google sign-in session. Please try again.",
+                    "جلسة تسجيل الدخول بحساب Google غير صالحة أو منتهية. يرجى المحاولة مرة أخرى.")
+            });
         }
-        else
-        {
-            await EnsureClientRoleExistsAsync();
-            var (clientRecord, createdNewClient) = await FindOrCreateClientAsync(
-                fullName: string.IsNullOrWhiteSpace(tokenPayload.Name) ? email.Split('@')[0] : tokenPayload.Name,
-                email: email,
-                phone: string.Empty,
-                companyName: null,
-                avatarUrl: tokenPayload.Picture,
-                allowPhoneMatch: false,
-                overwriteExistingDetails: false,
-                cancellationToken: cancellationToken);
-
-            user = new ApplicationUser
-            {
-                Id = Guid.NewGuid(),
-                UserName = email,
-                Email = email,
-                FullName = clientRecord.FullName,
-                ClientId = clientRecord.Id,
-                EmailConfirmed = true,
-                IsActive = true,
-                CreatedAtUtc = DateTime.UtcNow,
-                LastLoginAtUtc = DateTime.UtcNow,
-                MustChangePassword = false
-            };
-
-            var createResult = await _userManager.CreateAsync(user);
-            if (!createResult.Succeeded)
-            {
-                if (createdNewClient)
-                {
-                    _dbContext.Clients.Remove(clientRecord);
-                    await _dbContext.SaveChangesAsync(cancellationToken);
-                }
-                return BadRequest(new { message = string.Join(" ", createResult.Errors.Select(e => e.Description)) });
-            }
-
-            await _userManager.AddToRoleAsync(user, ClientRoleName);
-        }
-
-        user.LastLoginAtUtc = DateTime.UtcNow;
-        var client = await EnsureLinkedClientForUserAsync(user, cancellationToken);
-        if (string.IsNullOrWhiteSpace(client.AvatarUrl) && !string.IsNullOrWhiteSpace(tokenPayload.Picture))
-        {
-            client.UpdateAvatar(tokenPayload.Picture);
-            await _dbContext.SaveChangesAsync(cancellationToken);
-        }
-        await _userManager.UpdateAsync(user);
-
-        var hasPassword = await _userManager.HasPasswordAsync(user);
-        var response = await BuildClientAuthResponseAsync(user, client, hasPassword, cancellationToken);
 
         return Ok(response);
+    }
+
+    /// <summary>
+    /// Requests a 6-digit password reset OTP. Always returns the same generic response regardless of whether the email exists.
+    /// </summary>
+    [HttpPost("password-reset/request")]
+    [AllowAnonymous]
+    [EnableRateLimiting("otp-request")]
+    [ProducesResponseType(typeof(PasswordResetGenericResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> RequestPasswordResetOtp(
+        [FromBody] PasswordResetRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var lang = ApiLocalizer.IsArabic(HttpContext) ? "ar" : "en";
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+        await _passwordResetOtpService.RequestOtpAsync(request.Email, ip, lang, cancellationToken);
+
+        return Ok(new PasswordResetGenericResponseDto
+        {
+            Accepted = true,
+            ResendCooldownSeconds = _passwordResetOtpService.ResendCooldownSeconds,
+            Message = ApiLocalizer.Pick(
+                HttpContext,
+                "If an account matches that email, a 6-digit verification code has been sent.",
+                "إذا كان هذا البريد مسجلاً لدينا، فقد تم إرسال رمز تحقق مكون من 6 أرقام إليه.")
+        });
+    }
+
+    /// <summary>
+    /// Resends a password reset OTP respecting the 60-second cooldown and hourly email cap.
+    /// </summary>
+    [HttpPost("password-reset/resend")]
+    [AllowAnonymous]
+    [EnableRateLimiting("otp-request")]
+    [ProducesResponseType(typeof(PasswordResetGenericResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResendPasswordResetOtp(
+        [FromBody] PasswordResetRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var lang = ApiLocalizer.IsArabic(HttpContext) ? "ar" : "en";
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+        await _passwordResetOtpService.ResendOtpAsync(request.Email, ip, lang, cancellationToken);
+
+        return Ok(new PasswordResetGenericResponseDto
+        {
+            Accepted = true,
+            ResendCooldownSeconds = _passwordResetOtpService.ResendCooldownSeconds,
+            Message = ApiLocalizer.Pick(
+                HttpContext,
+                "If eligible, a new 6-digit verification code has been sent.",
+                "إذا كان الحساب مؤهلاً، فقد تم إرسال رمز تحقق جديد مكون من 6 أرقام.")
+        });
+    }
+
+    /// <summary>
+    /// Verifies a 6-digit OTP and returns a short-lived single-use reset token.
+    /// </summary>
+    [HttpPost("password-reset/verify")]
+    [AllowAnonymous]
+    [EnableRateLimiting("otp-verify")]
+    [ProducesResponseType(typeof(PasswordResetVerifyResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> VerifyPasswordResetOtp(
+        [FromBody] PasswordResetVerifyDto request,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var result = await _passwordResetOtpService.VerifyOtpAsync(request.Email, request.Otp, cancellationToken);
+        if (!result.Succeeded || string.IsNullOrWhiteSpace(result.ResetToken) || !result.ExpiresAtUtc.HasValue)
+        {
+            var message = result.ErrorCode switch
+            {
+                "otp_expired" => ApiLocalizer.Pick(
+                    HttpContext,
+                    "This verification code has expired. Please request a new code.",
+                    "انتهت صلاحية رمز التحقق. يرجى طلب رمز جديد."),
+                "otp_max_attempts" => ApiLocalizer.Pick(
+                    HttpContext,
+                    "Maximum verification attempts exceeded. Please request a new code.",
+                    "تم تجاوز الحد الأقصى للمحاولات. يرجى طلب رمز جديد."),
+                _ => ApiLocalizer.Pick(
+                    HttpContext,
+                    "Invalid verification code. Please check the code and try again.",
+                    "رمز التحقق غير صحيح. يرجى التأكد والمحاولة مرة أخرى.")
+            };
+
+            return BadRequest(new { message, errorCode = result.ErrorCode ?? "invalid_otp" });
+        }
+
+        return Ok(new PasswordResetVerifyResponseDto
+        {
+            ResetToken = result.ResetToken,
+            ExpiresAtUtc = result.ExpiresAtUtc.Value,
+            Message = ApiLocalizer.Pick(
+                HttpContext,
+                "Code verified. Please enter your new password.",
+                "تم التحقق من الرمز بنجاح. يرجى إدخال كلمة المرور الجديدة.")
+        });
+    }
+
+    /// <summary>
+    /// Resets the password using the single-use reset token, revokes all old sessions, and sends a security alert email.
+    /// </summary>
+    [HttpPost("password-reset/confirm")]
+    [AllowAnonymous]
+    [EnableRateLimiting("otp-verify")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ConfirmPasswordReset(
+        [FromBody] PasswordResetConfirmDto request,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var lang = ApiLocalizer.IsArabic(HttpContext) ? "ar" : "en";
+        var result = await _passwordResetOtpService.ConfirmResetAsync(
+            email: request.Email,
+            resetToken: request.ResetToken,
+            newPassword: request.NewPassword,
+            language: lang,
+            cancellationToken: cancellationToken);
+
+        if (!result.Succeeded)
+        {
+            var message = result.ErrorCode == "weak_password"
+                ? (result.ErrorMessage ?? ApiLocalizer.Pick(HttpContext, "Password must be at least 6 characters and include a letter.", "كلمة المرور يجب أن تكون 6 أحرف على الأقل وتحتوي على حرف واحد على الأقل."))
+                : ApiLocalizer.Pick(HttpContext, "Invalid or expired reset session. Please request a new code.", "جلسة إعادة التعيين غير صالحة أو منتهية. يرجى طلب رمز جديد.");
+
+            return BadRequest(new { message, errorCode = result.ErrorCode ?? "invalid_reset_token" });
+        }
+
+        return Ok(new
+        {
+            message = ApiLocalizer.Pick(
+                HttpContext,
+                "Your password has been updated and all previous sessions have been signed out. You can now sign in.",
+                "تم تحديث كلمة المرور بنجاح وتسجيل الخروج من جميع الجلسات القديمة. يمكنك تسجيل الدخول الآن.")
+        });
     }
 
     [HttpPost("change-password")]
@@ -616,74 +761,8 @@ public class ClientAuthController : ApiControllerBase
         };
     }
 
-    private string? ResolveGoogleClientId()
-    {
-        var configured = _configuration["GoogleAuth:ClientId"];
-        if (!string.IsNullOrWhiteSpace(configured))
-        {
-            return configured.Trim();
-        }
-
-        var envClientId = _configuration["INVOX_GOOGLE_CLIENT_ID"];
-        return !string.IsNullOrWhiteSpace(envClientId) ? envClientId.Trim() : null;
-    }
-
-    private async Task<GoogleTokenPayload?> ValidateGoogleIdTokenAsync(
-        string idToken,
-        string expectedClientId,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            var http = _httpClientFactory.CreateClient();
-            var url = $"https://oauth2.googleapis.com/tokeninfo?id_token={Uri.EscapeDataString(idToken)}";
-            using var resp = await http.GetAsync(url, cancellationToken);
-            if (!resp.IsSuccessStatusCode)
-            {
-                return null;
-            }
-
-            var json = await resp.Content.ReadAsStringAsync(cancellationToken);
-            using var doc = JsonDocument.Parse(json);
-            var root = doc.RootElement;
-
-            var iss = root.TryGetProperty("iss", out var issProp) ? issProp.GetString() : null;
-            var aud = root.TryGetProperty("aud", out var audProp) ? audProp.GetString() : null;
-            var email = root.TryGetProperty("email", out var emailProp) ? emailProp.GetString() : null;
-            var emailVerified = root.TryGetProperty("email_verified", out var verifiedProp) ? verifiedProp.GetString() : null;
-            var name = root.TryGetProperty("name", out var nameProp) ? nameProp.GetString() : null;
-            var picture = root.TryGetProperty("picture", out var picProp) ? picProp.GetString() : null;
-
-            var validIssuer = string.Equals(iss, "https://accounts.google.com", StringComparison.Ordinal)
-                || string.Equals(iss, "accounts.google.com", StringComparison.Ordinal);
-
-            if (!validIssuer ||
-                !string.Equals(aud, expectedClientId, StringComparison.Ordinal) ||
-                string.IsNullOrWhiteSpace(email) ||
-                !string.Equals(emailVerified, "true", StringComparison.OrdinalIgnoreCase))
-            {
-                return null;
-            }
-
-            return new GoogleTokenPayload(email, name, picture);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to validate Google ID token.");
-            return null;
-        }
-    }
-
     private static string NormalizeEmail(string? email)
     {
-        if (string.IsNullOrWhiteSpace(email)) return string.Empty;
-        var trimmed = email.Trim().ToLowerInvariant();
-        if (trimmed.EndsWith(".cim", StringComparison.OrdinalIgnoreCase))
-        {
-            trimmed = trimmed[..^4] + ".com";
-        }
-        return trimmed;
+        return string.IsNullOrWhiteSpace(email) ? string.Empty : email.Trim().ToLowerInvariant();
     }
-
-    private sealed record GoogleTokenPayload(string Email, string? Name, string? Picture);
 }

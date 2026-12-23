@@ -10,6 +10,10 @@ import {
   ClientLoginRequest,
   ClientProfile,
   ClientRegisterRequest,
+  GoogleExchangeResponse,
+  PasswordResetConfirmRequest,
+  PasswordResetGenericResponse,
+  PasswordResetVerifyResponse,
   UnifiedLoginResponse
 } from '../models/client-portal.model';
 import { AdminAuthService } from './admin-auth.service';
@@ -85,10 +89,31 @@ export class ClientAuthService {
     );
   }
 
-  googleLogin(idToken: string): Observable<ClientAuthResponse> {
-    return this.http.post<ClientAuthResponse>(`${this.apiUrl}/google`, { idToken }).pipe(
-      tap(res => this.saveSession(res))
+  exchangeGoogleCode(exchangeCode: string): Observable<GoogleExchangeResponse> {
+    return this.http.post<GoogleExchangeResponse>(`${this.apiUrl}/google/exchange`, { exchangeCode }).pipe(
+      tap(res => {
+        if (res?.clientAuth) {
+          this.adminAuth.logout(false);
+          this.saveSession(res.clientAuth);
+        }
+      })
     );
+  }
+
+  requestPasswordResetOtp(email: string): Observable<PasswordResetGenericResponse> {
+    return this.http.post<PasswordResetGenericResponse>(`${this.apiUrl}/password-reset/request`, { email });
+  }
+
+  resendPasswordResetOtp(email: string): Observable<PasswordResetGenericResponse> {
+    return this.http.post<PasswordResetGenericResponse>(`${this.apiUrl}/password-reset/resend`, { email });
+  }
+
+  verifyPasswordResetOtp(email: string, otp: string): Observable<PasswordResetVerifyResponse> {
+    return this.http.post<PasswordResetVerifyResponse>(`${this.apiUrl}/password-reset/verify`, { email, otp });
+  }
+
+  confirmPasswordReset(payload: PasswordResetConfirmRequest): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/password-reset/confirm`, payload);
   }
 
   changePassword(payload: ClientChangePasswordRequest): Observable<{ message: string; hasPassword: boolean; accessToken?: string; expiresAtUtc?: string }> {
