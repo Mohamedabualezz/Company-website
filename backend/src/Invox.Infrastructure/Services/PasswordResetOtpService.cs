@@ -104,10 +104,12 @@ public class PasswordResetOtpService : IPasswordResetOtpService
             return;
         }
 
-        // Only allow self-service client accounts (Founders manage passwords in admin settings)
+        // Allow self-service recovery for both Client and Founder accounts (unified login shares /portal/forgot-password)
         var isClient = await _userManager.IsInRoleAsync(user, GoogleOAuthService.ClientRoleName);
-        if (!isClient)
+        var isFounder = await _userManager.IsInRoleAsync(user, FounderProvisioningService.FounderRoleName);
+        if (!isClient && !isFounder)
         {
+            _logger.LogInformation("Password reset OTP request ignored for user {UserId} with unsupported role.", user.Id);
             return;
         }
 

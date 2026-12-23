@@ -114,4 +114,42 @@ public class EmailTemplateServiceTests
         Assert.Contains("+44 20 7946 0991", plainText);
         Assert.Contains("Security Audit <svg/onload=alert(1)>", plainText);
     }
+
+    [Fact]
+    public void RenderPasswordResetEmails_ShouldIncludeBrandLinks_SupportEmail_AndEscapeName()
+    {
+        var options = Microsoft.Extensions.Options.Options.Create(new Invox.Application.Common.Models.EmailOptions
+        {
+            AdminDashboardBaseUrl = "https://invox.doasp.net/",
+            CompanyEmail = "support@invox.example"
+        });
+        var service = new EmailTemplateService(options);
+
+        var (otpSubj, otpHtml, otpText) = service.RenderPasswordResetOtpEmail(
+            fullName: "Ali <script>alert(1)</script>",
+            otpCode: "739204",
+            expiryMinutes: 10,
+            language: "ar",
+            isGoogleOnlyAccount: false);
+
+        Assert.Contains("739204", otpSubj);
+        Assert.Contains("739204", otpHtml);
+        Assert.Contains("739204", otpText);
+        Assert.DoesNotContain("<script>", otpHtml);
+        Assert.Contains("&lt;script&gt;", otpHtml);
+        Assert.Contains("https://invox.doasp.net/portal/forgot-password", otpHtml);
+        Assert.Contains("support@invox.example", otpHtml);
+        Assert.Contains("support@invox.example", otpText);
+
+        var (alertSubj, alertHtml, alertText) = service.RenderPasswordChangedAlertEmail(
+            fullName: "Ali <b>Admin</b>",
+            changedAtUtc: new DateTime(2026, 12, 24, 10, 30, 0, DateTimeKind.Utc),
+            language: "ar");
+
+        Assert.Contains("كلمة المرور", alertSubj);
+        Assert.DoesNotContain("<b>Admin</b>", alertHtml);
+        Assert.Contains("https://invox.doasp.net/portal/login", alertHtml);
+        Assert.Contains("support@invox.example", alertHtml);
+        Assert.Contains("2026-12-24 10:30 UTC", alertText);
+    }
 }

@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Mail;
+using System.Net.Mime;
+using System.Text;
 using Invox.Application.Common.Constants;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
@@ -38,16 +40,20 @@ public class SmtpEmailSender : IEmailSender
 
         using var message = new MailMessage
         {
-            From = new MailAddress(_options.FromAddress, _options.FromName),
+            From = new MailAddress(_options.FromAddress, _options.FromName, Encoding.UTF8),
             Subject = subject,
+            SubjectEncoding = Encoding.UTF8,
             Body = plainTextBody,
+            BodyEncoding = Encoding.UTF8,
+            HeadersEncoding = Encoding.UTF8,
             IsBodyHtml = false
         };
 
         message.To.Add(new MailAddress(recipient));
 
-        // Attach rich HTML alternate view
-        var htmlView = AlternateView.CreateAlternateViewFromString(htmlBody, null, "text/html");
+        // Attach UTF-8 HTML alternate view so Arabic/Unicode renders cleanly in Gmail & Outlook
+        var htmlView = AlternateView.CreateAlternateViewFromString(htmlBody, Encoding.UTF8, MediaTypeNames.Text.Html);
+        htmlView.TransferEncoding = TransferEncoding.Base64;
         message.AlternateViews.Add(htmlView);
 
         // If PickupDirectory is configured and no live remote SMTP host is set, write to disk
@@ -73,16 +79,23 @@ public class SmtpEmailSender : IEmailSender
 
         using var client = new SmtpClient(_options.SmtpHost, _options.SmtpPort)
         {
+            DeliveryMethod = SmtpDeliveryMethod.Network,
+            UseDefaultCredentials = false,
             EnableSsl = _options.EnableSsl,
             Timeout = AppConfig.Email.SmtpTimeoutMs
         };
 
         if (!string.IsNullOrWhiteSpace(_options.Username) && !string.IsNullOrWhiteSpace(_options.Password))
         {
-            client.Credentials = new NetworkCredential(_options.Username, _options.Password);
+            // Google displays App Passwords grouped with spaces (e.g. "abcd efgh ijkl mnop"); strip whitespace for SMTP auth
+            var password = _options.SmtpHost != null && _options.SmtpHost.Contains("gmail.com", StringComparison.OrdinalIgnoreCase)
+                ? string.Concat(_options.Password.Where(c => !char.IsWhiteSpace(c)))
+                : _options.Password;
+
+            client.Credentials = new NetworkCredential(_options.Username, password);
         }
 
-        _logger.LogInformation("Attempting SMTP transmission to {Recipient} via {Host}:{Port}...", 
+        _logger.LogInformation("Attempting SMTP transmission to {Recipient} via {Host}:{Port}...",
             recipient, _options.SmtpHost, _options.SmtpPort);
 
         await client.SendMailAsync(message, cancellationToken);

@@ -98,6 +98,10 @@ public static class DependencyInjection
         var companyEmail = ResolveFirstNonEmpty(configuration, "COMPANY_EMAIL", "Email:CompanyEmail") ?? emailFrom;
         var smtpPassword = ResolveFirstNonEmpty(configuration, "SMTP_PASSWORD", "INVOX_SMTP_PASSWORD", "Email:Password");
         var configuredSmtpHost = ResolveFirstNonEmpty(configuration, "SMTP_HOST", "INVOX_SMTP_HOST", "Email:SmtpHost");
+        var configuredSmtpPortRaw = ResolveFirstNonEmpty(configuration, "SMTP_PORT", "INVOX_SMTP_PORT", "Email:SmtpPort");
+        var smtpPort = int.TryParse(configuredSmtpPortRaw, out var parsedPort) && parsedPort > 0 && parsedPort <= 65535
+            ? parsedPort
+            : AppConfig.Email.DefaultSmtpPort;
 
         services.Configure<AppOptions>(options =>
         {
@@ -113,7 +117,7 @@ public static class DependencyInjection
             options.FromAddress = emailFrom;
             options.CompanyEmail = companyEmail;
             options.FromName = AppConfig.Email.DefaultFromName;
-            options.SmtpPort = AppConfig.Email.DefaultSmtpPort;
+            options.SmtpPort = smtpPort;
             options.EnableSsl = AppConfig.Email.EnableSsl;
             options.PollingIntervalSeconds = AppConfig.Email.OutboxPollingIntervalSeconds;
             options.BatchSize = AppConfig.Email.OutboxBatchSize;

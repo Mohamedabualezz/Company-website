@@ -10,6 +10,7 @@ namespace Invox.Infrastructure.Services;
 public class EmailTemplateService : IEmailTemplateService
 {
     private readonly string _adminBaseUrl;
+    private readonly string _supportEmail;
 
     public EmailTemplateService(IOptions<EmailOptions>? emailOptions = null)
     {
@@ -17,6 +18,13 @@ public class EmailTemplateService : IEmailTemplateService
         _adminBaseUrl = string.IsNullOrWhiteSpace(configured)
             ? "http://localhost:4200"
             : configured.Trim().TrimEnd('/');
+
+        var configuredSupport = emailOptions?.Value.CompanyEmail;
+        if (string.IsNullOrWhiteSpace(configuredSupport))
+        {
+            configuredSupport = emailOptions?.Value.FromAddress;
+        }
+        _supportEmail = (configuredSupport ?? string.Empty).Trim();
     }
     public (string HtmlBody, string PlainTextBody) RenderProjectRequestEmail(ProjectRequest request)
     {
@@ -323,65 +331,134 @@ INVOX Software Company - Automated Customer Inquiry System
         var isAr = string.Equals(language, "ar", StringComparison.OrdinalIgnoreCase);
         var dir = isAr ? "rtl" : "ltr";
         var align = isAr ? "right" : "left";
-        var safeName = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(fullName) ? (isAr ? "عميلنا العزيز" : "Valued Client") : fullName);
+        var displayName = string.IsNullOrWhiteSpace(fullName)
+            ? (isAr ? "عميلنا العزيز" : "Valued User")
+            : fullName.Trim();
+        var safeName = WebUtility.HtmlEncode(displayName);
         var safeOtp = WebUtility.HtmlEncode(otpCode);
+        var resetPageUrl = WebUtility.HtmlEncode($"{_adminBaseUrl}/portal/forgot-password");
+        var siteUrl = WebUtility.HtmlEncode(_adminBaseUrl);
 
         var subject = isAr
-            ? "رمز التحقق لإعادة تعيين كلمة المرور - INVOX"
-            : "Password Reset Verification Code - INVOX";
+            ? $"رمز التحقق ({otpCode}) لاستعادة كلمة المرور – INVOX"
+            : $"Your INVOX Verification Code ({otpCode}) – Password Reset";
 
+        var preheader = isAr
+            ? $"رمز التحقق الخاص بك هو {otpCode} وصالح لمدة {expiryMinutes} دقائق."
+            : $"Your verification code is {otpCode} and expires in {expiryMinutes} minutes.";
+
+        var badgeText = isAr ? "استعادة الحساب" : "ACCOUNT RECOVERY";
         var heading = isAr ? "رمز التحقق لإعادة تعيين كلمة المرور" : "Password Reset Verification Code";
         var greeting = isAr ? $"مرحباً {safeName}،" : $"Hello {safeName},";
         var intro = isAr
-            ? $"تلقينا طلباً لإعادة تعيين كلمة المرور لحسابك في INVOX. استخدم الرمز التالي خلال {expiryMinutes} دقائق:"
-            : $"We received a request to reset the password for your INVOX account. Use the verification code below within {expiryMinutes} minutes:";
+            ? "تلقّينا طلباً لإعادة تعيين كلمة المرور الخاصة بحسابك في منصة <strong>INVOX</strong>. أدخل رمز التحقق التالي لإكمال العملية بأمان:"
+            : "We received a request to reset the password for your <strong>INVOX</strong> account. Enter the verification code below to continue securely:";
+
+        var codeLabel = isAr ? "رمز التحقق (6 أرقام)" : "VERIFICATION CODE";
+        var expiryLabel = isAr ? "صلاحية الرمز" : "Expires in";
+        var expiryValue = isAr ? $"{expiryMinutes} دقائق من وقت الإرسال" : $"{expiryMinutes} minutes";
+        var usageLabel = isAr ? "الاستخدام" : "Usage";
+        var usageValue = isAr ? "مرة واحدة فقط" : "Single use only";
+        var tipLabel = isAr ? "تأمين الحساب" : "Security tip";
+        var tipValue = isAr ? "لا تشارك هذا الرمز مع أي شخص" : "Never share this code with anyone";
+        var ctaText = isAr ? "العودة لصفحة إدخال الرمز" : "Return to Reset Page";
 
         var googleNoteHtml = isGoogleOnlyAccount
             ? (isAr
-                ? @"<div style=""margin: 20px 0; padding: 14px 16px; border-radius: 8px; background-color: #172554; border: 1px solid #1d4ed8; color: #dbeafe; font-size: 13px; line-height: 1.7;""><strong>ملاحظة:</strong> هذا الحساب مسجّل عبر Google ولا يحتوي على كلمة مرور محلية بعد. يمكنك المتابعة بتسجيل الدخول بحساب Google مباشرة، أو استخدام الرمز أعلاه لإنشاء كلمة مرور محلية لحسابك.</div>"
-                : @"<div style=""margin: 20px 0; padding: 14px 16px; border-radius: 8px; background-color: #172554; border: 1px solid #1d4ed8; color: #dbeafe; font-size: 13px; line-height: 1.7;""><strong>Note:</strong> This account uses Google Sign-In and does not have a local password yet. You can continue signing in with Google directly, or use the code above to create a local password.</div>")
+                ? @"<table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 20px 0;""><tr><td style=""padding: 14px 16px; border-radius: 8px; background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 13px; line-height: 1.75;""><strong>ملاحظة لحسابات Google:</strong> هذا الحساب مسجّل عبر Google ولا يحتوي على كلمة مرور محلية بعد. يمكنك الاستمرار بالدخول مباشرة بحساب Google، أو استخدام الرمز أعلاه لإنشاء كلمة مرور محلية إضافية.</td></tr></table>"
+                : @"<table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 20px 0;""><tr><td style=""padding: 14px 16px; border-radius: 8px; background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 13px; line-height: 1.7;""><strong>Note for Google Sign-In accounts:</strong> This account uses Google Sign-In and does not have a local password yet. You can keep signing in directly with Google, or use the code above to set a local password.</td></tr></table>")
             : string.Empty;
 
         var safety = isAr
-            ? "لا تشارك هذا الرمز مع أي شخص. إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذه الرسالة بأمان."
-            : "Never share this code with anyone. If you did not request a password reset, you can safely ignore this email.";
+            ? "إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذه الرسالة بأمان ولن يتم تغيير أي بيانات في حسابك."
+            : "If you did not request a password reset, you can safely ignore this email—your account remains unchanged.";
 
-        var footer = isAr
-            ? "رسالة أمنية آلية من منصة INVOX Software Company."
-            : "Automated security message from INVOX Software Company.";
+        var supportLineHtml = !string.IsNullOrWhiteSpace(_supportEmail)
+            ? (isAr
+                ? $@"<p style=""margin: 6px 0 0 0; font-size: 12px; color: #64748b;"">هل تحتاج مساعدة؟ تواصل معنا على <a href=""mailto:{WebUtility.HtmlEncode(_supportEmail)}"" style=""color: #1e3a63; text-decoration: none; font-weight: 600;"">{WebUtility.HtmlEncode(_supportEmail)}</a></p>"
+                : $@"<p style=""margin: 6px 0 0 0; font-size: 12px; color: #64748b;"">Need help? Contact us at <a href=""mailto:{WebUtility.HtmlEncode(_supportEmail)}"" style=""color: #1e3a63; text-decoration: none; font-weight: 600;"">{WebUtility.HtmlEncode(_supportEmail)}</a></p>")
+            : string.Empty;
+
+        var footerBrand = isAr
+            ? $@"© {DateTime.UtcNow.Year} <a href=""{siteUrl}"" style=""color: #1e3a63; text-decoration: none; font-weight: 700;"">INVOX Software Company</a> — رسالة أمنية آلية."
+            : $@"© {DateTime.UtcNow.Year} <a href=""{siteUrl}"" style=""color: #1e3a63; text-decoration: none; font-weight: 700;"">INVOX Software Company</a> — Automated security message.";
 
         var html = $@"<!DOCTYPE html>
 <html lang=""{(isAr ? "ar" : "en")}"" dir=""{dir}"">
 <head>
   <meta charset=""utf-8"">
   <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+  <meta name=""color-scheme"" content=""light"">
+  <meta name=""supported-color-schemes"" content=""light"">
   <title>{WebUtility.HtmlEncode(subject)}</title>
 </head>
-<body style=""margin: 0; padding: 0; background-color: #0b0f19; font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #f8fafc; direction: {dir};"">
-  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: #0b0f19; padding: 32px 16px;"">
+<body style=""margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #0f172a; direction: {dir};"">
+  <div style=""display: none; max-height: 0; overflow: hidden; opacity: 0; mso-hide: all;"">{WebUtility.HtmlEncode(preheader)}</div>
+  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: #f1f5f9; padding: 32px 16px;"">
     <tr>
       <td align=""center"">
-        <table role=""presentation"" width=""100%"" style=""max-width: 560px; background-color: #111827; border: 1px solid #1f2937; border-radius: 12px; overflow: hidden;"">
+        <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""max-width: 560px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;"">
           <tr>
-            <td style=""background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); padding: 26px 28px; text-align: {align};"">
-              <div style=""font-size: 22px; font-weight: 800; letter-spacing: 1.5px; color: #ffffff;"">INVOX</div>
-              <h1 style=""margin: 12px 0 0 0; font-size: 19px; font-weight: 700; color: #ffffff;"">{heading}</h1>
+            <td style=""background-color: #0f2342; padding: 28px 32px; text-align: {align}; border-bottom: 4px solid #2563eb;"">
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"">
+                <tr>
+                  <td style=""text-align: {align};"">
+                    <span style=""display: inline-block; font-size: 24px; font-weight: 800; letter-spacing: 2px; color: #ffffff; direction: ltr;"">INVOX</span>
+                    <div style=""margin-top: 14px;"">
+                      <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: #1e3a63; color: #bfdbfe; font-size: 11px; font-weight: 700; letter-spacing: 0.6px;"">{badgeText}</span>
+                    </div>
+                    <h1 style=""margin: 12px 0 0 0; font-size: 21px; line-height: 1.4; font-weight: 700; color: #ffffff;"">{heading}</h1>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
           <tr>
-            <td style=""padding: 28px; text-align: {align};"">
-              <p style=""margin: 0 0 12px 0; font-size: 15px; color: #f8fafc; font-weight: 600;"">{greeting}</p>
-              <p style=""margin: 0 0 22px 0; font-size: 14px; color: #cbd5e1; line-height: 1.7;"">{intro}</p>
-              <div style=""text-align: center; margin: 24px 0; padding: 18px; background-color: #0f172a; border: 1px solid #334155; border-radius: 10px;"">
-                <span style=""display: inline-block; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 32px; font-weight: 800; letter-spacing: 10px; color: #60a5fa; direction: ltr;"">{safeOtp}</span>
-              </div>
+            <td style=""padding: 32px; text-align: {align};"">
+              <p style=""margin: 0 0 12px 0; font-size: 16px; color: #0f172a; font-weight: 700;"">{greeting}</p>
+              <p style=""margin: 0 0 24px 0; font-size: 14px; color: #334155; line-height: 1.8;"">{intro}</p>
+
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 24px 0; background-color: #f8fafc; border: 2px dashed #2563eb; border-radius: 12px;"">
+                <tr>
+                  <td style=""padding: 22px 16px; text-align: center;"">
+                    <div style=""font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #475569; text-transform: uppercase; margin-bottom: 10px;"">{codeLabel}</div>
+                    <div style=""font-family: 'Courier New', Courier, monospace; font-size: 36px; font-weight: 800; letter-spacing: 10px; color: #0f2342; direction: ltr; unicode-bidi: embed; padding-left: 10px;"">{safeOtp}</div>
+                  </td>
+                </tr>
+              </table>
+
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;"">
+                <tr>
+                  <td style=""padding: 12px 16px; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0;"">{expiryLabel}</td>
+                  <td style=""padding: 12px 16px; font-size: 13px; color: #0f172a; font-weight: 700; text-align: {(isAr ? "left" : "right")}; border-bottom: 1px solid #e2e8f0;"">{expiryValue}</td>
+                </tr>
+                <tr>
+                  <td style=""padding: 12px 16px; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0;"">{usageLabel}</td>
+                  <td style=""padding: 12px 16px; font-size: 13px; color: #0f172a; font-weight: 700; text-align: {(isAr ? "left" : "right")}; border-bottom: 1px solid #e2e8f0;"">{usageValue}</td>
+                </tr>
+                <tr>
+                  <td style=""padding: 12px 16px; font-size: 13px; color: #475569;"">{tipLabel}</td>
+                  <td style=""padding: 12px 16px; font-size: 13px; color: #b45309; font-weight: 700; text-align: {(isAr ? "left" : "right")};"">{tipValue}</td>
+                </tr>
+              </table>
+
               {googleNoteHtml}
-              <p style=""margin: 16px 0 0 0; font-size: 13px; color: #94a3b8; line-height: 1.7;"">{safety}</p>
+
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0;"">
+                <tr>
+                  <td align=""center"">
+                    <a href=""{resetPageUrl}"" style=""display: inline-block; padding: 12px 28px; background-color: #2563eb; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; border-radius: 8px;"">{ctaText}</a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style=""margin: 0; font-size: 13px; color: #64748b; line-height: 1.75;"">{safety}</p>
             </td>
           </tr>
           <tr>
-            <td style=""background-color: #0f172a; padding: 18px 28px; text-align: center; border-top: 1px solid #1f2937; font-size: 12px; color: #64748b;"">
-              {footer}
+            <td style=""background-color: #f8fafc; padding: 20px 32px; text-align: center; border-top: 1px solid #e2e8f0;"">
+              <p style=""margin: 0; font-size: 12px; color: #64748b;"">{footerBrand}</p>
+              {supportLineHtml}
             </td>
           </tr>
         </table>
@@ -398,8 +475,8 @@ INVOX Software Company - Automated Customer Inquiry System
             : string.Empty;
 
         var plainText = isAr
-            ? $"مرحباً {fullName}،\n\nرمز التحقق لإعادة تعيين كلمة المرور هو: {otpCode}\nصالح لمدة {expiryMinutes} دقائق.\n{googleNotePlain}\n{safety}\n\nINVOX Software Company"
-            : $"Hello {fullName},\n\nYour password reset verification code is: {otpCode}\nThis code expires in {expiryMinutes} minutes.\n{googleNotePlain}\n{safety}\n\nINVOX Software Company";
+            ? $"مرحباً {displayName}،\n\nتلقّينا طلباً لإعادة تعيين كلمة المرور لحسابك في INVOX.\nرمز التحقق الخاص بك هو: {otpCode}\n\n- الصلاحية: {expiryMinutes} دقائق\n- الاستخدام: مرة واحدة فقط\n- لا تشارك هذا الرمز مع أي شخص\n{googleNotePlain}\nالعودة لصفحة الاستعادة: {_adminBaseUrl}/portal/forgot-password\n\n{safety}\n\nINVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nالدعم: {_supportEmail}" : string.Empty)
+            : $"Hello {displayName},\n\nWe received a request to reset the password for your INVOX account.\nYour verification code is: {otpCode}\n\n- Expires in: {expiryMinutes} minutes\n- Usage: Single use only\n- Never share this code with anyone\n{googleNotePlain}\nReturn to reset page: {_adminBaseUrl}/portal/forgot-password\n\n{safety}\n\nINVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nSupport: {_supportEmail}" : string.Empty);
 
         return (subject, html, plainText);
     }
@@ -412,55 +489,103 @@ INVOX Software Company - Automated Customer Inquiry System
         var isAr = string.Equals(language, "ar", StringComparison.OrdinalIgnoreCase);
         var dir = isAr ? "rtl" : "ltr";
         var align = isAr ? "right" : "left";
-        var safeName = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(fullName) ? (isAr ? "عميلنا العزيز" : "Valued Client") : fullName);
-        var timestamp = changedAtUtc.ToString("yyyy-MM-dd HH:mm:ss") + " UTC";
+        var displayName = string.IsNullOrWhiteSpace(fullName)
+            ? (isAr ? "عميلنا العزيز" : "Valued User")
+            : fullName.Trim();
+        var safeName = WebUtility.HtmlEncode(displayName);
+        var timestamp = changedAtUtc.ToString("yyyy-MM-dd HH:mm") + " UTC";
+        var loginUrl = WebUtility.HtmlEncode($"{_adminBaseUrl}/portal/login");
+        var siteUrl = WebUtility.HtmlEncode(_adminBaseUrl);
 
         var subject = isAr
-            ? "تنبيه أمني: تم تغيير كلمة المرور - INVOX"
-            : "Security Alert: Your Password Was Changed - INVOX";
+            ? "تنبيه أمني: تم تغيير كلمة المرور لحسابك – INVOX"
+            : "Security Alert: Your INVOX Password Was Changed";
 
-        var heading = isAr ? "تم تغيير كلمة المرور لحسابك" : "Your Account Password Was Changed";
+        var badgeText = isAr ? "تنبيه أمني" : "SECURITY ALERT";
+        var heading = isAr ? "تم تحديث كلمة المرور بنجاح" : "Your Account Password Was Changed";
         var greeting = isAr ? $"مرحباً {safeName}،" : $"Hello {safeName},";
         var body = isAr
-            ? $"نؤكد لك أنه تم تحديث كلمة المرور الخاصة بحسابك في INVOX بنجاح بتاريخ <strong style=\"direction:ltr;display:inline-block;\">{timestamp}</strong>. كما تم تسجيل الخروج من جميع الجلسات القديمة لحماية حسابك."
-            : $"This is a confirmation that the password for your INVOX account was updated on <strong>{timestamp}</strong>. All previous active sessions have been signed out for your security.";
+            ? "نؤكد لك أنه تم تحديث كلمة المرور الخاصة بحسابك في منصة <strong>INVOX</strong> بنجاح، وتم تسجيل الخروج من جميع الجلسات القديمة تلقائياً لحماية حسابك."
+            : "This confirms that the password for your <strong>INVOX</strong> account was updated successfully. All previous active sessions have been signed out automatically for your security.";
+        var timeLabel = isAr ? "وقت التغيير" : "Changed at";
+        var sessionsLabel = isAr ? "الجلسات السابقة" : "Previous sessions";
+        var sessionsValue = isAr ? "تم إلغاؤها بالكامل" : "Signed out & revoked";
+        var warningTitle = isAr ? "لم تقم بهذا التغيير؟" : "Didn't make this change?";
         var warning = isAr
-            ? "إذا لم تقم بهذا التغيير، يرجى التواصل مع فريق الدعم فوراً وتأمين بريدك الإلكتروني."
-            : "If you did not make this change, please contact our support team immediately and secure your email account.";
-        var footer = isAr
-            ? "رسالة أمنية آلية من منصة INVOX Software Company."
-            : "Automated security message from INVOX Software Company.";
+            ? "إذا لم تكن أنت من غيّر كلمة المرور، يرجى تغييرها فوراً والتواصل مع فريق الدعم وتأمين بريدك الإلكتروني."
+            : "If you did not make this change, please reset your password immediately, secure your email account, and contact our support team.";
+        var ctaText = isAr ? "تسجيل الدخول لحسابك" : "Sign In to Your Account";
+
+        var supportLineHtml = !string.IsNullOrWhiteSpace(_supportEmail)
+            ? (isAr
+                ? $@"<p style=""margin: 6px 0 0 0; font-size: 12px; color: #64748b;"">للدعم الفوري: <a href=""mailto:{WebUtility.HtmlEncode(_supportEmail)}"" style=""color: #0f766e; text-decoration: none; font-weight: 600;"">{WebUtility.HtmlEncode(_supportEmail)}</a></p>"
+                : $@"<p style=""margin: 6px 0 0 0; font-size: 12px; color: #64748b;"">Immediate support: <a href=""mailto:{WebUtility.HtmlEncode(_supportEmail)}"" style=""color: #0f766e; text-decoration: none; font-weight: 600;"">{WebUtility.HtmlEncode(_supportEmail)}</a></p>")
+            : string.Empty;
+
+        var footerBrand = isAr
+            ? $@"© {DateTime.UtcNow.Year} <a href=""{siteUrl}"" style=""color: #0f766e; text-decoration: none; font-weight: 700;"">INVOX Software Company</a> — رسالة أمنية آلية."
+            : $@"© {DateTime.UtcNow.Year} <a href=""{siteUrl}"" style=""color: #0f766e; text-decoration: none; font-weight: 700;"">INVOX Software Company</a> — Automated security message.";
 
         var html = $@"<!DOCTYPE html>
 <html lang=""{(isAr ? "ar" : "en")}"" dir=""{dir}"">
 <head>
   <meta charset=""utf-8"">
   <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+  <meta name=""color-scheme"" content=""light"">
+  <meta name=""supported-color-schemes"" content=""light"">
   <title>{WebUtility.HtmlEncode(subject)}</title>
 </head>
-<body style=""margin: 0; padding: 0; background-color: #0b0f19; font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #f8fafc; direction: {dir};"">
-  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: #0b0f19; padding: 32px 16px;"">
+<body style=""margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #0f172a; direction: {dir};"">
+  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: #f1f5f9; padding: 32px 16px;"">
     <tr>
       <td align=""center"">
-        <table role=""presentation"" width=""100%"" style=""max-width: 560px; background-color: #111827; border: 1px solid #1f2937; border-radius: 12px; overflow: hidden;"">
+        <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""max-width: 560px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;"">
           <tr>
-            <td style=""background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%); padding: 26px 28px; text-align: {align};"">
-              <div style=""font-size: 22px; font-weight: 800; letter-spacing: 1.5px; color: #ffffff;"">INVOX</div>
-              <h1 style=""margin: 12px 0 0 0; font-size: 19px; font-weight: 700; color: #ffffff;"">{heading}</h1>
-            </td>
-          </tr>
-          <tr>
-            <td style=""padding: 28px; text-align: {align};"">
-              <p style=""margin: 0 0 12px 0; font-size: 15px; color: #f8fafc; font-weight: 600;"">{greeting}</p>
-              <p style=""margin: 0 0 18px 0; font-size: 14px; color: #cbd5e1; line-height: 1.7;"">{body}</p>
-              <div style=""padding: 14px 16px; border-radius: 8px; background-color: #450a0a; border: 1px solid #991b1b; color: #fecaca; font-size: 13px; line-height: 1.7;"">
-                {warning}
+            <td style=""background-color: #0f2342; padding: 28px 32px; text-align: {align}; border-bottom: 4px solid #0d9488;"">
+              <span style=""display: inline-block; font-size: 24px; font-weight: 800; letter-spacing: 2px; color: #ffffff; direction: ltr;"">INVOX</span>
+              <div style=""margin-top: 14px;"">
+                <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: #134e4a; color: #99f6e4; font-size: 11px; font-weight: 700; letter-spacing: 0.6px;"">{badgeText}</span>
               </div>
+              <h1 style=""margin: 12px 0 0 0; font-size: 21px; line-height: 1.4; font-weight: 700; color: #ffffff;"">{heading}</h1>
             </td>
           </tr>
           <tr>
-            <td style=""background-color: #0f172a; padding: 18px 28px; text-align: center; border-top: 1px solid #1f2937; font-size: 12px; color: #64748b;"">
-              {footer}
+            <td style=""padding: 32px; text-align: {align};"">
+              <p style=""margin: 0 0 12px 0; font-size: 16px; color: #0f172a; font-weight: 700;"">{greeting}</p>
+              <p style=""margin: 0 0 22px 0; font-size: 14px; color: #334155; line-height: 1.8;"">{body}</p>
+
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;"">
+                <tr>
+                  <td style=""padding: 12px 16px; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0;"">{timeLabel}</td>
+                  <td style=""padding: 12px 16px; font-size: 13px; color: #0f172a; font-weight: 700; text-align: {(isAr ? "left" : "right")}; border-bottom: 1px solid #e2e8f0; direction: ltr;"">{timestamp}</td>
+                </tr>
+                <tr>
+                  <td style=""padding: 12px 16px; font-size: 13px; color: #475569;"">{sessionsLabel}</td>
+                  <td style=""padding: 12px 16px; font-size: 13px; color: #0f766e; font-weight: 700; text-align: {(isAr ? "left" : "right")};"">{sessionsValue}</td>
+                </tr>
+              </table>
+
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0;"">
+                <tr>
+                  <td style=""padding: 14px 16px; border-radius: 8px; background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; line-height: 1.75;"">
+                    <strong>{warningTitle}</strong><br />{warning}
+                  </td>
+                </tr>
+              </table>
+
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"">
+                <tr>
+                  <td align=""center"">
+                    <a href=""{loginUrl}"" style=""display: inline-block; padding: 12px 28px; background-color: #0d9488; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; border-radius: 8px;"">{ctaText}</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style=""background-color: #f8fafc; padding: 20px 32px; text-align: center; border-top: 1px solid #e2e8f0;"">
+              <p style=""margin: 0; font-size: 12px; color: #64748b;"">{footerBrand}</p>
+              {supportLineHtml}
             </td>
           </tr>
         </table>
@@ -471,8 +596,8 @@ INVOX Software Company - Automated Customer Inquiry System
 </html>";
 
         var plainText = isAr
-            ? $"مرحباً {fullName}،\n\nتم تحديث كلمة المرور الخاصة بحسابك في INVOX بتاريخ {timestamp}. وتم إلغاء جميع الجلسات القديمة.\n{warning}\n\nINVOX Software Company"
-            : $"Hello {fullName},\n\nYour INVOX account password was updated on {timestamp}. All previous active sessions have been signed out.\n{warning}\n\nINVOX Software Company";
+            ? $"مرحباً {displayName}،\n\nتم تحديث كلمة المرور الخاصة بحسابك في INVOX بتاريخ {timestamp}.\nتم إلغاء جميع الجلسات السابقة لحماية حسابك.\n\n{warningTitle} {warning}\nتسجيل الدخول: {_adminBaseUrl}/portal/login\n\nINVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nالدعم: {_supportEmail}" : string.Empty)
+            : $"Hello {displayName},\n\nYour INVOX account password was updated on {timestamp}.\nAll previous active sessions have been signed out for your security.\n\n{warningTitle} {warning}\nSign in: {_adminBaseUrl}/portal/login\n\nINVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nSupport: {_supportEmail}" : string.Empty);
 
         return (subject, html, plainText);
     }

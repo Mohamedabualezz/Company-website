@@ -431,4 +431,97 @@ public class GoogleOAuthAndOtpResetTests : IClassFixture<WebApplicationFactory<P
         });
         Assert.Equal(HttpStatusCode.OK, loginResp.StatusCode);
     }
+
+    [Fact]
+    public async Task PasswordResetOtp_FounderAccount_ReceivesOtp_ResetsPassword_AndRevokesOldSession()
+    {
+        var (factory, _, emailFake) = CreateConfiguredFactory();
+        using var _ = factory;
+        using var client = factory.CreateClient();
+
+        // Provision a dedicated test founder account
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var founderEmail = $"founder.otp.{suffix}@example.com";
+        string oldToken;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+            var jwtService = scope.ServiceProvider.GetRequiredService<IJwtTokenService>();
+
+            if (!await roleManager.RoleExistsAsync(FounderProvisioningService.FounderRoleName))
+            {
+                await roleManager.CreateAsync(new IdentityRole<Guid>(FounderProvisioningService.FounderRoleName));
+            }
+
+            var founder = new ApplicationUser
+            {
+                Id = Guid.NewGuid(),
+                UserName = founderEmail,
+                Email = founderEmail,
+                FullName = "Founder OTP Tester",
+                IsActive = true,
+                EmailConfirmed = true,
+                CreatedAtUtc = DateTime.UtcNow
+            };
+            Assert.True((await userManager.CreateAsync(founder, "OldFounder1")).Succeeded);
+            Assert.True((await userManager.AddToRoleAsync(founder, FounderProvisioningService.FounderRoleName)).Succeeded);
+            var tokenResult = jwtService.GenerateToken(
+                founder.Id,
+                founder.Email,
+                founder.FullName,
+                FounderProvisioningService.FounderRoleName,
+                mustChangePassword: false,
+                securityStamp: founder.SecurityStamp);
+            oldToken = tokenResult.Token;
+        }
+
+        // Request OTP (Arabic header)
+        using var reqMsg = new HttpRequestMessage(HttpMethod.Post, "/api/client-auth/password-reset/request")
+        {
+            Content = JsonContent.Create(new PasswordResetRequestDto { Email = founderEmail })
+        };
+        reqMsg.Headers.Add("Accept-Language", "ar");
+        var reqResp = await client.SendAsync(reqMsg);
+        Assert.Equal(HttpStatusCode.OK, reqResp.StatusCode);
+
+        var otpEmail = Assert.Single(emailFake.SentEmails, e => e.Recipient == founderEmail);
+        var otpCode = Regex.Match(otpEmail.PlainTextBody, @"\b(\d{6})\b").Groups[1].Value;
+        Assert.Contains("dir=\"rtl\"", otpEmail.HtmlBody);
+
+        // Verify & confirm reset
+        var verifyResp = await client.PostAsJsonAsync("/api/client-auth/password-reset/verify", new PasswordResetVerifyDto
+        {
+            Email = founderEmail,
+            Otp = otpCode
+        });
+        Assert.Equal(HttpStatusCode.OK, verifyResp.StatusCode);
+        var token = (await verifyResp.Content.ReadFromJsonAsync<PasswordResetVerifyResponseDto>())!.ResetToken;
+
+        var confirmResp = await client.PostAsJsonAsync("/api/client-auth/password-reset/confirm", new PasswordResetConfirmDto
+        {
+            Email = founderEmail,
+            ResetToken = token,
+            NewPassword = "NewFounder2",
+            ConfirmPassword = "NewFounder2"
+        });
+        Assert.Equal(HttpStatusCode.OK, confirmResp.StatusCode);
+        Assert.Equal(2, emailFake.SentEmails.Count(e => e.Recipient == founderEmail));
+
+        // Old admin session revoked
+        using var oldAdminClient = factory.CreateClient();
+        oldAdminClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", oldToken);
+        var meResp = await oldAdminClient.GetAsync("/api/auth/me");
+        Assert.Equal(HttpStatusCode.Unauthorized, meResp.StatusCode);
+
+        // Unified login works with new password as Founder
+        var loginResp = await client.PostAsJsonAsync("/api/client-auth/unified-login", new ClientLoginRequest
+        {
+            Email = founderEmail,
+            Password = "NewFounder2"
+        });
+        Assert.Equal(HttpStatusCode.OK, loginResp.StatusCode);
+        var unified = await loginResp.Content.ReadFromJsonAsync<UnifiedLoginResponse>();
+        Assert.Equal("Founder", unified!.AccountType);
+    }
 }
