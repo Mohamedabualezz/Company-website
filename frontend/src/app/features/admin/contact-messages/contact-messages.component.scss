@@ -144,9 +144,9 @@
         }
 
         &.active {
-          background-color: rgba(55, 104, 168, 0.15);
-          color: $color-accent-blue;
-          border-color: rgba(55, 104, 168, 0.4);
+          background-color: var(--admin-accent-soft);
+          color: var(--admin-accent-text);
+          border-color: var(--admin-accent-border);
         }
       }
     }
@@ -236,7 +236,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #6B7280;
+      color: #94A3B8;
       border-bottom: 1px solid #23232A;
     }
 
@@ -383,10 +383,10 @@
 
     .pagination-info {
       font-size: 12px;
-      color: #9CA3AF;
+      color: var(--admin-text-secondary);
 
       strong {
-        color: #FFFFFF;
+        color: var(--admin-text);
       }
     }
 

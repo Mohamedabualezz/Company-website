@@ -2,7 +2,7 @@
   <div class="header-inner">
     <!-- Left: Brand Logo -->
     <div class="header-left">
-      <a routerLink="/" class="brand-logo" (click)="onLogoClick($event)" aria-label="INVOX Homepage">
+      <a routerLink="/" class="brand-logo" (click)="onLogoClick($event)" [attr.aria-label]="loc.isRtl() ? 'الصفحة الرئيسية إنفوكس' : 'INVOX Homepage'">
         <img 
           src="assets/images/logo/invox-logo.png" 
           alt="INVOX Software Company Logo" 
@@ -15,7 +15,7 @@
     </div>
 
     <!-- Center: Main Navigation Links -->
-    <nav class="nav-links" aria-label="Main Navigation">
+    <nav class="nav-links" [attr.aria-label]="loc.isRtl() ? 'القائمة الرئيسية' : 'Main Navigation'">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">{{ loc.t().nav_home }}</a>
       <a routerLink="/services" routerLinkActive="active" class="nav-link">{{ loc.t().nav_services }}</a>
       <a routerLink="/projects" routerLinkActive="active" class="nav-link">{{ loc.t().nav_projects }}</a>
@@ -102,7 +102,7 @@
         class="mobile-toggle" 
         (click)="toggleMobileMenu()" 
         [attr.aria-expanded]="isMobileMenuOpen()" 
-        aria-label="Toggle navigation menu">
+        [attr.aria-label]="loc.isRtl() ? 'تبديل قائمة التنقل' : 'Toggle navigation menu'">
         <span class="bar" [class.open]="isMobileMenuOpen()"></span>
         <span class="bar" [class.open]="isMobileMenuOpen()"></span>
         <span class="bar" [class.open]="isMobileMenuOpen()"></span>
@@ -113,7 +113,7 @@
   <!-- Mobile Drawer Menu -->
   @if (isMobileMenuOpen()) {
     <div class="mobile-drawer-overlay" (click)="closeMobileMenu()"></div>
-    <div class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <div class="mobile-drawer" role="dialog" aria-modal="true" [attr.aria-label]="loc.isRtl() ? 'قائمة الموبايل' : 'Mobile Navigation'">
       <nav class="mobile-nav">
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_home }}</a>
         <a routerLink="/services" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_services }}</a>

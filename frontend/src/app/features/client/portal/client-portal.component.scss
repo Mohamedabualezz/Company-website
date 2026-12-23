@@ -120,7 +120,7 @@
 
     &.active {
       background-color: var(--bg-card, #FFFFFF);
-      color: $color-accent-blue;
+      color: var(--badge-text, #3768A8);
       box-shadow: $shadow-xs;
     }
 
@@ -258,7 +258,7 @@
         padding: 4px 10px;
         border-radius: $radius-full;
         background-color: rgba(55, 104, 168, 0.14);
-        color: $color-accent-blue;
+        color: var(--badge-text, #3768A8);
 
         &[data-status="Completed"] {
           background-color: rgba(16, 185, 129, 0.14);
@@ -332,7 +332,7 @@
     .btn-link {
       background: none;
       border: none;
-      color: $color-accent-blue;
+      color: var(--badge-text, #3768A8);
       font-weight: 700;
       cursor: pointer;
       padding: 0;
@@ -771,7 +771,7 @@
       justify-content: center;
       flex-shrink: 0;
       background-color: var(--bg-secondary, #EEF3F9);
-      color: $color-accent-blue;
+      color: var(--badge-text, #3768A8);
 
       svg {
         width: 20px;

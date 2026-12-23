@@ -2,7 +2,7 @@
   <div class="container footer-top">
     <!-- Brand Summary Column -->
     <div class="footer-col brand-col">
-      <a routerLink="/" class="brand-logo" aria-label="INVOX Home">
+      <a routerLink="/" class="brand-logo" [attr.aria-label]="loc.isRtl() ? 'الصفحة الرئيسية إنفوكس' : 'INVOX Home'">
         <img
           src="assets/images/logo/invox-logo.png"
           alt="INVOX"

@@ -90,7 +90,7 @@
     color: var(--text-secondary, #64748B);
 
     .guest-link {
-      color: $color-accent-blue;
+      color: var(--badge-text, #3768A8);
       font-weight: 700;
       text-decoration: underline;
     }
@@ -132,7 +132,7 @@
 
     &.active {
       background-color: var(--bg-card, #FFFFFF);
-      color: $color-accent-blue;
+      color: var(--badge-text, #3768A8);
       box-shadow: $shadow-xs;
     }
   }
@@ -219,7 +219,7 @@
     border-radius: $radius-sm;
     background: none;
     border: none;
-    color: $color-accent-blue;
+    color: var(--badge-text, #3768A8);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;

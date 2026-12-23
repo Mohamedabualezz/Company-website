@@ -185,10 +185,10 @@
           <div class="highlights-group">
             <h3 class="sub-section-title">{{ i18n.t('heroSettingsHighlightsLabel') }}</h3>
             <div class="two-col-mini">
-              <input type="text" dir="rtl" class="form-input" formControlName="highlight1Ar" />
-              <input type="text" dir="rtl" class="form-input" formControlName="highlight2Ar" />
-              <input type="text" dir="rtl" class="form-input" formControlName="highlight3Ar" />
-              <input type="text" dir="rtl" class="form-input" formControlName="highlight4Ar" />
+              <input id="highlight1Ar" type="text" dir="rtl" class="form-input" formControlName="highlight1Ar" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 1 (AR)'" />
+              <input id="highlight2Ar" type="text" dir="rtl" class="form-input" formControlName="highlight2Ar" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 2 (AR)'" />
+              <input id="highlight3Ar" type="text" dir="rtl" class="form-input" formControlName="highlight3Ar" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 3 (AR)'" />
+              <input id="highlight4Ar" type="text" dir="rtl" class="form-input" formControlName="highlight4Ar" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 4 (AR)'" />
             </div>
           </div>
         </section>
@@ -226,10 +226,10 @@
           <div class="highlights-group">
             <h3 class="sub-section-title">{{ i18n.t('heroSettingsHighlightsLabel') }}</h3>
             <div class="two-col-mini">
-              <input type="text" dir="ltr" class="form-input" formControlName="highlight1En" />
-              <input type="text" dir="ltr" class="form-input" formControlName="highlight2En" />
-              <input type="text" dir="ltr" class="form-input" formControlName="highlight3En" />
-              <input type="text" dir="ltr" class="form-input" formControlName="highlight4En" />
+              <input id="highlight1En" type="text" dir="ltr" class="form-input" formControlName="highlight1En" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 1 (EN)'" />
+              <input id="highlight2En" type="text" dir="ltr" class="form-input" formControlName="highlight2En" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 2 (EN)'" />
+              <input id="highlight3En" type="text" dir="ltr" class="form-input" formControlName="highlight3En" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 3 (EN)'" />
+              <input id="highlight4En" type="text" dir="ltr" class="form-input" formControlName="highlight4En" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 4 (EN)'" />
             </div>
           </div>
         </section>

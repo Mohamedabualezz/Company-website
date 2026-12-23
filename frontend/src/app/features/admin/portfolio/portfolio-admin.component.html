@@ -133,11 +133,11 @@
                       </div>
                       <div class="project-titles">
                         <div class="title-row">
-                          <strong class="project-title">{{ item.title }}</strong>
+                          <strong class="project-title" dir="auto">{{ item.title }}</strong>
                           @if (item.isFeatured) {
                             <span class="featured-badge">
                               <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" class="ui-svg ui-svg-xs"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                              <span>Featured</span>
+                              <span>{{ i18n.t('featured') }}</span>
                             </span>
                           }
                         </div>
@@ -154,7 +154,7 @@
                         <span class="tech-pill">{{ t }}</span>
                       }
                       @if (item.technologies.length > 3) {
-                        <span class="tech-pill-more">+{{ item.technologies.length - 3 }}</span>
+                        <span class="tech-pill-more" dir="ltr">+{{ item.technologies.length - 3 }}</span>
                       }
                     </div>
                   </td>
@@ -167,7 +167,7 @@
                       class="visibility-toggle-btn"
                       [class.is-published]="item.isPublished"
                       (click)="togglePublish(item)"
-                      title="Click to toggle publish status"
+                      [attr.title]="i18n.isRtl() ? 'اضغط لتبديل حالة النشر' : 'Click to toggle publish status'"
                     >
                       <span class="toggle-dot"></span>
                       <span>{{ item.isPublished ? i18n.t('published') : i18n.t('draft') }}</span>
@@ -181,7 +181,7 @@
                       </button>
                       <button type="button" class="btn-action delete" (click)="confirmDelete(item)" [attr.title]="i18n.t('delete')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                        <span>Delete</span>
+                        <span>{{ i18n.t('delete') }}</span>
                       </button>
                     </div>
                   </td>
@@ -194,7 +194,7 @@
         <!-- Pagination Footer -->
         <div class="pagination-footer">
           <div class="pagination-info">
-            Showing Page <strong>{{ result.page }}</strong> of <strong>{{ result.totalPages || 1 }}</strong> ({{ result.totalCount }} total case studies)
+            {{ i18n.t('pageOf') }} <strong>{{ result.page }}</strong> / <strong>{{ result.totalPages || 1 }}</strong> ({{ result.totalCount }})
           </div>
           <div class="pagination-buttons">
             <button
@@ -203,7 +203,7 @@
               [disabled]="!result.hasPreviousPage"
               (click)="goToPage(result.page - 1)"
             >
-              ← Previous
+              {{ i18n.t('previous') }}
             </button>
             <button
               type="button"
@@ -211,7 +211,7 @@
               [disabled]="!result.hasNextPage"
               (click)="goToPage(result.page + 1)"
             >
-              Next →
+              {{ i18n.t('next') }}
             </button>
           </div>
         </div>
@@ -224,8 +224,8 @@
     <div class="modal-backdrop" (click)="closeModal()">
       <div class="modal-card" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h2 class="modal-title">{{ isEditing() ? 'Edit Case Study' : 'Create New Technical Case Study' }}</h2>
-          <button type="button" class="modal-close" (click)="closeModal()" aria-label="Close Dialog">
+          <h2 class="modal-title">{{ isEditing() ? i18n.t('portfolioEditTitle') : i18n.t('portfolioCreateTitle') }}</h2>
+          <button type="button" class="modal-close" (click)="closeModal()" [attr.aria-label]="i18n.t('close')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -243,12 +243,12 @@
             <div class="form-section-card">
               <div class="section-card-header">
                 <span class="section-step">1</span>
-                <span class="section-heading">Project Information</span>
+                <span class="section-heading">{{ i18n.isRtl() ? 'معلومات المشروع' : 'Project Information' }}</span>
               </div>
               <div class="section-card-body">
                 <div class="form-row">
                   <div class="form-group flex-2">
-                    <label class="form-label" for="proj-title">Project Name *</label>
+                    <label class="form-label" for="proj-title">{{ i18n.t('portfolioFieldTitle') }} *</label>
                     <input
                       id="proj-title"
                       type="text"
@@ -257,29 +257,30 @@
                       class="form-input"
                     />
                     @if (submitAttempted() && projectForm.get('title')?.invalid) {
-                      <span class="field-error">Project name is required (max 200 characters).</span>
+                      <span class="field-error">{{ i18n.isRtl() ? 'اسم المشروع مطلوب (الحد الأقصى 200 حرف).' : 'Project name is required (max 200 characters).' }}</span>
                     }
                   </div>
 
                   <div class="form-group flex-2">
-                    <label class="form-label" for="proj-slug">URL Slug *</label>
+                    <label class="form-label" for="proj-slug">{{ i18n.t('portfolioFieldSlug') }} *</label>
                     <input
                       id="proj-slug"
                       type="text"
+                      dir="ltr"
                       formControlName="slug"
                       class="form-input font-mono"
                     />
-                    <span class="field-hint">Auto-generated from title. Lowercase alphanumeric and hyphens only.</span>
+                    <span class="field-hint">{{ i18n.isRtl() ? 'يُنشأ تلقائياً من العنوان. أحرف إنجليزية صغيرة وأرقام وشرطات فقط.' : 'Auto-generated from title. Lowercase alphanumeric and hyphens only.' }}</span>
                     @if (submitAttempted() && projectForm.get('slug')?.invalid) {
-                      <span class="field-error">Invalid slug format (lowercase hyphen-separated).</span>
+                      <span class="field-error">{{ i18n.isRtl() ? 'صيغة الرابط غير صالحة.' : 'Invalid slug format (lowercase hyphen-separated).' }}</span>
                     }
                   </div>
                 </div>
 
                 <div class="form-group">
                   <div class="label-with-badge">
-                    <label class="form-label" for="proj-short">Short Description *</label>
-                    <span class="char-counter">{{ (projectForm.get('shortDescription')?.value || '').length }} / 500</span>
+                    <label class="form-label" for="proj-short">{{ i18n.t('portfolioFieldShortDesc') }} *</label>
+                    <span class="char-counter" dir="ltr">{{ (projectForm.get('shortDescription')?.value || '').length }} / 500</span>
                   </div>
                   <textarea
                     id="proj-short"
@@ -288,14 +289,14 @@
                     class="form-textarea"
                   ></textarea>
                   @if (submitAttempted() && projectForm.get('shortDescription')?.invalid) {
-                    <span class="field-error">Short description is required (max 500 characters).</span>
+                    <span class="field-error">{{ i18n.isRtl() ? 'الوصف المختصر مطلوب (الحد الأقصى 500 حرف).' : 'Short description is required (max 500 characters).' }}</span>
                   }
                 </div>
 
                 <div class="form-group">
                   <div class="label-with-badge">
-                    <label class="form-label" for="proj-desc">Full Description & Technical Implementation *</label>
-                    <span class="char-counter">{{ (projectForm.get('description')?.value || '').length }} / 4000</span>
+                    <label class="form-label" for="proj-desc">{{ i18n.t('portfolioFieldDesc') }} *</label>
+                    <span class="char-counter" dir="ltr">{{ (projectForm.get('description')?.value || '').length }} / 4000</span>
                   </div>
                   <textarea
                     id="proj-desc"
@@ -304,30 +305,31 @@
                     class="form-textarea"
                   ></textarea>
                   @if (submitAttempted() && projectForm.get('description')?.invalid) {
-                    <span class="field-error">Full description is required (max 4000 characters).</span>
+                    <span class="field-error">{{ i18n.isRtl() ? 'الوصف الكامل مطلوب (الحد الأقصى 4000 حرف).' : 'Full description is required (max 4000 characters).' }}</span>
                   }
                 </div>
 
                 <div class="form-row">
                   <div class="form-group flex-1">
-                    <label class="form-label" for="proj-cat">Project Category *</label>
+                    <label class="form-label" for="proj-cat">{{ i18n.t('portfolioFieldCategory') }} *</label>
                     <select id="proj-cat" formControlName="category" class="form-select">
                       @for (cat of categories; track cat.value) {
-                        <option [value]="cat.value">{{ cat.label }}</option>
+                        <option [value]="cat.value">{{ i18n.categoryLabel(cat.value) }}</option>
                       }
                     </select>
                   </div>
 
                   <div class="form-group flex-2">
-                    <label class="form-label" for="proj-tech">Technologies Used * (comma separated)</label>
+                    <label class="form-label" for="proj-tech">{{ i18n.t('portfolioFieldTech') }} *</label>
                     <input
                       id="proj-tech"
                       type="text"
+                      dir="ltr"
                       formControlName="technologiesInput"
                       class="form-input"
                     />
                     @if (submitAttempted() && projectForm.get('technologiesInput')?.invalid) {
-                      <span class="field-error">At least one technology is required.</span>
+                      <span class="field-error">{{ i18n.isRtl() ? 'يجب إدخال تقنية واحدة على الأقل.' : 'At least one technology is required.' }}</span>
                     }
                     @if (parsedTechnologies().length > 0) {
                       <div class="tech-pills-preview">
@@ -524,13 +526,13 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn-cancel" (click)="closeModal()" [disabled]="isSaving() || isUploading()">Cancel</button>
+            <button type="button" class="btn-cancel" (click)="closeModal()" [disabled]="isSaving() || isUploading()">{{ i18n.t('cancel') }}</button>
             <button type="submit" class="btn-save" [disabled]="isSaving() || isUploading()">
               @if (isSaving()) {
                 <span class="spinner-sm"></span>
-                <span>Saving Case Study...</span>
+                <span>{{ i18n.t('saving') }}</span>
               } @else {
-                <span>{{ isEditing() ? 'Update Case Study' : 'Publish Case Study' }}</span>
+                <span>{{ i18n.t('save') }}</span>
               }
             </button>
           </div>
@@ -543,15 +545,14 @@
   @if (projectToDelete(); as del) {
     <div class="modal-backdrop" (click)="cancelDelete()">
       <div class="delete-modal" (click)="$event.stopPropagation()">
-        <h3 class="modal-title">Delete Case Study</h3>
+        <h3 class="modal-title">{{ i18n.t('portfolioDeleteTitle') }}</h3>
         <p class="modal-text">
-          Are you sure you want to permanently delete <strong>"{{ del.title }}"</strong>?
-          This action will immediately remove the case study from the database and public portfolio.
+          {{ i18n.t('portfolioDeleteText') }} <strong dir="auto">"{{ del.title }}"</strong>
         </p>
         <div class="modal-actions">
-          <button type="button" class="btn-cancel" (click)="cancelDelete()" [disabled]="isDeleting()">Cancel</button>
+          <button type="button" class="btn-cancel" (click)="cancelDelete()" [disabled]="isDeleting()">{{ i18n.t('cancel') }}</button>
           <button type="button" class="btn-confirm-delete" (click)="executeDelete()" [disabled]="isDeleting()">
-            @if (isDeleting()) { Deleting... } @else { Confirm Delete }
+            @if (isDeleting()) { {{ i18n.t('deleting') }} } @else { {{ i18n.t('delete') }} }
           </button>
         </div>
       </div>
