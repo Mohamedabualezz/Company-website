@@ -47,7 +47,7 @@ public class EmailTemplateService : IEmailTemplateService
         var featuresHtml = new StringBuilder();
         if (request.SelectedFeatures.Count > 0)
         {
-            featuresHtml.Append("<ul style=\"margin: 0; padding-left: 20px; color: #cbd5e1;\">");
+            featuresHtml.Append("<ul style=\"margin: 0; padding-left: 20px; color: #1e293b; font-size: 14px; line-height: 1.7;\">");
             foreach (var feature in request.SelectedFeatures)
             {
                 featuresHtml.Append($"<li style=\"margin-bottom: 4px;\">{WebUtility.HtmlEncode(feature)}</li>");
@@ -56,119 +56,111 @@ public class EmailTemplateService : IEmailTemplateService
         }
         else
         {
-            featuresHtml.Append("<span style=\"color: #94a3b8;\">None selected</span>");
+            featuresHtml.Append("<span style=\"color: #64748b; font-size: 13px;\">None selected</span>");
         }
 
-        var html = $@"
-<!DOCTYPE html>
-<html>
+        var clientPillBg = isReturning ? "#e0e7ff" : "#dcfce7";
+        var clientPillFg = isReturning ? "#3730a3" : "#166534";
+
+        var html = $@"<!DOCTYPE html>
+<html lang=""en"" dir=""ltr"">
 <head>
   <meta charset=""utf-8"">
   <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
-  <title>New Project Builder Inquiry - {refNum}</title>
+  <meta name=""color-scheme"" content=""light"">
+  <meta name=""supported-color-schemes"" content=""light"">
+  <title>New Project Inquiry - {refNum}</title>
 </head>
-<body style=""margin: 0; padding: 0; background-color: #0b0f19; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f8fafc;"">
-  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: #0b0f19; padding: 32px 16px;"">
+<body style=""margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #0f172a; direction: ltr;"">
+  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: #f1f5f9; padding: 28px 14px;"">
     <tr>
       <td align=""center"">
-        <table role=""presentation"" width=""100%"" style=""max-width: 600px; background-color: #111827; border: 1px solid #1f2937; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);"">
-          <!-- Header -->
+        <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""max-width: 580px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;"">
+          <!-- Clean Brand Header -->
           <tr>
-            <td style=""background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); padding: 28px 32px; text-align: left;"">
-              <table role=""presentation"" width=""100%"">
-                <tr>
-                  <td>
-                    <span style=""font-size: 22px; font-weight: 800; letter-spacing: 1.5px; color: #ffffff;"">INVOX</span>
-                    <span style=""font-size: 13px; font-weight: 500; color: #bfdbfe; margin-left: 8px; text-transform: uppercase; letter-spacing: 1px;"">Platform Notification</span>
-                  </td>
-                  <td align=""right"">
-                    <span style=""display: inline-block; padding: 4px 10px; background-color: rgba(255,255,255,0.15); border-radius: 9999px; font-size: 12px; font-weight: 600; color: #ffffff; margin-right: 6px;"">
-                      {complexity}
-                    </span>
-                    <span style=""display: inline-block; padding: 4px 10px; background-color: {clientBadgeBg}; border-radius: 9999px; font-size: 12px; font-weight: 600; color: #ffffff;"">
-                      {clientStatusLabel}
-                    </span>
-                  </td>
-                </tr>
-              </table>
-              <h1 style=""margin: 16px 0 0 0; font-size: 20px; font-weight: 700; color: #ffffff;"">New Project Inquiry Received</h1>
-              <p style=""margin: 4px 0 0 0; font-size: 14px; color: #dbeafe;"">Reference: <strong style=""font-family: monospace;"">{refNum}</strong></p>
+            <td style=""background-color: #0f2342; padding: 26px 28px; text-align: left; border-bottom: 4px solid #2563eb;"">
+              <div style=""font-size: 24px; font-weight: 800; letter-spacing: 2px; color: #ffffff; line-height: 1;"">INVOX</div>
+              <div style=""margin-top: 12px;"">
+                <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: #1e3a63; color: #bfdbfe; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; margin-right: 6px; margin-bottom: 6px;"">NEW PROJECT INQUIRY</span>
+                <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: {clientBadgeBg}; color: #ffffff; font-size: 11px; font-weight: 700; margin-right: 6px; margin-bottom: 6px;"">{clientStatusLabel}</span>
+                <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: rgba(255,255,255,0.16); color: #f1f5f9; font-size: 11px; font-weight: 600; margin-bottom: 6px;"">{complexity}</span>
+              </div>
+              <h1 style=""margin: 12px 0 8px 0; font-size: 21px; line-height: 1.35; font-weight: 700; color: #ffffff;"">New Project Request Received</h1>
+              <div style=""display: inline-block; padding: 5px 12px; border-radius: 8px; background-color: rgba(255,255,255,0.12); color: #e2e8f0; font-size: 12px; font-family: 'Courier New', Courier, monospace; letter-spacing: 0.4px; white-space: nowrap;"">{refNum}</div>
             </td>
           </tr>
 
           <!-- Content Body -->
           <tr>
-            <td style=""padding: 32px;"">
-              <h2 style=""margin: 0 0 16px 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #60a5fa; border-bottom: 1px solid #1f2937; padding-bottom: 8px;"">Client Contact Details</h2>
-              <table role=""presentation"" width=""100%"" style=""margin-bottom: 24px; font-size: 14px;"">
+            <td style=""padding: 28px;"">
+              <h2 style=""margin: 0 0 12px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #1e3a63;"">Client Contact Details</h2>
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 24px 0; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px;"">
                 <tr>
-                  <td width=""130"" style=""color: #94a3b8; padding: 6px 0;"">Client Status:</td>
-                  <td style=""color: #f8fafc; font-weight: 700; padding: 6px 0;"">
-                    <span style=""display: inline-block; padding: 2px 8px; background-color: {clientBadgeBg}; border-radius: 4px; font-size: 12px;"">{clientStatusLabel}</span>
+                  <td width=""120"" style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Client Status</td>
+                  <td style=""padding: 11px 16px; border-bottom: 1px solid #e2e8f0;"">
+                    <span style=""display: inline-block; padding: 3px 10px; border-radius: 999px; background-color: {clientPillBg}; color: {clientPillFg}; font-size: 12px; font-weight: 700;"">{clientStatusLabel}</span>
                   </td>
                 </tr>
                 <tr>
-                  <td width=""130"" style=""color: #94a3b8; padding: 6px 0;"">Full Name:</td>
-                  <td style=""color: #f8fafc; font-weight: 600; padding: 6px 0;"">{fullName}</td>
+                  <td style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Full Name</td>
+                  <td style=""padding: 11px 16px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #e2e8f0;"">{fullName}</td>
                 </tr>
                 <tr>
-                  <td style=""color: #94a3b8; padding: 6px 0;"">Company:</td>
-                  <td style=""color: #f8fafc; padding: 6px 0;"">{companyName}</td>
+                  <td style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Company</td>
+                  <td style=""padding: 11px 16px; color: #0f172a; border-bottom: 1px solid #e2e8f0;"">{companyName}</td>
                 </tr>
                 <tr>
-                  <td style=""color: #94a3b8; padding: 6px 0;"">Email:</td>
-                  <td style=""color: #38bdf8; padding: 6px 0;""><a href=""mailto:{email}"" style=""color: #38bdf8; text-decoration: none;"">{email}</a></td>
+                  <td style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Email</td>
+                  <td style=""padding: 11px 16px; border-bottom: 1px solid #e2e8f0;""><a href=""mailto:{email}"" style=""color: #2563eb; text-decoration: none; font-weight: 600;"">{email}</a></td>
                 </tr>
                 <tr>
-                  <td style=""color: #94a3b8; padding: 6px 0;"">Phone:</td>
-                  <td style=""color: #f8fafc; padding: 6px 0;"">{phone}</td>
+                  <td style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Phone</td>
+                  <td style=""padding: 11px 16px; color: #0f172a; border-bottom: 1px solid #e2e8f0;"">{phone}</td>
                 </tr>
                 <tr>
-                  <td style=""color: #94a3b8; padding: 6px 0;"">Submitted At:</td>
-                  <td style=""color: #f8fafc; padding: 6px 0;"">{submissionTime}</td>
+                  <td style=""padding: 11px 16px; color: #64748b;"">Submitted At</td>
+                  <td style=""padding: 11px 16px; color: #334155; font-size: 13px;"">{submissionTime}</td>
                 </tr>
               </table>
 
-              <h2 style=""margin: 0 0 16px 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #60a5fa; border-bottom: 1px solid #1f2937; padding-bottom: 8px;"">Project Specification</h2>
-              <table role=""presentation"" width=""100%"" style=""margin-bottom: 24px; font-size: 14px;"">
+              <h2 style=""margin: 0 0 12px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #1e3a63;"">Project Specification</h2>
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 24px 0; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px;"">
                 <tr>
-                  <td width=""130"" style=""color: #94a3b8; padding: 6px 0;"">Project Type:</td>
-                  <td style=""color: #f8fafc; font-weight: 600; padding: 6px 0;"">{projectType}</td>
+                  <td width=""120"" style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Project Type</td>
+                  <td style=""padding: 11px 16px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #e2e8f0;"">{projectType}</td>
                 </tr>
                 <tr>
-                  <td style=""color: #94a3b8; padding: 6px 0;"">Scope:</td>
-                  <td style=""color: #f8fafc; padding: 6px 0;"">{projectScope}</td>
+                  <td style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Scope</td>
+                  <td style=""padding: 11px 16px; color: #0f172a; border-bottom: 1px solid #e2e8f0;"">{projectScope}</td>
                 </tr>
                 <tr>
-                  <td style=""color: #94a3b8; padding: 6px 0;"">Complexity:</td>
-                  <td style=""color: #f8fafc; padding: 6px 0;"">{complexity}</td>
+                  <td style=""padding: 11px 16px; color: #64748b;"">Complexity</td>
+                  <td style=""padding: 11px 16px; color: #0f172a; font-weight: 600;"">{complexity}</td>
                 </tr>
               </table>
 
-              <h2 style=""margin: 0 0 12px 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #60a5fa; border-bottom: 1px solid #1f2937; padding-bottom: 8px;"">Selected Features</h2>
-              <div style=""background-color: #1e293b; border-radius: 8px; padding: 16px; margin-bottom: 24px;"">
+              <h2 style=""margin: 0 0 12px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #1e3a63;"">Selected Features</h2>
+              <div style=""background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; margin-bottom: 24px;"">
                 {featuresHtml}
               </div>
 
-              <h2 style=""margin: 0 0 12px 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #60a5fa; border-bottom: 1px solid #1f2937; padding-bottom: 8px;"">Project Description</h2>
-              <div style=""background-color: #1e293b; border-radius: 8px; padding: 16px; color: #e2e8f0; font-size: 14px; line-height: 1.6; white-space: pre-wrap; margin-bottom: 24px;"">
-{description}
-              </div>
+              <h2 style=""margin: 0 0 12px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #1e3a63;"">Project Description</h2>
+              <div style=""background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; color: #1e293b; font-size: 14px; line-height: 1.7; white-space: pre-wrap; margin-bottom: 26px;"">{description}</div>
 
-              <!-- Direct Action Link to Specific Request -->
-              <div style=""text-align: center; padding: 16px 0;"">
-                <a href=""{WebUtility.HtmlEncode(_adminBaseUrl)}/admin/project-requests?referenceNumber={refNum}"" style=""display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 700; font-size: 14px; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(37,99,235,0.3);"">
-                  Open Specific Request in Admin Dashboard &rarr;
-                </a>
-              </div>
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"">
+                <tr>
+                  <td align=""center"">
+                    <a href=""{WebUtility.HtmlEncode(_adminBaseUrl)}/admin/project-requests?referenceNumber={refNum}"" style=""display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 700; font-size: 14px;"">Open Request in Admin Dashboard &rarr;</a>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
 
           <!-- Footer -->
           <tr>
-            <td style=""background-color: #0f172a; padding: 20px 32px; text-align: center; border-top: 1px solid #1f2937; font-size: 12px; color: #64748b;"">
-              <p style=""margin: 0;"">This is an automated operational inquiry dispatched from the INVOX Software Company platform.</p>
-              <p style=""margin: 6px 0 0 0;"">All inquiries are dispatched exclusively to the authorized INVOX official mailbox.</p>
+            <td style=""background-color: #f8fafc; padding: 18px 28px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;"">
+              <p style=""margin: 0;"">&copy; {DateTime.UtcNow.Year} INVOX Software Company &mdash; Automated Operational Notification</p>
             </td>
           </tr>
         </table>
@@ -230,63 +222,71 @@ INVOX Software Company - Automated Customer Inquiry System
         var subject = WebUtility.HtmlEncode(message.Subject);
         var msgText = WebUtility.HtmlEncode(message.Message);
 
-        var html = $@"
-<!DOCTYPE html>
-<html>
+        var html = $@"<!DOCTYPE html>
+<html lang=""en"" dir=""ltr"">
 <head>
   <meta charset=""utf-8"">
   <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+  <meta name=""color-scheme"" content=""light"">
+  <meta name=""supported-color-schemes"" content=""light"">
   <title>New Contact Message - {subject}</title>
 </head>
-<body style=""margin: 0; padding: 0; background-color: #0b0f19; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f8fafc;"">
-  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: #0b0f19; padding: 32px 16px;"">
+<body style=""margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #0f172a; direction: ltr;"">
+  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: #f1f5f9; padding: 28px 14px;"">
     <tr>
       <td align=""center"">
-        <table role=""presentation"" width=""100%"" style=""max-width: 600px; background-color: #111827; border: 1px solid #1f2937; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);"">
-          <!-- Header -->
+        <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""max-width: 580px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;"">
+          <!-- Clean Brand Header -->
           <tr>
-            <td style=""background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%); padding: 28px 32px; text-align: left;"">
-              <span style=""font-size: 22px; font-weight: 800; letter-spacing: 1.5px; color: #ffffff;"">INVOX</span>
-              <span style=""font-size: 13px; font-weight: 500; color: #ccfbf1; margin-left: 8px; text-transform: uppercase; letter-spacing: 1px;"">Direct Message</span>
-              <h1 style=""margin: 16px 0 0 0; font-size: 20px; font-weight: 700; color: #ffffff;"">New Contact Form Message</h1>
+            <td style=""background-color: #0f2342; padding: 26px 28px; text-align: left; border-bottom: 4px solid #0d9488;"">
+              <div style=""font-size: 24px; font-weight: 800; letter-spacing: 2px; color: #ffffff; line-height: 1;"">INVOX</div>
+              <div style=""margin-top: 12px;"">
+                <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: #134e4a; color: #99f6e4; font-size: 11px; font-weight: 700; letter-spacing: 0.6px;"">DIRECT CONTACT MESSAGE</span>
+              </div>
+              <h1 style=""margin: 12px 0 0 0; font-size: 21px; line-height: 1.35; font-weight: 700; color: #ffffff;"">New Contact Form Message</h1>
             </td>
           </tr>
 
           <!-- Content Body -->
           <tr>
-            <td style=""padding: 32px;"">
-              <h2 style=""margin: 0 0 16px 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #2dd4bf; border-bottom: 1px solid #1f2937; padding-bottom: 8px;"">Sender Information</h2>
-              <table role=""presentation"" width=""100%"" style=""margin-bottom: 24px; font-size: 14px;"">
+            <td style=""padding: 28px;"">
+              <h2 style=""margin: 0 0 12px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #0f766e;"">Sender Information</h2>
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 24px 0; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px;"">
                 <tr>
-                  <td width=""130"" style=""color: #94a3b8; padding: 6px 0;"">Sender Name:</td>
-                  <td style=""color: #f8fafc; font-weight: 600; padding: 6px 0;"">{fullName}</td>
+                  <td width=""120"" style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Sender Name</td>
+                  <td style=""padding: 11px 16px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #e2e8f0;"">{fullName}</td>
                 </tr>
                 <tr>
-                  <td style=""color: #94a3b8; padding: 6px 0;"">Email:</td>
-                  <td style=""color: #38bdf8; padding: 6px 0;""><a href=""mailto:{email}"" style=""color: #38bdf8; text-decoration: none;"">{email}</a></td>
+                  <td style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Email</td>
+                  <td style=""padding: 11px 16px; border-bottom: 1px solid #e2e8f0;""><a href=""mailto:{email}"" style=""color: #0d9488; text-decoration: none; font-weight: 600;"">{email}</a></td>
                 </tr>
                 <tr>
-                  <td style=""color: #94a3b8; padding: 6px 0;"">Phone:</td>
-                  <td style=""color: #f8fafc; padding: 6px 0;"">{phone}</td>
+                  <td style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Phone</td>
+                  <td style=""padding: 11px 16px; color: #0f172a; border-bottom: 1px solid #e2e8f0;"">{phone}</td>
                 </tr>
                 <tr>
-                  <td style=""color: #94a3b8; padding: 6px 0;"">Subject:</td>
-                  <td style=""color: #f8fafc; font-weight: 600; padding: 6px 0;"">{subject}</td>
+                  <td style=""padding: 11px 16px; color: #64748b;"">Subject</td>
+                  <td style=""padding: 11px 16px; color: #0f172a; font-weight: 700;"">{subject}</td>
                 </tr>
               </table>
 
-              <h2 style=""margin: 0 0 12px 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #2dd4bf; border-bottom: 1px solid #1f2937; padding-bottom: 8px;"">Message Content</h2>
-              <div style=""background-color: #1e293b; border-radius: 8px; padding: 20px; color: #e2e8f0; font-size: 14px; line-height: 1.6; white-space: pre-wrap;"">
-{msgText}
-              </div>
+              <h2 style=""margin: 0 0 12px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #0f766e;"">Message Content</h2>
+              <div style=""background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; color: #1e293b; font-size: 14px; line-height: 1.7; white-space: pre-wrap; margin-bottom: 26px;"">{msgText}</div>
+
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"">
+                <tr>
+                  <td align=""center"">
+                    <a href=""{WebUtility.HtmlEncode(_adminBaseUrl)}/admin/contact-messages"" style=""display: inline-block; background-color: #0d9488; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 700; font-size: 14px;"">Open Contact Messages &rarr;</a>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
 
           <!-- Footer -->
           <tr>
-            <td style=""background-color: #0f172a; padding: 20px 32px; text-align: center; border-top: 1px solid #1f2937; font-size: 12px; color: #64748b;"">
-              <p style=""margin: 0;"">This is an automated operational inquiry dispatched from the INVOX Software Company platform.</p>
-              <p style=""margin: 6px 0 0 0;"">All inquiries are dispatched exclusively to the authorized INVOX official mailbox.</p>
+            <td style=""background-color: #f8fafc; padding: 18px 28px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;"">
+              <p style=""margin: 0;"">&copy; {DateTime.UtcNow.Year} INVOX Software Company &mdash; Automated Operational Notification</p>
             </td>
           </tr>
         </table>
