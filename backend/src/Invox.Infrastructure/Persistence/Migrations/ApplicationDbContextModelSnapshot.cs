@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223224046_AddHomeSectionTitlesToSiteHeroSettings";
+    public override string LastMigrationId => "20261224103047_AddPageVisibilityToSiteHeroSettings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1209,6 +1209,31 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(120)
                     .HasColumnType("nvarchar(120)")
                     .HasDefaultValue("Capabilities");
+
+                b.Property<bool>("ShowClients")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(true);
+
+                b.Property<bool>("ShowContact")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(true);
+
+                b.Property<bool>("ShowFounders")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(true);
+
+                b.Property<bool>("ShowProjects")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(true);
+
+                b.Property<bool>("ShowServices")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(true);
 
                 b.Property<string>("SubtitleAr")
                     .IsRequired()

@@ -5,6 +5,7 @@ import { HeaderComponent } from './shared/components/header/header.component';
 import { FooterComponent } from './shared/components/footer/footer.component';
 import { StartProjectModalComponent } from './shared/components/start-project-modal/start-project-modal.component';
 import { ThemeService } from './core/services/theme.service';
+import { SiteHeroService } from './core/services/site-hero.service';
 
 @Component({
   selector: 'app-root',
@@ -15,11 +16,13 @@ import { ThemeService } from './core/services/theme.service';
 })
 export class App implements OnInit {
   private readonly router = inject(Router);
+  private readonly siteHero = inject(SiteHeroService);
   readonly themeService = inject(ThemeService);
   readonly isAdminRoute = signal<boolean>(false);
   readonly isHomeRoute = signal<boolean>(false);
 
   ngOnInit(): void {
+    this.siteHero.ensureLoaded();
     this.updateRouteState(this.router.url);
 
     this.router.events

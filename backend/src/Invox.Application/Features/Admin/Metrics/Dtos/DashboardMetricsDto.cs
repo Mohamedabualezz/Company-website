@@ -10,6 +10,7 @@ public class DashboardMetricsDto
     public int InReviewProjectRequests { get; init; }
     public int TotalContactMessages { get; init; }
     public int UnreadContactMessages { get; init; }
+    public int UnreadClientMessages { get; init; }
     public int PublishedProjects { get; init; }
     public int UnreadNotifications { get; init; }
     public IReadOnlyList<AdminProjectRequestDto> RecentProjectRequests { get; init; } = [];

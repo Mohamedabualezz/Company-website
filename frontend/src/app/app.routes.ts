@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { clientAuthGuard, clientLoginGuard } from './core/guards/client-auth.guard';
+import { pageVisibilityGuard } from './core/guards/page-visibility.guard';
 
 export const routes: Routes = [
   // --- Public Website Routes ---
@@ -11,31 +12,37 @@ export const routes: Routes = [
   },
   {
     path: 'services',
+    canActivate: [pageVisibilityGuard('services')],
     loadComponent: () => import('./features/public/services/services.component').then(m => m.ServicesComponent),
     title: 'Services – INVOX'
   },
   {
     path: 'projects',
+    canActivate: [pageVisibilityGuard('projects')],
     loadComponent: () => import('./features/public/projects/projects.component').then(m => m.ProjectsComponent),
     title: 'Projects & Case Studies – INVOX'
   },
   {
     path: 'projects/:slug',
+    canActivate: [pageVisibilityGuard('projects')],
     loadComponent: () => import('./features/public/projects/project-detail/project-detail.component').then(m => m.ProjectDetailComponent),
     title: 'Technical Case Study – INVOX'
   },
   {
     path: 'clients',
+    canActivate: [pageVisibilityGuard('clients')],
     loadComponent: () => import('./features/public/clients/our-clients.component').then(m => m.OurClientsComponent),
     title: 'Our Clients – INVOX'
   },
   {
     path: 'founders',
+    canActivate: [pageVisibilityGuard('founders')],
     loadComponent: () => import('./features/public/founders/founders.component').then(m => m.FoundersComponent),
     title: 'Founders – INVOX'
   },
   {
     path: 'contact',
+    canActivate: [pageVisibilityGuard('contact')],
     loadComponent: () => import('./features/public/contact/contact.component').then(m => m.ContactComponent),
     title: 'Contact Engineering – INVOX'
   },

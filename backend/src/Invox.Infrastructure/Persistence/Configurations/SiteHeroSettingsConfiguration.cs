@@ -78,6 +78,12 @@ public class SiteHeroSettingsConfiguration : IEntityTypeConfiguration<SiteHeroSe
         builder.Property(x => x.CtaButtonAr).IsRequired().HasMaxLength(80).HasDefaultValue(SiteHeroSettings.DefaultCtaButtonAr);
         builder.Property(x => x.CtaButtonEn).IsRequired().HasMaxLength(80).HasDefaultValue(SiteHeroSettings.DefaultCtaButtonEn);
 
+        builder.Property(x => x.ShowServices).IsRequired().HasDefaultValue(true);
+        builder.Property(x => x.ShowProjects).IsRequired().HasDefaultValue(true);
+        builder.Property(x => x.ShowClients).IsRequired().HasDefaultValue(true);
+        builder.Property(x => x.ShowFounders).IsRequired().HasDefaultValue(true);
+        builder.Property(x => x.ShowContact).IsRequired().HasDefaultValue(true);
+
         builder.Property(x => x.CreatedAtUtc).IsRequired();
     }
 }

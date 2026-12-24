@@ -40,6 +40,10 @@ public class AdminMetricsService : IAdminMetricsService
             .Where(m => m.Status == ContactMessageStatus.Unread)
             .CountAsync(cancellationToken);
 
+        var unreadClientMessages = await _context.ClientMessages
+            .Where(m => m.SenderRole == "Client" && !m.IsReadByAdmin)
+            .CountAsync(cancellationToken);
+
         var publishedProjects = await _context.PortfolioProjects
             .Where(p => p.IsPublished)
             .CountAsync(cancellationToken);
@@ -102,6 +106,7 @@ public class AdminMetricsService : IAdminMetricsService
             InReviewProjectRequests = inReviewProjectRequests,
             TotalContactMessages = totalContactMessages,
             UnreadContactMessages = unreadContactMessages,
+            UnreadClientMessages = unreadClientMessages,
             PublishedProjects = publishedProjects,
             UnreadNotifications = unreadNotifications,
             RecentProjectRequests = recentProjectRequests,

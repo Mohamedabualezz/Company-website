@@ -57,6 +57,7 @@ export interface DashboardMetrics {
   inReviewProjectRequests: number;
   totalContactMessages: number;
   unreadContactMessages: number;
+  unreadClientMessages: number;
   publishedProjects: number;
   unreadNotifications: number;
   recentProjectRequests: AdminProjectRequest[];

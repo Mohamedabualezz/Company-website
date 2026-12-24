@@ -80,6 +80,11 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
                 CtaSubtitleEn = SiteHeroSettings.DefaultCtaSubtitleEn,
                 CtaButtonAr = SiteHeroSettings.DefaultCtaButtonAr,
                 CtaButtonEn = SiteHeroSettings.DefaultCtaButtonEn,
+                ShowServices = true,
+                ShowProjects = true,
+                ShowClients = true,
+                ShowFounders = true,
+                ShowContact = true,
                 UpdatedAtUtc = null
             };
         }
@@ -215,6 +220,13 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
             dto.CtaTitleAr, dto.CtaTitleEn,
             dto.CtaSubtitleAr, dto.CtaSubtitleEn,
             dto.CtaButtonAr, dto.CtaButtonEn);
+
+        entity.UpdateVisibility(
+            dto.ShowServices ?? entity.ShowServices,
+            dto.ShowProjects ?? entity.ShowProjects,
+            dto.ShowClients ?? entity.ShowClients,
+            dto.ShowFounders ?? entity.ShowFounders,
+            dto.ShowContact ?? entity.ShowContact);
     }
 
     private static SiteHeroSettingsDto MapToDto(SiteHeroSettings entity)
@@ -275,6 +287,11 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
             CtaSubtitleEn = entity.CtaSubtitleEn,
             CtaButtonAr = entity.CtaButtonAr,
             CtaButtonEn = entity.CtaButtonEn,
+            ShowServices = entity.ShowServices,
+            ShowProjects = entity.ShowProjects,
+            ShowClients = entity.ShowClients,
+            ShowFounders = entity.ShowFounders,
+            ShowContact = entity.ShowContact,
             UpdatedAtUtc = entity.UpdatedAtUtc ?? entity.CreatedAtUtc
         };
     }

@@ -79,7 +79,12 @@ export class AdminHeroSettingsComponent implements OnInit {
     ctaSubtitleAr: [DEFAULT_HERO_SETTINGS.ctaSubtitleAr, [Validators.maxLength(500)]],
     ctaSubtitleEn: [DEFAULT_HERO_SETTINGS.ctaSubtitleEn, [Validators.maxLength(500)]],
     ctaButtonAr: [DEFAULT_HERO_SETTINGS.ctaButtonAr, [Validators.maxLength(80)]],
-    ctaButtonEn: [DEFAULT_HERO_SETTINGS.ctaButtonEn, [Validators.maxLength(80)]]
+    ctaButtonEn: [DEFAULT_HERO_SETTINGS.ctaButtonEn, [Validators.maxLength(80)]],
+    showServices: [DEFAULT_HERO_SETTINGS.showServices],
+    showProjects: [DEFAULT_HERO_SETTINGS.showProjects],
+    showClients: [DEFAULT_HERO_SETTINGS.showClients],
+    showFounders: [DEFAULT_HERO_SETTINGS.showFounders],
+    showContact: [DEFAULT_HERO_SETTINGS.showContact]
   });
 
   ngOnInit(): void {
@@ -225,7 +230,12 @@ export class AdminHeroSettingsComponent implements OnInit {
       ctaSubtitleAr: (v.ctaSubtitleAr || '').trim(),
       ctaSubtitleEn: (v.ctaSubtitleEn || '').trim(),
       ctaButtonAr: (v.ctaButtonAr || '').trim(),
-      ctaButtonEn: (v.ctaButtonEn || '').trim()
+      ctaButtonEn: (v.ctaButtonEn || '').trim(),
+      showServices: v.showServices !== false,
+      showProjects: v.showProjects !== false,
+      showClients: v.showClients !== false,
+      showFounders: v.showFounders !== false,
+      showContact: v.showContact !== false
     };
 
     this.isSaving.set(true);
@@ -299,7 +309,12 @@ export class AdminHeroSettingsComponent implements OnInit {
       ctaSubtitleAr: data.ctaSubtitleAr,
       ctaSubtitleEn: data.ctaSubtitleEn,
       ctaButtonAr: data.ctaButtonAr,
-      ctaButtonEn: data.ctaButtonEn
+      ctaButtonEn: data.ctaButtonEn,
+      showServices: data.showServices !== false,
+      showProjects: data.showProjects !== false,
+      showClients: data.showClients !== false,
+      showFounders: data.showFounders !== false,
+      showContact: data.showContact !== false
     });
   }
 }

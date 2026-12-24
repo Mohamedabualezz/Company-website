@@ -63,6 +63,11 @@ export const DEFAULT_HERO_SETTINGS: SiteHeroSettings = {
   ctaSubtitleEn: 'Share your goals with our team and get a clear roadmap, realistic timeline, and dedicated support from day one.',
   ctaButtonAr: 'ابدأ مشروعك الآن',
   ctaButtonEn: 'Start Your Project',
+  showServices: true,
+  showProjects: true,
+  showClients: true,
+  showFounders: true,
+  showContact: true,
   updatedAtUtc: null
 };
 
@@ -76,6 +81,10 @@ export class SiteHeroService {
 
   readonly heroSettings = signal<SiteHeroSettings>(DEFAULT_HERO_SETTINGS);
   private loaded = false;
+
+  get isLoaded(): boolean {
+    return this.loaded;
+  }
 
   ensureLoaded(): void {
     if (this.loaded) {
@@ -176,6 +185,11 @@ export class SiteHeroService {
       ctaSubtitleEn: raw.ctaSubtitleEn?.trim() || DEFAULT_HERO_SETTINGS.ctaSubtitleEn,
       ctaButtonAr: raw.ctaButtonAr?.trim() || DEFAULT_HERO_SETTINGS.ctaButtonAr,
       ctaButtonEn: raw.ctaButtonEn?.trim() || DEFAULT_HERO_SETTINGS.ctaButtonEn,
+      showServices: raw.showServices ?? DEFAULT_HERO_SETTINGS.showServices,
+      showProjects: raw.showProjects ?? DEFAULT_HERO_SETTINGS.showProjects,
+      showClients: raw.showClients ?? DEFAULT_HERO_SETTINGS.showClients,
+      showFounders: raw.showFounders ?? DEFAULT_HERO_SETTINGS.showFounders,
+      showContact: raw.showContact ?? DEFAULT_HERO_SETTINGS.showContact,
       updatedAtUtc: raw.updatedAtUtc ?? null
     };
   }

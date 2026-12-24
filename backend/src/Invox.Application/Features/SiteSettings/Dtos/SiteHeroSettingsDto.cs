@@ -73,6 +73,12 @@ public class SiteHeroSettingsDto
     public string CtaButtonAr { get; set; } = string.Empty;
     public string CtaButtonEn { get; set; } = string.Empty;
 
+    public bool ShowServices { get; set; } = true;
+    public bool ShowProjects { get; set; } = true;
+    public bool ShowClients { get; set; } = true;
+    public bool ShowFounders { get; set; } = true;
+    public bool ShowContact { get; set; } = true;
+
     public DateTime? UpdatedAtUtc { get; set; }
 }
 
@@ -176,4 +182,10 @@ public class UpdateSiteHeroSettingsDto
     [MaxLength(500)] public string? CtaSubtitleEn { get; set; }
     [MaxLength(80)] public string? CtaButtonAr { get; set; }
     [MaxLength(80)] public string? CtaButtonEn { get; set; }
+
+    public bool? ShowServices { get; set; }
+    public bool? ShowProjects { get; set; }
+    public bool? ShowClients { get; set; }
+    public bool? ShowFounders { get; set; }
+    public bool? ShowContact { get; set; }
 }

@@ -28,27 +28,40 @@
     </div>
 
     <!-- Services Column -->
-    <div class="footer-col">
-      <h3 class="col-title">{{ loc.t('footer_our_services') }}</h3>
-      <ul class="col-links">
-        <li><a routerLink="/services" [queryParams]="{ service: 'web' }">{{ loc.isRtl() ? 'تطوير تطبيقات الويب' : 'Web Development' }}</a></li>
-        <li><a routerLink="/services" [queryParams]="{ service: 'mobile' }">{{ loc.isRtl() ? 'تطوير تطبيقات الهواتف' : 'Mobile App Development' }}</a></li>
-        <li><a routerLink="/services" [queryParams]="{ service: 'ai' }">{{ loc.isRtl() ? 'حلول الذكاء الاصطناعي' : 'AI Solutions' }}</a></li>
-        <li><a routerLink="/services" [queryParams]="{ service: 'saas' }">{{ loc.isRtl() ? 'تطوير منصات SaaS' : 'SaaS Development' }}</a></li>
-        <li><a routerLink="/services" [queryParams]="{ service: 'erp' }">{{ loc.isRtl() ? 'أنظمة إدارة الأعمال (ERP)' : 'ERP & Business Systems' }}</a></li>
-      </ul>
-    </div>
+    @let footVis = siteHero.heroSettings();
+    @if (footVis.showServices) {
+      <div class="footer-col">
+        <h3 class="col-title">{{ loc.t('footer_our_services') }}</h3>
+        <ul class="col-links">
+          <li><a routerLink="/services" [queryParams]="{ service: 'web' }">{{ loc.isRtl() ? 'تطوير تطبيقات الويب' : 'Web Development' }}</a></li>
+          <li><a routerLink="/services" [queryParams]="{ service: 'mobile' }">{{ loc.isRtl() ? 'تطوير تطبيقات الهواتف' : 'Mobile App Development' }}</a></li>
+          <li><a routerLink="/services" [queryParams]="{ service: 'ai' }">{{ loc.isRtl() ? 'حلول الذكاء الاصطناعي' : 'AI Solutions' }}</a></li>
+          <li><a routerLink="/services" [queryParams]="{ service: 'saas' }">{{ loc.isRtl() ? 'تطوير منصات SaaS' : 'SaaS Development' }}</a></li>
+          <li><a routerLink="/services" [queryParams]="{ service: 'erp' }">{{ loc.isRtl() ? 'أنظمة إدارة الأعمال (ERP)' : 'ERP & Business Systems' }}</a></li>
+        </ul>
+      </div>
+    }
 
     <!-- Navigation Column -->
     <div class="footer-col">
       <h3 class="col-title">{{ loc.t('footer_navigation') }}</h3>
       <ul class="col-links">
         <li><a routerLink="/">{{ loc.t('nav_home') }}</a></li>
-        <li><a routerLink="/services">{{ loc.t('nav_services') }}</a></li>
-        <li><a routerLink="/projects">{{ loc.t('nav_projects') }}</a></li>
-        <li><a routerLink="/clients">{{ loc.isRtl() ? 'عملاؤنا' : 'Our Clients' }}</a></li>
-        <li><a routerLink="/founders">{{ loc.isRtl() ? 'المؤسسون' : 'Founders' }}</a></li>
-        <li><a routerLink="/contact">{{ loc.t('nav_contact') }}</a></li>
+        @if (footVis.showServices) {
+          <li><a routerLink="/services">{{ loc.t('nav_services') }}</a></li>
+        }
+        @if (footVis.showProjects) {
+          <li><a routerLink="/projects">{{ loc.t('nav_projects') }}</a></li>
+        }
+        @if (footVis.showClients) {
+          <li><a routerLink="/clients">{{ loc.isRtl() ? 'عملاؤنا' : 'Our Clients' }}</a></li>
+        }
+        @if (footVis.showFounders) {
+          <li><a routerLink="/founders">{{ loc.isRtl() ? 'المؤسسون' : 'Founders' }}</a></li>
+        }
+        @if (footVis.showContact) {
+          <li><a routerLink="/contact">{{ loc.t('nav_contact') }}</a></li>
+        }
         <li>
           <a routerLink="/start-project" class="highlight-link">
             <span>{{ loc.t('nav_start_project') }}</span>

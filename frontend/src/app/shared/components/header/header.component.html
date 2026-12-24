@@ -15,13 +15,24 @@
     </div>
 
     <!-- Center: Main Navigation Links -->
+    @let navVis = siteHero.heroSettings();
     <nav class="nav-links" [attr.aria-label]="loc.isRtl() ? 'القائمة الرئيسية' : 'Main Navigation'">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">{{ loc.t().nav_home }}</a>
-      <a routerLink="/services" routerLinkActive="active" class="nav-link">{{ loc.t().nav_services }}</a>
-      <a routerLink="/projects" routerLinkActive="active" class="nav-link">{{ loc.t().nav_projects }}</a>
-      <a routerLink="/clients" routerLinkActive="active" class="nav-link">{{ loc.isRtl() ? 'عملاؤنا' : 'Clients' }}</a>
-      <a routerLink="/founders" routerLinkActive="active" class="nav-link">{{ loc.isRtl() ? 'المؤسسون' : 'Founders' }}</a>
-      <a routerLink="/contact" routerLinkActive="active" class="nav-link">{{ loc.t().nav_contact }}</a>
+      @if (navVis.showServices) {
+        <a routerLink="/services" routerLinkActive="active" class="nav-link">{{ loc.t().nav_services }}</a>
+      }
+      @if (navVis.showProjects) {
+        <a routerLink="/projects" routerLinkActive="active" class="nav-link">{{ loc.t().nav_projects }}</a>
+      }
+      @if (navVis.showClients) {
+        <a routerLink="/clients" routerLinkActive="active" class="nav-link">{{ loc.isRtl() ? 'عملاؤنا' : 'Clients' }}</a>
+      }
+      @if (navVis.showFounders) {
+        <a routerLink="/founders" routerLinkActive="active" class="nav-link">{{ loc.isRtl() ? 'المؤسسون' : 'Founders' }}</a>
+      }
+      @if (navVis.showContact) {
+        <a routerLink="/contact" routerLinkActive="active" class="nav-link">{{ loc.t().nav_contact }}</a>
+      }
     </nav>
 
     <!-- Right: Header Actions (Theme Toggle, Language Switcher, CTA & Mobile Hamburger) -->
@@ -142,13 +153,24 @@
       </button>
     </div>
 
+    @let mobVis = siteHero.heroSettings();
     <nav class="mobile-nav">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_home }}</a>
-      <a routerLink="/services" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_services }}</a>
-      <a routerLink="/projects" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_projects }}</a>
-      <a routerLink="/clients" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.isRtl() ? 'عملاؤنا' : 'Clients' }}</a>
-      <a routerLink="/founders" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.isRtl() ? 'المؤسسون' : 'Founders' }}</a>
-      <a routerLink="/contact" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_contact }}</a>
+      @if (mobVis.showServices) {
+        <a routerLink="/services" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_services }}</a>
+      }
+      @if (mobVis.showProjects) {
+        <a routerLink="/projects" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_projects }}</a>
+      }
+      @if (mobVis.showClients) {
+        <a routerLink="/clients" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.isRtl() ? 'عملاؤنا' : 'Clients' }}</a>
+      }
+      @if (mobVis.showFounders) {
+        <a routerLink="/founders" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.isRtl() ? 'المؤسسون' : 'Founders' }}</a>
+      }
+      @if (mobVis.showContact) {
+        <a routerLink="/contact" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-link">{{ loc.t().nav_contact }}</a>
+      }
 
       <!-- Mobile Theme Row -->
       <div class="mobile-theme-row">

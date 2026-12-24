@@ -6,6 +6,7 @@ import { ThemeService } from '../../../core/services/theme.service';
 import { ClientAuthService } from '../../../core/services/client-auth.service';
 import { AdminAuthService } from '../../../core/services/admin-auth.service';
 import { StartProjectModalService } from '../../../core/services/start-project-modal.service';
+import { SiteHeroService } from '../../../core/services/site-hero.service';
 
 @Component({
   selector: 'app-header',
@@ -21,6 +22,7 @@ export class HeaderComponent implements OnInit {
   readonly clientAuth = inject(ClientAuthService);
   readonly adminAuth = inject(AdminAuthService);
   readonly startModal = inject(StartProjectModalService);
+  readonly siteHero = inject(SiteHeroService);
 
   readonly isScrolled = signal(false);
   readonly isMobileMenuOpen = signal(false);

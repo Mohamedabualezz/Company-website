@@ -1,10 +1,12 @@
 import { Component, HostListener, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
 import { AdminAuthService } from '../../../core/services/admin-auth.service';
 import { SignalRNotificationService, ToastAlert } from '../../../core/services/signalr-notification.service';
 import { AdminNotificationsService } from '../../../core/services/admin-notifications.service';
+import { AdminMetricsService } from '../../../core/services/admin-metrics.service';
 import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { WebPushService } from '../../../core/services/web-push.service';
@@ -23,29 +25,41 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   readonly themeService = inject(ThemeService);
   private readonly webPush = inject(WebPushService);
   private readonly notificationsService = inject(AdminNotificationsService);
+  private readonly metricsService = inject(AdminMetricsService);
   private readonly router = inject(Router);
 
   readonly isSidebarCollapsed = signal<boolean>(false);
   readonly isMobileMenuOpen = signal<boolean>(false);
   readonly unreadNotificationsCount = signal<number>(0);
+  readonly newProjectRequestsCount = signal<number>(0);
+  readonly unreadClientMessagesCount = signal<number>(0);
+  readonly unreadContactMessagesCount = signal<number>(0);
   readonly showLogoutConfirm = signal<boolean>(false);
 
   private sub = new Subscription();
 
   ngOnInit(): void {
     this.signalRService.startConnection();
-    this.refreshUnreadCount();
+    this.refreshBadges();
 
     this.sub.add(
       this.signalRService.anyNotification$.subscribe(() => {
-        this.unreadNotificationsCount.update(c => c + 1);
+        this.refreshBadges();
       })
     );
 
     this.sub.add(
       this.notificationsService.notificationReadStateChanged$.subscribe(() => {
-        this.refreshUnreadCount();
+        this.refreshBadges();
       })
+    );
+
+    this.sub.add(
+      this.router.events
+        .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+        .subscribe(() => {
+          this.refreshBadges();
+        })
     );
   }
 
@@ -79,11 +93,23 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   }
 
   refreshUnreadCount(): void {
-    this.notificationsService.getNotifications({ page: 1, pageSize: 1, unreadOnly: true }).subscribe({
-      next: (res) => {
-        this.unreadNotificationsCount.set(res.totalCount);
+    this.refreshBadges();
+  }
+
+  refreshBadges(): void {
+    this.metricsService.getMetrics().subscribe({
+      next: (m) => {
+        this.unreadNotificationsCount.set(m.unreadNotifications ?? 0);
+        this.newProjectRequestsCount.set(m.newProjectRequests ?? 0);
+        this.unreadClientMessagesCount.set(m.unreadClientMessages ?? 0);
+        this.unreadContactMessagesCount.set(m.unreadContactMessages ?? 0);
       },
-      error: () => {}
+      error: () => {
+        this.notificationsService.getNotifications({ page: 1, pageSize: 1, unreadOnly: true }).subscribe({
+          next: (res) => this.unreadNotificationsCount.set(res.totalCount),
+          error: () => {}
+        });
+      }
     });
   }
 

@@ -8,7 +8,9 @@
   <!-- ========================================================================= -->
   <!-- 2. SERVICES OVERVIEW (3+2 Bento Capabilities Showcase)                    -->
   <!-- ========================================================================= -->
-  <app-home-services></app-home-services>
+  @if (siteHero.heroSettings().showServices) {
+    <app-home-services></app-home-services>
+  }
 
   <!-- ========================================================================= -->
   <!-- 4. ENGINEERING METHODOLOGY (Alternating 5-Stage Roadmap)                  -->
@@ -18,6 +20,7 @@
   <!-- ========================================================================= -->
   <!-- 5. FEATURED PROJECTS (Portfolio Highlights)                               -->
   <!-- ========================================================================= -->
+  @if (siteHero.heroSettings().showProjects) {
   <section class="projects-section section-padding">
     <div class="projects-bg-glow" aria-hidden="true"></div>
     <div class="container projects-container">
@@ -113,6 +116,7 @@
       </div>
     </div>
   </section>
+  }
 
   <!-- ========================================================================= -->
   <!-- 7. ABOUT INVOX SECTION                                                    -->

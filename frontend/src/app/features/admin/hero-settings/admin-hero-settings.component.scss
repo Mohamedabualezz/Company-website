@@ -435,3 +435,98 @@ form {
     background-color: var(--admin-surface-2);
   }
 }
+
+.visibility-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-3;
+
+  @media (max-width: $bp-desktop) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.visibility-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-4;
+  padding: $space-4;
+  border-radius: $radius-md;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-bg);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover:not(.is-locked) {
+    border-color: var(--admin-accent);
+  }
+
+  &.is-locked {
+    cursor: default;
+    opacity: 0.9;
+    background-color: var(--admin-surface-2);
+  }
+
+  .vis-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+
+    strong {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--admin-text);
+    }
+
+    span {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--admin-text-muted);
+    }
+  }
+
+  .vis-locked-badge {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: var(--admin-accent-soft);
+    color: var(--admin-accent-text);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+}
+
+.vis-toggle {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background-color: var(--admin-border-strong, #475569);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    transition: transform 0.2s ease;
+  }
+
+  &:checked {
+    background-color: var(--admin-accent, #2563EB);
+
+    &::after {
+      transform: translateX(20px);
+    }
+  }
+}

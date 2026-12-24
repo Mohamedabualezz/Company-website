@@ -54,6 +54,12 @@ export interface SiteHeroSettings {
   ctaSubtitleEn: string;
   ctaButtonAr: string;
   ctaButtonEn: string;
+  // Public page & navbar visibility flags (Home is always visible)
+  showServices: boolean;
+  showProjects: boolean;
+  showClients: boolean;
+  showFounders: boolean;
+  showContact: boolean;
   updatedAtUtc: string | null;
 }
 

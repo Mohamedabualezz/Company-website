@@ -148,6 +148,13 @@ public class SiteHeroSettings : BaseEntity, IAggregateRoot
     public string CtaButtonAr { get; private set; } = DefaultCtaButtonAr;
     public string CtaButtonEn { get; private set; } = DefaultCtaButtonEn;
 
+    // --- Public Page & Section Visibility Flags (Home is always visible) ---
+    public bool ShowServices { get; private set; } = true;
+    public bool ShowProjects { get; private set; } = true;
+    public bool ShowClients { get; private set; } = true;
+    public bool ShowFounders { get; private set; } = true;
+    public bool ShowContact { get; private set; } = true;
+
     // Required for EF Core
     private SiteHeroSettings() { }
 
@@ -318,6 +325,21 @@ public class SiteHeroSettings : BaseEntity, IAggregateRoot
         CtaButtonAr = OrFallback(ctaButtonAr, DefaultCtaButtonAr);
         CtaButtonEn = OrFallback(ctaButtonEn, DefaultCtaButtonEn);
 
+        UpdatedAtUtc = DateTime.UtcNow;
+    }
+
+    public void UpdateVisibility(
+        bool showServices,
+        bool showProjects,
+        bool showClients,
+        bool showFounders,
+        bool showContact)
+    {
+        ShowServices = showServices;
+        ShowProjects = showProjects;
+        ShowClients = showClients;
+        ShowFounders = showFounders;
+        ShowContact = showContact;
         UpdatedAtUtc = DateTime.UtcNow;
     }
 

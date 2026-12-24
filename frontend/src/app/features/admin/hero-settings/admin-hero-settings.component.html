@@ -368,6 +368,68 @@
         </div>
       </section>
 
+      <!-- Public Navbar & Section Visibility -->
+      <section class="settings-card">
+        <div class="card-header">
+          <h2 class="card-title">{{ i18n.isRtl() ? 'إظهار وإخفاء صفحات الناف بار والأقسام' : 'Navbar & Section Visibility' }}</h2>
+          <p class="card-desc">
+            {{ i18n.isRtl()
+              ? 'أي صفحة تخفيها تختفي من الناف بار (كمبيوتر وموبايل)، ومن الفوتر، ومن الصفحة الرئيسية، وأي رابط مباشر لها يعيد التوجيه للصفحة الرئيسية تلقائيًا.'
+              : 'Hiding a page removes it from the desktop navbar, mobile drawer, footer, and home page, and redirects direct visits back to Home.' }}
+          </p>
+        </div>
+
+        <div class="visibility-grid">
+          <div class="visibility-item is-locked">
+            <div class="vis-info">
+              <strong>{{ i18n.isRtl() ? 'الرئيسية (Home)' : 'Home (/)' }}</strong>
+              <span>{{ i18n.isRtl() ? 'ظاهرة دائمًا وإجبارية ولا يمكن إخفاؤها.' : 'Always visible and required.' }}</span>
+            </div>
+            <span class="vis-locked-badge">{{ i18n.isRtl() ? 'إجباري' : 'Required' }}</span>
+          </div>
+
+          <label class="visibility-item">
+            <div class="vis-info">
+              <strong>{{ i18n.isRtl() ? 'خدماتنا (Services)' : 'Services (/services)' }}</strong>
+              <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة الخدمات وقسم الخدمات في الهوم بيدج والفوتر.' : 'Show/hide Services page, home section, and footer links.' }}</span>
+            </div>
+            <input type="checkbox" class="vis-toggle" formControlName="showServices" />
+          </label>
+
+          <label class="visibility-item">
+            <div class="vis-info">
+              <strong>{{ i18n.isRtl() ? 'أعمالنا (Projects)' : 'Projects (/projects)' }}</strong>
+              <span>{{ i18n.isRtl() ? 'إظهار/إخفاء معرض الأعمال وقسم المشاريع المميزة في الهوم بيدج.' : 'Show/hide Projects pages and home featured section.' }}</span>
+            </div>
+            <input type="checkbox" class="vis-toggle" formControlName="showProjects" />
+          </label>
+
+          <label class="visibility-item">
+            <div class="vis-info">
+              <strong>{{ i18n.isRtl() ? 'عملاؤنا (Clients)' : 'Our Clients (/clients)' }}</strong>
+              <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة عملائنا من الناف بار والفوتر.' : 'Show/hide Our Clients page from navigation.' }}</span>
+            </div>
+            <input type="checkbox" class="vis-toggle" formControlName="showClients" />
+          </label>
+
+          <label class="visibility-item">
+            <div class="vis-info">
+              <strong>{{ i18n.isRtl() ? 'المؤسسون (Founders)' : 'Founders (/founders)' }}</strong>
+              <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة المؤسسون من الناف بار والفوتر.' : 'Show/hide Founders page from navigation.' }}</span>
+            </div>
+            <input type="checkbox" class="vis-toggle" formControlName="showFounders" />
+          </label>
+
+          <label class="visibility-item">
+            <div class="vis-info">
+              <strong>{{ i18n.isRtl() ? 'تواصل معنا (Contact)' : 'Contact (/contact)' }}</strong>
+              <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة التواصل من الناف بار والفوتر.' : 'Show/hide Contact page from navigation.' }}</span>
+            </div>
+            <input type="checkbox" class="vis-toggle" formControlName="showContact" />
+          </label>
+        </div>
+      </section>
+
       <!-- Actions Bar -->
       <div class="actions-bar">
         <button type="submit" class="btn-primary" [disabled]="isSaving() || isUploading()">
