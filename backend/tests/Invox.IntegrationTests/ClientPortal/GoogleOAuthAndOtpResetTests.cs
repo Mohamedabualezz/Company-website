@@ -535,5 +535,55 @@ public class GoogleOAuthAndOtpResetTests : IClassFixture<WebApplicationFactory<P
         Assert.Equal(HttpStatusCode.OK, founderDiagResp.StatusCode);
         var diagBody = await founderDiagResp.Content.ReadAsStringAsync();
         Assert.Contains("\"succeeded\":true", diagBody);
+
+        // Verify manual project status email AND custom client email + portal history persistence
+        var reqClientEmail = $"status.test.{suffix}@example.com";
+        Guid prId;
+        Guid clientId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var clientEntity = new Invox.Domain.Entities.Client("Status Tester", reqClientEmail, "+201001112233", "Test Co");
+            var prEntity = new Invox.Domain.Entities.ProjectRequest(
+                referenceNumber: $"INV-REQ-TEST-{suffix.ToUpperInvariant()}",
+                projectType: "web",
+                projectScope: "Web App",
+                complexity: Invox.Domain.Enums.ProjectComplexity.Intermediate,
+                projectDescription: "Integration test project request",
+                selectedFeatures: ["Auth"],
+                fullName: "Status Tester",
+                email: reqClientEmail,
+                phone: "+201001112233",
+                companyName: "Test Co");
+            prEntity.LinkToClient(clientEntity.Id, isReturningClient: false);
+            prEntity.UpdateStatus(Invox.Domain.Enums.ProjectRequestStatus.InReview);
+            db.Clients.Add(clientEntity);
+            db.ProjectRequests.Add(prEntity);
+            await db.SaveChangesAsync();
+            clientId = clientEntity.Id;
+            prId = prEntity.Id;
+        }
+
+        emailFake.SentEmails.Clear();
+        var statusEmailResp = await founderClient.PostAsJsonAsync(
+            $"/api/admin/project-requests/{prId}/send-status-email",
+            new { note = "نراجع الطلب الآن", language = "ar" });
+        Assert.Equal(HttpStatusCode.OK, statusEmailResp.StatusCode);
+        var statusEmailBody = await statusEmailResp.Content.ReadAsStringAsync();
+        Assert.Contains("\"emailSent\":true", statusEmailBody);
+        Assert.Single(emailFake.SentEmails, e => e.Recipient == reqClientEmail);
+
+        var customEmailResp = await founderClient.PostAsJsonAsync(
+            $"/api/admin/clients/{clientId}/send-email",
+            new { subject = "Follow Up", body = "Hello from INVOX team!", language = "en" });
+        Assert.Equal(HttpStatusCode.OK, customEmailResp.StatusCode);
+        var customEmailBody = await customEmailResp.Content.ReadAsStringAsync();
+        Assert.Contains("\"emailSent\":true", customEmailBody);
+        Assert.Equal(2, emailFake.SentEmails.Count(e => e.Recipient == reqClientEmail));
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            Assert.Contains(db.ClientMessages, m => m.ClientId == clientId && m.Subject == "Follow Up" && m.SenderRole == "Admin");
+        }
     }
 }

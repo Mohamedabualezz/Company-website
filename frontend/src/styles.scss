@@ -628,6 +628,12 @@ input, textarea, select {
   }
 
   table {
+    tbody tr {
+      background-color: var(--admin-surface) !important;
+      border-color: var(--admin-border) !important;
+      color: var(--admin-text) !important;
+    }
+
     th {
       color: var(--admin-text-secondary) !important;
       border-bottom-color: var(--admin-border) !important;

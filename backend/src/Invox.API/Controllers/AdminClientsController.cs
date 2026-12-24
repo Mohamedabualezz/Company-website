@@ -328,7 +328,10 @@ public class AdminClientsController : ApiControllerBase
         catch (Exception ex)
         {
             response.EmailSent = false;
-            response.ErrorMessage = AdminDiagnosticsController.SanitizeError(ex.Message, _emailOptions.Password);
+            var rawError = ex.InnerException != null
+                ? $"{ex.Message} | {ex.InnerException.Message}"
+                : ex.Message;
+            response.ErrorMessage = AdminDiagnosticsController.SanitizeError(rawError, _emailOptions.Password);
             response.Message = ApiLocalizer.Pick(
                 HttpContext,
                 "Message saved in client portal, but sending the email failed. Check SMTP details.",

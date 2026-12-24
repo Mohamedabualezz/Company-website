@@ -223,7 +223,10 @@ public class AdminProjectRequestsController : ApiControllerBase
         catch (Exception ex)
         {
             result.EmailSent = false;
-            result.ErrorMessage = AdminDiagnosticsController.SanitizeError(ex.Message, _emailOptions.Password);
+            var rawError = ex.InnerException != null
+                ? $"{ex.Message} | {ex.InnerException.Message}"
+                : ex.Message;
+            result.ErrorMessage = AdminDiagnosticsController.SanitizeError(rawError, _emailOptions.Password);
             result.Message = ApiLocalizer.Pick(
                 HttpContext,
                 "Could not send email via SMTP. Check SMTP settings in Account Settings.",
