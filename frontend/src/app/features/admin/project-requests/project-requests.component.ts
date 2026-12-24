@@ -156,9 +156,7 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
   }
 
   openDetails(req: AdminProjectRequest): void {
-    this.selectedRequest.set(req);
-    this.successMessage.set(null);
-    this.drawerError.set(null);
+    this.router.navigate(['/admin/project-requests', req.id]);
   }
 
   openDedicatedDetailPage(id: string): void {
