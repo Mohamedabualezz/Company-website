@@ -47,4 +47,20 @@ export class AdminProjectRequestsService {
   updateStatus(id: string, status: string): Observable<AdminProjectRequest> {
     return this.http.patch<AdminProjectRequest>(`${this.apiUrl}/${id}/status`, { status });
   }
+
+  sendStatusEmail(id: string, payload: { note?: string | null; language: 'ar' | 'en' }): Observable<{
+    emailSent: boolean;
+    recipient: string;
+    subject: string;
+    message: string;
+    errorMessage?: string | null;
+  }> {
+    return this.http.post<{
+      emailSent: boolean;
+      recipient: string;
+      subject: string;
+      message: string;
+      errorMessage?: string | null;
+    }>(`${this.apiUrl}/${id}/send-status-email`, payload);
+  }
 }

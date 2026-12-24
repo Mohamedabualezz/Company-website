@@ -175,8 +175,67 @@
               </button>
             }
           </div>
+
+          <div class="status-email-action">
+            <button type="button" class="btn-send-status-email" (click)="openStatusEmailModal()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              <span>{{ i18n.isRtl() ? 'إرسال إيميل بالحالة الحالية للعميل' : 'Send Status Update Email' }}</span>
+            </button>
+            <p class="status-email-hint">{{ i18n.isRtl() ? 'يُرسل يدويًا فقط عند الضغط — يمكنك اختيار اللغة وإضافة ملاحظة قبل الإرسال.' : 'Sent manually only — choose email language and add an optional note.' }}</p>
+          </div>
         </div>
       </div>
     </div>
+
+    <!-- Manual Status Email Modal -->
+    @if (isStatusEmailModalOpen()) {
+      <div class="modal-backdrop" (click)="closeStatusEmailModal()">
+        <div class="modal-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+          <h3 class="modal-title">{{ i18n.isRtl() ? 'إرسال إيميل تحديث الحالة للعميل' : 'Send Status Update Email' }}</h3>
+          <p class="modal-desc">
+            {{ i18n.isRtl()
+              ? 'سيتم إرسال إيميل منسّق بهوية INVOX يتضمن رقم المرجع والحالة الحالية للعميل.'
+              : 'Sends a branded INVOX email containing the reference number and current status.' }}
+          </p>
+
+          <div class="modal-summary-box">
+            <div><strong>{{ i18n.isRtl() ? 'إلى:' : 'To:' }}</strong> <span dir="ltr">{{ req.email }}</span></div>
+            <div><strong>{{ i18n.isRtl() ? 'المرجع:' : 'Ref:' }}</strong> <span dir="ltr">{{ req.referenceNumber }}</span></div>
+            <div><strong>{{ i18n.isRtl() ? 'الحالة:' : 'Status:' }}</strong> <span class="status-badge" [attr.data-status]="req.status">{{ i18n.statusLabel(req.status) }}</span></div>
+          </div>
+
+          @if (statusEmailError()) {
+            <div class="modal-error-banner" role="alert">{{ statusEmailError() }}</div>
+          }
+
+          <div class="modal-form">
+            <label class="modal-label">{{ i18n.isRtl() ? 'لغة الإيميل' : 'Email Language' }}</label>
+            <div class="lang-choice-row">
+              <button type="button" class="lang-pill" [class.active]="statusEmailLang === 'ar'" (click)="statusEmailLang = 'ar'">العربية (RTL)</button>
+              <button type="button" class="lang-pill" [class.active]="statusEmailLang === 'en'" (click)="statusEmailLang = 'en'">English (LTR)</button>
+            </div>
+
+            <label for="statusEmailNote" class="modal-label">{{ i18n.isRtl() ? 'ملاحظة إضافية للعميل (اختياري)' : 'Optional Note for Client' }}</label>
+            <textarea
+              id="statusEmailNote"
+              rows="4"
+              [(ngModel)]="statusEmailNote"
+              [dir]="statusEmailLang === 'ar' ? 'rtl' : 'ltr'"
+              class="modal-textarea"
+              [placeholder]="statusEmailLang === 'ar' ? 'مثال: بدأنا دراسة المتطلبات وسنتواصل معك غداً لتحديد موعد الاجتماع.' : 'e.g. We started reviewing your requirements and will schedule a call tomorrow.'"
+            ></textarea>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-modal-cancel" [disabled]="isSendingStatusEmail()" (click)="closeStatusEmailModal()">
+              {{ i18n.isRtl() ? 'إلغاء' : 'Cancel' }}
+            </button>
+            <button type="button" class="btn-modal-send" [disabled]="isSendingStatusEmail()" (click)="sendStatusEmail()">
+              {{ isSendingStatusEmail() ? (i18n.isRtl() ? 'جاري الإرسال...' : 'Sending...') : (i18n.isRtl() ? 'إرسال الإيميل الآن' : 'Send Email Now') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
   }
 </div>

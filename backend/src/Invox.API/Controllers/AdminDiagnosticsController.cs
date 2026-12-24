@@ -145,6 +145,9 @@ public class AdminDiagnosticsController : ApiControllerBase
         return Ok(result);
     }
 
+    internal static string SanitizeError(string message, string? password)
+        => SanitizeSecret(message, password);
+
     private static string SanitizeSecret(string message, string? password)
     {
         if (string.IsNullOrWhiteSpace(message) || string.IsNullOrWhiteSpace(password))

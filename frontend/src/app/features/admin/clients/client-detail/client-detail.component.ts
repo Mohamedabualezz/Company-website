@@ -52,6 +52,14 @@ export class ClientDetailComponent implements OnInit {
   readonly isDeleting = signal<boolean>(false);
   readonly isMerging = signal<boolean>(false);
 
+  // Custom Email Modal state (sends branded email AND saves into portal conversation)
+  readonly isEmailModalOpen = signal<boolean>(false);
+  readonly isSendingEmail = signal<boolean>(false);
+  readonly customEmailError = signal<string | null>(null);
+  customEmailSubject = '';
+  customEmailBody = '';
+  customEmailLang: 'ar' | 'en' = 'ar';
+
   private clientId: string | null = null;
 
   ngOnInit(): void {
@@ -206,6 +214,77 @@ export class ClientDetailComponent implements OnInit {
 
   openDeleteModal(): void {
     this.isDeleteModalOpen.set(true);
+  }
+
+  openEmailModal(): void {
+    this.customEmailSubject = '';
+    this.customEmailBody = '';
+    this.customEmailLang = this.i18n.isRtl() ? 'ar' : 'en';
+    this.customEmailError.set(null);
+    this.isEmailModalOpen.set(true);
+  }
+
+  closeEmailModal(): void {
+    if (this.isSendingEmail()) {
+      return;
+    }
+    this.isEmailModalOpen.set(false);
+    this.customEmailError.set(null);
+  }
+
+  sendCustomEmail(): void {
+    if (!this.clientId || this.isSendingEmail()) {
+      return;
+    }
+    const subject = this.customEmailSubject.trim();
+    const body = this.customEmailBody.trim();
+    if (!subject) {
+      this.customEmailError.set(this.i18n.isRtl() ? 'يرجى كتابة موضوع الرسالة.' : 'Please enter an email subject.');
+      return;
+    }
+    if (!body) {
+      this.customEmailError.set(this.i18n.isRtl() ? 'يرجى كتابة محتوى الرسالة.' : 'Please enter the email message body.');
+      return;
+    }
+
+    this.isSendingEmail.set(true);
+    this.customEmailError.set(null);
+    this.actionSuccessMessage.set(null);
+
+    this.clientsService.sendEmailToClient(this.clientId, {
+      subject,
+      body,
+      language: this.customEmailLang
+    }).subscribe({
+      next: (res) => {
+        this.isSendingEmail.set(false);
+
+        const current = this.client();
+        if (current && res.clientMessage) {
+          this.client.set({
+            ...current,
+            messages: [...(current.messages || []), res.clientMessage]
+          });
+          this.activeTab.set('messages');
+        }
+
+        if (res.emailSent) {
+          this.isEmailModalOpen.set(false);
+          this.customEmailSubject = '';
+          this.customEmailBody = '';
+          this.actionSuccessMessage.set(res.message);
+        } else {
+          this.customEmailError.set(res.errorMessage ? `${res.message} (${res.errorMessage})` : res.message);
+        }
+      },
+      error: (err) => {
+        this.isSendingEmail.set(false);
+        this.customEmailError.set(
+          err.error?.message ||
+          (this.i18n.isRtl() ? 'تعذر إرسال الإيميل للعميل.' : 'Failed to send email to client.')
+        );
+      }
+    });
   }
 
   closeDeleteModal(): void {

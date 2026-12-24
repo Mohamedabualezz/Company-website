@@ -1,10 +1,33 @@
+using System.ComponentModel.DataAnnotations;
+using Invox.API.Localization;
+using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
 using Invox.Application.Features.Admin.ProjectRequests.Dtos;
 using Invox.Application.Features.Admin.ProjectRequests.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Invox.API.Controllers;
+
+public sealed class SendProjectStatusEmailRequest
+{
+    [MaxLength(1500)]
+    public string? Note { get; set; }
+
+    [MaxLength(5)]
+    public string? Language { get; set; }
+}
+
+public sealed class AdminEmailSendResultDto
+{
+    public bool EmailSent { get; set; }
+    public string Recipient { get; set; } = string.Empty;
+    public string Subject { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
+    public string? ErrorMessage { get; set; }
+}
 
 /// <summary>
 /// Founder administrative endpoints for inspecting and managing customer project requests.
@@ -14,10 +37,26 @@ namespace Invox.API.Controllers;
 public class AdminProjectRequestsController : ApiControllerBase
 {
     private readonly IAdminProjectRequestService _projectRequestService;
+    private readonly IApplicationDbContext _context;
+    private readonly IEmailTemplateService _emailTemplateService;
+    private readonly IEmailSender _emailSender;
+    private readonly EmailOptions _emailOptions;
+    private readonly ILogger<AdminProjectRequestsController> _logger;
 
-    public AdminProjectRequestsController(IAdminProjectRequestService projectRequestService)
+    public AdminProjectRequestsController(
+        IAdminProjectRequestService projectRequestService,
+        IApplicationDbContext context,
+        IEmailTemplateService emailTemplateService,
+        IEmailSender emailSender,
+        IOptions<EmailOptions> emailOptions,
+        ILogger<AdminProjectRequestsController> logger)
     {
         _projectRequestService = projectRequestService;
+        _context = context;
+        _emailTemplateService = emailTemplateService;
+        _emailSender = emailSender;
+        _emailOptions = emailOptions.Value;
+        _logger = logger;
     }
 
     /// <summary>
@@ -113,5 +152,86 @@ public class AdminProjectRequestsController : ApiControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+    }
+
+    /// <summary>
+    /// Manually sends a branded status update email for the project request's current status.
+    /// Does not modify the status itself.
+    /// </summary>
+    [HttpPost("{id:guid}/send-status-email")]
+    [ProducesResponseType(typeof(AdminEmailSendResultDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SendStatusEmail(
+        Guid id,
+        [FromBody] SendProjectStatusEmailRequest? dto,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var entity = await _context.ProjectRequests
+            .AsNoTracking()
+            .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+
+        if (entity == null)
+        {
+            return NotFound(new { message = $"Project request with ID '{id}' was not found." });
+        }
+
+        var lang = string.Equals(dto?.Language, "ar", StringComparison.OrdinalIgnoreCase)
+            ? "ar"
+            : string.Equals(dto?.Language, "en", StringComparison.OrdinalIgnoreCase)
+                ? "en"
+                : (ApiLocalizer.IsArabic(HttpContext) ? "ar" : "en");
+
+        var (subject, htmlBody, plainTextBody) = _emailTemplateService.RenderProjectStatusUpdateEmail(
+            entity,
+            dto?.Note,
+            lang);
+
+        var result = new AdminEmailSendResultDto
+        {
+            Recipient = entity.Email,
+            Subject = subject
+        };
+
+        if (!_emailSender.IsConfigured)
+        {
+            result.EmailSent = false;
+            result.ErrorMessage = "SMTP is not configured on this server.";
+            result.Message = ApiLocalizer.Pick(
+                HttpContext,
+                "Email delivery is not configured on this server.",
+                "إعدادات إرسال البريد غير مكتملة على السيرفر.");
+            return Ok(result);
+        }
+
+        try
+        {
+            await _emailSender.SendEmailAsync(entity.Email, subject, htmlBody, plainTextBody, cancellationToken);
+            result.EmailSent = true;
+            result.Message = ApiLocalizer.Pick(
+                HttpContext,
+                $"Status email sent to {entity.Email}.",
+                $"تم إرسال إيميل تحديث الحالة إلى {entity.Email} بنجاح.");
+            _logger.LogInformation("Manual status email sent for ProjectRequest {Id} ({Ref}) to {Recipient}.",
+                entity.Id, entity.ReferenceNumber, entity.Email);
+        }
+        catch (Exception ex)
+        {
+            result.EmailSent = false;
+            result.ErrorMessage = AdminDiagnosticsController.SanitizeError(ex.Message, _emailOptions.Password);
+            result.Message = ApiLocalizer.Pick(
+                HttpContext,
+                "Could not send email via SMTP. Check SMTP settings in Account Settings.",
+                "تعذر إرسال الإيميل عبر SMTP. تحقق من إعدادات البريد في صفحة الإعدادات.");
+            _logger.LogError(ex, "Failed to send manual status email for ProjectRequest {Id} to {Recipient}.",
+                entity.Id, entity.Email);
+        }
+
+        return Ok(result);
     }
 }

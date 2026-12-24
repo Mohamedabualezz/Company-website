@@ -36,4 +36,21 @@ public interface IEmailTemplateService
         string fullName,
         DateTime changedAtUtc,
         string language);
+
+    /// <summary>
+    /// Renders a bilingual project status follow-up email sent manually by an admin.
+    /// </summary>
+    (string Subject, string HtmlBody, string PlainTextBody) RenderProjectStatusUpdateEmail(
+        ProjectRequest request,
+        string? note,
+        string language);
+
+    /// <summary>
+    /// Renders a bilingual custom branded email composed by an admin from a client's profile page.
+    /// </summary>
+    (string Subject, string HtmlBody, string PlainTextBody) RenderCustomClientEmail(
+        string fullName,
+        string subject,
+        string body,
+        string language);
 }

@@ -6,6 +6,10 @@
     </button>
     @if (!isLoading() && client()) {
       <div class="top-actions">
+        <button type="button" class="btn-email-primary" (click)="openEmailModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          <span>{{ i18n.isRtl() ? 'إرسال إيميل للعميل' : 'Send Email' }}</span>
+        </button>
         <button type="button" class="btn-outline" (click)="openEditModal()">{{ i18n.isRtl() ? 'تعديل العميل' : 'Edit Client' }}</button>
         <button type="button" class="btn-danger-outline" (click)="openDeleteModal()">{{ i18n.isRtl() ? 'حذف' : 'Delete' }}</button>
       </div>
@@ -384,6 +388,66 @@
           <button type="button" class="btn-outline" (click)="closeDeleteModal()">{{ i18n.isRtl() ? 'إلغاء' : 'Cancel' }}</button>
           <button type="button" class="btn-danger" [disabled]="isDeleting()" (click)="confirmDeleteClient()">
             {{ isDeleting() ? (i18n.isRtl() ? 'جاري الحذف...' : 'Deleting...') : (i18n.isRtl() ? 'تأكيد الحذف' : 'Confirm Delete') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Custom Email Modal (Email + Saved to Client Portal Thread) -->
+  @if (isEmailModalOpen() && client(); as c) {
+    <div class="modal-backdrop" (click)="closeEmailModal()">
+      <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <h3 class="modal-title">{{ i18n.isRtl() ? 'إرسال إيميل مخصّص للعميل' : 'Send Email to Client' }}</h3>
+        <p class="modal-desc">
+          {{ i18n.isRtl()
+            ? 'سيُرسل الإيميل مباشرة بهوية INVOX إلى بريد العميل، كما يُحفظ تلقائيًا داخل محادثة البوابة.'
+            : 'Sends a branded INVOX email directly to the client and saves a copy in their portal conversation.' }}
+        </p>
+
+        <div class="email-recipient-pill">
+          <strong>{{ i18n.isRtl() ? 'إلى:' : 'To:' }}</strong>
+          <span dir="ltr">{{ c.email }}</span>
+        </div>
+
+        @if (customEmailError()) {
+          <div class="note-error-banner" role="alert">{{ customEmailError() }}</div>
+        }
+
+        <div class="modal-form">
+          <label class="modal-label">{{ i18n.isRtl() ? 'لغة قالب الإيميل' : 'Email Template Language' }}</label>
+          <div class="lang-choice-row">
+            <button type="button" class="lang-pill" [class.active]="customEmailLang === 'ar'" (click)="customEmailLang = 'ar'">العربية (RTL)</button>
+            <button type="button" class="lang-pill" [class.active]="customEmailLang === 'en'" (click)="customEmailLang = 'en'">English (LTR)</button>
+          </div>
+
+          <label for="customEmailSubject" class="modal-label">{{ i18n.isRtl() ? 'عنوان الرسالة (Subject) *' : 'Email Subject *' }}</label>
+          <input
+            id="customEmailSubject"
+            type="text"
+            [(ngModel)]="customEmailSubject"
+            [dir]="customEmailLang === 'ar' ? 'rtl' : 'ltr'"
+            class="modal-input"
+            maxlength="200"
+            [placeholder]="customEmailLang === 'ar' ? 'مثال: تحديث بخصوص عرض السعر لمشروعك' : 'e.g. Update regarding your project proposal'"
+          />
+
+          <label for="customEmailBody" class="modal-label">{{ i18n.isRtl() ? 'محتوى الرسالة *' : 'Message Content *' }}</label>
+          <textarea
+            id="customEmailBody"
+            rows="6"
+            [(ngModel)]="customEmailBody"
+            [dir]="customEmailLang === 'ar' ? 'rtl' : 'ltr'"
+            class="modal-textarea"
+            maxlength="4000"
+            [placeholder]="customEmailLang === 'ar' ? 'اكتب محتوى الرسالة للعميل هنا...' : 'Write your message to the client here...'"
+          ></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" [disabled]="isSendingEmail()" (click)="closeEmailModal()">{{ i18n.isRtl() ? 'إلغاء' : 'Cancel' }}</button>
+          <button type="button" class="btn-save" [disabled]="isSendingEmail()" (click)="sendCustomEmail()">
+            {{ isSendingEmail() ? (i18n.isRtl() ? 'جاري الإرسال...' : 'Sending...') : (i18n.isRtl() ? 'إرسال الإيميل وحفظه' : 'Send & Save') }}
           </button>
         </div>
       </div>

@@ -60,4 +60,25 @@ export class AdminClientsService {
       body
     });
   }
+
+  sendEmailToClient(
+    clientId: string,
+    payload: { subject: string; body: string; language: 'ar' | 'en' }
+  ): Observable<{
+    emailSent: boolean;
+    recipient: string;
+    subject: string;
+    message: string;
+    errorMessage?: string | null;
+    clientMessage?: ClientMessage | null;
+  }> {
+    return this.http.post<{
+      emailSent: boolean;
+      recipient: string;
+      subject: string;
+      message: string;
+      errorMessage?: string | null;
+      clientMessage?: ClientMessage | null;
+    }>(`${this.apiUrl}/${clientId}/send-email`, payload);
+  }
 }

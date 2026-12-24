@@ -27,6 +27,13 @@ export class ProjectRequestDetailComponent implements OnInit, OnDestroy {
   readonly successMessage = signal<string | null>(null);
   readonly isUpdatingStatus = signal<boolean>(false);
 
+  // Manual Status Email Modal state
+  readonly isStatusEmailModalOpen = signal<boolean>(false);
+  readonly isSendingStatusEmail = signal<boolean>(false);
+  readonly statusEmailError = signal<string | null>(null);
+  statusEmailNote = '';
+  statusEmailLang: 'ar' | 'en' = 'ar';
+
   readonly availableStatuses: string[] = ['New', 'InReview', 'Contacted', 'InProgress', 'Completed', 'Archived'];
 
   ngOnInit(): void {
@@ -92,6 +99,55 @@ export class ProjectRequestDetailComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.isUpdatingStatus.set(false);
         this.errorMessage.set(err.error?.message || (this.i18n.isRtl() ? 'فشل تحديث حالة الطلب.' : 'Failed to update request status.'));
+      }
+    });
+  }
+
+  openStatusEmailModal(): void {
+    this.statusEmailNote = '';
+    this.statusEmailLang = this.i18n.isRtl() ? 'ar' : 'en';
+    this.statusEmailError.set(null);
+    this.isStatusEmailModalOpen.set(true);
+  }
+
+  closeStatusEmailModal(): void {
+    if (this.isSendingStatusEmail()) {
+      return;
+    }
+    this.isStatusEmailModalOpen.set(false);
+    this.statusEmailError.set(null);
+  }
+
+  sendStatusEmail(): void {
+    const current = this.request();
+    if (!current || this.isSendingStatusEmail()) {
+      return;
+    }
+
+    this.isSendingStatusEmail.set(true);
+    this.statusEmailError.set(null);
+    this.successMessage.set(null);
+
+    this.projectRequestsService.sendStatusEmail(current.id, {
+      note: this.statusEmailNote.trim() || null,
+      language: this.statusEmailLang
+    }).subscribe({
+      next: (res) => {
+        this.isSendingStatusEmail.set(false);
+        if (res.emailSent) {
+          this.isStatusEmailModalOpen.set(false);
+          this.statusEmailNote = '';
+          this.successMessage.set(res.message);
+        } else {
+          this.statusEmailError.set(res.errorMessage ? `${res.message} (${res.errorMessage})` : res.message);
+        }
+      },
+      error: (err) => {
+        this.isSendingStatusEmail.set(false);
+        this.statusEmailError.set(
+          err.error?.message ||
+          (this.i18n.isRtl() ? 'تعذر إرسال إيميل تحديث الحالة.' : 'Failed to send status email.')
+        );
       }
     });
   }

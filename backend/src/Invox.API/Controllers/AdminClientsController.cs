@@ -1,12 +1,40 @@
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using Invox.API.Localization;
+using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
 using Invox.Application.Features.Admin.Clients.Dtos;
 using Invox.Application.Features.Admin.Clients.Services;
 using Invox.Application.Features.ClientPortal.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace Invox.API.Controllers;
+
+public sealed class SendCustomClientEmailRequest
+{
+    [Required]
+    [MaxLength(200)]
+    public string Subject { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(4000)]
+    public string Body { get; set; } = string.Empty;
+
+    [MaxLength(5)]
+    public string? Language { get; set; }
+}
+
+public sealed class SendCustomClientEmailResponseDto
+{
+    public bool EmailSent { get; set; }
+    public string Recipient { get; set; } = string.Empty;
+    public string Subject { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
+    public string? ErrorMessage { get; set; }
+    public ClientMessageDto? ClientMessage { get; set; }
+}
 
 /// <summary>
 /// Founder administrative endpoints for client profile management, request history inspection, and internal notes.
@@ -16,10 +44,23 @@ namespace Invox.API.Controllers;
 public class AdminClientsController : ApiControllerBase
 {
     private readonly IAdminClientService _clientService;
+    private readonly IEmailTemplateService _emailTemplateService;
+    private readonly IEmailSender _emailSender;
+    private readonly EmailOptions _emailOptions;
+    private readonly ILogger<AdminClientsController> _logger;
 
-    public AdminClientsController(IAdminClientService clientService)
+    public AdminClientsController(
+        IAdminClientService clientService,
+        IEmailTemplateService emailTemplateService,
+        IEmailSender emailSender,
+        IOptions<EmailOptions> emailOptions,
+        ILogger<AdminClientsController> logger)
     {
         _clientService = clientService;
+        _emailTemplateService = emailTemplateService;
+        _emailSender = emailSender;
+        _emailOptions = emailOptions.Value;
+        _logger = logger;
     }
 
     /// <summary>
@@ -204,5 +245,97 @@ public class AdminClientsController : ApiControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+    }
+
+    /// <summary>
+    /// Saves a custom admin message in the client's portal conversation AND immediately emails it
+    /// to the client inside the branded INVOX template.
+    /// </summary>
+    [HttpPost("{id:guid}/send-email")]
+    [ProducesResponseType(typeof(SendCustomClientEmailResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SendEmailToClient(
+        Guid id,
+        [FromBody] SendCustomClientEmailRequest dto,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var clientDetail = await _clientService.GetClientByIdAsync(id, cancellationToken);
+        if (clientDetail == null)
+        {
+            return NotFound(new { message = $"Client with ID '{id}' was not found." });
+        }
+
+        var adminName = User.FindFirstValue(ClaimTypes.Name)
+            ?? User.FindFirstValue(ClaimTypes.Email)
+            ?? "INVOX Team";
+
+        var savedMessage = await _clientService.ReplyToClientAsync(
+            id,
+            new SendClientMessageDto
+            {
+                Subject = dto.Subject.Trim(),
+                Body = dto.Body.Trim()
+            },
+            adminName,
+            cancellationToken);
+
+        var lang = string.Equals(dto.Language, "ar", StringComparison.OrdinalIgnoreCase)
+            ? "ar"
+            : string.Equals(dto.Language, "en", StringComparison.OrdinalIgnoreCase)
+                ? "en"
+                : (ApiLocalizer.IsArabic(HttpContext) ? "ar" : "en");
+
+        var (subject, htmlBody, plainTextBody) = _emailTemplateService.RenderCustomClientEmail(
+            clientDetail.FullName,
+            dto.Subject,
+            dto.Body,
+            lang);
+
+        var response = new SendCustomClientEmailResponseDto
+        {
+            Recipient = clientDetail.Email,
+            Subject = subject,
+            ClientMessage = savedMessage
+        };
+
+        if (!_emailSender.IsConfigured)
+        {
+            response.EmailSent = false;
+            response.ErrorMessage = "SMTP is not configured on this server.";
+            response.Message = ApiLocalizer.Pick(
+                HttpContext,
+                "Saved to client portal conversation, but SMTP is not configured on this server.",
+                "تم حفظ الرسالة داخل محادثة العميل، لكن إعدادات إرسال البريد غير مكتملة على السيرفر.");
+            return Ok(response);
+        }
+
+        try
+        {
+            await _emailSender.SendEmailAsync(clientDetail.Email, subject, htmlBody, plainTextBody, cancellationToken);
+            response.EmailSent = true;
+            response.Message = ApiLocalizer.Pick(
+                HttpContext,
+                $"Email sent to {clientDetail.Email} and saved in the client conversation.",
+                $"تم إرسال الإيميل إلى {clientDetail.Email} وحفظه داخل محادثة العميل بنجاح.");
+            _logger.LogInformation("Custom admin email sent and saved for Client {ClientId} ({Recipient}).", id, clientDetail.Email);
+        }
+        catch (Exception ex)
+        {
+            response.EmailSent = false;
+            response.ErrorMessage = AdminDiagnosticsController.SanitizeError(ex.Message, _emailOptions.Password);
+            response.Message = ApiLocalizer.Pick(
+                HttpContext,
+                "Message saved in client portal, but sending the email failed. Check SMTP details.",
+                "تم حفظ الرسالة داخل محادثة العميل، لكن فشل إرسال الإيميل عبر SMTP.");
+            _logger.LogError(ex, "Custom admin email delivery failed for Client {ClientId} ({Recipient}).", id, clientDetail.Email);
+        }
+
+        return Ok(response);
     }
 }

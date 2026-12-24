@@ -152,4 +152,44 @@ public class EmailTemplateServiceTests
         Assert.Contains("support@invox.example", alertHtml);
         Assert.Contains("2026-12-24 10:30 UTC", alertText);
     }
+
+    [Fact]
+    public void RenderProjectStatusUpdateEmail_And_CustomClientEmail_ShouldEscapeHtml_AndSupportBilingual()
+    {
+        var options = Microsoft.Extensions.Options.Options.Create(new Invox.Application.Common.Models.EmailOptions
+        {
+            AdminDashboardBaseUrl = "https://invox.doasp.net",
+            CompanyEmail = "invox.solutions@gmail.com"
+        });
+        var service = new EmailTemplateService(options);
+        var request = new ProjectRequest(
+            referenceNumber: "INV-REQ-20261224-0001",
+            projectType: "web",
+            projectScope: "Corporate Website",
+            complexity: ProjectComplexity.Intermediate,
+            projectDescription: "Website build",
+            selectedFeatures: new[] { "CMS" },
+            fullName: "Omar",
+            email: "omar@example.com",
+            phone: "+201001234567",
+            companyName: null);
+        request.UpdateStatus(ProjectRequestStatus.InReview);
+
+        var (stSubj, stHtml, stText) = service.RenderProjectStatusUpdateEmail(request, "ملاحظة <script>x</script>", "ar");
+        Assert.Contains("INV-REQ-20261224-0001", stSubj);
+        Assert.Contains("قيد المراجعة", stSubj);
+        Assert.Contains("dir=\"rtl\"", stHtml);
+        Assert.DoesNotContain("<script>", stHtml);
+        Assert.Contains("&lt;script&gt;", stHtml);
+        Assert.Contains("https://invox.doasp.net/portal?tab=projects", stHtml);
+        Assert.Contains("invox.solutions@gmail.com", stText);
+
+        var (cuSubj, cuHtml, cuText) = service.RenderCustomClientEmail("Omar", "Proposal <img src=x>", "Hello <b>Omar</b>\nLine 2", "en");
+        Assert.Contains("dir=\"ltr\"", cuHtml);
+        Assert.DoesNotContain("<b>Omar</b>", cuHtml);
+        Assert.Contains("&lt;b&gt;Omar&lt;/b&gt;", cuHtml);
+        Assert.Contains("https://invox.doasp.net/portal?tab=messages", cuHtml);
+        Assert.Contains("Line 2", cuText);
+        Assert.Equal("Proposal <img src=x>", cuSubj);
+    }
 }
