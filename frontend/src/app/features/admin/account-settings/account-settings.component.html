@@ -281,5 +281,79 @@
         </button>
       </form>
     </div>
+
+    <!-- Card 4: SMTP Email Delivery Diagnostic (Founders Only) -->
+    <div class="settings-card smtp-test-card">
+      <div class="card-header">
+        <div class="card-header-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M22 2L11 13"></path><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        </div>
+        <div>
+          <h2 class="card-title">{{ i18n.isRtl() ? 'اختبار إرسال البريد الإلكتروني (SMTP)' : 'SMTP Email Delivery Test' }}</h2>
+          <p class="card-subtitle">{{ i18n.isRtl() ? 'أرسل رسالة تجريبية فورية للتأكد من عمل Gmail SMTP ومعرفة سبب أي خطأ بدون كشف أي كلمات سر.' : 'Send a live test email to verify Gmail SMTP connectivity and inspect any delivery error safely.' }}</p>
+        </div>
+      </div>
+
+      @if (testEmailHttpError()) {
+        <div class="alert-banner alert-error" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="alert-icon"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <span>{{ testEmailHttpError() }}</span>
+        </div>
+      }
+
+      @if (testEmailResult(); as diag) {
+        <div class="alert-banner" [class.alert-success]="diag.succeeded" [class.alert-error]="!diag.succeeded" role="status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="alert-icon">
+            @if (diag.succeeded) {
+              <polyline points="20 6 9 17 4 12"></polyline>
+            } @else {
+              <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
+            }
+          </svg>
+          <span>{{ diag.message }}</span>
+        </div>
+
+        <div class="diag-details" dir="ltr">
+          <div><strong>Host:</strong> {{ diag.smtpHost || '(empty)' }}:{{ diag.smtpPort }} (SSL: {{ diag.enableSsl ? 'true' : 'false' }})</div>
+          <div><strong>From:</strong> {{ diag.fromAddress || '(empty)' }}</div>
+          <div><strong>To:</strong> {{ diag.recipient }}</div>
+          @if (!diag.succeeded && diag.errorType) {
+            <div class="diag-error-line"><strong>Error Type:</strong> {{ diag.errorType }}</div>
+          }
+          @if (!diag.succeeded && diag.errorMessage) {
+            <div class="diag-error-line"><strong>Details:</strong> {{ diag.errorMessage }}</div>
+          }
+          @if (!diag.succeeded && diag.innerErrorMessage) {
+            <div class="diag-error-line"><strong>Inner:</strong> {{ diag.innerErrorMessage }}</div>
+          }
+        </div>
+      }
+
+      <form [formGroup]="testEmailForm" (ngSubmit)="onSendTestEmail()" class="settings-form" novalidate>
+        <div class="form-group">
+          <label for="smtp-test-recipient" class="form-label">{{ i18n.isRtl() ? 'البريد المستقبل للاختبار' : 'Recipient Email' }}</label>
+          <input
+            id="smtp-test-recipient"
+            type="email"
+            dir="ltr"
+            formControlName="recipient"
+            class="form-input"
+            placeholder="name@example.com"
+          />
+          @if (testEmailForm.get('recipient')?.invalid && testEmailForm.get('recipient')?.touched) {
+            <span class="field-error">{{ i18n.t('contactInfoEmailError') }}</span>
+          }
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="isTestingEmail() || testEmailForm.invalid">
+          @if (isTestingEmail()) {
+            <span class="spinner-sm" aria-hidden="true"></span>
+            <span>{{ i18n.isRtl() ? 'جاري الاختبار...' : 'Testing...' }}</span>
+          } @else {
+            <span>{{ i18n.isRtl() ? 'إرسال رسالة اختبار الآن' : 'Send Test Email Now' }}</span>
+          }
+        </button>
+      </form>
+    </div>
   </div>
 </div>

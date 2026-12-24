@@ -163,6 +163,10 @@ export class ClientAuthComponent implements OnInit {
         return isAr
           ? 'حساب Google هذا لا يحتوي على بريد إلكتروني موثّق.'
           : 'Your Google account email is not verified.';
+      case 'google_not_configured':
+        return isAr
+          ? 'تسجيل الدخول بحساب Google غير مفعّل حالياً على السيرفر.'
+          : 'Google sign-in is not currently enabled on this server.';
       default:
         return isAr ? 'تعذر تسجيل الدخول بحساب Google. حاول مرة أخرى.' : 'Google sign-in failed. Please try again.';
     }

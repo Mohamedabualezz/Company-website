@@ -1,8 +1,24 @@
 import { Component, DestroyRef, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { AdminAuthService } from '../../../core/services/admin-auth.service';
 import { AdminI18nService } from '../../../core/services/admin-i18n.service';
+import { environment } from '../../../../environments/environment';
+
+interface TestEmailResult {
+  succeeded: boolean;
+  isConfigured: boolean;
+  recipient: string;
+  smtpHost: string;
+  smtpPort: number;
+  enableSsl: boolean;
+  fromAddress: string;
+  message: string;
+  errorType?: string | null;
+  errorMessage?: string | null;
+  innerErrorMessage?: string | null;
+}
 
 export function passwordsMatchValidator(control: AbstractControl): ValidationErrors | null {
   const newPassword = control.get('newPassword')?.value;
@@ -22,6 +38,7 @@ export function passwordsMatchValidator(control: AbstractControl): ValidationErr
 })
 export class AccountSettingsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
   readonly authService = inject(AdminAuthService);
   readonly i18n = inject(AdminI18nService);
@@ -51,6 +68,11 @@ export class AccountSettingsComponent implements OnInit {
   readonly emailError = signal<string | null>(null);
   readonly showEmailPass = signal(false);
 
+  // SMTP Diagnostic Test State
+  readonly isTestingEmail = signal(false);
+  readonly testEmailResult = signal<TestEmailResult | null>(null);
+  readonly testEmailHttpError = signal<string | null>(null);
+
   readonly profileForm = this.fb.group({
     fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]]
   });
@@ -66,6 +88,10 @@ export class AccountSettingsComponent implements OnInit {
     currentPassword: ['', [Validators.required]]
   });
 
+  readonly testEmailForm = this.fb.group({
+    recipient: ['', [Validators.email]]
+  });
+
   ngOnInit(): void {
     this.destroyRef.onDestroy(() => {
       for (const id of this.pendingTimers) {
@@ -77,6 +103,7 @@ export class AccountSettingsComponent implements OnInit {
     const user = this.currentUser();
     if (user) {
       this.profileForm.patchValue({ fullName: user.fullName });
+      this.testEmailForm.patchValue({ recipient: user.email });
     }
   }
 
@@ -201,6 +228,33 @@ export class AccountSettingsComponent implements OnInit {
         } else {
           this.emailError.set('Failed to update email address. Please verify your password and try again.');
         }
+      }
+    });
+  }
+
+  onSendTestEmail(): void {
+    if (this.testEmailForm.invalid || this.isTestingEmail()) {
+      return;
+    }
+
+    this.isTestingEmail.set(true);
+    this.testEmailResult.set(null);
+    this.testEmailHttpError.set(null);
+
+    const recipient = (this.testEmailForm.getRawValue().recipient || '').trim();
+    const payload = recipient ? { recipient } : {};
+
+    this.http.post<TestEmailResult>(`${environment.apiUrl}/admin/diagnostics/test-email`, payload).subscribe({
+      next: (res) => {
+        this.isTestingEmail.set(false);
+        this.testEmailResult.set(res);
+      },
+      error: (err) => {
+        this.isTestingEmail.set(false);
+        this.testEmailHttpError.set(
+          err.error?.message ||
+          (this.i18n.isRtl() ? 'تعذر تنفيذ اختبار الإرسال. تأكد من رفع آخر نسخة للباك إند.' : 'Could not run SMTP test. Ensure the latest backend is deployed.')
+        );
       }
     });
   }

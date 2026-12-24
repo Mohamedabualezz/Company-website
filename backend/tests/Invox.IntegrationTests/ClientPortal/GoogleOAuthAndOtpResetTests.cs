@@ -523,5 +523,17 @@ public class GoogleOAuthAndOtpResetTests : IClassFixture<WebApplicationFactory<P
         Assert.Equal(HttpStatusCode.OK, loginResp.StatusCode);
         var unified = await loginResp.Content.ReadFromJsonAsync<UnifiedLoginResponse>();
         Assert.Equal("Founder", unified!.AccountType);
+
+        // Anonymous cannot access SMTP diagnostic endpoint
+        var anonDiagResp = await client.PostAsJsonAsync("/api/admin/diagnostics/test-email", new { });
+        Assert.Equal(HttpStatusCode.Unauthorized, anonDiagResp.StatusCode);
+
+        // Authenticated Founder can run SMTP diagnostic test
+        using var founderClient = factory.CreateClient();
+        founderClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", unified.FounderAuth!.AccessToken);
+        var founderDiagResp = await founderClient.PostAsJsonAsync("/api/admin/diagnostics/test-email", new { recipient = founderEmail });
+        Assert.Equal(HttpStatusCode.OK, founderDiagResp.StatusCode);
+        var diagBody = await founderDiagResp.Content.ReadAsStringAsync();
+        Assert.Contains("\"succeeded\":true", diagBody);
     }
 }

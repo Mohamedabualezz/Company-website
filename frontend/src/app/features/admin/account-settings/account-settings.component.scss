@@ -312,6 +312,24 @@
   }
 }
 
+.diag-details {
+  padding: $space-3 $space-4;
+  border-radius: $radius-md;
+  background-color: var(--admin-bg-primary, #0F172A);
+  border: 1px solid var(--admin-border-subtle, #27272A);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--admin-text-secondary, #CBD5E1);
+  overflow-x: auto;
+  word-break: break-word;
+
+  .diag-error-line {
+    color: #F87171;
+    margin-top: 4px;
+  }
+}
+
 .btn-primary {
   align-self: flex-start;
   height: 42px;

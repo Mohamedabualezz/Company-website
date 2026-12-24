@@ -78,7 +78,22 @@ public sealed class GoogleTokenProtocolClient : IGoogleTokenProtocolClient
             using var response = await http.PostAsync(TokenEndpoint, content, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogWarning("Google authorization code exchange failed with HTTP {StatusCode}.", (int)response.StatusCode);
+                string? oauthError = null;
+                try
+                {
+                    var errJson = await response.Content.ReadAsStringAsync(cancellationToken);
+                    using var errDoc = JsonDocument.Parse(errJson);
+                    if (errDoc.RootElement.TryGetProperty("error", out var errProp))
+                    {
+                        oauthError = errProp.GetString();
+                    }
+                }
+                catch
+                {
+                    // Ignore malformed error body
+                }
+                _logger.LogWarning("Google authorization code exchange failed with HTTP {StatusCode} (error={OAuthError}).",
+                    (int)response.StatusCode, oauthError ?? "unknown");
                 return null;
             }
 
@@ -619,6 +634,9 @@ public class GoogleOAuthService : IGoogleOAuthService
 
         var trimmed = returnUrl.Trim();
         if (trimmed.StartsWith("/portal", StringComparison.OrdinalIgnoreCase) &&
+            !trimmed.StartsWith("/portal/login", StringComparison.OrdinalIgnoreCase) &&
+            !trimmed.StartsWith("/portal/register", StringComparison.OrdinalIgnoreCase) &&
+            !trimmed.StartsWith("/portal/forgot-password", StringComparison.OrdinalIgnoreCase) &&
             !trimmed.StartsWith("//", StringComparison.Ordinal) &&
             !trimmed.Contains('\\'))
         {
