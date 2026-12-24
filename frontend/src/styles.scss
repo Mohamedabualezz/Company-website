@@ -615,7 +615,7 @@ input, textarea, select {
     &:hover { color: var(--admin-text) !important; }
   }
 
-  input:not(.search-input),
+  input:not(.search-input):not(.vis-toggle),
   textarea,
   select,
   .form-input,

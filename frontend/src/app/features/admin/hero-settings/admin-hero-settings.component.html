@@ -388,44 +388,69 @@
             <span class="vis-locked-badge">{{ i18n.isRtl() ? 'إجباري' : 'Required' }}</span>
           </div>
 
-          <label class="visibility-item">
+          <label class="visibility-item" [class.is-visible]="form.get('showServices')?.value" [class.is-hidden]="!form.get('showServices')?.value">
             <div class="vis-info">
               <strong>{{ i18n.isRtl() ? 'خدماتنا (Services)' : 'Services (/services)' }}</strong>
               <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة الخدمات وقسم الخدمات في الهوم بيدج والفوتر.' : 'Show/hide Services page, home section, and footer links.' }}</span>
             </div>
-            <input type="checkbox" class="vis-toggle" formControlName="showServices" />
+            <div class="vis-control">
+              <span class="vis-state-badge" [class.on]="form.get('showServices')?.value" [class.off]="!form.get('showServices')?.value">
+                {{ form.get('showServices')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+              </span>
+              <input type="checkbox" class="vis-toggle" formControlName="showServices" />
+            </div>
           </label>
 
-          <label class="visibility-item">
+          <label class="visibility-item" [class.is-visible]="form.get('showProjects')?.value" [class.is-hidden]="!form.get('showProjects')?.value">
             <div class="vis-info">
               <strong>{{ i18n.isRtl() ? 'أعمالنا (Projects)' : 'Projects (/projects)' }}</strong>
               <span>{{ i18n.isRtl() ? 'إظهار/إخفاء معرض الأعمال وقسم المشاريع المميزة في الهوم بيدج.' : 'Show/hide Projects pages and home featured section.' }}</span>
             </div>
-            <input type="checkbox" class="vis-toggle" formControlName="showProjects" />
+            <div class="vis-control">
+              <span class="vis-state-badge" [class.on]="form.get('showProjects')?.value" [class.off]="!form.get('showProjects')?.value">
+                {{ form.get('showProjects')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+              </span>
+              <input type="checkbox" class="vis-toggle" formControlName="showProjects" />
+            </div>
           </label>
 
-          <label class="visibility-item">
+          <label class="visibility-item" [class.is-visible]="form.get('showClients')?.value" [class.is-hidden]="!form.get('showClients')?.value">
             <div class="vis-info">
               <strong>{{ i18n.isRtl() ? 'عملاؤنا (Clients)' : 'Our Clients (/clients)' }}</strong>
               <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة عملائنا من الناف بار والفوتر.' : 'Show/hide Our Clients page from navigation.' }}</span>
             </div>
-            <input type="checkbox" class="vis-toggle" formControlName="showClients" />
+            <div class="vis-control">
+              <span class="vis-state-badge" [class.on]="form.get('showClients')?.value" [class.off]="!form.get('showClients')?.value">
+                {{ form.get('showClients')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+              </span>
+              <input type="checkbox" class="vis-toggle" formControlName="showClients" />
+            </div>
           </label>
 
-          <label class="visibility-item">
+          <label class="visibility-item" [class.is-visible]="form.get('showFounders')?.value" [class.is-hidden]="!form.get('showFounders')?.value">
             <div class="vis-info">
               <strong>{{ i18n.isRtl() ? 'المؤسسون (Founders)' : 'Founders (/founders)' }}</strong>
               <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة المؤسسون من الناف بار والفوتر.' : 'Show/hide Founders page from navigation.' }}</span>
             </div>
-            <input type="checkbox" class="vis-toggle" formControlName="showFounders" />
+            <div class="vis-control">
+              <span class="vis-state-badge" [class.on]="form.get('showFounders')?.value" [class.off]="!form.get('showFounders')?.value">
+                {{ form.get('showFounders')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+              </span>
+              <input type="checkbox" class="vis-toggle" formControlName="showFounders" />
+            </div>
           </label>
 
-          <label class="visibility-item">
+          <label class="visibility-item" [class.is-visible]="form.get('showContact')?.value" [class.is-hidden]="!form.get('showContact')?.value">
             <div class="vis-info">
               <strong>{{ i18n.isRtl() ? 'تواصل معنا (Contact)' : 'Contact (/contact)' }}</strong>
               <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة التواصل من الناف بار والفوتر.' : 'Show/hide Contact page from navigation.' }}</span>
             </div>
-            <input type="checkbox" class="vis-toggle" formControlName="showContact" />
+            <div class="vis-control">
+              <span class="vis-state-badge" [class.on]="form.get('showContact')?.value" [class.off]="!form.get('showContact')?.value">
+                {{ form.get('showContact')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+              </span>
+              <input type="checkbox" class="vis-toggle" formControlName="showContact" />
+            </div>
           </label>
         </div>
       </section>
