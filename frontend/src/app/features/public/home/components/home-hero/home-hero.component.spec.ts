@@ -13,6 +13,7 @@ describe('HomeHeroComponent', () => {
   let themeService: ThemeService;
 
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [HomeHeroComponent],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
@@ -23,6 +24,32 @@ describe('HomeHeroComponent', () => {
     locService = TestBed.inject(LocalizationService);
     themeService = TestBed.inject(ThemeService);
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('should not render the fallback hero image before settings are loaded', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    const stage = compiled.querySelector('.invox-hero-stage') as HTMLElement;
+    expect(stage.style.backgroundImage).toBe('none');
+  });
+
+  it('should immediately render the cached hero background image when available', async () => {
+    localStorage.setItem(
+      'invox_hero_settings_v1',
+      JSON.stringify({ backgroundImageUrl: 'https://cdn.example.com/uploads/hero/new-hero.webp' })
+    );
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [HomeHeroComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents();
+    const cachedFixture = TestBed.createComponent(HomeHeroComponent);
+    cachedFixture.detectChanges();
+    const stage = cachedFixture.nativeElement.querySelector('.invox-hero-stage') as HTMLElement;
+    expect(stage.style.backgroundImage).toContain('new-hero.webp');
   });
 
   it('should create the cleaned home hero component', () => {

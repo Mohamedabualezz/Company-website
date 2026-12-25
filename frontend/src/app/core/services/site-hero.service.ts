@@ -78,8 +78,11 @@ export class SiteHeroService {
   private readonly http = inject(HttpClient);
   private readonly publicUrl = `${environment.apiUrl}/site-settings/hero`;
   private readonly adminUrl = `${environment.apiUrl}/admin/site-settings/hero`;
+  private readonly cacheKey = 'invox_hero_settings_v1';
 
-  readonly heroSettings = signal<SiteHeroSettings>(DEFAULT_HERO_SETTINGS);
+  private readonly initialCache = this.readCachedSettings();
+  readonly heroSettings = signal<SiteHeroSettings>(this.initialCache ?? DEFAULT_HERO_SETTINGS);
+  readonly hasBackgroundReady = signal<boolean>(this.initialCache !== null);
   private loaded = false;
 
   get isLoaded(): boolean {
@@ -103,7 +106,7 @@ export class SiteHeroService {
     return this.http.get<Partial<SiteHeroSettings>>(this.publicUrl).pipe(
       map(raw => this.normalize(raw)),
       tap(data => {
-        this.heroSettings.set(data);
+        this.applySettings(data);
         this.loaded = true;
       })
     );
@@ -113,7 +116,7 @@ export class SiteHeroService {
     return this.http.put<Partial<SiteHeroSettings>>(this.adminUrl, dto).pipe(
       map(raw => this.normalize(raw)),
       tap(data => {
-        this.heroSettings.set(data);
+        this.applySettings(data);
         this.loaded = true;
       })
     );
@@ -123,6 +126,42 @@ export class SiteHeroService {
     const formData = new FormData();
     formData.append('file', file);
     return this.http.post<UploadHeroBackgroundResponse>(`${this.adminUrl}/upload-background`, formData);
+  }
+
+  private applySettings(data: SiteHeroSettings): void {
+    this.heroSettings.set(data);
+    this.hasBackgroundReady.set(true);
+    this.writeCachedSettings(data);
+  }
+
+  private readCachedSettings(): SiteHeroSettings | null {
+    try {
+      if (typeof localStorage === 'undefined') {
+        return null;
+      }
+      const raw = localStorage.getItem(this.cacheKey);
+      if (!raw) {
+        return null;
+      }
+      const parsed = JSON.parse(raw) as Partial<SiteHeroSettings>;
+      if (!parsed || typeof parsed !== 'object' || !parsed.backgroundImageUrl?.trim()) {
+        return null;
+      }
+      return this.normalize(parsed);
+    } catch {
+      return null;
+    }
+  }
+
+  private writeCachedSettings(data: SiteHeroSettings): void {
+    try {
+      if (typeof localStorage === 'undefined') {
+        return;
+      }
+      localStorage.setItem(this.cacheKey, JSON.stringify(data));
+    } catch {
+      // Ignore storage quota or private browsing errors
+    }
   }
 
   private normalize(raw: Partial<SiteHeroSettings>): SiteHeroSettings {

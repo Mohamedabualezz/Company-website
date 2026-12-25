@@ -21,7 +21,13 @@ export class HomeHeroComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly heroBgImageCss = computed(() => {
-    const raw = (this.siteHero.heroSettings().backgroundImageUrl || 'assets/images/hero/hero-bg.jpg').trim();
+    if (!this.siteHero.hasBackgroundReady()) {
+      return 'none';
+    }
+    const raw = (this.siteHero.heroSettings().backgroundImageUrl || '').trim();
+    if (!raw) {
+      return 'none';
+    }
     const normalized = raw.startsWith('/') || /^https?:\/\//i.test(raw) ? raw : `/${raw}`;
     const safeUrl = normalized.replace(/"/g, '%22').replace(/'/g, '%27');
     return `url("${safeUrl}")`;
