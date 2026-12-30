@@ -49,6 +49,12 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
       this.route.queryParamMap.subscribe(params => {
         const refParam = params.get('referenceNumber');
         const idParam = params.get('id');
+        const statusParam = params.get('status');
+
+        if (statusParam && (statusParam === 'All' || this.availableStatuses.includes(statusParam))) {
+          this.selectedStatus = statusParam;
+          this.currentPage = 1;
+        }
 
         if (refParam) {
           this.searchQuery = refParam.trim();

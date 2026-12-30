@@ -98,68 +98,59 @@
         <p class="empty-desc">{{ i18n.isRtl() ? 'لا يوجد عملاء يطابقون معايير البحث أو الفلتر الحالي.' : 'No clients match your current search query or filter selection.' }}</p>
       </div>
     } @else {
-      <div class="table-card">
-        <div class="table-responsive">
-          <table class="clients-table">
-            <thead>
-              <tr>
-                <th>{{ i18n.t('colClient') }}</th>
-                <th>{{ i18n.isRtl() ? 'بيانات التواصل' : 'Contact Details' }}</th>
-                <th>{{ i18n.t('status') }}</th>
-                <th>{{ i18n.t('clientsTotalRequests') }}</th>
-                <th>{{ i18n.t('date') }}</th>
-                <th class="text-right">{{ i18n.t('actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of result.items; track item.id) {
-                <tr class="clickable-row" (click)="viewClientProfile(item.id)">
-                  <td>
-                    <div class="client-info">
-                      <div class="client-name-row">
-                        <strong class="client-name">{{ item.fullName }}</strong>
-                        @if (item.unreadMessagesCount && item.unreadMessagesCount > 0) {
-                          <span class="unread-msg-pill">{{ item.unreadMessagesCount }} new msg</span>
-                        }
-                      </div>
-                      @if (item.companyName) {
-                        <span class="client-company">{{ item.companyName }}</span>
-                      }
-                    </div>
-                  </td>
-                  <td>
-                    <div class="contact-info">
-                      <span class="contact-email" dir="ltr">{{ item.email }}</span>
-                      <div class="phone-row">
-                        <span class="contact-phone" dir="ltr">{{ item.phone }}</span>
-                        @if (isDuplicatePhone(item.phone)) {
-                          <span class="dup-phone-badge" title="Multiple profiles share this phone number — open profile to merge or edit">Duplicate Phone</span>
-                        }
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <span class="client-badge" [class.returning]="item.isReturning" [class.new-client]="!item.isReturning">
-                      {{ item.isReturning ? i18n.t('clientsReturningClient') : i18n.t('clientsNewClient') }}
-                    </span>
-                  </td>
-                  <td>
-                    <span class="requests-badge">
-                      {{ item.totalRequests }}
-                    </span>
-                  </td>
-                  <td class="date-cell" dir="ltr">
-                    {{ item.createdAtUtc | date:'yyyy-MM-dd' }}
-                  </td>
-                  <td class="text-right" (click)="$event.stopPropagation()">
-                    <button type="button" class="btn-view" (click)="viewClientProfile(item.id)">
-                      {{ i18n.t('view') }}
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+      <div class="cards-container">
+        <div class="clients-cards-grid">
+          @for (item of result.items; track item.id) {
+            <article class="client-card" (click)="viewClientProfile(item.id)">
+              <div class="client-card-header">
+                <div class="client-avatar-circle" aria-hidden="true">{{ item.fullName.charAt(0) }}</div>
+                <div class="client-head-info">
+                  <div class="client-name-row">
+                    <strong class="client-name" dir="auto">{{ item.fullName }}</strong>
+                    @if (item.unreadMessagesCount && item.unreadMessagesCount > 0) {
+                      <span class="unread-msg-pill">{{ item.unreadMessagesCount }} {{ i18n.isRtl() ? 'رسالة' : 'new' }}</span>
+                    }
+                  </div>
+                  @if (item.companyName) {
+                    <span class="client-company" dir="auto">{{ item.companyName }}</span>
+                  }
+                </div>
+                <span class="client-badge" [class.returning]="item.isReturning" [class.new-client]="!item.isReturning">
+                  {{ item.isReturning ? i18n.t('clientsReturningClient') : i18n.t('clientsNewClient') }}
+                </span>
+              </div>
+
+              <div class="client-contact-box">
+                <div class="contact-pair">
+                  <span class="contact-lbl">{{ i18n.isRtl() ? 'البريد الإلكتروني' : 'Email' }}</span>
+                  <span class="contact-email" dir="ltr">{{ item.email }}</span>
+                </div>
+                <div class="contact-pair">
+                  <span class="contact-lbl">{{ i18n.isRtl() ? 'رقم الهاتف' : 'Phone' }}</span>
+                  <div class="phone-row">
+                    <span class="contact-phone" [attr.dir]="item.phone ? 'ltr' : null">{{ item.phone || (i18n.isRtl() ? 'غير متوفر' : 'Not provided') }}</span>
+                    @if (isDuplicatePhone(item.phone)) {
+                      <span class="dup-phone-badge" title="Multiple profiles share this phone number">
+                        {{ i18n.isRtl() ? 'رقم مكرر' : 'Duplicate' }}
+                      </span>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="client-card-footer" (click)="$event.stopPropagation()">
+                <div class="meta-pills">
+                  <span class="requests-badge">
+                    {{ item.totalRequests }} {{ i18n.t('clientsTotalRequests') }}
+                  </span>
+                  <span class="date-chip" dir="ltr">{{ item.createdAtUtc | date:'yyyy-MM-dd' }}</span>
+                </div>
+                <button type="button" class="btn-view" (click)="viewClientProfile(item.id)">
+                  {{ i18n.t('view') }}
+                </button>
+              </div>
+            </article>
+          }
         </div>
 
         <!-- Pagination Controls -->

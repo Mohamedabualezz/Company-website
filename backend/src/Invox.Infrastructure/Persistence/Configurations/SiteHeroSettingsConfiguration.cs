@@ -82,8 +82,10 @@ public class SiteHeroSettingsConfiguration : IEntityTypeConfiguration<SiteHeroSe
         builder.Property(x => x.ShowServices).IsRequired().HasDefaultValue(true);
         builder.Property(x => x.ShowProjects).IsRequired().HasDefaultValue(true);
         builder.Property(x => x.ShowClients).IsRequired().HasDefaultValue(true);
+        builder.Property(x => x.ShowPartners).IsRequired().HasDefaultValue(true);
         builder.Property(x => x.ShowFounders).IsRequired().HasDefaultValue(true);
         builder.Property(x => x.ShowContact).IsRequired().HasDefaultValue(true);
+        builder.Property(x => x.HomeSectionsJson).HasColumnType("nvarchar(max)");
 
         builder.Property(x => x.CreatedAtUtc).IsRequired();
     }

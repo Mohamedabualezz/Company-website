@@ -10,6 +10,7 @@ import { AdminMetricsService } from '../../../core/services/admin-metrics.servic
 import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { WebPushService } from '../../../core/services/web-push.service';
+import { ScrollLockService } from '../../../core/services/scroll-lock.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -24,6 +25,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   readonly i18n = inject(AdminI18nService);
   readonly themeService = inject(ThemeService);
   private readonly webPush = inject(WebPushService);
+  private readonly scrollLock = inject(ScrollLockService);
   private readonly notificationsService = inject(AdminNotificationsService);
   private readonly metricsService = inject(AdminMetricsService);
   private readonly router = inject(Router);
@@ -36,6 +38,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   readonly unreadContactMessagesCount = signal<number>(0);
   readonly showLogoutConfirm = signal<boolean>(false);
 
+  private isLockHeld = false;
   private sub = new Subscription();
 
   ngOnInit(): void {
@@ -58,6 +61,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
       this.router.events
         .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
         .subscribe(() => {
+          this.closeMobileMenu();
           this.refreshBadges();
         })
     );
@@ -65,6 +69,14 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub.unsubscribe();
+    this.setScrollLock(false);
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    if (typeof window !== 'undefined' && window.innerWidth > 768 && this.isMobileMenuOpen()) {
+      this.closeMobileMenu();
+    }
   }
 
   @HostListener('document:keydown.escape')
@@ -81,11 +93,28 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   }
 
   toggleMobileMenu(): void {
-    this.isMobileMenuOpen.update(v => !v);
+    const next = !this.isMobileMenuOpen();
+    this.isMobileMenuOpen.set(next);
+    this.setScrollLock(next);
   }
 
   closeMobileMenu(): void {
-    this.isMobileMenuOpen.set(false);
+    if (this.isMobileMenuOpen()) {
+      this.isMobileMenuOpen.set(false);
+    }
+    this.setScrollLock(false);
+  }
+
+  private setScrollLock(locked: boolean): void {
+    if (locked === this.isLockHeld) {
+      return;
+    }
+    this.isLockHeld = locked;
+    if (locked) {
+      this.scrollLock.lock();
+    } else {
+      this.scrollLock.unlock();
+    }
   }
 
   onNotificationsNavClick(): void {

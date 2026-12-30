@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LocalizationService } from '../../../../../core/services/localization.service';
@@ -20,17 +20,16 @@ export class HomeHeroComponent implements OnInit {
   readonly siteHero = inject(SiteHeroService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly heroBgPosterUrl = computed(() => {
-    if (!this.siteHero.hasBackgroundReady()) {
-      return null;
-    }
-    const raw = (this.siteHero.heroSettings().backgroundImageUrl || '').trim();
-    if (!raw) return null;
-    return raw.startsWith('/') || /^https?:\/\//i.test(raw) ? raw : `/${raw}`;
-  });
+  private readonly heroSectionEl = viewChild<ElementRef<HTMLElement>>('heroSection');
+  private readonly heroVideoEl = viewChild<ElementRef<HTMLVideoElement>>('heroVideo');
+  private heroObserver: IntersectionObserver | null = null;
+  private isHeroVisible = true;
+  private readonly onVisibilityChange = (): void => {
+    this.syncVideoPlayback();
+  };
 
   readonly heroBgVideoUrl = computed(() => {
-    if (this.videoFailed() || this.reducedMotion) {
+    if (!this.siteHero.hasBackgroundReady() || this.videoFailed() || this.reducedMotion) {
       return null;
     }
     const raw = (this.siteHero.heroSettings().backgroundVideoUrl || '').trim();
@@ -40,7 +39,21 @@ export class HomeHeroComponent implements OnInit {
     return normalized;
   });
 
+  readonly heroBgPosterUrl = computed(() => {
+    if (!this.siteHero.hasBackgroundReady()) {
+      return null;
+    }
+    // Never flash the fallback/old background image while a hero video is active
+    if (this.heroBgVideoUrl()) {
+      return null;
+    }
+    const raw = (this.siteHero.heroSettings().backgroundImageUrl || '').trim();
+    if (!raw) return null;
+    return raw.startsWith('/') || /^https?:\/\//i.test(raw) ? raw : `/${raw}`;
+  });
+
   readonly videoFailed = signal<boolean>(false);
+  readonly videoReady = signal<boolean>(false);
   private reducedMotion = false;
 
   readonly heroBgImageCss = computed(() => {
@@ -83,11 +96,10 @@ export class HomeHeroComponent implements OnInit {
     return this.loc.isRtl() ? s.secondaryCtaAr : s.secondaryCtaEn;
   });
 
-  readonly microCopy = computed(() =>
-    this.loc.isRtl()
-      ? 'استشارة مجانية • رد خلال 24 ساعة • بدون أي التزام'
-      : 'Free consultation • Reply within 24 hours • No commitment'
-  );
+  readonly microCopy = computed(() => {
+    const sections = this.siteHero.homeSections();
+    return this.loc.isRtl() ? sections.heroMicrocopyAr : sections.heroMicrocopyEn;
+  });
 
   readonly highlights = computed(() => {
     const s = this.siteHero.heroSettings();
@@ -109,13 +121,34 @@ export class HomeHeroComponent implements OnInit {
     });
 
     effect(() => {
-      // Reset error state whenever admin updates the video URL
+      // Reset error/ready state whenever admin updates the video URL
       this.siteHero.heroSettings().backgroundVideoUrl;
       this.videoFailed.set(false);
+      this.videoReady.set(false);
+    });
+
+    effect(() => {
+      const section = this.heroSectionEl()?.nativeElement;
+      if (section && typeof IntersectionObserver !== 'undefined') {
+        this.heroObserver?.disconnect();
+        this.heroObserver = new IntersectionObserver(
+          (entries) => {
+            this.isHeroVisible = entries.some(e => e.isIntersecting);
+            this.syncVideoPlayback();
+          },
+          { threshold: 0.01 }
+        );
+        this.heroObserver.observe(section);
+      }
     });
 
     this.destroyRef.onDestroy(() => {
       this.clearTimers();
+      this.heroObserver?.disconnect();
+      this.heroObserver = null;
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', this.onVisibilityChange);
+      }
     });
   }
 
@@ -124,11 +157,32 @@ export class HomeHeroComponent implements OnInit {
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.onVisibilityChange);
+    }
     this.siteHero.ensureLoaded();
+  }
+
+  private syncVideoPlayback(): void {
+    const video = this.heroVideoEl()?.nativeElement;
+    if (!video) return;
+    const shouldPlay = this.isHeroVisible && !(typeof document !== 'undefined' && document.hidden);
+    if (shouldPlay) {
+      if (video.paused) {
+        video.play().catch(() => {});
+      }
+    } else if (!video.paused) {
+      video.pause();
+    }
   }
 
   onVideoError(): void {
     this.videoFailed.set(true);
+    this.videoReady.set(false);
+  }
+
+  onVideoReady(): void {
+    this.videoReady.set(true);
   }
 
   enforceMuted(event: Event): void {

@@ -10,6 +10,7 @@ using Invox.Application.Features.Admin.ProjectRequests.Services;
 using Invox.Application.Features.ClientPortal.Services;
 using Invox.Application.Features.Contact.Services;
 using Invox.Application.Features.Founders.Services;
+using Invox.Application.Features.Partners.Services;
 using Invox.Application.Features.Portfolio.Services;
 using Invox.Application.Features.ProjectRequests.Services;
 using Invox.Application.Features.ShowcaseClients.Services;
@@ -191,6 +192,7 @@ public static class DependencyInjection
         services.AddScoped<IAdminClientService, AdminClientService>();
         services.AddScoped<IClientPortalService, ClientPortalService>();
         services.AddScoped<IShowcaseClientService, ShowcaseClientService>();
+        services.AddScoped<IPartnerService, PartnerService>();
         services.AddScoped<IFounderProfileService, FounderProfileService>();
         services.AddScoped<ISiteContactSettingsService, SiteContactSettingsService>();
         services.AddScoped<ISiteHeroSettingsService, SiteHeroSettingsService>();

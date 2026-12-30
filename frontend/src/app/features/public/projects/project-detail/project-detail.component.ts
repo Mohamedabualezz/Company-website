@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PortfolioService } from '../../../../core/services/portfolio.service';
@@ -17,10 +17,90 @@ export class ProjectDetailComponent implements OnInit {
   private readonly portfolioService = inject(PortfolioService);
   readonly loc = inject(LocalizationService);
 
+  @ViewChild('galleryTrack') galleryTrack?: ElementRef<HTMLDivElement>;
+
   project = signal<PortfolioProject | null>(null);
   isLoading = signal(true);
   error = signal<string | null>(null);
   imageLoadError = signal(false);
+  activeGalleryIndex = signal(0);
+  lightboxUrl = signal<string | null>(null);
+
+  allImages(): string[] {
+    const p = this.project();
+    if (!p) return [];
+    const list: string[] = [];
+    if (p.thumbnailUrl) list.push(p.thumbnailUrl);
+    for (const img of p.galleryImages || []) {
+      if (img && !list.includes(img)) list.push(img);
+    }
+    return list;
+  }
+
+  activeShowcaseImage(): string {
+    const list = this.allImages();
+    if (list.length === 0) return '';
+    return list[this.activeGalleryIndex() % list.length];
+  }
+
+  isSvgImage(url?: string | null): boolean {
+    if (!url) return false;
+    return url.split('?')[0].split('#')[0].toLowerCase().endsWith('.svg');
+  }
+
+  selectGalleryImage(index: number, scrollIntoView = true): void {
+    const list = this.allImages();
+    if (list.length === 0) return;
+    const normalized = ((index % list.length) + list.length) % list.length;
+    this.imageLoadError.set(false);
+    this.activeGalleryIndex.set(normalized);
+    if (this.lightboxUrl()) {
+      this.lightboxUrl.set(list[normalized]);
+    }
+    if (scrollIntoView) {
+      this.scrollCardIntoView(normalized);
+    }
+  }
+
+  prevImage(): void {
+    this.selectGalleryImage(this.activeGalleryIndex() - 1);
+  }
+
+  nextImage(): void {
+    this.selectGalleryImage(this.activeGalleryIndex() + 1);
+  }
+
+  openLightbox(url: string, index?: number): void {
+    if (typeof index === 'number') {
+      this.activeGalleryIndex.set(index);
+    }
+    if (url) this.lightboxUrl.set(url);
+  }
+
+  closeLightbox(): void {
+    this.lightboxUrl.set(null);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if (!this.lightboxUrl()) return;
+    if (event.key === 'Escape') {
+      this.closeLightbox();
+    } else if (event.key === 'ArrowRight') {
+      this.loc.isRtl() ? this.prevImage() : this.nextImage();
+    } else if (event.key === 'ArrowLeft') {
+      this.loc.isRtl() ? this.nextImage() : this.prevImage();
+    }
+  }
+
+  private scrollCardIntoView(index: number): void {
+    const track = this.galleryTrack?.nativeElement;
+    if (!track) return;
+    const card = track.querySelector<HTMLElement>(`[data-gallery-idx="${index}"]`);
+    if (card && typeof card.scrollIntoView === 'function') {
+      card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }
 
   onImageError(): void {
     this.imageLoadError.set(true);
@@ -65,6 +145,8 @@ export class ProjectDetailComponent implements OnInit {
     this.portfolioService.getProjectBySlug(slug).subscribe({
       next: (data) => {
         this.project.set(data);
+        this.activeGalleryIndex.set(0);
+        this.imageLoadError.set(false);
         this.isLoading.set(false);
       },
       error: (err) => {

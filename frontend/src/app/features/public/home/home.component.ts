@@ -15,6 +15,7 @@ import { HomeHeroComponent } from './components/home-hero/home-hero.component';
 import { HomeClientsStripComponent } from './components/home-clients-strip/home-clients-strip.component';
 import { HomeServicesComponent } from './components/home-services/home-services.component';
 import { HomeMethodologyComponent } from './components/home-methodology/home-methodology.component';
+import { HomePartnersComponent } from './components/home-partners/home-partners.component';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { PortfolioProject } from '../../../core/models/portfolio.model';
 import { LocalizationService } from '../../../core/services/localization.service';
@@ -33,7 +34,8 @@ export type { MethodologyStage } from './components/home-methodology/home-method
     HomeHeroComponent,
     HomeClientsStripComponent,
     HomeServicesComponent,
-    HomeMethodologyComponent
+    HomeMethodologyComponent,
+    HomePartnersComponent
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
@@ -138,50 +140,9 @@ export class HomeComponent implements OnInit, AfterViewInit {
     return String(idx + 1).padStart(2, '0');
   }
 
-  readonly aboutAssurances = [
-    {
-      icon: 'code',
-      titleEn: 'Full Source Code Ownership',
-      titleAr: 'ملكية كاملة للكود المصدري'
-    },
-    {
-      icon: 'clock',
-      titleEn: 'Weekly Live Progress Demos',
-      titleAr: 'عروض تقدم أسبوعية مباشرة'
-    },
-    {
-      icon: 'shield',
-      titleEn: 'Post-Launch Warranty & SLA Support',
-      titleAr: 'ضمان وصيانة واضحة بعد الإطلاق'
-    }
-  ];
+  readonly aboutAssurances = computed(() => this.siteHero.homeSections().aboutAssurances);
 
-  readonly aboutPillars = [
-    {
-      num: '01',
-      icon: 'compass',
-      titleEn: 'Direct Access to the Founders',
-      titleAr: 'تواصل مباشر مع المؤسسين والمهندسين',
-      descEn: 'No account-manager layers or lost requirements — you collaborate directly with the senior engineers architecting your product.',
-      descAr: 'بدون وسطاء أو ضياع للمتطلبات — تتواصل مباشرة مع المهندسين والمؤسسين المسؤولين عن تصميم وتنفيذ مشروعك.'
-    },
-    {
-      num: '02',
-      icon: 'trending',
-      titleEn: 'Modular Architecture Built to Scale',
-      titleAr: 'معمارية مرنة جاهزة للتوسع والنمو',
-      descEn: 'Clean codebases, documented APIs, and automated deployment pipelines ready for more users, branches, and integrations.',
-      descAr: 'كود نظيف وواجهات API موثقة وبنية سحابية منظمة تستوعب زيادة العملاء والفروع والتكاملات المستقبلية بسلاسة.'
-    },
-    {
-      num: '03',
-      icon: 'handshake',
-      titleEn: 'Transparent Milestones & Ownership',
-      titleAr: 'وضوح كامل في المواعيد والملكية',
-      descEn: 'Clear scope, predictable sprint deliveries, full repository ownership on handover, and responsive maintenance after launch.',
-      descAr: 'نطاق عمل محدد، تسليمات مرحلية منتظمة، تسليم كامل للمستودع البرمجي، ودعم فني سريع بعد الإطلاق الرسمي.'
-    }
-  ];
+  readonly aboutPillars = computed(() => this.siteHero.homeSections().aboutPillars);
 
   ngOnInit(): void {
     this.siteHero.ensureLoaded();

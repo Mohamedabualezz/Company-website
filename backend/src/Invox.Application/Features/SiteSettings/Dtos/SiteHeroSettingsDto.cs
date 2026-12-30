@@ -77,8 +77,11 @@ public class SiteHeroSettingsDto
     public bool ShowServices { get; set; } = true;
     public bool ShowProjects { get; set; } = true;
     public bool ShowClients { get; set; } = true;
+    public bool ShowPartners { get; set; } = true;
     public bool ShowFounders { get; set; } = true;
     public bool ShowContact { get; set; } = true;
+
+    public string? HomeSectionsJson { get; set; }
 
     public DateTime? UpdatedAtUtc { get; set; }
 }
@@ -190,6 +193,10 @@ public class UpdateSiteHeroSettingsDto
     public bool? ShowServices { get; set; }
     public bool? ShowProjects { get; set; }
     public bool? ShowClients { get; set; }
+    public bool? ShowPartners { get; set; }
     public bool? ShowFounders { get; set; }
     public bool? ShowContact { get; set; }
+
+    [MaxLength(60000)]
+    public string? HomeSectionsJson { get; set; }
 }

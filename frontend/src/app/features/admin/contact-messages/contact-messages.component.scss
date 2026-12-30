@@ -214,156 +214,197 @@
   }
 }
 
-// Table Card
-.table-card {
-  background-color: #0F1F35;
-  border: 1px solid #2B4B72;
-  border-radius: $radius-xl;
-  overflow: hidden;
+// Cards Grid View
+.cards-container {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  min-width: 0;
 
-  .table-responsive {
-    overflow-x: auto;
+  .messages-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    gap: $space-4;
+    min-width: 0;
   }
 
-  .messages-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
+  .message-card {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: $radius-lg;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+    box-shadow: var(--admin-shadow);
+    transition: transform $duration-fast ease, border-color $duration-fast ease;
 
-    th {
-      background-color: #0F1F35;
-      text-align: left;
-      padding: 12px 16px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #8BB2C4;
-      border-bottom: 1px solid #2B4B72;
+    &:hover {
+      transform: translateY(-2px);
+      border-color: var(--admin-accent);
     }
 
-    td {
-      padding: 14px 16px;
-      border-bottom: 1px solid #1D3557;
-      vertical-align: middle;
+    &.is-unread {
+      border-inline-start: 4px solid $palette-coral;
     }
 
-    tr:hover td {
-      background-color: #1D3557;
+    &.highlighted {
+      border-color: var(--admin-accent);
+      background-color: var(--admin-accent-soft);
     }
 
-    tr.highlighted td {
-      background-color: rgba(69, 123, 157, 0.06);
-    }
-
-    tr.is-unread td {
-      background-color: rgba(239, 68, 68, 0.03);
-    }
-
-    .sender-info {
+    .msg-card-header {
       display: flex;
-      flex-direction: column;
-      min-width: 0;
-      overflow-wrap: anywhere;
-      word-break: break-word;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: $space-2;
 
-      .sender-name {
+      .sender-head {
+        display: flex;
+        align-items: flex-start;
+        gap: $space-3;
+        min-width: 0;
+      }
+
+      .sender-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #1D3557, #457B9D);
         color: #FFFFFF;
-        font-weight: 600;
-        overflow-wrap: anywhere;
-        word-break: break-word;
+        font-size: 15px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        text-transform: uppercase;
       }
 
-      .sender-email {
-        font-size: 11px;
-        color: $color-accent-blue;
-        overflow-wrap: anywhere;
-        word-break: break-word;
-      }
+      .sender-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: start;
+        gap: 2px;
+        min-width: 0;
 
-      .sender-phone {
-        font-size: 11px;
-        color: #5F7A8E;
-        overflow-wrap: anywhere;
-        word-break: break-word;
+        .sender-name {
+          color: var(--admin-text);
+          font-size: 14.5px;
+          font-weight: 800;
+          overflow-wrap: anywhere;
+          text-align: start;
+        }
+
+        .sender-email,
+        .sender-phone {
+          align-self: flex-start;
+          text-align: start;
+          unicode-bidi: isolate;
+          max-width: 100%;
+          overflow-wrap: anywhere;
+        }
+
+        .sender-email {
+          font-size: 12px;
+          color: var(--admin-accent-text);
+        }
+
+        .sender-phone {
+          font-size: 11.5px;
+          color: var(--admin-text-muted);
+        }
       }
     }
 
-    .subject-info {
+    .msg-card-body {
+      background-color: var(--admin-surface-2);
+      border: 1px solid var(--admin-border);
+      border-radius: $radius-md;
+      padding: 9px 12px;
       display: flex;
       flex-direction: column;
-      max-width: 380px;
-      min-width: 0;
-      overflow-wrap: anywhere;
-      word-break: break-word;
+      gap: 4px;
+      flex: 1;
 
       .subject-title {
-        color: #FFFFFF;
-        font-weight: 600;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--admin-text);
         overflow-wrap: anywhere;
-        word-break: break-word;
       }
 
       .preview-text {
-        font-size: 11px;
-        color: #8BB0C2;
-        white-space: nowrap;
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--admin-text-secondary);
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
         overflow: hidden;
-        text-overflow: ellipsis;
       }
     }
 
     .status-badge {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: $radius-full;
       font-size: 11px;
       font-weight: 700;
+      flex-shrink: 0;
 
       &[data-status="Unread"] {
-        background-color: rgba(239, 68, 68, 0.15);
-        color: #F87171;
-        border: 1px solid rgba(239, 68, 68, 0.3);
+        background-color: var(--admin-danger-bg);
+        color: var(--admin-danger);
+        border: 1px solid rgba(230, 57, 70, 0.35);
       }
 
       &[data-status="Read"] {
-        background-color: #1F2937;
-        color: #8BB0C2;
-        border: 1px solid #374151;
+        background-color: var(--admin-surface-3);
+        color: var(--admin-text-secondary);
+        border: 1px solid var(--admin-border);
       }
 
       &[data-status="Replied"] {
-        background-color: rgba(16, 185, 129, 0.15);
-        color: #10B981;
-        border: 1px solid rgba(16, 185, 129, 0.3);
+        background-color: var(--admin-success-bg);
+        color: var(--admin-success);
+        border: 1px solid rgba(16, 185, 129, 0.35);
       }
 
       &[data-status="Archived"] {
-        background-color: #18181D;
-        color: #5F7A8E;
-        border: 1px solid #2B4B72;
+        background-color: var(--admin-surface-2);
+        color: var(--admin-text-muted);
+        border: 1px solid var(--admin-border);
       }
     }
 
-    .date-cell {
-      color: #8BB0C2;
-      white-space: nowrap;
-    }
+    .msg-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: $space-2;
+      padding-top: $space-3;
+      border-top: 1px solid var(--admin-border);
 
-    .text-right {
-      text-align: right;
+      .date-chip {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--admin-text-muted);
+      }
     }
 
     .btn-view {
-      background-color: #1E1E28;
-      border: 1px solid #2E2E3C;
-      color: #C7DFE2;
-      padding: 6px 12px;
+      background-color: var(--admin-surface-2);
+      border: 1px solid var(--admin-border-strong);
+      color: var(--admin-text);
+      padding: 6px 14px;
       border-radius: $radius-sm;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: all $duration-fast ease;
 
       &:hover {
         background-color: $color-accent-blue;
@@ -374,14 +415,15 @@
   }
 
   .pagination-footer {
-    padding: $space-4 $space-6;
-    border-top: 1px solid #2B4B72;
+    padding: $space-4 $space-5;
+    border: 1px solid var(--admin-border);
+    border-radius: $radius-lg;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: $space-3;
-    background-color: #0F1F35;
+    background-color: var(--admin-surface);
 
     .pagination-info {
       font-size: 12px;
@@ -397,18 +439,18 @@
       gap: $space-2;
 
       .page-btn {
-        background-color: #1D3557;
-        border: 1px solid #2B4B72;
-        color: #C7DFE2;
-        padding: 5px 12px;
+        background-color: var(--admin-surface-2);
+        border: 1px solid var(--admin-border);
+        color: var(--admin-text);
+        padding: 6px 14px;
         border-radius: $radius-sm;
         font-size: 12px;
         font-weight: 600;
         cursor: pointer;
 
         &:hover:not(:disabled) {
-          background-color: #2B4B72;
-          color: #FFFFFF;
+          background-color: var(--admin-accent-soft);
+          border-color: var(--admin-accent);
         }
 
         &:disabled {

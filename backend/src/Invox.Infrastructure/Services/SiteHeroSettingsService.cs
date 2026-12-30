@@ -83,6 +83,7 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
                 ShowServices = true,
                 ShowProjects = true,
                 ShowClients = true,
+                ShowPartners = true,
                 ShowFounders = true,
                 ShowContact = true,
                 UpdatedAtUtc = null
@@ -262,7 +263,35 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
             dto.ShowProjects ?? entity.ShowProjects,
             dto.ShowClients ?? entity.ShowClients,
             dto.ShowFounders ?? entity.ShowFounders,
-            dto.ShowContact ?? entity.ShowContact);
+            dto.ShowContact ?? entity.ShowContact,
+            dto.ShowPartners ?? entity.ShowPartners);
+
+        if (dto.HomeSectionsJson != null)
+        {
+            entity.UpdateHomeSectionsJson(ValidateOptionalJson(dto.HomeSectionsJson));
+        }
+    }
+
+    private static string? ValidateOptionalJson(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+        var trimmed = json.Trim();
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(trimmed);
+            if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
+            {
+                throw new ArgumentException("HomeSectionsJson must be a JSON object.");
+            }
+            return trimmed;
+        }
+        catch (System.Text.Json.JsonException ex)
+        {
+            throw new ArgumentException("HomeSectionsJson must contain valid JSON.", ex);
+        }
     }
 
     private static SiteHeroSettingsDto MapToDto(SiteHeroSettings entity)
@@ -327,8 +356,10 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
             ShowServices = entity.ShowServices,
             ShowProjects = entity.ShowProjects,
             ShowClients = entity.ShowClients,
+            ShowPartners = entity.ShowPartners,
             ShowFounders = entity.ShowFounders,
             ShowContact = entity.ShowContact,
+            HomeSectionsJson = entity.HomeSectionsJson,
             UpdatedAtUtc = entity.UpdatedAtUtc ?? entity.CreatedAtUtc
         };
     }

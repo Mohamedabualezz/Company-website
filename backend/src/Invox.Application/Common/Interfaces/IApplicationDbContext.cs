@@ -12,6 +12,7 @@ public interface IApplicationDbContext
     DbSet<ClientNote> ClientNotes { get; }
     DbSet<ClientMessage> ClientMessages { get; }
     DbSet<ShowcaseClient> ShowcaseClients { get; }
+    DbSet<Partner> Partners { get; }
     DbSet<FounderProfile> FounderProfiles { get; }
     DbSet<SiteContactSettings> SiteContactSettings { get; }
     DbSet<SiteHeroSettings> SiteHeroSettings { get; }

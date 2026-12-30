@@ -59,10 +59,10 @@
   background-color: #121217;
   border: 1px solid #22222B;
   border-radius: $radius-lg;
-  padding: $space-6;
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: $space-5;
+  gap: 14px;
 
   .card-header {
     display: flex;
@@ -114,22 +114,31 @@
 }
 
 .profile-details-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: $space-4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   background-color: #16161D;
   border: 1px solid #202029;
   border-radius: $radius-md;
-  padding: $space-4;
+  padding: 12px 14px;
 
   .detail-item {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    align-items: flex-start;
+    text-align: start;
+    gap: 3px;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 120px;
 
     .bidi-ltr-inline {
       width: fit-content;
+      max-width: 100%;
+      align-self: flex-start;
+      text-align: start;
       unicode-bidi: isolate;
+      overflow-wrap: anywhere;
     }
 
     .detail-label {

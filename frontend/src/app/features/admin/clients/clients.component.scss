@@ -252,66 +252,174 @@
   }
 }
 
-// Table Card
-.table-card {
-  background-color: #0F1F35;
-  border: 1px solid #2B4B72;
-  border-radius: $radius-lg;
-  overflow: hidden;
+// Cards Grid View
+.cards-container {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  min-width: 0;
 
-  .table-responsive {
-    overflow-x: auto;
+  .clients-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: $space-4;
+    min-width: 0;
   }
 
-  .clients-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-    text-align: left;
+  .client-card {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: $radius-lg;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+    box-shadow: var(--admin-shadow);
+    transition: transform $duration-fast ease, border-color $duration-fast ease;
 
-    thead tr {
-      background-color: #1D3557;
-      border-bottom: 1px solid #2B4B72;
+    &:hover {
+      transform: translateY(-2px);
+      border-color: var(--admin-accent);
+    }
 
-      th {
-        padding: $space-3 $space-4;
-        color: #8BB0C2;
-        font-weight: 600;
-        font-size: 12px;
+    .client-card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: $space-3;
+      min-width: 0;
+
+      .client-avatar-circle {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #1D3557, #457B9D);
+        color: #FFFFFF;
+        font-size: 16px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+      }
 
-        &.text-right {
-          text-align: right;
-        }
+      .client-head-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .client-name-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .client-name {
+        color: var(--admin-text);
+        font-size: 15px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+      }
+
+      .client-company {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--admin-text-muted);
       }
     }
 
-    tbody tr {
-      border-bottom: 1px solid #1D3557;
-      transition: background-color 0.15s ease;
+    .client-contact-box {
+      background-color: var(--admin-surface-2);
+      border: 1px solid var(--admin-border);
+      border-radius: $radius-md;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: start;
+      gap: 6px;
+      min-width: 0;
 
-      &.clickable-row {
-        cursor: pointer;
+      .contact-pair {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: start;
+        gap: 2px;
+        width: 100%;
+        min-width: 0;
       }
 
-      &:hover {
-        background-color: #1D3557;
+      .contact-lbl {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: var(--admin-text-muted);
+        text-align: start;
       }
 
-      td {
-        padding: $space-4;
-        vertical-align: middle;
-        color: #CFE3E5;
+      .contact-email {
+        color: var(--admin-accent-text);
+        font-size: 12.5px;
+        font-weight: 600;
+        align-self: flex-start;
+        text-align: start;
+        unicode-bidi: isolate;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
 
-        &.date-cell {
-          color: #8BB0C2;
-          font-size: 13px;
-        }
+      .phone-row {
+        display: inline-flex;
+        align-items: center;
+        align-self: flex-start;
+        gap: 8px;
+        flex-wrap: wrap;
+        max-width: 100%;
+      }
 
-        &.text-right {
-          text-align: right;
-        }
+      .contact-phone {
+        color: var(--admin-text-secondary);
+        font-size: 12px;
+        unicode-bidi: isolate;
+        text-align: start;
+      }
+
+      .dup-phone-badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: $radius-full;
+        background-color: var(--admin-warning-bg);
+        color: var(--admin-warning);
+        border: 1px solid rgba(245, 158, 11, 0.35);
+      }
+    }
+
+    .client-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: $space-2;
+      flex-wrap: wrap;
+      padding-top: $space-3;
+      border-top: 1px solid var(--admin-border);
+
+      .meta-pills {
+        display: flex;
+        align-items: center;
+        gap: $space-2;
+        flex-wrap: wrap;
+      }
+
+      .date-chip {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--admin-text-muted);
       }
     }
   }
@@ -320,6 +428,8 @@
 .client-info {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-align: start;
   gap: 2px;
 
   .client-name {
@@ -338,17 +448,22 @@
 .contact-info {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-align: start;
   gap: 2px;
 
   .contact-email {
     color: $color-accent-blue;
     font-size: 13px;
+    align-self: flex-start;
+    text-align: start;
     overflow-wrap: anywhere;
   }
 
   .phone-row {
     display: inline-flex;
     align-items: center;
+    align-self: flex-start;
     gap: 8px;
     flex-wrap: wrap;
   }

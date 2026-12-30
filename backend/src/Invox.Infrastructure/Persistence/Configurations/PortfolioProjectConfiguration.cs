@@ -56,6 +56,15 @@ public class PortfolioProjectConfiguration : IEntityTypeConfiguration<PortfolioP
             .IsRequired()
             .HasMaxLength(500);
 
+        builder.Property(x => x.GalleryImages)
+            .HasConversion(
+                v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+                v => string.IsNullOrEmpty(v) ? new List<string>() : JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions?)null) ?? new List<string>())
+            .HasColumnType("nvarchar(max)");
+
+        builder.Property(x => x.GalleryImages)
+            .Metadata.SetValueComparer(stringListComparer);
+
         builder.Property(x => x.ProjectUrl)
             .HasMaxLength(500);
 

@@ -1,7 +1,8 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { AdminPortfolioService } from '../../../core/services/admin-portfolio.service';
 import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 import {
@@ -22,6 +23,7 @@ import {
 export class PortfolioAdminComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly portfolioService = inject(AdminPortfolioService);
+  private readonly route = inject(ActivatedRoute);
   readonly i18n = inject(AdminI18nService);
 
   readonly projectsResult = signal<PagedResult<AdminPortfolioProject> | null>(null);
@@ -29,25 +31,30 @@ export class PortfolioAdminComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
 
-  // Modal / Drawer Editor state
+  // Full-Screen Editor state
   readonly isModalOpen = signal<boolean>(false);
   readonly isEditing = signal<boolean>(false);
   readonly activeProjectId = signal<string | null>(null);
   readonly isSaving = signal<boolean>(false);
   readonly formError = signal<string | null>(null);
 
-  // Live Image Preview & Tech Preview state
+  // Cover Image state
   readonly imagePreviewUrl = signal<string>('');
   readonly imageLoadError = signal<boolean>(false);
-  readonly parsedTechnologies = signal<string[]>([]);
-
-  // Direct File Upload state
   readonly isUploading = signal<boolean>(false);
   readonly uploadError = signal<string | null>(null);
   readonly selectedFileName = signal<string | null>(null);
   readonly selectedFileSize = signal<string | null>(null);
   readonly isDragging = signal<boolean>(false);
   readonly showManualUrlInput = signal<boolean>(false);
+
+  // Gallery state
+  readonly galleryImages = signal<string[]>([]);
+  readonly isUploadingGallery = signal<boolean>(false);
+  readonly galleryUploadError = signal<string | null>(null);
+  readonly isGalleryDragging = signal<boolean>(false);
+  galleryUrlInput = '';
+
   readonly submitAttempted = signal<boolean>(false);
 
   // Delete Confirmation state
@@ -57,9 +64,9 @@ export class PortfolioAdminComponent implements OnInit {
   // Filters & Pagination
   searchQuery = '';
   selectedCategory = 'All';
-  selectedPublishedFilter: string = 'All'; // 'All' | 'true' | 'false'
+  selectedPublishedFilter: string = 'All';
   currentPage = 1;
-  pageSize = 10;
+  pageSize = 12;
 
   readonly categories = [
     { value: 'Web', label: 'Web Applications' },
@@ -73,7 +80,14 @@ export class PortfolioAdminComponent implements OnInit {
 
   ngOnInit(): void {
     this.initForm();
-    this.loadProjects();
+    this.route.queryParamMap.subscribe(params => {
+      const pub = params.get('published');
+      if (pub === 'true' || pub === 'false' || pub === 'All') {
+        this.selectedPublishedFilter = pub;
+        this.currentPage = 1;
+      }
+      this.loadProjects();
+    });
   }
 
   private initForm(): void {
@@ -90,7 +104,6 @@ export class PortfolioAdminComponent implements OnInit {
       shortDescription: ['', [Validators.required, Validators.maxLength(500)]],
       description: ['', [Validators.required, Validators.maxLength(4000)]],
       category: ['Web', [Validators.required]],
-      technologiesInput: ['', [Validators.required]],
       thumbnailUrl: ['', [Validators.required, Validators.maxLength(500)]],
       projectUrl: ['', [Validators.maxLength(500), this.optionalUrlValidator]],
       isFeatured: [false],
@@ -98,18 +111,9 @@ export class PortfolioAdminComponent implements OnInit {
       isPublished: [true]
     });
 
-    // Real-time preview for thumbnail image
     this.projectForm.get('thumbnailUrl')?.valueChanges.subscribe(val => {
-      this.imagePreviewUrl.set(val ? val.trim() : '');
+      this.imagePreviewUrl.set(val ? String(val).trim() : '');
       this.imageLoadError.set(false);
-    });
-
-    // Real-time parsed technologies
-    this.projectForm.get('technologiesInput')?.valueChanges.subscribe(val => {
-      const items = val
-        ? val.split(',').map((t: string) => t.trim()).filter((t: string) => t.length > 0)
-        : [];
-      this.parsedTechnologies.set(items);
     });
   }
 
@@ -122,8 +126,8 @@ export class PortfolioAdminComponent implements OnInit {
   }
 
   optionalUrlValidator(control: import('@angular/forms').AbstractControl): import('@angular/forms').ValidationErrors | null {
-    if (!control.value || !control.value.trim()) return null;
-    const val = control.value.trim();
+    if (!control.value || !String(control.value).trim()) return null;
+    const val = String(control.value).trim();
     try {
       const url = new URL(val);
       if (url.protocol === 'http:' || url.protocol === 'https:') {
@@ -133,11 +137,11 @@ export class PortfolioAdminComponent implements OnInit {
     return { invalidUrl: true };
   }
 
+  // --- Cover Image Upload ---
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (!input.files || input.files.length === 0) return;
-    const file = input.files[0];
-    this.processFile(file);
+    this.processFile(input.files[0]);
     input.value = '';
   }
 
@@ -165,22 +169,12 @@ export class PortfolioAdminComponent implements OnInit {
   processFile(file: File): void {
     this.uploadError.set(null);
 
-    // Validate extension
-    const ext = '.' + file.name.split('.').pop()?.toLowerCase();
-    const allowed = ['.jpg', '.jpeg', '.png', '.webp'];
-    if (!allowed.includes(ext)) {
-      this.uploadError.set(`Invalid file format "${ext}". Please upload a JPG, PNG, or WEBP image.`);
+    const validationError = this.validateImageFile(file);
+    if (validationError) {
+      this.uploadError.set(validationError);
       return;
     }
 
-    // Validate size (max 10MB)
-    const maxBytes = 10 * 1024 * 1024;
-    if (file.size > maxBytes) {
-      this.uploadError.set('File size exceeds 10 MB limit. Please select a smaller image.');
-      return;
-    }
-
-    // Immediate client preview
     const previousPreview = this.imagePreviewUrl();
     if (previousPreview && previousPreview.startsWith('blob:')) {
       URL.revokeObjectURL(previousPreview);
@@ -192,7 +186,6 @@ export class PortfolioAdminComponent implements OnInit {
     this.selectedFileName.set(file.name);
     this.selectedFileSize.set(this.formatFileSize(file.size));
 
-    // Upload to backend storage
     this.isUploading.set(true);
     this.portfolioService.uploadImage(file).subscribe({
       next: (res) => {
@@ -212,7 +205,10 @@ export class PortfolioAdminComponent implements OnInit {
         this.imagePreviewUrl.set(previousThumbnailUrl);
         this.selectedFileName.set(null);
         this.selectedFileSize.set(null);
-        this.uploadError.set(err.error?.message || 'Failed to upload image. Please try again.');
+        this.uploadError.set(
+          err.error?.message ||
+            (this.i18n.isRtl() ? 'فشل رفع الصورة. حاول مرة أخرى.' : 'Failed to upload image. Please try again.')
+        );
       }
     });
   }
@@ -229,6 +225,144 @@ export class PortfolioAdminComponent implements OnInit {
 
   toggleManualUrl(): void {
     this.showManualUrlInput.update(v => !v);
+  }
+
+  // --- Multi-Image Gallery Management ---
+  onGalleryFilesSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+    const files = Array.from(input.files);
+    input.value = '';
+    void this.uploadGalleryFiles(files);
+  }
+
+  onGalleryDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isGalleryDragging.set(true);
+  }
+
+  onGalleryDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isGalleryDragging.set(false);
+  }
+
+  onGalleryDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isGalleryDragging.set(false);
+    if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
+      void this.uploadGalleryFiles(Array.from(event.dataTransfer.files));
+    }
+  }
+
+  async uploadGalleryFiles(files: File[]): Promise<void> {
+    this.galleryUploadError.set(null);
+    const validFiles: File[] = [];
+
+    for (const file of files) {
+      const err = this.validateImageFile(file);
+      if (err) {
+        this.galleryUploadError.set(err);
+        continue;
+      }
+      validFiles.push(file);
+    }
+
+    if (validFiles.length === 0) return;
+
+    this.isUploadingGallery.set(true);
+    const uploaded: string[] = [];
+
+    for (const file of validFiles) {
+      try {
+        const res = await firstValueFrom(this.portfolioService.uploadImage(file));
+        if (res?.imageUrl) {
+          uploaded.push(res.imageUrl);
+        }
+      } catch (err: any) {
+        this.galleryUploadError.set(
+          err?.error?.message ||
+            (this.i18n.isRtl() ? `فشل رفع الصورة: ${file.name}` : `Failed to upload: ${file.name}`)
+        );
+      }
+    }
+
+    if (uploaded.length > 0) {
+      this.galleryImages.update(curr => [...curr, ...uploaded]);
+      // Automatically set first gallery image as cover if cover is still empty
+      if (!this.projectForm.get('thumbnailUrl')?.value?.trim()) {
+        this.projectForm.patchValue({ thumbnailUrl: uploaded[0] });
+        this.imagePreviewUrl.set(uploaded[0]);
+      }
+    }
+
+    this.isUploadingGallery.set(false);
+  }
+
+  addGalleryUrl(): void {
+    const raw = this.galleryUrlInput.trim();
+    if (!raw) return;
+    this.galleryUploadError.set(null);
+
+    const isLocal = raw.startsWith('/') || raw.startsWith('assets/');
+    let isValidHttp = false;
+    try {
+      const parsed = new URL(raw);
+      isValidHttp = parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch {}
+
+    if (!isLocal && !isValidHttp) {
+      this.galleryUploadError.set(
+        this.i18n.isRtl()
+          ? 'يرجى إدخال رابط صورة صالح يبدأ بـ https:// أو /uploads/...'
+          : 'Please enter a valid image URL starting with https:// or /uploads/...'
+      );
+      return;
+    }
+
+    if (!this.galleryImages().includes(raw)) {
+      this.galleryImages.update(curr => [...curr, raw]);
+    }
+    this.galleryUrlInput = '';
+  }
+
+  removeGalleryImage(index: number): void {
+    this.galleryImages.update(curr => curr.filter((_, i) => i !== index));
+  }
+
+  moveGalleryImage(index: number, direction: -1 | 1): void {
+    const nextIdx = index + direction;
+    this.galleryImages.update(curr => {
+      if (nextIdx < 0 || nextIdx >= curr.length) return curr;
+      const copy = [...curr];
+      [copy[index], copy[nextIdx]] = [copy[nextIdx], copy[index]];
+      return copy;
+    });
+  }
+
+  setAsCover(url: string): void {
+    this.projectForm.patchValue({ thumbnailUrl: url });
+    this.projectForm.get('thumbnailUrl')?.markAsDirty();
+    this.imagePreviewUrl.set(url);
+    this.imageLoadError.set(false);
+  }
+
+  private validateImageFile(file: File): string | null {
+    const ext = '.' + (file.name.split('.').pop()?.toLowerCase() || '');
+    const allowed = ['.jpg', '.jpeg', '.png', '.webp'];
+    if (!allowed.includes(ext)) {
+      return this.i18n.isRtl()
+        ? `صيغة الملف "${ext}" غير مدعومة. المسموح: JPG, PNG, WEBP.`
+        : `Invalid file format "${ext}". Allowed: JPG, PNG, WEBP.`;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      return this.i18n.isRtl()
+        ? 'حجم الصورة يتجاوز الحد الأقصى (10 ميجابايت).'
+        : 'File size exceeds 10 MB limit.';
+    }
+    return null;
   }
 
   formatFileSize(bytes: number): string {
@@ -258,7 +392,9 @@ export class PortfolioAdminComponent implements OnInit {
       },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('Failed to load portfolio case studies. Please retry.');
+        this.errorMessage.set(
+          this.i18n.isRtl() ? 'فشل تحميل المشاريع. حاول مرة أخرى.' : 'Failed to load portfolio projects. Please retry.'
+        );
       }
     });
   }
@@ -293,12 +429,14 @@ export class PortfolioAdminComponent implements OnInit {
     this.activeProjectId.set(null);
     this.formError.set(null);
     this.uploadError.set(null);
+    this.galleryUploadError.set(null);
     this.selectedFileName.set(null);
     this.selectedFileSize.set(null);
     this.showManualUrlInput.set(false);
     this.imagePreviewUrl.set('');
     this.imageLoadError.set(false);
-    this.parsedTechnologies.set([]);
+    this.galleryImages.set([]);
+    this.galleryUrlInput = '';
     this.projectForm.reset({
       category: 'Web',
       displayOrder: 0,
@@ -315,19 +453,20 @@ export class PortfolioAdminComponent implements OnInit {
     this.activeProjectId.set(p.id);
     this.formError.set(null);
     this.uploadError.set(null);
+    this.galleryUploadError.set(null);
     this.selectedFileName.set(p.thumbnailUrl ? p.thumbnailUrl.split('/').pop() || null : null);
     this.selectedFileSize.set(null);
     this.showManualUrlInput.set(false);
     this.imagePreviewUrl.set(p.thumbnailUrl || '');
     this.imageLoadError.set(false);
-    this.parsedTechnologies.set(p.technologies || []);
+    this.galleryImages.set([...(p.galleryImages || [])]);
+    this.galleryUrlInput = '';
     this.projectForm.patchValue({
       title: p.title,
       slug: p.slug,
       shortDescription: p.shortDescription,
       description: p.description,
       category: p.category,
-      technologiesInput: p.technologies.join(', '),
       thumbnailUrl: p.thumbnailUrl,
       projectUrl: p.projectUrl || '',
       isFeatured: p.isFeatured,
@@ -341,6 +480,7 @@ export class PortfolioAdminComponent implements OnInit {
     this.isModalOpen.set(false);
     this.submitAttempted.set(false);
     this.formError.set(null);
+    this.galleryUploadError.set(null);
   }
 
   generateSlug(): void {
@@ -358,8 +498,12 @@ export class PortfolioAdminComponent implements OnInit {
   }
 
   saveProject(): void {
-    if (this.isUploading()) {
-      this.formError.set('Please wait for the image upload to finish before saving.');
+    if (this.isUploading() || this.isUploadingGallery()) {
+      this.formError.set(
+        this.i18n.isRtl()
+          ? 'يرجى الانتظار حتى يكتمل رفع الصور قبل الحفظ.'
+          : 'Please wait for image uploads to finish before saving.'
+      );
       return;
     }
     this.submitAttempted.set(true);
@@ -371,75 +515,74 @@ export class PortfolioAdminComponent implements OnInit {
     this.formError.set(null);
 
     const val = this.projectForm.value;
-    const techs = val.technologiesInput
-      ? val.technologiesInput.split(',').map((t: string) => t.trim()).filter((t: string) => t.length > 0)
-      : [];
-
-    if (techs.length === 0) {
-      this.formError.set('Please provide at least one technology (comma separated).');
-      this.isSaving.set(false);
-      return;
-    }
+    const payload = {
+      title: val.title.trim(),
+      slug: val.slug.trim(),
+      shortDescription: val.shortDescription.trim(),
+      description: val.description.trim(),
+      category: val.category,
+      technologies: [] as string[],
+      thumbnailUrl: val.thumbnailUrl.trim(),
+      galleryImages: [...this.galleryImages()],
+      projectUrl: val.projectUrl ? val.projectUrl.trim() : null,
+      isFeatured: !!val.isFeatured,
+      displayOrder: Number(val.displayOrder) || 0,
+      isPublished: !!val.isPublished
+    };
 
     if (this.isEditing() && this.activeProjectId()) {
-      const updateDto: UpdatePortfolioProjectDto = {
-        title: val.title.trim(),
-        slug: val.slug.trim(),
-        shortDescription: val.shortDescription.trim(),
-        description: val.description.trim(),
-        category: val.category,
-        technologies: techs,
-        thumbnailUrl: val.thumbnailUrl.trim(),
-        projectUrl: val.projectUrl ? val.projectUrl.trim() : null,
-        isFeatured: !!val.isFeatured,
-        displayOrder: Number(val.displayOrder) || 0,
-        isPublished: !!val.isPublished
-      };
-
-      this.portfolioService.updateProject(this.activeProjectId()!, updateDto).subscribe({
+      this.portfolioService.updateProject(this.activeProjectId()!, payload as UpdatePortfolioProjectDto).subscribe({
         next: (saved) => {
           this.isSaving.set(false);
           this.closeModal();
-          this.successMessage.set(`Case study "${saved.title}" updated successfully.`);
+          this.successMessage.set(
+            this.i18n.isRtl()
+              ? `تم تحديث المشروع "${saved.title}" بنجاح.`
+              : `Project "${saved.title}" updated successfully.`
+          );
           this.loadProjects(false);
         },
         error: (err) => {
           this.isSaving.set(false);
           if (err.status === 409) {
-            this.formError.set(`Slug conflict: A case study with slug "${val.slug}" already exists.`);
+            this.formError.set(
+              this.i18n.isRtl()
+                ? `يوجد مشروع آخر بنفس الرابط "${val.slug}".`
+                : `Slug conflict: A project with slug "${val.slug}" already exists.`
+            );
           } else {
-            this.formError.set(err.error?.message || 'Failed to update portfolio project.');
+            this.formError.set(
+              err.error?.message ||
+                (this.i18n.isRtl() ? 'فشل تحديث بيانات المشروع.' : 'Failed to update portfolio project.')
+            );
           }
         }
       });
     } else {
-      const createDto: CreatePortfolioProjectDto = {
-        title: val.title.trim(),
-        slug: val.slug.trim(),
-        shortDescription: val.shortDescription.trim(),
-        description: val.description.trim(),
-        category: val.category,
-        technologies: techs,
-        thumbnailUrl: val.thumbnailUrl.trim(),
-        projectUrl: val.projectUrl ? val.projectUrl.trim() : null,
-        isFeatured: !!val.isFeatured,
-        displayOrder: Number(val.displayOrder) || 0,
-        isPublished: !!val.isPublished
-      };
-
-      this.portfolioService.createProject(createDto).subscribe({
+      this.portfolioService.createProject(payload as CreatePortfolioProjectDto).subscribe({
         next: (created) => {
           this.isSaving.set(false);
           this.closeModal();
-          this.successMessage.set(`Case study "${created.title}" created successfully.`);
+          this.successMessage.set(
+            this.i18n.isRtl()
+              ? `تم إضافة المشروع "${created.title}" بنجاح.`
+              : `Project "${created.title}" created successfully.`
+          );
           this.loadProjects(false);
         },
         error: (err) => {
           this.isSaving.set(false);
           if (err.status === 409) {
-            this.formError.set(`Slug conflict: A case study with slug "${val.slug}" already exists.`);
+            this.formError.set(
+              this.i18n.isRtl()
+                ? `يوجد مشروع آخر بنفس الرابط "${val.slug}".`
+                : `Slug conflict: A project with slug "${val.slug}" already exists.`
+            );
           } else {
-            this.formError.set(err.error?.message || 'Failed to create portfolio project.');
+            this.formError.set(
+              err.error?.message ||
+                (this.i18n.isRtl() ? 'فشل إنشاء المشروع.' : 'Failed to create portfolio project.')
+            );
           }
         }
       });
@@ -453,8 +596,9 @@ export class PortfolioAdminComponent implements OnInit {
       shortDescription: p.shortDescription,
       description: p.description,
       category: p.category,
-      technologies: [...p.technologies],
+      technologies: [...(p.technologies || [])],
       thumbnailUrl: p.thumbnailUrl,
+      galleryImages: [...(p.galleryImages || [])],
       projectUrl: p.projectUrl,
       isFeatured: p.isFeatured,
       displayOrder: p.displayOrder,
@@ -464,12 +608,17 @@ export class PortfolioAdminComponent implements OnInit {
     this.portfolioService.updateProject(p.id, updateDto).subscribe({
       next: (res) => {
         this.successMessage.set(
-          `Project "${res.title}" is now ${res.isPublished ? 'Published' : 'Unpublished (Draft)'}.`
+          this.i18n.isRtl()
+            ? `أصبح المشروع "${res.title}" الآن ${res.isPublished ? 'منشوراً' : 'مسودة'}.`
+            : `Project "${res.title}" is now ${res.isPublished ? 'Published' : 'Draft'}.`
         );
         this.loadProjects(false);
       },
       error: (err) => {
-        this.errorMessage.set(err.error?.message || 'Failed to change project publication status.');
+        this.errorMessage.set(
+          err.error?.message ||
+            (this.i18n.isRtl() ? 'فشل تغيير حالة النشر.' : 'Failed to change publication status.')
+        );
       }
     });
   }
@@ -491,13 +640,17 @@ export class PortfolioAdminComponent implements OnInit {
       next: () => {
         this.isDeleting.set(false);
         this.projectToDelete.set(null);
-        this.successMessage.set(`Project "${p.title}" deleted permanently.`);
+        this.successMessage.set(
+          this.i18n.isRtl() ? `تم حذف المشروع "${p.title}" نهائياً.` : `Project "${p.title}" deleted permanently.`
+        );
         this.loadProjects(false);
       },
       error: (err) => {
         this.isDeleting.set(false);
         this.projectToDelete.set(null);
-        this.errorMessage.set(err.error?.message || 'Failed to delete project.');
+        this.errorMessage.set(
+          err.error?.message || (this.i18n.isRtl() ? 'فشل حذف المشروع.' : 'Failed to delete project.')
+        );
       }
     });
   }

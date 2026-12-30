@@ -1,18 +1,32 @@
 <div class="hero-admin-page">
   <div class="page-header">
     <div>
-      <h1 class="page-title">{{ i18n.t('heroSettingsTitle') }}</h1>
-      <p class="page-subtitle">{{ i18n.t('heroSettingsSubtitle') }}</p>
+      <h1 class="page-title">{{ i18n.isRtl() ? 'أقسام الصفحة الرئيسية' : 'Homepage Sections' }}</h1>
+      <p class="page-subtitle">
+        {{ i18n.isRtl()
+          ? 'اختر أي قسم لتفتح صفحة تعديل كاملة تحتوي على كل نصوصه وكروته وإعداداته بالعربي والإنجليزي.'
+          : 'Pick any section to open a dedicated full-screen editor containing all of its copy, cards, and settings.' }}
+      </p>
     </div>
-    @if (lastUpdatedUtc()) {
-      <div class="meta-badge">
-        <span>{{ i18n.t('contactInfoLastUpdated') }}</span>
-        <span class="bidi-ltr" dir="ltr">{{ lastUpdatedUtc() | date: 'medium' }}</span>
-      </div>
-    }
+    <div class="header-meta-group">
+      @if (lastUpdatedUtc()) {
+        <div class="meta-badge">
+          <span>{{ i18n.t('contactInfoLastUpdated') }}</span>
+          <span class="bidi-ltr" dir="ltr">{{ lastUpdatedUtc() | date: 'medium' }}</span>
+        </div>
+      }
+      <button type="button" class="btn-outline btn-sm" [disabled]="isLoading()" (click)="loadSettings()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+        <span>{{ i18n.isRtl() ? 'تحديث' : 'Refresh' }}</span>
+      </button>
+    </div>
   </div>
 
-  @if (successMessage()) {
+  @if (!activeSection() && successMessage()) {
     <div class="alert alert-success" role="status">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -22,7 +36,7 @@
     </div>
   }
 
-  @if (errorMessage()) {
+  @if (!activeSection() && errorMessage()) {
     <div class="alert alert-error" role="alert">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
         <circle cx="12" cy="12" r="10"></circle>
@@ -36,486 +50,913 @@
   @if (isLoading()) {
     <div class="loading-card">{{ i18n.t('loading') }}</div>
   } @else {
-    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-      <!-- Live Preview Card -->
-      <section class="settings-card preview-card">
-        <div class="preview-header">
-          <div>
-            <h2 class="card-title">{{ i18n.t('heroSettingsPreviewTitle') }}</h2>
-            <p class="card-desc">{{ i18n.t('heroSettingsPreviewDesc') }}</p>
-          </div>
-          <div class="lang-toggle-group" role="group">
-            <button
-              type="button"
-              class="lang-pill"
-              [class.active]="previewLang() === 'ar'"
-              (click)="previewLang.set('ar')">
-              عربي
-            </button>
-            <button
-              type="button"
-              class="lang-pill"
-              [class.active]="previewLang() === 'en'"
-              (click)="previewLang.set('en')">
-              EN
-            </button>
-          </div>
-        </div>
-
-        <div
-          class="hero-preview-stage"
-          [attr.dir]="previewLang() === 'ar' ? 'rtl' : 'ltr'"
-          [style.background-image]="previewBgCss">
-          @if (previewVideoUrl; as vidUrl) {
-            <video
-              class="hero-preview-video"
-              [src]="vidUrl"
-              autoplay
-              muted
-              [muted]="true"
-              [volume]="0"
-              loop
-              playsinline
-              preload="metadata"
-              aria-hidden="true"
-              (loadedmetadata)="enforceMuted($event)"
-              (volumechange)="enforceMuted($event)">
-            </video>
-          }
-          <div class="hero-preview-overlay" [style.background-color]="previewOverlayRgba"></div>
-          <div class="hero-preview-content">
-            <span class="preview-badge">
-              <span class="dot"></span>
-              {{ previewLang() === 'ar' ? form.get('eyebrowAr')?.value : form.get('eyebrowEn')?.value }}
-            </span>
-            <h3 class="preview-title">
-              {{ previewLang() === 'ar' ? form.get('titleAr')?.value : form.get('titleEn')?.value }}
-            </h3>
-            <p class="preview-subtitle">
-              {{ previewLang() === 'ar' ? form.get('subtitleAr')?.value : form.get('subtitleEn')?.value }}
-            </p>
-            <div class="preview-ctas">
-              <span class="preview-btn-primary">
-                {{ previewLang() === 'ar' ? form.get('primaryCtaAr')?.value : form.get('primaryCtaEn')?.value }}
-              </span>
-              <span class="preview-btn-secondary">
-                {{ previewLang() === 'ar' ? form.get('secondaryCtaAr')?.value : form.get('secondaryCtaEn')?.value }}
-              </span>
-            </div>
-            <div class="preview-highlights">
-              <span>{{ previewLang() === 'ar' ? form.get('highlight1Ar')?.value : form.get('highlight1En')?.value }}</span>
-              <span>{{ previewLang() === 'ar' ? form.get('highlight2Ar')?.value : form.get('highlight2En')?.value }}</span>
-              <span>{{ previewLang() === 'ar' ? form.get('highlight3Ar')?.value : form.get('highlight3En')?.value }}</span>
-              <span>{{ previewLang() === 'ar' ? form.get('highlight4Ar')?.value : form.get('highlight4En')?.value }}</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Background Image & Overlay Card -->
-      <section class="settings-card">
-        <h2 class="card-title">{{ i18n.t('heroSettingsBgSection') }}</h2>
-        <div class="bg-controls-grid">
-          <div class="field-group">
-            <label for="heroBgUrl">{{ i18n.t('heroSettingsBgUrlLabel') }}</label>
-            <input
-              id="heroBgUrl"
-              type="text"
-              dir="ltr"
-              class="form-input"
-              formControlName="backgroundImageUrl"
-              placeholder="assets/images/hero/hero-bg.jpg" />
-            <div class="upload-actions-row">
-              <label class="btn-outline upload-btn" [class.disabled]="isUploading()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="17 8 12 3 7 8"></polyline>
-                  <line x1="12" y1="3" x2="12" y2="15"></line>
-                </svg>
-                <span>{{ isUploading() ? i18n.t('portfolioUploading') : i18n.t('heroSettingsUploadBg') }}</span>
-                <input
-                  type="file"
-                  accept=".jpg,.jpeg,.png,.webp"
-                  hidden
-                  [disabled]="isUploading()"
-                  (change)="onBackgroundSelected($event)" />
-              </label>
-
-              <button type="button" class="btn-ghost" (click)="resetBackgroundToDefault()">
-                {{ i18n.t('heroSettingsResetBg') }}
-              </button>
-            </div>
-            <span class="field-hint">{{ i18n.t('heroSettingsBgHint') }}</span>
-          </div>
-
-          <div class="field-group">
-            <label for="heroVideoUrl">{{ i18n.t('heroSettingsVideoUrlLabel') }}</label>
-            <input
-              id="heroVideoUrl"
-              type="text"
-              dir="ltr"
-              class="form-input"
-              formControlName="backgroundVideoUrl"
-              placeholder="https://.../hero-loop.mp4" />
-            <div class="upload-actions-row">
-              <label class="btn-outline upload-btn" [class.disabled]="isUploadingVideo()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
-                  <polygon points="23 7 16 12 23 17 23 7"></polygon>
-                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
-                </svg>
-                <span>{{ isUploadingVideo() ? i18n.t('portfolioUploading') : i18n.t('heroSettingsUploadVideo') }}</span>
-                <input
-                  type="file"
-                  accept=".mp4,.webm,video/mp4,video/webm"
-                  hidden
-                  [disabled]="isUploadingVideo()"
-                  (change)="onVideoSelected($event)" />
-              </label>
-
-              @if (form.get('backgroundVideoUrl')?.value) {
-                <button type="button" class="btn-ghost" (click)="clearBackgroundVideo()">
-                  {{ i18n.t('heroSettingsClearVideo') }}
-                </button>
+    <!-- ================= SECTIONS CARDS HUB ================= -->
+    <div class="sections-hub-grid">
+      @for (card of hubCards; track card.key) {
+        @let vis = getCardVisibility(card.key);
+        <article class="hub-card" (click)="openSection(card.key)">
+          <div class="hub-card-top">
+            <div class="hub-icon-wrap" [attr.data-section]="card.key" aria-hidden="true">
+              @switch (card.icon) {
+                @case ('hero') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                    <path d="M8 21h8M12 17v4"></path>
+                  </svg>
+                }
+                @case ('services') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                  </svg>
+                }
+                @case ('projects') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
+                    <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
+                  </svg>
+                }
+                @case ('methodology') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                    <polyline points="2 17 12 22 22 17"></polyline>
+                    <polyline points="2 12 12 17 22 12"></polyline>
+                  </svg>
+                }
+                @case ('about') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                }
+                @case ('partners') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                  </svg>
+                }
+                @case ('cta') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                }
+                @case ('visibility') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                }
               }
             </div>
-            <span class="field-hint">{{ i18n.t('heroSettingsVideoHint') }}</span>
-          </div>
 
-          <div class="field-group">
-            <div class="range-label-row">
-              <label for="heroOverlayOpacity">{{ i18n.t('heroSettingsOverlayLabel') }}</label>
-              <span class="opacity-pill" dir="ltr">{{ form.get('overlayOpacity')?.value }}%</span>
-            </div>
-            <input
-              id="heroOverlayOpacity"
-              type="range"
-              min="20"
-              max="92"
-              step="2"
-              class="range-input"
-              formControlName="overlayOpacity" />
-            <span class="field-hint">{{ i18n.t('heroSettingsOverlayHint') }}</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Main Texts: Arabic & English Side by Side -->
-      <div class="settings-grid">
-        <!-- Arabic Column -->
-        <section class="settings-card">
-          <h2 class="card-title">{{ i18n.t('heroSettingsArSection') }}</h2>
-
-          <div class="field-group">
-            <label for="eyebrowAr">{{ i18n.t('heroSettingsEyebrowLabel') }}</label>
-            <input id="eyebrowAr" type="text" dir="rtl" class="form-input" formControlName="eyebrowAr" />
-          </div>
-
-          <div class="field-group">
-            <label for="titleAr">{{ i18n.t('heroSettingsMainTitleLabel') }}</label>
-            <input id="titleAr" type="text" dir="rtl" class="form-input" formControlName="titleAr" />
-          </div>
-
-          <div class="field-group">
-            <label for="subtitleAr">{{ i18n.t('heroSettingsSubtitleLabel') }}</label>
-            <textarea id="subtitleAr" rows="3" dir="rtl" class="form-textarea" formControlName="subtitleAr"></textarea>
-          </div>
-
-          <div class="two-col-mini">
-            <div class="field-group">
-              <label for="primaryCtaAr">{{ i18n.t('heroSettingsPrimaryCtaLabel') }}</label>
-              <input id="primaryCtaAr" type="text" dir="rtl" class="form-input" formControlName="primaryCtaAr" />
-            </div>
-            <div class="field-group">
-              <label for="secondaryCtaAr">{{ i18n.t('heroSettingsSecondaryCtaLabel') }}</label>
-              <input id="secondaryCtaAr" type="text" dir="rtl" class="form-input" formControlName="secondaryCtaAr" />
+            <div class="hub-top-badges">
+              <span class="hub-order-badge">{{ card.order }}</span>
+              @if (vis !== null) {
+                <span class="vis-state-badge" [class.on]="vis" [class.off]="!vis">
+                  {{ vis ? (i18n.isRtl() ? 'ظاهر' : 'Visible') : (i18n.isRtl() ? 'مخفي' : 'Hidden') }}
+                </span>
+              }
             </div>
           </div>
 
-          <div class="highlights-group">
-            <h3 class="sub-section-title">{{ i18n.t('heroSettingsHighlightsLabel') }}</h3>
-            <div class="two-col-mini">
-              <input id="highlight1Ar" type="text" dir="rtl" class="form-input" formControlName="highlight1Ar" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 1 (AR)'" />
-              <input id="highlight2Ar" type="text" dir="rtl" class="form-input" formControlName="highlight2Ar" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 2 (AR)'" />
-              <input id="highlight3Ar" type="text" dir="rtl" class="form-input" formControlName="highlight3Ar" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 3 (AR)'" />
-              <input id="highlight4Ar" type="text" dir="rtl" class="form-input" formControlName="highlight4Ar" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 4 (AR)'" />
-            </div>
-          </div>
-        </section>
+          <div class="hub-card-body">
+            <h2 class="hub-card-title">{{ i18n.isRtl() ? card.titleAr : card.titleEn }}</h2>
+            <p class="hub-card-desc">{{ i18n.isRtl() ? card.descAr : card.descEn }}</p>
 
-        <!-- English Column -->
-        <section class="settings-card">
-          <h2 class="card-title">{{ i18n.t('heroSettingsEnSection') }}</h2>
-
-          <div class="field-group">
-            <label for="eyebrowEn">{{ i18n.t('heroSettingsEyebrowLabel') }}</label>
-            <input id="eyebrowEn" type="text" dir="ltr" class="form-input" formControlName="eyebrowEn" />
-          </div>
-
-          <div class="field-group">
-            <label for="titleEn">{{ i18n.t('heroSettingsMainTitleLabel') }}</label>
-            <input id="titleEn" type="text" dir="ltr" class="form-input" formControlName="titleEn" />
-          </div>
-
-          <div class="field-group">
-            <label for="subtitleEn">{{ i18n.t('heroSettingsSubtitleLabel') }}</label>
-            <textarea id="subtitleEn" rows="3" dir="ltr" class="form-textarea" formControlName="subtitleEn"></textarea>
-          </div>
-
-          <div class="two-col-mini">
-            <div class="field-group">
-              <label for="primaryCtaEn">{{ i18n.t('heroSettingsPrimaryCtaLabel') }}</label>
-              <input id="primaryCtaEn" type="text" dir="ltr" class="form-input" formControlName="primaryCtaEn" />
-            </div>
-            <div class="field-group">
-              <label for="secondaryCtaEn">{{ i18n.t('heroSettingsSecondaryCtaLabel') }}</label>
-              <input id="secondaryCtaEn" type="text" dir="ltr" class="form-input" formControlName="secondaryCtaEn" />
+            <div class="hub-preview-strip">
+              <span class="preview-snippet" dir="auto">{{ getCardPreviewTitle(card.key) }}</span>
+              <span class="preview-meta">{{ getCardMeta(card.key) }}</span>
             </div>
           </div>
 
-          <div class="highlights-group">
-            <h3 class="sub-section-title">{{ i18n.t('heroSettingsHighlightsLabel') }}</h3>
-            <div class="two-col-mini">
-              <input id="highlight1En" type="text" dir="ltr" class="form-input" formControlName="highlight1En" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 1 (EN)'" />
-              <input id="highlight2En" type="text" dir="ltr" class="form-input" formControlName="highlight2En" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 2 (EN)'" />
-              <input id="highlight3En" type="text" dir="ltr" class="form-input" formControlName="highlight3En" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 3 (EN)'" />
-              <input id="highlight4En" type="text" dir="ltr" class="form-input" formControlName="highlight4En" [attr.aria-label]="i18n.t('heroSettingsHighlightsLabel') + ' 4 (EN)'" />
+          <div class="hub-card-footer" (click)="$event.stopPropagation()">
+            <button type="button" class="btn-primary btn-card-edit" (click)="openSection(card.key)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+              <span>{{ i18n.isRtl() ? 'تعديل القسم' : 'Edit Section' }}</span>
+            </button>
+
+            @if (card.quickLink) {
+              <a [routerLink]="card.quickLink" class="btn-outline btn-card-link">
+                <span>{{ i18n.isRtl() ? card.quickLinkAr : card.quickLinkEn }}</span>
+              </a>
+            }
+          </div>
+        </article>
+      }
+    </div>
+
+    <!-- ================= FULL-SCREEN SECTION EDITOR ================= -->
+    @if (activeCard(); as current) {
+      <div class="admin-fs-backdrop section-editor-backdrop">
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate class="section-editor-shell">
+          <!-- Sticky Top Bar -->
+          <header class="editor-topbar">
+            <div class="editor-topbar-start">
+              <button type="button" class="btn-outline btn-back" (click)="closeSection()" [disabled]="isSaving()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm back-arrow" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span>{{ i18n.isRtl() ? 'رجوع للأقسام' : 'Back to Sections' }}</span>
+              </button>
+              <div class="editor-title-block">
+                <span class="editor-eyebrow">{{ i18n.isRtl() ? ('تعديل القسم ' + current.order) : ('Editing Section ' + current.order) }}</span>
+                <h2 class="editor-title">{{ i18n.isRtl() ? current.titleAr : current.titleEn }}</h2>
+              </div>
+            </div>
+
+            <div class="editor-topbar-actions">
+              <button type="button" class="btn-ghost" [disabled]="isSaving()" (click)="resetActiveSection()">
+                {{ i18n.isRtl() ? 'استعادة الافتراضي' : 'Reset Section' }}
+              </button>
+              <button type="submit" class="btn-primary" [disabled]="isSaving() || isUploading() || isUploadingVideo()">
+                {{ isSaving() ? i18n.t('saving') : (i18n.isRtl() ? 'حفظ التعديلات' : 'Save Changes') }}
+              </button>
+              <button type="button" class="editor-close-btn" [disabled]="isSaving()" (click)="closeSection()" [attr.aria-label]="i18n.t('close')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <!-- Scrollable Content Body -->
+          <div class="editor-body">
+            <div class="editor-container">
+              @if (successMessage()) {
+                <div class="alert alert-success" role="status">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                  <span>{{ successMessage() }}</span>
+                </div>
+              }
+
+              @if (errorMessage()) {
+                <div class="alert alert-error" role="alert">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                  </svg>
+                  <span>{{ errorMessage() }}</span>
+                </div>
+              }
+
+              <!-- 1. HERO SECTION EDITOR -->
+              @if (current.key === 'hero') {
+                <section class="settings-card preview-card">
+                  <div class="preview-header">
+                    <div>
+                      <h3 class="card-title">{{ i18n.t('heroSettingsPreviewTitle') }}</h3>
+                      <p class="card-desc">{{ i18n.t('heroSettingsPreviewDesc') }}</p>
+                    </div>
+                    <div class="lang-toggle-group" role="group">
+                      <button type="button" class="lang-pill" [class.active]="previewLang() === 'ar'" (click)="previewLang.set('ar')">عربي</button>
+                      <button type="button" class="lang-pill" [class.active]="previewLang() === 'en'" (click)="previewLang.set('en')">EN</button>
+                    </div>
+                  </div>
+
+                  <div class="hero-preview-stage" [attr.dir]="previewLang() === 'ar' ? 'rtl' : 'ltr'" [style.background-image]="previewBgCss">
+                    @if (previewVideoUrl; as vidUrl) {
+                      <video
+                        class="hero-preview-video"
+                        [src]="vidUrl"
+                        autoplay
+                        muted
+                        [muted]="true"
+                        [volume]="0"
+                        loop
+                        playsinline
+                        preload="metadata"
+                        aria-hidden="true"
+                        (loadedmetadata)="enforceMuted($event)"
+                        (volumechange)="enforceMuted($event)">
+                      </video>
+                    }
+                    <div class="hero-preview-overlay" [style.background-color]="previewOverlayRgba"></div>
+                    <div class="hero-preview-content">
+                      <span class="preview-badge">
+                        <span class="dot"></span>
+                        {{ previewLang() === 'ar' ? form.get('eyebrowAr')?.value : form.get('eyebrowEn')?.value }}
+                      </span>
+                      <h3 class="preview-title">{{ previewLang() === 'ar' ? form.get('titleAr')?.value : form.get('titleEn')?.value }}</h3>
+                      <p class="preview-subtitle">{{ previewLang() === 'ar' ? form.get('subtitleAr')?.value : form.get('subtitleEn')?.value }}</p>
+                      <div class="preview-ctas">
+                        <span class="preview-btn-primary">{{ previewLang() === 'ar' ? form.get('primaryCtaAr')?.value : form.get('primaryCtaEn')?.value }}</span>
+                        <span class="preview-btn-secondary">{{ previewLang() === 'ar' ? form.get('secondaryCtaAr')?.value : form.get('secondaryCtaEn')?.value }}</span>
+                      </div>
+                      <span class="preview-microcopy">{{ previewLang() === 'ar' ? sectionsDraft().heroMicrocopyAr : sectionsDraft().heroMicrocopyEn }}</span>
+                      <div class="preview-highlights">
+                        <span>{{ previewLang() === 'ar' ? form.get('highlight1Ar')?.value : form.get('highlight1En')?.value }}</span>
+                        <span>{{ previewLang() === 'ar' ? form.get('highlight2Ar')?.value : form.get('highlight2En')?.value }}</span>
+                        <span>{{ previewLang() === 'ar' ? form.get('highlight3Ar')?.value : form.get('highlight3En')?.value }}</span>
+                        <span>{{ previewLang() === 'ar' ? form.get('highlight4Ar')?.value : form.get('highlight4En')?.value }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.t('heroSettingsBgSection') }}</h3>
+                  <div class="bg-controls-grid">
+                    <div class="field-group">
+                      <label for="heroBgUrl">{{ i18n.t('heroSettingsBgUrlLabel') }}</label>
+                      <input id="heroBgUrl" type="text" dir="ltr" class="form-input" formControlName="backgroundImageUrl" placeholder="assets/images/hero/hero-bg.jpg" />
+                      <div class="upload-actions-row">
+                        <label class="btn-outline upload-btn" [class.disabled]="isUploading()">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                          </svg>
+                          <span>{{ isUploading() ? i18n.t('portfolioUploading') : i18n.t('heroSettingsUploadBg') }}</span>
+                          <input type="file" accept=".jpg,.jpeg,.png,.webp" hidden [disabled]="isUploading()" (change)="onBackgroundSelected($event)" />
+                        </label>
+                        <button type="button" class="btn-ghost" (click)="resetBackgroundToDefault()">{{ i18n.t('heroSettingsResetBg') }}</button>
+                      </div>
+                      <span class="field-hint">{{ i18n.t('heroSettingsBgHint') }}</span>
+                    </div>
+
+                    <div class="field-group">
+                      <label for="heroVideoUrl">{{ i18n.t('heroSettingsVideoUrlLabel') }}</label>
+                      <input id="heroVideoUrl" type="text" dir="ltr" class="form-input" formControlName="backgroundVideoUrl" placeholder="https://.../hero-loop.mp4" />
+                      <div class="upload-actions-row">
+                        <label class="btn-outline upload-btn" [class.disabled]="isUploadingVideo()">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
+                            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                          </svg>
+                          <span>{{ isUploadingVideo() ? i18n.t('portfolioUploading') : i18n.t('heroSettingsUploadVideo') }}</span>
+                          <input type="file" accept=".mp4,.webm,video/mp4,video/webm" hidden [disabled]="isUploadingVideo()" (change)="onVideoSelected($event)" />
+                        </label>
+                        @if (form.get('backgroundVideoUrl')?.value) {
+                          <button type="button" class="btn-ghost" (click)="clearBackgroundVideo()">{{ i18n.t('heroSettingsClearVideo') }}</button>
+                        }
+                      </div>
+                      <span class="field-hint">{{ i18n.t('heroSettingsVideoHint') }}</span>
+                    </div>
+
+                    <div class="field-group full-span">
+                      <div class="range-label-row">
+                        <label for="heroOverlayOpacity">{{ i18n.t('heroSettingsOverlayLabel') }}</label>
+                        <span class="opacity-pill" dir="ltr">{{ form.get('overlayOpacity')?.value }}%</span>
+                      </div>
+                      <input id="heroOverlayOpacity" type="range" min="20" max="92" step="2" class="range-input" formControlName="overlayOpacity" />
+                      <span class="field-hint">{{ i18n.t('heroSettingsOverlayHint') }}</span>
+                    </div>
+                  </div>
+                </section>
+
+                <div class="settings-grid">
+                  <section class="settings-card">
+                    <h3 class="card-title">{{ i18n.t('heroSettingsArSection') }}</h3>
+                    <div class="field-group">
+                      <label for="eyebrowAr">{{ i18n.t('heroSettingsEyebrowLabel') }}</label>
+                      <input id="eyebrowAr" type="text" dir="rtl" class="form-input" formControlName="eyebrowAr" />
+                    </div>
+                    <div class="field-group">
+                      <label for="titleAr">{{ i18n.t('heroSettingsMainTitleLabel') }}</label>
+                      <input id="titleAr" type="text" dir="rtl" class="form-input" formControlName="titleAr" />
+                    </div>
+                    <div class="field-group">
+                      <label for="subtitleAr">{{ i18n.t('heroSettingsSubtitleLabel') }}</label>
+                      <textarea id="subtitleAr" rows="3" dir="rtl" class="form-textarea" formControlName="subtitleAr"></textarea>
+                    </div>
+                    <div class="two-col-mini">
+                      <div class="field-group">
+                        <label for="primaryCtaAr">{{ i18n.t('heroSettingsPrimaryCtaLabel') }}</label>
+                        <input id="primaryCtaAr" type="text" dir="rtl" class="form-input" formControlName="primaryCtaAr" />
+                      </div>
+                      <div class="field-group">
+                        <label for="secondaryCtaAr">{{ i18n.t('heroSettingsSecondaryCtaLabel') }}</label>
+                        <input id="secondaryCtaAr" type="text" dir="rtl" class="form-input" formControlName="secondaryCtaAr" />
+                      </div>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'النص التطميني أسفل الأزرار (عربي)' : 'Microcopy under CTAs (Arabic)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="heroMicrocopyAr" [(ngModel)]="sectionsDraft().heroMicrocopyAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                    <div class="highlights-group">
+                      <h4 class="sub-section-title">{{ i18n.t('heroSettingsHighlightsLabel') }}</h4>
+                      <div class="two-col-mini">
+                        <input type="text" dir="rtl" class="form-input" formControlName="highlight1Ar" />
+                        <input type="text" dir="rtl" class="form-input" formControlName="highlight2Ar" />
+                        <input type="text" dir="rtl" class="form-input" formControlName="highlight3Ar" />
+                        <input type="text" dir="rtl" class="form-input" formControlName="highlight4Ar" />
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="settings-card">
+                    <h3 class="card-title">{{ i18n.t('heroSettingsEnSection') }}</h3>
+                    <div class="field-group">
+                      <label for="eyebrowEn">{{ i18n.t('heroSettingsEyebrowLabel') }}</label>
+                      <input id="eyebrowEn" type="text" dir="ltr" class="form-input" formControlName="eyebrowEn" />
+                    </div>
+                    <div class="field-group">
+                      <label for="titleEn">{{ i18n.t('heroSettingsMainTitleLabel') }}</label>
+                      <input id="titleEn" type="text" dir="ltr" class="form-input" formControlName="titleEn" />
+                    </div>
+                    <div class="field-group">
+                      <label for="subtitleEn">{{ i18n.t('heroSettingsSubtitleLabel') }}</label>
+                      <textarea id="subtitleEn" rows="3" dir="ltr" class="form-textarea" formControlName="subtitleEn"></textarea>
+                    </div>
+                    <div class="two-col-mini">
+                      <div class="field-group">
+                        <label for="primaryCtaEn">{{ i18n.t('heroSettingsPrimaryCtaLabel') }}</label>
+                        <input id="primaryCtaEn" type="text" dir="ltr" class="form-input" formControlName="primaryCtaEn" />
+                      </div>
+                      <div class="field-group">
+                        <label for="secondaryCtaEn">{{ i18n.t('heroSettingsSecondaryCtaLabel') }}</label>
+                        <input id="secondaryCtaEn" type="text" dir="ltr" class="form-input" formControlName="secondaryCtaEn" />
+                      </div>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'النص التطميني أسفل الأزرار (إنجليزي)' : 'Microcopy under CTAs (English)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="heroMicrocopyEn" [(ngModel)]="sectionsDraft().heroMicrocopyEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                    <div class="highlights-group">
+                      <h4 class="sub-section-title">{{ i18n.t('heroSettingsHighlightsLabel') }}</h4>
+                      <div class="two-col-mini">
+                        <input type="text" dir="ltr" class="form-input" formControlName="highlight1En" />
+                        <input type="text" dir="ltr" class="form-input" formControlName="highlight2En" />
+                        <input type="text" dir="ltr" class="form-input" formControlName="highlight3En" />
+                        <input type="text" dir="ltr" class="form-input" formControlName="highlight4En" />
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              }
+
+              <!-- 2. SERVICES SECTION EDITOR -->
+              @if (current.key === 'services') {
+                <section class="settings-card">
+                  <div class="inline-visibility-row">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'حالة ظهور سكشن الخدمات' : 'Services Section Visibility' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'إظهار أو إخفاء قسم الخدمات وصفحته من الموقع.' : 'Show or hide the Services section and page.' }}</p>
+                    </div>
+                    <label class="vis-control-pill">
+                      <span class="vis-state-badge" [class.on]="form.get('showServices')?.value" [class.off]="!form.get('showServices')?.value">
+                        {{ form.get('showServices')?.value ? (i18n.isRtl() ? 'ظاهر' : 'Visible') : (i18n.isRtl() ? 'مخفي' : 'Hidden') }}
+                      </span>
+                      <input type="checkbox" class="vis-toggle" formControlName="showServices" />
+                    </label>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'عنوان القسم ووصفه' : 'Section Header' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" formControlName="servicesTagAr" />
+                      <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" formControlName="servicesTitleAr" />
+                      <label>{{ i18n.isRtl() ? 'الجزء الملوّن (عربي - اختياري)' : 'Highlighted Part (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" formControlName="servicesTitleHighlightAr" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (AR)' }}</label>
+                      <textarea rows="2" dir="rtl" class="form-textarea" formControlName="servicesSubtitleAr"></textarea>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" formControlName="servicesTagEn" />
+                      <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" formControlName="servicesTitleEn" />
+                      <label>{{ i18n.isRtl() ? 'الجزء الملوّن (إنجليزي - اختياري)' : 'Highlighted Part (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" formControlName="servicesTitleHighlightEn" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (EN)' }}</label>
+                      <textarea rows="2" dir="ltr" class="form-textarea" formControlName="servicesSubtitleEn"></textarea>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'كروت الخدمات (5 كروت)' : 'Service Cards (5 Cards)' }}</h3>
+                  <div class="subitems-list">
+                    @for (svc of sectionsDraft().servicesCards; track svc.id; let i = $index) {
+                      <div class="subitem-card">
+                        <div class="subitem-head">
+                          <span class="subitem-index">0{{ i + 1 }}</span>
+                          <strong>{{ i18n.isRtl() ? svc.titleAr : svc.titleEn }}</strong>
+                          <span class="subitem-id-pill" dir="ltr">{{ svc.id }}</span>
+                        </div>
+                        <div class="settings-grid">
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'الوسم الصغير (عربي)' : 'Tag (AR)' }}</label>
+                            <input type="text" dir="rtl" class="form-input" [name]="'svcTagAr_' + i" [(ngModel)]="svc.tagAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'عنوان الخدمة (عربي)' : 'Title (AR)' }}</label>
+                            <input type="text" dir="rtl" class="form-input" [name]="'svcTitleAr_' + i" [(ngModel)]="svc.titleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Description (AR)' }}</label>
+                            <textarea rows="2" dir="rtl" class="form-textarea" [name]="'svcDescAr_' + i" [(ngModel)]="svc.descriptionAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                            <label>{{ i18n.isRtl() ? 'نص رابط الزر (عربي)' : 'Action Label (AR)' }}</label>
+                            <input type="text" dir="rtl" class="form-input" [name]="'svcBtnAr_' + i" [(ngModel)]="svc.actionLabelAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                          </div>
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'الوسم الصغير (إنجليزي)' : 'Tag (EN)' }}</label>
+                            <input type="text" dir="ltr" class="form-input" [name]="'svcTagEn_' + i" [(ngModel)]="svc.tagEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'عنوان الخدمة (إنجليزي)' : 'Title (EN)' }}</label>
+                            <input type="text" dir="ltr" class="form-input" [name]="'svcTitleEn_' + i" [(ngModel)]="svc.titleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Description (EN)' }}</label>
+                            <textarea rows="2" dir="ltr" class="form-textarea" [name]="'svcDescEn_' + i" [(ngModel)]="svc.descriptionEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                            <label>{{ i18n.isRtl() ? 'نص رابط الزر (إنجليزي)' : 'Action Label (EN)' }}</label>
+                            <input type="text" dir="ltr" class="form-input" [name]="'svcBtnEn_' + i" [(ngModel)]="svc.actionLabelEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'شريط "اطلب مشروعك على مزاجك" أسفل الخدمات' : 'Custom Project Strip (Bottom of Services)' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'النص (عربي)' : 'Strip Text (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="servicesCustomCtaAr" [(ngModel)]="sectionsDraft().servicesCustomCtaAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'نص الزر الأحمر (عربي)' : 'Button Label (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="servicesCustomBtnAr" [(ngModel)]="sectionsDraft().servicesCustomBtnAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'النص (إنجليزي)' : 'Strip Text (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="servicesCustomCtaEn" [(ngModel)]="sectionsDraft().servicesCustomCtaEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'نص الزر الأحمر (إنجليزي)' : 'Button Label (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="servicesCustomBtnEn" [(ngModel)]="sectionsDraft().servicesCustomBtnEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                  </div>
+                </section>
+              }
+
+              <!-- 3. FEATURED PROJECTS EDITOR -->
+              @if (current.key === 'projects') {
+                <section class="settings-card">
+                  <div class="inline-visibility-row">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'حالة ظهور سكشن المشاريع' : 'Projects Section Visibility' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'إظهار أو إخفاء معرض الأعمال والمشاريع المميزة في الصفحة الرئيسية.' : 'Show or hide the portfolio and featured projects showcase.' }}</p>
+                    </div>
+                    <label class="vis-control-pill">
+                      <span class="vis-state-badge" [class.on]="form.get('showProjects')?.value" [class.off]="!form.get('showProjects')?.value">
+                        {{ form.get('showProjects')?.value ? (i18n.isRtl() ? 'ظاهر' : 'Visible') : (i18n.isRtl() ? 'مخفي' : 'Hidden') }}
+                      </span>
+                      <input type="checkbox" class="vis-toggle" formControlName="showProjects" />
+                    </label>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'عناوين سكشن المشاريع المميزة' : 'Featured Projects Header' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" formControlName="projectsTagAr" />
+                      <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" formControlName="projectsTitleAr" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (AR)' }}</label>
+                      <textarea rows="3" dir="rtl" class="form-textarea" formControlName="projectsSubtitleAr"></textarea>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" formControlName="projectsTagEn" />
+                      <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" formControlName="projectsTitleEn" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (EN)' }}</label>
+                      <textarea rows="3" dir="ltr" class="form-textarea" formControlName="projectsSubtitleEn"></textarea>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card quick-manage-banner">
+                  <div>
+                    <h3 class="card-title">{{ i18n.isRtl() ? 'إضافة أو تعديل المشاريع نفسها' : 'Add or Edit Actual Projects' }}</h3>
+                    <p class="card-desc">{{ i18n.isRtl() ? 'لتعديل المشاريع ومعرض الصور وتحديد المشاريع المميزة افتح صفحة معرض الأعمال.' : 'Open the Portfolio page to manage projects, galleries, and featured flags.' }}</p>
+                  </div>
+                  <a routerLink="/admin/portfolio" class="btn-outline">
+                    {{ i18n.isRtl() ? 'الذهاب لمعرض الأعمال ←' : 'Go to Portfolio →' }}
+                  </a>
+                </section>
+              }
+
+              <!-- 4. METHODOLOGY SECTION EDITOR -->
+              @if (current.key === 'methodology') {
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'عنوان سكشن منهجية العمل' : 'Methodology Header' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" formControlName="methodologyTagAr" />
+                      <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" formControlName="methodologyTitleAr" />
+                      <label>{{ i18n.isRtl() ? 'الجزء الملوّن (عربي - اختياري)' : 'Highlighted Part (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" formControlName="methodologyTitleHighlightAr" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (AR)' }}</label>
+                      <textarea rows="2" dir="rtl" class="form-textarea" formControlName="methodologySubtitleAr"></textarea>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" formControlName="methodologyTagEn" />
+                      <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" formControlName="methodologyTitleEn" />
+                      <label>{{ i18n.isRtl() ? 'الجزء الملوّن (إنجليزي - اختياري)' : 'Highlighted Part (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" formControlName="methodologyTitleHighlightEn" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (EN)' }}</label>
+                      <textarea rows="2" dir="ltr" class="form-textarea" formControlName="methodologySubtitleEn"></textarea>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'مراحل التنفيذ (5 مراحل)' : 'Execution Stages (5 Stages)' }}</h3>
+                  <div class="subitems-list">
+                    @for (stage of sectionsDraft().methodologyStages; track $index; let i = $index) {
+                      <div class="subitem-card">
+                        <div class="subitem-head">
+                          <span class="subitem-index">{{ stage.step }}</span>
+                          <strong>{{ i18n.isRtl() ? stage.titleAr : stage.titleEn }}</strong>
+                        </div>
+                        <div class="settings-grid">
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'اسم المرحلة (عربي)' : 'Phase Label (AR)' }}</label>
+                            <input type="text" dir="rtl" class="form-input" [name]="'stPhaseAr_' + i" [(ngModel)]="stage.phaseAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'عنوان المرحلة (عربي)' : 'Stage Title (AR)' }}</label>
+                            <input type="text" dir="rtl" class="form-input" [name]="'stTitleAr_' + i" [(ngModel)]="stage.titleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'الوصف الرئيسي (عربي)' : 'Description (AR)' }}</label>
+                            <textarea rows="2" dir="rtl" class="form-textarea" [name]="'stDescAr_' + i" [(ngModel)]="stage.descAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                            <label>{{ i18n.isRtl() ? 'الملاحظة / الرسالة التوضيحية (عربي)' : 'Callout Note (AR)' }}</label>
+                            <textarea rows="2" dir="rtl" class="form-textarea" [name]="'stCallAr_' + i" [(ngModel)]="stage.calloutAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                            <label>{{ i18n.isRtl() ? 'مخرجات المرحلة (عربي)' : 'Deliverable (AR)' }}</label>
+                            <input type="text" dir="rtl" class="form-input" [name]="'stDelAr_' + i" [(ngModel)]="stage.deliverableAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                          </div>
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'اسم المرحلة (إنجليزي)' : 'Phase Label (EN)' }}</label>
+                            <input type="text" dir="ltr" class="form-input" [name]="'stPhaseEn_' + i" [(ngModel)]="stage.phaseEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'عنوان المرحلة (إنجليزي)' : 'Stage Title (EN)' }}</label>
+                            <input type="text" dir="ltr" class="form-input" [name]="'stTitleEn_' + i" [(ngModel)]="stage.titleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'الوصف الرئيسي (إنجليزي)' : 'Description (EN)' }}</label>
+                            <textarea rows="2" dir="ltr" class="form-textarea" [name]="'stDescEn_' + i" [(ngModel)]="stage.descEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                            <label>{{ i18n.isRtl() ? 'الملاحظة / الرسالة التوضيحية (إنجليزي)' : 'Callout Note (EN)' }}</label>
+                            <textarea rows="2" dir="ltr" class="form-textarea" [name]="'stCallEn_' + i" [(ngModel)]="stage.calloutEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                            <label>{{ i18n.isRtl() ? 'مخرجات المرحلة (إنجليزي)' : 'Deliverable (EN)' }}</label>
+                            <input type="text" dir="ltr" class="form-input" [name]="'stDelEn_' + i" [(ngModel)]="stage.deliverableEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </section>
+              }
+
+              <!-- 5. ABOUT INVOX EDITOR -->
+              @if (current.key === 'about') {
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'العنوان والكلام الرئيسي' : 'Main Narrative' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الوسم فوق العنوان (عربي)' : 'Tag (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" formControlName="aboutTagAr" />
+                      <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" formControlName="aboutTitleAr" />
+                      <label>{{ i18n.isRtl() ? 'الكلام التعريفي (عربي)' : 'Subtitle (AR)' }}</label>
+                      <textarea rows="3" dir="rtl" class="form-textarea" formControlName="aboutSubtitleAr"></textarea>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الوسم فوق العنوان (إنجليزي)' : 'Tag (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" formControlName="aboutTagEn" />
+                      <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" formControlName="aboutTitleEn" />
+                      <label>{{ i18n.isRtl() ? 'الكلام التعريفي (إنجليزي)' : 'Subtitle (EN)' }}</label>
+                      <textarea rows="3" dir="ltr" class="form-textarea" formControlName="aboutSubtitleEn"></textarea>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <div class="card-header-with-action">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'ضماناتنا الفعلية مع كل عميل' : 'Concrete Guarantees' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'تحكم في عنوان صندوق الضمانات وكل ضمان بداخله.' : 'Edit the guarantees heading and every item inside it.' }}</p>
+                    </div>
+                    <button type="button" class="btn-outline btn-sm" (click)="addAssurance()">
+                      + {{ i18n.isRtl() ? 'إضافة ضمان' : 'Add Guarantee' }}
+                    </button>
+                  </div>
+
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'عنوان صندوق الضمانات (عربي)' : 'Box Heading (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="aboutAssurancesHeadingAr" [(ngModel)]="sectionsDraft().aboutAssurancesHeadingAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'عنوان صندوق الضمانات (إنجليزي)' : 'Box Heading (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="aboutAssurancesHeadingEn" [(ngModel)]="sectionsDraft().aboutAssurancesHeadingEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                  </div>
+
+                  <div class="subitems-list">
+                    @for (item of sectionsDraft().aboutAssurances; track $index; let i = $index) {
+                      <div class="subitem-card compact-subitem">
+                        <div class="subitem-head">
+                          <span class="subitem-index">0{{ i + 1 }}</span>
+                          <strong>{{ i18n.isRtl() ? item.titleAr : item.titleEn }}</strong>
+                          @if (sectionsDraft().aboutAssurances.length > 1) {
+                            <button type="button" class="btn-danger-ghost btn-xs" (click)="removeAssurance(i)">
+                              {{ i18n.isRtl() ? 'حذف' : 'Remove' }}
+                            </button>
+                          }
+                        </div>
+                        <div class="three-col-grid">
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'الأيقونة' : 'Icon' }}</label>
+                            <select class="form-input" [name]="'assIcon_' + i" [(ngModel)]="item.icon" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()">
+                              <option value="code">{{ i18n.isRtl() ? 'كود (ملكية)' : 'Code' }}</option>
+                              <option value="clock">{{ i18n.isRtl() ? 'ساعة (متابعة)' : 'Clock' }}</option>
+                              <option value="shield">{{ i18n.isRtl() ? 'درع (ضمان)' : 'Shield' }}</option>
+                            </select>
+                          </div>
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'النص (عربي)' : 'Title (AR)' }}</label>
+                            <input type="text" dir="rtl" class="form-input" [name]="'assAr_' + i" [(ngModel)]="item.titleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                          </div>
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'النص (إنجليزي)' : 'Title (EN)' }}</label>
+                            <input type="text" dir="ltr" class="form-input" [name]="'assEn_' + i" [(ngModel)]="item.titleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <div class="card-header-with-action">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'الكروت الصغيرة بالأسفل (الركائز)' : 'Bottom Value Pillars' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'الكروت الموجودة أسفل قسم من نحن (الرقم، الأيقونة، العنوان، والوصف).' : 'Edit the pillar cards displayed below the About narrative.' }}</p>
+                    </div>
+                    <button type="button" class="btn-outline btn-sm" (click)="addPillar()">
+                      + {{ i18n.isRtl() ? 'إضافة كارت' : 'Add Pillar' }}
+                    </button>
+                  </div>
+
+                  <div class="subitems-list">
+                    @for (pillar of sectionsDraft().aboutPillars; track $index; let i = $index) {
+                      <div class="subitem-card">
+                        <div class="subitem-head">
+                          <span class="subitem-index">{{ pillar.num }}</span>
+                          <strong>{{ i18n.isRtl() ? pillar.titleAr : pillar.titleEn }}</strong>
+                          @if (sectionsDraft().aboutPillars.length > 1) {
+                            <button type="button" class="btn-danger-ghost btn-xs" (click)="removePillar(i)">
+                              {{ i18n.isRtl() ? 'حذف' : 'Remove' }}
+                            </button>
+                          }
+                        </div>
+                        <div class="two-col-mini">
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'الرقم المعروض' : 'Display Number' }}</label>
+                            <input type="text" dir="ltr" class="form-input" [name]="'pilNum_' + i" [(ngModel)]="pillar.num" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                          </div>
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'الأيقونة' : 'Icon' }}</label>
+                            <select class="form-input" [name]="'pilIcon_' + i" [(ngModel)]="pillar.icon" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()">
+                              <option value="compass">{{ i18n.isRtl() ? 'بوصلة (تواصل)' : 'Compass' }}</option>
+                              <option value="trending">{{ i18n.isRtl() ? 'مؤشر نمو (توسع)' : 'Trending' }}</option>
+                              <option value="handshake">{{ i18n.isRtl() ? 'درع ثقة (وضوح)' : 'Shield / Trust' }}</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="settings-grid">
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (AR)' }}</label>
+                            <input type="text" dir="rtl" class="form-input" [name]="'pilTitleAr_' + i" [(ngModel)]="pillar.titleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Description (AR)' }}</label>
+                            <textarea rows="2" dir="rtl" class="form-textarea" [name]="'pilDescAr_' + i" [(ngModel)]="pillar.descAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                          </div>
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (EN)' }}</label>
+                            <input type="text" dir="ltr" class="form-input" [name]="'pilTitleEn_' + i" [(ngModel)]="pillar.titleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Description (EN)' }}</label>
+                            <textarea rows="2" dir="ltr" class="form-textarea" [name]="'pilDescEn_' + i" [(ngModel)]="pillar.descEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </section>
+              }
+
+              <!-- 6. PARTNERS SECTION EDITOR -->
+              @if (current.key === 'partners') {
+                <section class="settings-card">
+                  <div class="inline-visibility-row">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'حالة ظهور سكشن شركائنا' : 'Partners Section Visibility' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'إظهار أو إخفاء سكشن شركائنا المتحرك في الصفحة الرئيسية.' : 'Show or hide the 3D Partners carousel on the homepage.' }}</p>
+                    </div>
+                    <label class="vis-control-pill">
+                      <span class="vis-state-badge" [class.on]="form.get('showPartners')?.value" [class.off]="!form.get('showPartners')?.value">
+                        {{ form.get('showPartners')?.value ? (i18n.isRtl() ? 'ظاهر' : 'Visible') : (i18n.isRtl() ? 'مخفي' : 'Hidden') }}
+                      </span>
+                      <input type="checkbox" class="vis-toggle" formControlName="showPartners" />
+                    </label>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'عناوين سكشن شركائنا' : 'Partners Header' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'بداية العنوان (عربي)' : 'Title Prefix (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="partnersTitleAr" [(ngModel)]="sectionsDraft().partnersTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الجزء الملوّن من العنوان (عربي)' : 'Highlighted Part (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="partnersTitleHighlightAr" [(ngModel)]="sectionsDraft().partnersTitleHighlightAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (AR)' }}</label>
+                      <textarea rows="3" dir="rtl" class="form-textarea" name="partnersSubtitleAr" [(ngModel)]="sectionsDraft().partnersSubtitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'بداية العنوان (إنجليزي)' : 'Title Prefix (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="partnersTitleEn" [(ngModel)]="sectionsDraft().partnersTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الجزء الملوّن من العنوان (إنجليزي)' : 'Highlighted Part (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="partnersTitleHighlightEn" [(ngModel)]="sectionsDraft().partnersTitleHighlightEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (EN)' }}</label>
+                      <textarea rows="3" dir="ltr" class="form-textarea" name="partnersSubtitleEn" [(ngModel)]="sectionsDraft().partnersSubtitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card quick-manage-banner">
+                  <div>
+                    <h3 class="card-title">{{ i18n.isRtl() ? 'إضافة أو تعديل الشركاء وشعاراتهم' : 'Add or Edit Partners & Logos' }}</h3>
+                    <p class="card-desc">{{ i18n.isRtl() ? 'لإضافة شركاء جدد أو رفع الشعارات وتعديل الترتيب افتح صفحة شركائنا.' : 'Open the Partners page to add partners, upload SVG/PNG logos, and reorder them.' }}</p>
+                  </div>
+                  <a routerLink="/admin/partners" class="btn-outline">
+                    {{ i18n.isRtl() ? 'الذهاب لإدارة الشركاء ←' : 'Go to Partners →' }}
+                  </a>
+                </section>
+              }
+
+              <!-- 7. BOTTOM CTA BANNER EDITOR -->
+              @if (current.key === 'cta') {
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'بانر الدعوة لاتخاذ إجراء (أسفل الصفحة)' : 'Bottom Conversion Banner' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" formControlName="ctaTitleAr" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (AR)' }}</label>
+                      <textarea rows="3" dir="rtl" class="form-textarea" formControlName="ctaSubtitleAr"></textarea>
+                      <label>{{ i18n.isRtl() ? 'نص الزر (عربي)' : 'Button Text (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" formControlName="ctaButtonAr" />
+                      <label>{{ i18n.isRtl() ? 'النص الصغير أسفل الزر (عربي)' : 'Microcopy (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ctaMicrocopyAr" [(ngModel)]="sectionsDraft().ctaMicrocopyAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" formControlName="ctaTitleEn" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (EN)' }}</label>
+                      <textarea rows="3" dir="ltr" class="form-textarea" formControlName="ctaSubtitleEn"></textarea>
+                      <label>{{ i18n.isRtl() ? 'نص الزر (إنجليزي)' : 'Button Text (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" formControlName="ctaButtonEn" />
+                      <label>{{ i18n.isRtl() ? 'النص الصغير أسفل الزر (إنجليزي)' : 'Microcopy (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ctaMicrocopyEn" [(ngModel)]="sectionsDraft().ctaMicrocopyEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                  </div>
+                </section>
+              }
+
+              <!-- 8. PAGE VISIBILITY EDITOR -->
+              @if (current.key === 'visibility') {
+                <section class="settings-card">
+                  <div class="card-header">
+                    <h3 class="card-title">{{ i18n.isRtl() ? 'إظهار وإخفاء صفحات الناف بار والأقسام' : 'Navbar & Section Visibility' }}</h3>
+                    <p class="card-desc">
+                      {{ i18n.isRtl()
+                        ? 'أي صفحة تخفيها تختفي من الناف بار (كمبيوتر وموبايل)، ومن الفوتر، ومن الصفحة الرئيسية، وأي رابط مباشر لها يعيد التوجيه للصفحة الرئيسية تلقائيًا.'
+                        : 'Hiding a page removes it from the desktop navbar, mobile drawer, footer, and home page, and redirects direct visits back to Home.' }}
+                    </p>
+                  </div>
+
+                  <div class="visibility-grid">
+                    <div class="visibility-item is-locked">
+                      <div class="vis-info">
+                        <strong>{{ i18n.isRtl() ? 'الرئيسية (Home)' : 'Home (/)' }}</strong>
+                        <span>{{ i18n.isRtl() ? 'ظاهرة دائمًا وإجبارية ولا يمكن إخفاؤها.' : 'Always visible and required.' }}</span>
+                      </div>
+                      <span class="vis-locked-badge">{{ i18n.isRtl() ? 'إجباري' : 'Required' }}</span>
+                    </div>
+
+                    <label class="visibility-item" [class.is-visible]="form.get('showServices')?.value" [class.is-hidden]="!form.get('showServices')?.value">
+                      <div class="vis-info">
+                        <strong>{{ i18n.isRtl() ? 'خدماتنا (Services)' : 'Services (/services)' }}</strong>
+                        <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة الخدمات وقسم الخدمات في الهوم بيدج والفوتر.' : 'Show/hide Services page, home section, and footer links.' }}</span>
+                      </div>
+                      <div class="vis-control">
+                        <span class="vis-state-badge" [class.on]="form.get('showServices')?.value" [class.off]="!form.get('showServices')?.value">
+                          {{ form.get('showServices')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+                        </span>
+                        <input type="checkbox" class="vis-toggle" formControlName="showServices" />
+                      </div>
+                    </label>
+
+                    <label class="visibility-item" [class.is-visible]="form.get('showProjects')?.value" [class.is-hidden]="!form.get('showProjects')?.value">
+                      <div class="vis-info">
+                        <strong>{{ i18n.isRtl() ? 'أعمالنا (Projects)' : 'Projects (/projects)' }}</strong>
+                        <span>{{ i18n.isRtl() ? 'إظهار/إخفاء معرض الأعمال وقسم المشاريع المميزة في الهوم بيدج.' : 'Show/hide Projects pages and home featured section.' }}</span>
+                      </div>
+                      <div class="vis-control">
+                        <span class="vis-state-badge" [class.on]="form.get('showProjects')?.value" [class.off]="!form.get('showProjects')?.value">
+                          {{ form.get('showProjects')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+                        </span>
+                        <input type="checkbox" class="vis-toggle" formControlName="showProjects" />
+                      </div>
+                    </label>
+
+                    <label class="visibility-item" [class.is-visible]="form.get('showClients')?.value" [class.is-hidden]="!form.get('showClients')?.value">
+                      <div class="vis-info">
+                        <strong>{{ i18n.isRtl() ? 'عملاؤنا (Clients)' : 'Our Clients (/clients)' }}</strong>
+                        <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة عملائنا من الناف بار والفوتر.' : 'Show/hide Our Clients page from navigation.' }}</span>
+                      </div>
+                      <div class="vis-control">
+                        <span class="vis-state-badge" [class.on]="form.get('showClients')?.value" [class.off]="!form.get('showClients')?.value">
+                          {{ form.get('showClients')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+                        </span>
+                        <input type="checkbox" class="vis-toggle" formControlName="showClients" />
+                      </div>
+                    </label>
+
+                    <label class="visibility-item" [class.is-visible]="form.get('showPartners')?.value" [class.is-hidden]="!form.get('showPartners')?.value">
+                      <div class="vis-info">
+                        <strong>{{ i18n.isRtl() ? 'شركائنا (Home 3D)' : 'Our Partners (Home 3D)' }}</strong>
+                        <span>{{ i18n.isRtl() ? 'إظهار/إخفاء سكشن شركائنا المتحرك في الصفحة الرئيسية.' : 'Show/hide the 3D Partners section on the home page.' }}</span>
+                      </div>
+                      <div class="vis-control">
+                        <span class="vis-state-badge" [class.on]="form.get('showPartners')?.value" [class.off]="!form.get('showPartners')?.value">
+                          {{ form.get('showPartners')?.value ? (i18n.isRtl() ? 'ظاهر' : 'Visible') : (i18n.isRtl() ? 'مخفي' : 'Hidden') }}
+                        </span>
+                        <input type="checkbox" class="vis-toggle" formControlName="showPartners" />
+                      </div>
+                    </label>
+
+                    <label class="visibility-item" [class.is-visible]="form.get('showFounders')?.value" [class.is-hidden]="!form.get('showFounders')?.value">
+                      <div class="vis-info">
+                        <strong>{{ i18n.isRtl() ? 'المؤسسون (Founders)' : 'Founders (/founders)' }}</strong>
+                        <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة المؤسسون من الناف بار والفوتر.' : 'Show/hide Founders page from navigation.' }}</span>
+                      </div>
+                      <div class="vis-control">
+                        <span class="vis-state-badge" [class.on]="form.get('showFounders')?.value" [class.off]="!form.get('showFounders')?.value">
+                          {{ form.get('showFounders')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+                        </span>
+                        <input type="checkbox" class="vis-toggle" formControlName="showFounders" />
+                      </div>
+                    </label>
+
+                    <label class="visibility-item" [class.is-visible]="form.get('showContact')?.value" [class.is-hidden]="!form.get('showContact')?.value">
+                      <div class="vis-info">
+                        <strong>{{ i18n.isRtl() ? 'تواصل معنا (Contact)' : 'Contact (/contact)' }}</strong>
+                        <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة التواصل من الناف بار والفوتر.' : 'Show/hide Contact page from navigation.' }}</span>
+                      </div>
+                      <div class="vis-control">
+                        <span class="vis-state-badge" [class.on]="form.get('showContact')?.value" [class.off]="!form.get('showContact')?.value">
+                          {{ form.get('showContact')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+                        </span>
+                        <input type="checkbox" class="vis-toggle" formControlName="showContact" />
+                      </div>
+                    </label>
+                  </div>
+                </section>
+              }
             </div>
           </div>
-        </section>
+
+          <!-- Sticky Footer -->
+          <footer class="editor-footer">
+            <div class="footer-status">
+              @if (form.dirty || sectionsDirty()) {
+                <span class="dirty-dot" aria-hidden="true"></span>
+                <span>{{ i18n.isRtl() ? 'توجد تعديلات غير محفوظة' : 'You have unsaved changes' }}</span>
+              } @else {
+                <span class="saved-text">{{ i18n.isRtl() ? 'جميع التعديلات محفوظة' : 'All changes saved' }}</span>
+              }
+            </div>
+            <div class="footer-actions">
+              <button type="button" class="btn-outline" [disabled]="isSaving()" (click)="closeSection()">
+                {{ i18n.isRtl() ? 'إغلاق' : 'Close' }}
+              </button>
+              <button type="submit" class="btn-primary" [disabled]="isSaving() || isUploading() || isUploadingVideo()">
+                {{ isSaving() ? i18n.t('saving') : (i18n.isRtl() ? 'حفظ التعديلات' : 'Save Changes') }}
+              </button>
+            </div>
+          </footer>
+        </form>
       </div>
-
-      <!-- Home Page Section Titles (Services, Methodology, Projects, About, CTA Banner) -->
-      <section class="settings-card">
-        <h2 class="card-title">{{ i18n.isRtl() ? 'عناوين سكاشن الصفحة الرئيسية' : 'Home Page Section Titles' }}</h2>
-        <p class="card-desc">
-          {{ i18n.isRtl()
-            ? 'تحكم في العناوين والوصف والشارات الخاصة بكل سكاشن الصفحة الرئيسية بالعربي والإنجليزي.'
-            : 'Edit the tag, heading, highlight, and subtitle for every homepage section in Arabic and English.' }}
-        </p>
-
-        <!-- 1. Services Section -->
-        <div class="highlights-group">
-          <h3 class="sub-section-title">{{ i18n.isRtl() ? '1. سكشن الخدمات' : '1. Services Section' }}</h3>
-          <div class="settings-grid">
-            <div class="field-group">
-              <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (Arabic)' }}</label>
-              <input type="text" dir="rtl" class="form-input" formControlName="servicesTagAr" />
-              <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (عربي)' : 'Title (Arabic)' }}</label>
-              <input type="text" dir="rtl" class="form-input" formControlName="servicesTitleAr" />
-              <label>{{ i18n.isRtl() ? 'الجزء الملوّن من العنوان (اختياري - عربي)' : 'Highlighted Part (Optional - AR)' }}</label>
-              <input type="text" dir="rtl" class="form-input" formControlName="servicesTitleHighlightAr" />
-              <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (Arabic)' }}</label>
-              <textarea rows="2" dir="rtl" class="form-textarea" formControlName="servicesSubtitleAr"></textarea>
-            </div>
-            <div class="field-group">
-              <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (English)' }}</label>
-              <input type="text" dir="ltr" class="form-input" formControlName="servicesTagEn" />
-              <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (إنجليزي)' : 'Title (English)' }}</label>
-              <input type="text" dir="ltr" class="form-input" formControlName="servicesTitleEn" />
-              <label>{{ i18n.isRtl() ? 'الجزء الملوّن من العنوان (اختياري - إنجليزي)' : 'Highlighted Part (Optional - EN)' }}</label>
-              <input type="text" dir="ltr" class="form-input" formControlName="servicesTitleHighlightEn" />
-              <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (English)' }}</label>
-              <textarea rows="2" dir="ltr" class="form-textarea" formControlName="servicesSubtitleEn"></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. Methodology Section -->
-        <div class="highlights-group">
-          <h3 class="sub-section-title">{{ i18n.isRtl() ? '2. سكشن إزاي بنشتغل (منهجية العمل)' : '2. Methodology Section' }}</h3>
-          <div class="settings-grid">
-            <div class="field-group">
-              <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (Arabic)' }}</label>
-              <input type="text" dir="rtl" class="form-input" formControlName="methodologyTagAr" />
-              <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (عربي)' : 'Title (Arabic)' }}</label>
-              <input type="text" dir="rtl" class="form-input" formControlName="methodologyTitleAr" />
-              <label>{{ i18n.isRtl() ? 'الجزء الملوّن من العنوان (اختياري - عربي)' : 'Highlighted Part (Optional - AR)' }}</label>
-              <input type="text" dir="rtl" class="form-input" formControlName="methodologyTitleHighlightAr" />
-              <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (Arabic)' }}</label>
-              <textarea rows="2" dir="rtl" class="form-textarea" formControlName="methodologySubtitleAr"></textarea>
-            </div>
-            <div class="field-group">
-              <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (English)' }}</label>
-              <input type="text" dir="ltr" class="form-input" formControlName="methodologyTagEn" />
-              <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (إنجليزي)' : 'Title (English)' }}</label>
-              <input type="text" dir="ltr" class="form-input" formControlName="methodologyTitleEn" />
-              <label>{{ i18n.isRtl() ? 'الجزء الملوّن من العنوان (اختياري - إنجليزي)' : 'Highlighted Part (Optional - EN)' }}</label>
-              <input type="text" dir="ltr" class="form-input" formControlName="methodologyTitleHighlightEn" />
-              <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (English)' }}</label>
-              <textarea rows="2" dir="ltr" class="form-textarea" formControlName="methodologySubtitleEn"></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. Featured Projects Section -->
-        <div class="highlights-group">
-          <h3 class="sub-section-title">{{ i18n.isRtl() ? '3. سكشن المشاريع المميزة' : '3. Featured Projects Section' }}</h3>
-          <div class="settings-grid">
-            <div class="field-group">
-              <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (Arabic)' }}</label>
-              <input type="text" dir="rtl" class="form-input" formControlName="projectsTagAr" />
-              <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (Arabic)' }}</label>
-              <input type="text" dir="rtl" class="form-input" formControlName="projectsTitleAr" />
-              <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (Arabic)' }}</label>
-              <textarea rows="2" dir="rtl" class="form-textarea" formControlName="projectsSubtitleAr"></textarea>
-            </div>
-            <div class="field-group">
-              <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (English)' }}</label>
-              <input type="text" dir="ltr" class="form-input" formControlName="projectsTagEn" />
-              <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (English)' }}</label>
-              <input type="text" dir="ltr" class="form-input" formControlName="projectsTitleEn" />
-              <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (English)' }}</label>
-              <textarea rows="2" dir="ltr" class="form-textarea" formControlName="projectsSubtitleEn"></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. About INVOX Section -->
-        <div class="highlights-group">
-          <h3 class="sub-section-title">{{ i18n.isRtl() ? '4. سكشن مين إحنا (عن INVOX)' : '4. About INVOX Section' }}</h3>
-          <div class="settings-grid">
-            <div class="field-group">
-              <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (Arabic)' }}</label>
-              <input type="text" dir="rtl" class="form-input" formControlName="aboutTagAr" />
-              <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (Arabic)' }}</label>
-              <input type="text" dir="rtl" class="form-input" formControlName="aboutTitleAr" />
-              <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (Arabic)' }}</label>
-              <textarea rows="2" dir="rtl" class="form-textarea" formControlName="aboutSubtitleAr"></textarea>
-            </div>
-            <div class="field-group">
-              <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (English)' }}</label>
-              <input type="text" dir="ltr" class="form-input" formControlName="aboutTagEn" />
-              <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (English)' }}</label>
-              <input type="text" dir="ltr" class="form-input" formControlName="aboutTitleEn" />
-              <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (English)' }}</label>
-              <textarea rows="2" dir="ltr" class="form-textarea" formControlName="aboutSubtitleEn"></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- 5. Bottom CTA Banner -->
-        <div class="highlights-group">
-          <h3 class="sub-section-title">{{ i18n.isRtl() ? '5. بانر الدعوة لاتخاذ إجراء (أسفل الصفحة)' : '5. Bottom Conversion Banner' }}</h3>
-          <div class="settings-grid">
-            <div class="field-group">
-              <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (Arabic)' }}</label>
-              <input type="text" dir="rtl" class="form-input" formControlName="ctaTitleAr" />
-              <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (Arabic)' }}</label>
-              <textarea rows="2" dir="rtl" class="form-textarea" formControlName="ctaSubtitleAr"></textarea>
-              <label>{{ i18n.isRtl() ? 'نص الزر (عربي)' : 'Button Text (Arabic)' }}</label>
-              <input type="text" dir="rtl" class="form-input" formControlName="ctaButtonAr" />
-            </div>
-            <div class="field-group">
-              <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (English)' }}</label>
-              <input type="text" dir="ltr" class="form-input" formControlName="ctaTitleEn" />
-              <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (English)' }}</label>
-              <textarea rows="2" dir="ltr" class="form-textarea" formControlName="ctaSubtitleEn"></textarea>
-              <label>{{ i18n.isRtl() ? 'نص الزر (إنجليزي)' : 'Button Text (English)' }}</label>
-              <input type="text" dir="ltr" class="form-input" formControlName="ctaButtonEn" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Public Navbar & Section Visibility -->
-      <section class="settings-card">
-        <div class="card-header">
-          <h2 class="card-title">{{ i18n.isRtl() ? 'إظهار وإخفاء صفحات الناف بار والأقسام' : 'Navbar & Section Visibility' }}</h2>
-          <p class="card-desc">
-            {{ i18n.isRtl()
-              ? 'أي صفحة تخفيها تختفي من الناف بار (كمبيوتر وموبايل)، ومن الفوتر، ومن الصفحة الرئيسية، وأي رابط مباشر لها يعيد التوجيه للصفحة الرئيسية تلقائيًا.'
-              : 'Hiding a page removes it from the desktop navbar, mobile drawer, footer, and home page, and redirects direct visits back to Home.' }}
-          </p>
-        </div>
-
-        <div class="visibility-grid">
-          <div class="visibility-item is-locked">
-            <div class="vis-info">
-              <strong>{{ i18n.isRtl() ? 'الرئيسية (Home)' : 'Home (/)' }}</strong>
-              <span>{{ i18n.isRtl() ? 'ظاهرة دائمًا وإجبارية ولا يمكن إخفاؤها.' : 'Always visible and required.' }}</span>
-            </div>
-            <span class="vis-locked-badge">{{ i18n.isRtl() ? 'إجباري' : 'Required' }}</span>
-          </div>
-
-          <label class="visibility-item" [class.is-visible]="form.get('showServices')?.value" [class.is-hidden]="!form.get('showServices')?.value">
-            <div class="vis-info">
-              <strong>{{ i18n.isRtl() ? 'خدماتنا (Services)' : 'Services (/services)' }}</strong>
-              <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة الخدمات وقسم الخدمات في الهوم بيدج والفوتر.' : 'Show/hide Services page, home section, and footer links.' }}</span>
-            </div>
-            <div class="vis-control">
-              <span class="vis-state-badge" [class.on]="form.get('showServices')?.value" [class.off]="!form.get('showServices')?.value">
-                {{ form.get('showServices')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
-              </span>
-              <input type="checkbox" class="vis-toggle" formControlName="showServices" />
-            </div>
-          </label>
-
-          <label class="visibility-item" [class.is-visible]="form.get('showProjects')?.value" [class.is-hidden]="!form.get('showProjects')?.value">
-            <div class="vis-info">
-              <strong>{{ i18n.isRtl() ? 'أعمالنا (Projects)' : 'Projects (/projects)' }}</strong>
-              <span>{{ i18n.isRtl() ? 'إظهار/إخفاء معرض الأعمال وقسم المشاريع المميزة في الهوم بيدج.' : 'Show/hide Projects pages and home featured section.' }}</span>
-            </div>
-            <div class="vis-control">
-              <span class="vis-state-badge" [class.on]="form.get('showProjects')?.value" [class.off]="!form.get('showProjects')?.value">
-                {{ form.get('showProjects')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
-              </span>
-              <input type="checkbox" class="vis-toggle" formControlName="showProjects" />
-            </div>
-          </label>
-
-          <label class="visibility-item" [class.is-visible]="form.get('showClients')?.value" [class.is-hidden]="!form.get('showClients')?.value">
-            <div class="vis-info">
-              <strong>{{ i18n.isRtl() ? 'عملاؤنا (Clients)' : 'Our Clients (/clients)' }}</strong>
-              <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة عملائنا من الناف بار والفوتر.' : 'Show/hide Our Clients page from navigation.' }}</span>
-            </div>
-            <div class="vis-control">
-              <span class="vis-state-badge" [class.on]="form.get('showClients')?.value" [class.off]="!form.get('showClients')?.value">
-                {{ form.get('showClients')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
-              </span>
-              <input type="checkbox" class="vis-toggle" formControlName="showClients" />
-            </div>
-          </label>
-
-          <label class="visibility-item" [class.is-visible]="form.get('showFounders')?.value" [class.is-hidden]="!form.get('showFounders')?.value">
-            <div class="vis-info">
-              <strong>{{ i18n.isRtl() ? 'المؤسسون (Founders)' : 'Founders (/founders)' }}</strong>
-              <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة المؤسسون من الناف بار والفوتر.' : 'Show/hide Founders page from navigation.' }}</span>
-            </div>
-            <div class="vis-control">
-              <span class="vis-state-badge" [class.on]="form.get('showFounders')?.value" [class.off]="!form.get('showFounders')?.value">
-                {{ form.get('showFounders')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
-              </span>
-              <input type="checkbox" class="vis-toggle" formControlName="showFounders" />
-            </div>
-          </label>
-
-          <label class="visibility-item" [class.is-visible]="form.get('showContact')?.value" [class.is-hidden]="!form.get('showContact')?.value">
-            <div class="vis-info">
-              <strong>{{ i18n.isRtl() ? 'تواصل معنا (Contact)' : 'Contact (/contact)' }}</strong>
-              <span>{{ i18n.isRtl() ? 'إظهار/إخفاء صفحة التواصل من الناف بار والفوتر.' : 'Show/hide Contact page from navigation.' }}</span>
-            </div>
-            <div class="vis-control">
-              <span class="vis-state-badge" [class.on]="form.get('showContact')?.value" [class.off]="!form.get('showContact')?.value">
-                {{ form.get('showContact')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
-              </span>
-              <input type="checkbox" class="vis-toggle" formControlName="showContact" />
-            </div>
-          </label>
-        </div>
-      </section>
-
-      <!-- Actions Bar -->
-      <div class="actions-bar">
-        <button type="submit" class="btn-primary" [disabled]="isSaving() || isUploading()">
-          {{ isSaving() ? i18n.t('saving') : i18n.t('heroSettingsSaveBtn') }}
-        </button>
-        <button type="button" class="btn-outline" [disabled]="isSaving()" (click)="loadSettings()">
-          {{ i18n.t('reloadSaved') }}
-        </button>
-        <button type="button" class="btn-ghost" [disabled]="isSaving()" (click)="resetTextsToDefault()">
-          {{ i18n.t('heroSettingsResetTexts') }}
-        </button>
-      </div>
-    </form>
+    }
   }
 </div>

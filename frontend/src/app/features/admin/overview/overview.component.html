@@ -53,53 +53,64 @@
 
   <!-- Loaded Metrics View -->
   @if (metrics(); as m) {
-    <!-- 6 KPI Stat Cards (balanced 3x2 / 2x3 grid) -->
+    <!-- 6 Clickable KPI Stat Cards (balanced 3x2 / 2x3 grid) -->
     <div class="kpi-grid">
       <!-- Total Project Requests -->
-      <div class="kpi-card">
+      <a routerLink="/admin/project-requests" class="kpi-card kpi-cerulean">
         <div class="kpi-top">
           <span class="kpi-label">{{ i18n.t('kpiTotalRequests') }}</span>
-          <span class="kpi-icon" aria-hidden="true">
+          <span class="kpi-icon icon-cerulean" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M9 12h6M9 16h6"></path></svg>
           </span>
         </div>
         <div class="kpi-value">{{ m.totalProjectRequests }}</div>
         <div class="kpi-meta">
           <span class="badge badge-accent">{{ m.newProjectRequests }} {{ i18n.t('metaNew') }}</span>
-          <span class="meta-desc">{{ i18n.t('metaAwaitingReview') }}</span>
+          <span class="meta-action">
+            <span>{{ i18n.isRtl() ? 'عرض الطلبات' : 'View Requests' }}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs dir-arrow" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </span>
         </div>
-      </div>
+      </a>
 
       <!-- Pending Review -->
-      <div class="kpi-card highlight-accent">
+      <a routerLink="/admin/project-requests" [queryParams]="{ status: 'New' }" class="kpi-card kpi-coral highlight-coral">
         <div class="kpi-top">
           <span class="kpi-label">{{ i18n.t('kpiPendingReview') }}</span>
-          <span class="kpi-icon icon-accent" aria-hidden="true">
+          <span class="kpi-icon icon-coral" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
           </span>
         </div>
-        <div class="kpi-value text-accent">{{ m.newProjectRequests }}</div>
+        <div class="kpi-value text-coral">{{ m.newProjectRequests }}</div>
         <div class="kpi-meta">
-          <span class="badge badge-neutral">{{ m.inReviewProjectRequests }} {{ i18n.t('metaInReview') }}</span>
+          <span class="badge badge-coral">{{ m.inReviewProjectRequests }} {{ i18n.t('metaInReview') }}</span>
+          <span class="meta-action">
+            <span>{{ i18n.isRtl() ? 'تصفية الجديدة' : 'Filter New' }}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs dir-arrow" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </span>
         </div>
-      </div>
+      </a>
 
       <!-- Total Contact Inquiries -->
-      <div class="kpi-card">
+      <a routerLink="/admin/contact-messages" class="kpi-card kpi-navy">
         <div class="kpi-top">
           <span class="kpi-label">{{ i18n.t('kpiTotalInquiries') }}</span>
-          <span class="kpi-icon" aria-hidden="true">
+          <span class="kpi-icon icon-navy" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
           </span>
         </div>
         <div class="kpi-value">{{ m.totalContactMessages }}</div>
         <div class="kpi-meta">
           <span class="badge badge-warning">{{ m.unreadContactMessages }} {{ i18n.t('metaUnread') }}</span>
+          <span class="meta-action">
+            <span>{{ i18n.t('linkViewMessages') }}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs dir-arrow" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </span>
         </div>
-      </div>
+      </a>
 
       <!-- Unread Contact Messages -->
-      <div class="kpi-card">
+      <a routerLink="/admin/contact-messages" [queryParams]="{ status: 'Unread' }" class="kpi-card kpi-warning">
         <div class="kpi-top">
           <span class="kpi-label">{{ i18n.t('kpiUnreadMessages') }}</span>
           <span class="kpi-icon icon-warning" aria-hidden="true">
@@ -108,15 +119,15 @@
         </div>
         <div class="kpi-value text-warning">{{ m.unreadContactMessages }}</div>
         <div class="kpi-meta">
-          <a routerLink="/admin/contact-messages" class="kpi-link">
-            <span>{{ i18n.t('linkViewMessages') }}</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs dir-arrow" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
+          <span class="meta-action">
+            <span>{{ i18n.isRtl() ? 'عرض غير المقروءة' : 'View Unread' }}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs dir-arrow" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </span>
         </div>
-      </div>
+      </a>
 
       <!-- Published Portfolio Projects -->
-      <div class="kpi-card">
+      <a routerLink="/admin/portfolio" [queryParams]="{ published: 'true' }" class="kpi-card kpi-success">
         <div class="kpi-top">
           <span class="kpi-label">{{ i18n.t('kpiLiveCaseStudies') }}</span>
           <span class="kpi-icon icon-success" aria-hidden="true">
@@ -125,29 +136,29 @@
         </div>
         <div class="kpi-value text-success">{{ m.publishedProjects }}</div>
         <div class="kpi-meta">
-          <a routerLink="/admin/portfolio" class="kpi-link">
+          <span class="meta-action">
             <span>{{ i18n.t('linkManagePortfolio') }}</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs dir-arrow" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs dir-arrow" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </span>
         </div>
-      </div>
+      </a>
 
       <!-- Unread Notifications -->
-      <div class="kpi-card">
+      <a routerLink="/admin/notifications" [queryParams]="{ unreadOnly: 'true' }" class="kpi-card kpi-ice">
         <div class="kpi-top">
           <span class="kpi-label">{{ i18n.t('kpiUnreadAlerts') }}</span>
-          <span class="kpi-icon" aria-hidden="true">
+          <span class="kpi-icon icon-ice" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
           </span>
         </div>
         <div class="kpi-value">{{ m.unreadNotifications }}</div>
         <div class="kpi-meta">
-          <a routerLink="/admin/notifications" class="kpi-link">
+          <span class="meta-action">
             <span>{{ i18n.t('linkNotificationsCenter') }}</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs dir-arrow" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs dir-arrow" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </span>
         </div>
-      </div>
+      </a>
     </div>
 
     <!-- Dual Activity Grids -->
@@ -173,47 +184,31 @@
             <p class="empty-text">{{ i18n.t('emptyRequests') }}</p>
           </div>
         } @else {
-          <div class="table-responsive">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>{{ i18n.t('colClient') }}</th>
-                  <th>{{ i18n.t('colTypeScope') }}</th>
-                  <th>{{ i18n.t('status') }}</th>
-                  <th>{{ i18n.t('date') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (req of m.recentProjectRequests; track req.id) {
-                  <tr class="clickable-row" (click)="openRequest(req.id)">
-                    <td>
-                      <div class="client-cell">
-                        <span class="client-name">{{ req.fullName }}</span>
-                        @if (req.companyName) {
-                          <span class="client-sub">{{ req.companyName }}</span>
-                        }
-                      </div>
-                    </td>
-                    <td>
-                      <div class="scope-cell">
-                        <span class="project-type">{{ i18n.projectTypeLabel(req.projectType) }}</span>
-                        @if (req.projectScope) {
-                          <span class="scope-text">{{ req.projectScope }}</span>
-                        }
-                      </div>
-                    </td>
-                    <td>
-                      <span class="status-badge" [attr.data-status]="req.status">
-                        {{ i18n.statusLabel(req.status) }}
-                      </span>
-                    </td>
-                    <td class="date-cell" dir="ltr">
-                      {{ req.createdAtUtc | date:'yyyy-MM-dd' }}
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+          <div class="recent-cards-list">
+            @for (req of m.recentProjectRequests; track req.id) {
+              <article class="recent-item-card" (click)="openRequest(req.id)">
+                <div class="recent-card-top">
+                  <div class="client-cell">
+                    <span class="client-name" dir="auto">{{ req.fullName }}</span>
+                    @if (req.companyName) {
+                      <span class="client-sub" dir="auto">{{ req.companyName }}</span>
+                    }
+                  </div>
+                  <span class="status-badge" [attr.data-status]="req.status">
+                    {{ i18n.statusLabel(req.status) }}
+                  </span>
+                </div>
+                <div class="recent-card-bottom">
+                  <div class="scope-cell">
+                    <span class="project-type">{{ i18n.projectTypeLabel(req.projectType) }}</span>
+                    @if (req.projectScope) {
+                      <span class="scope-text" dir="auto">{{ req.projectScope }}</span>
+                    }
+                  </div>
+                  <span class="date-cell" dir="ltr">{{ req.createdAtUtc | date:'yyyy-MM-dd' }}</span>
+                </div>
+              </article>
+            }
           </div>
         }
       </div>
@@ -239,40 +234,24 @@
             <p class="empty-text">{{ i18n.t('emptyMessages') }}</p>
           </div>
         } @else {
-          <div class="table-responsive">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>{{ i18n.t('colSender') }}</th>
-                  <th>{{ i18n.t('colSubject') }}</th>
-                  <th>{{ i18n.t('status') }}</th>
-                  <th>{{ i18n.t('date') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (msg of m.recentContactMessages; track msg.id) {
-                  <tr class="clickable-row" (click)="openMessage(msg.id)">
-                    <td>
-                      <div class="client-cell">
-                        <span class="client-name">{{ msg.fullName }}</span>
-                        <span class="client-sub" dir="ltr">{{ msg.email }}</span>
-                      </div>
-                    </td>
-                    <td>
-                      <span class="subject-cell">{{ msg.subject }}</span>
-                    </td>
-                    <td>
-                      <span class="status-badge" [attr.data-status]="msg.status">
-                        {{ i18n.statusLabel(msg.status) }}
-                      </span>
-                    </td>
-                    <td class="date-cell" dir="ltr">
-                      {{ msg.createdAtUtc | date:'yyyy-MM-dd' }}
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+          <div class="recent-cards-list">
+            @for (msg of m.recentContactMessages; track msg.id) {
+              <article class="recent-item-card" (click)="openMessage(msg.id)">
+                <div class="recent-card-top">
+                  <div class="client-cell">
+                    <span class="client-name" dir="auto">{{ msg.fullName }}</span>
+                    <span class="client-sub" dir="ltr">{{ msg.email }}</span>
+                  </div>
+                  <span class="status-badge" [attr.data-status]="msg.status">
+                    {{ i18n.statusLabel(msg.status) }}
+                  </span>
+                </div>
+                <div class="recent-card-bottom">
+                  <span class="subject-cell" dir="auto">{{ msg.subject }}</span>
+                  <span class="date-cell" dir="ltr">{{ msg.createdAtUtc | date:'yyyy-MM-dd' }}</span>
+                </div>
+              </article>
+            }
           </div>
         }
       </div>

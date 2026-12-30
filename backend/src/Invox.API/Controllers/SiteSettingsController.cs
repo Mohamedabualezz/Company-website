@@ -65,6 +65,7 @@ public class SiteSettingsController : ControllerBase
     [ProducesResponseType(typeof(SiteHeroSettingsDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetHeroSettings(CancellationToken cancellationToken)
     {
+        Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
         var result = await _heroService.GetAsync(cancellationToken);
         return Ok(result);
     }
@@ -98,6 +99,9 @@ public class SiteSettingsController : ControllerBase
             {
                 TryDeleteLocalHeroFile(previous.BackgroundVideoUrl, "hero_vid_");
             }
+
+            // Permanently remove any stale/orphan hero images or videos left on disk
+            CleanupOrphanHeroFiles(updated.BackgroundImageUrl, updated.BackgroundVideoUrl);
 
             return Ok(updated);
         }
@@ -340,6 +344,47 @@ public class SiteSettingsController : ControllerBase
                 if (System.IO.File.Exists(fullPath))
                 {
                     System.IO.File.Delete(fullPath);
+                }
+            }
+        }
+        catch
+        {
+            // Non-fatal cleanup
+        }
+    }
+
+    private void CleanupOrphanHeroFiles(string? activeImageUrl, string? activeVideoUrl)
+    {
+        try
+        {
+            var webRoot = _environment.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+            var uploadsDir = Path.Combine(webRoot, "uploads", "hero");
+            if (!Directory.Exists(uploadsDir))
+            {
+                return;
+            }
+
+            var activeFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var url in new[] { activeImageUrl, activeVideoUrl })
+            {
+                if (string.IsNullOrWhiteSpace(url) || !url.Contains("/uploads/hero/", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                var pathPart = Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.AbsolutePath : url;
+                var fileName = Path.GetFileName(pathPart);
+                if (!string.IsNullOrWhiteSpace(fileName))
+                {
+                    activeFiles.Add(fileName);
+                }
+            }
+
+            foreach (var filePath in Directory.EnumerateFiles(uploadsDir))
+            {
+                var name = Path.GetFileName(filePath);
+                if (name.StartsWith("hero_", StringComparison.OrdinalIgnoreCase) && !activeFiles.Contains(name))
+                {
+                    System.IO.File.Delete(filePath);
                 }
             }
         }

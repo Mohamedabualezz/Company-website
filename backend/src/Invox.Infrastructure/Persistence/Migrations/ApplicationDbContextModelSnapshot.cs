@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230004028_AddBackgroundVideoUrlToSiteHeroSettings";
+    public override string LastMigrationId => "20261230114448_AddHomeSectionsJsonToSiteHeroSettings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -541,6 +541,59 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("OutboxEmails");
             });
 
+        modelBuilder.Entity("Invox.Domain.Entities.Partner", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(400)
+                    .HasColumnType("nvarchar(400)");
+
+                b.Property<int>("DisplayOrder")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasDefaultValue(0);
+
+                b.Property<bool>("IsPublished")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(true);
+
+                b.Property<string>("LogoUrl")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("TagAr")
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)");
+
+                b.Property<string>("TagEn")
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)");
+
+                b.Property<DateTime?>("UpdatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DisplayOrder");
+
+                b.HasIndex("IsPublished");
+
+                b.ToTable("Partners");
+            });
+
         modelBuilder.Entity("Invox.Domain.Entities.PasswordResetOtp", b =>
             {
                 b.Property<Guid>("Id")
@@ -633,6 +686,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("DisplayOrder")
                     .HasColumnType("int");
+
+                b.Property<string>("GalleryImages")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<bool>("IsFeatured")
                     .HasColumnType("bit");
@@ -1037,6 +1094,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(120)
                     .HasColumnType("nvarchar(120)");
 
+                b.Property<string>("HomeSectionsJson")
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<string>("MethodologySubtitleAr")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
@@ -1225,6 +1285,11 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasDefaultValue(true);
 
                 b.Property<bool>("ShowFounders")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(true);
+
+                b.Property<bool>("ShowPartners")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("bit")
                     .HasDefaultValue(true);

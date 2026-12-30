@@ -10,6 +10,7 @@ public class AdminPortfolioProjectDto
     public string Category { get; init; } = string.Empty;
     public IReadOnlyList<string> Technologies { get; init; } = [];
     public string ThumbnailUrl { get; init; } = string.Empty;
+    public IReadOnlyList<string> GalleryImages { get; init; } = [];
     public string? ProjectUrl { get; init; }
     public bool IsFeatured { get; init; }
     public int DisplayOrder { get; init; }

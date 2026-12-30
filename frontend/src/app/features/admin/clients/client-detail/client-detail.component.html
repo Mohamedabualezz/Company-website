@@ -117,11 +117,13 @@
           <a [href]="'mailto:' + c.email" class="pill-val link" dir="ltr">{{ c.email }}</a>
         </div>
         <div class="contact-pill">
-          <span class="pill-lbl">{{ i18n.isRtl() ? 'الهاتف' : 'Phone' }}</span>
-          <a [href]="'tel:' + c.phone" class="pill-val link" dir="ltr">{{ c.phone }}</a>
-          @if (getWhatsAppUrl(c.phone); as waUrl) {
-            <a [href]="waUrl" target="_blank" rel="noopener noreferrer" class="wa-chip">{{ i18n.isRtl() ? 'واتساب ↗' : 'WhatsApp ↗' }}</a>
-          }
+          <span class="pill-lbl">{{ i18n.isRtl() ? 'رقم الهاتف' : 'Phone' }}</span>
+          <div class="pill-val-row">
+            <a [href]="'tel:' + c.phone" class="pill-val link" dir="ltr">{{ c.phone }}</a>
+            @if (getWhatsAppUrl(c.phone); as waUrl) {
+              <a [href]="waUrl" target="_blank" rel="noopener noreferrer" class="wa-chip">{{ i18n.isRtl() ? 'واتساب ↗' : 'WhatsApp ↗' }}</a>
+            }
+          </div>
         </div>
       </div>
     </div>
@@ -346,11 +348,19 @@
     }
   }
 
-  <!-- Edit Client Modal -->
+  <!-- Edit Client Full-Screen Page -->
   @if (isEditModalOpen()) {
-    <div class="modal-backdrop" (click)="closeEditModal()">
-      <div class="modal-card" (click)="$event.stopPropagation()">
-        <h3 class="modal-title">{{ i18n.isRtl() ? 'تعديل بيانات العميل' : 'Edit Client Profile' }}</h3>
+    <div class="modal-backdrop admin-fs-backdrop" (click)="closeEditModal()">
+      <div class="modal-card admin-fs-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2 class="modal-title">{{ i18n.isRtl() ? 'تعديل بيانات العميل' : 'Edit Client Profile' }}</h2>
+          <button type="button" class="close-btn" (click)="closeEditModal()" [attr.aria-label]="i18n.t('close')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
         @if (editError()) {
           <div class="note-error-banner">{{ editError() }}</div>
         }

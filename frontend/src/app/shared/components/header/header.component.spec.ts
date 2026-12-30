@@ -82,4 +82,26 @@ describe('HeaderComponent', () => {
     component.onLogoClick();
     expect(component.isMobileMenuOpen()).toBe(false);
   });
+
+  it('should lock and unlock document scrolling when mobile menu opens and closes', () => {
+    expect(document.body.classList.contains('invox-scroll-locked')).toBe(false);
+    expect(document.documentElement.classList.contains('invox-scroll-locked')).toBe(false);
+
+    component.toggleMobileMenu();
+    fixture.detectChanges();
+    expect(document.body.classList.contains('invox-scroll-locked')).toBe(true);
+    expect(document.documentElement.classList.contains('invox-scroll-locked')).toBe(true);
+    expect(document.querySelector('.mobile-drawer[data-scroll-lock-allow]')).toBeTruthy();
+
+    component.onEscapeKey();
+    fixture.detectChanges();
+    expect(component.isMobileMenuOpen()).toBe(false);
+    expect(document.body.classList.contains('invox-scroll-locked')).toBe(false);
+    expect(document.documentElement.classList.contains('invox-scroll-locked')).toBe(false);
+
+    component.toggleMobileMenu();
+    expect(document.body.classList.contains('invox-scroll-locked')).toBe(true);
+    component.ngOnDestroy();
+    expect(document.body.classList.contains('invox-scroll-locked')).toBe(false);
+  });
 });

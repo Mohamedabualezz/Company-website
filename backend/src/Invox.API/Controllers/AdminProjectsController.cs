@@ -238,7 +238,7 @@ public class AdminProjectsController : ApiControllerBase
         try
         {
             var existing = await _portfolioService.GetProjectByIdAsync(id, cancellationToken);
-            var oldThumbnail = existing?.ThumbnailUrl;
+            var previousImages = CollectProjectImages(existing?.ThumbnailUrl, existing?.GalleryImages);
 
             var result = await _portfolioService.UpdateProjectAsync(id, dto, cancellationToken);
             if (result == null)
@@ -246,9 +246,10 @@ public class AdminProjectsController : ApiControllerBase
                 return NotFound(new { message = $"Portfolio project with ID '{id}' was not found." });
             }
 
-            if (!string.Equals(oldThumbnail, result.ThumbnailUrl, StringComparison.OrdinalIgnoreCase))
+            var currentImages = CollectProjectImages(result.ThumbnailUrl, result.GalleryImages);
+            foreach (var oldImg in previousImages.Except(currentImages, StringComparer.OrdinalIgnoreCase))
             {
-                TryDeleteLocalUploadedImage(oldThumbnail);
+                TryDeleteLocalUploadedImage(oldImg);
             }
 
             return Ok(result);
@@ -282,8 +283,25 @@ public class AdminProjectsController : ApiControllerBase
             return NotFound(new { message = $"Portfolio project with ID '{id}' was not found." });
         }
 
-        TryDeleteLocalUploadedImage(existing?.ThumbnailUrl);
+        foreach (var img in CollectProjectImages(existing?.ThumbnailUrl, existing?.GalleryImages))
+        {
+            TryDeleteLocalUploadedImage(img);
+        }
         return NoContent();
+    }
+
+    private static HashSet<string> CollectProjectImages(string? thumbnailUrl, IReadOnlyList<string>? galleryImages)
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (!string.IsNullOrWhiteSpace(thumbnailUrl)) set.Add(thumbnailUrl.Trim());
+        if (galleryImages != null)
+        {
+            foreach (var img in galleryImages)
+            {
+                if (!string.IsNullOrWhiteSpace(img)) set.Add(img.Trim());
+            }
+        }
+        return set;
     }
 
     private void TryDeleteLocalUploadedImage(string? imageUrl)

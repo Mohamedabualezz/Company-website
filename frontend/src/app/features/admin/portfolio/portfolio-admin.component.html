@@ -110,85 +110,62 @@
         <button type="button" class="btn-create" (click)="openCreateModal()">+ {{ i18n.t('portfolioAddBtn') }}</button>
       </div>
     } @else {
-      <div class="table-card">
-        <div class="table-responsive">
-          <table class="projects-table">
-            <thead>
-              <tr>
-                <th>{{ i18n.t('portfolioFieldTitle') }}</th>
-                <th>{{ i18n.t('portfolioFieldCategory') }}</th>
-                <th>{{ i18n.isRtl() ? 'التقنيات' : 'Technologies' }}</th>
-                <th>{{ i18n.t('portfolioFieldOrder') }}</th>
-                <th>{{ i18n.t('status') }}</th>
-                <th class="text-right">{{ i18n.t('actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of result.items; track item.id) {
-                <tr>
-                  <td>
-                    <div class="project-main-cell">
-                      <div class="thumbnail-wrapper">
-                        <img [src]="item.thumbnailUrl" [alt]="item.title" class="thumb-img" onerror="this.src='/assets/placeholder.svg'" />
-                      </div>
-                      <div class="project-titles">
-                        <div class="title-row">
-                          <strong class="project-title" dir="auto">{{ item.title }}</strong>
-                          @if (item.isFeatured) {
-                            <span class="featured-badge">
-                              <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" class="ui-svg ui-svg-xs"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                              <span>{{ i18n.t('featured') }}</span>
-                            </span>
-                          }
-                        </div>
-                        <span class="project-slug" dir="ltr">/projects/{{ item.slug }}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <span class="category-tag">{{ i18n.categoryLabel(item.category) }}</span>
-                  </td>
-                  <td>
-                    <div class="tech-pills">
-                      @for (t of item.technologies | slice:0:3; track $index) {
-                        <span class="tech-pill">{{ t }}</span>
-                      }
-                      @if (item.technologies.length > 3) {
-                        <span class="tech-pill-more" dir="ltr">+{{ item.technologies.length - 3 }}</span>
-                      }
-                    </div>
-                  </td>
-                  <td class="order-cell">
-                    {{ item.displayOrder }}
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      class="visibility-toggle-btn"
-                      [class.is-published]="item.isPublished"
-                      (click)="togglePublish(item)"
-                      [attr.title]="i18n.isRtl() ? 'اضغط لتبديل حالة النشر' : 'Click to toggle publish status'"
-                    >
-                      <span class="toggle-dot"></span>
-                      <span>{{ item.isPublished ? i18n.t('published') : i18n.t('draft') }}</span>
-                    </button>
-                  </td>
-                  <td class="text-right">
-                    <div class="action-buttons">
-                      <button type="button" class="btn-action edit" (click)="openEditModal(item)" [attr.title]="i18n.t('edit')">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
-                        <span>{{ i18n.t('edit') }}</span>
-                      </button>
-                      <button type="button" class="btn-action delete" (click)="confirmDelete(item)" [attr.title]="i18n.t('delete')">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                        <span>{{ i18n.t('delete') }}</span>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+      <div class="cards-container">
+        <div class="projects-cards-grid">
+          @for (item of result.items; track item.id) {
+            <article class="project-admin-card" [class.is-draft]="!item.isPublished">
+              <div class="project-card-media">
+                <img [src]="item.thumbnailUrl" [alt]="item.title" class="thumb-img" onerror="this.src='/assets/placeholder.svg'" />
+                <span class="order-chip">#{{ item.displayOrder }}</span>
+                @if (item.isFeatured) {
+                  <span class="featured-badge">
+                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" class="ui-svg ui-svg-xs"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    <span>{{ i18n.t('featured') }}</span>
+                  </span>
+                }
+              </div>
+
+              <div class="project-card-body">
+                <div class="project-card-meta">
+                  <span class="category-tag">{{ i18n.categoryLabel(item.category) }}</span>
+                  <button
+                    type="button"
+                    class="visibility-toggle-btn"
+                    [class.is-published]="item.isPublished"
+                    (click)="togglePublish(item)"
+                    [attr.title]="i18n.isRtl() ? 'اضغط لتبديل حالة النشر' : 'Click to toggle publish status'"
+                  >
+                    <span class="toggle-dot"></span>
+                    <span>{{ item.isPublished ? i18n.t('published') : i18n.t('draft') }}</span>
+                  </button>
+                </div>
+
+                <div class="project-titles">
+                  <strong class="project-title" dir="auto">{{ item.title }}</strong>
+                  <span class="project-slug" dir="ltr">/projects/{{ item.slug }}</span>
+                </div>
+
+                @if ((item.galleryImages?.length || 0) > 0) {
+                  <span class="gallery-count-pill">
+                    {{ i18n.isRtl()
+                      ? ('معرض الصور: ' + item.galleryImages!.length)
+                      : ('Gallery: ' + item.galleryImages!.length + ' photos') }}
+                  </span>
+                }
+              </div>
+
+              <div class="project-card-footer">
+                <button type="button" class="btn-action edit" (click)="openEditModal(item)" [attr.title]="i18n.t('edit')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+                  <span>{{ i18n.t('edit') }}</span>
+                </button>
+                <button type="button" class="btn-action delete" (click)="confirmDelete(item)" [attr.title]="i18n.t('delete')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  <span>{{ i18n.t('delete') }}</span>
+                </button>
+              </div>
+            </article>
+          }
         </div>
 
         <!-- Pagination Footer -->
@@ -219,315 +196,400 @@
     }
   }
 
-  <!-- Create / Edit Modal Drawer -->
+  <!-- Full-Screen Project Create / Edit Editor -->
   @if (isModalOpen()) {
-    <div class="modal-backdrop" (click)="closeModal()">
-      <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-backdrop fullscreen-backdrop" (click)="closeModal()">
+      <div class="modal-card fullscreen-editor" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h2 class="modal-title">{{ isEditing() ? i18n.t('portfolioEditTitle') : i18n.t('portfolioCreateTitle') }}</h2>
+          <div class="modal-header-text">
+            <h2 class="modal-title">{{ isEditing() ? i18n.t('portfolioEditTitle') : i18n.t('portfolioCreateTitle') }}</h2>
+            <span class="modal-subtitle">
+              {{ i18n.isRtl()
+                ? 'أدر تفاصيل المشروع، صورة الغلاف، ومعرض الصور الكامل مع معاينة فورية.'
+                : 'Manage project details, cover image, and full photo gallery.' }}
+            </span>
+          </div>
           <button type="button" class="modal-close" (click)="closeModal()" [attr.aria-label]="i18n.t('close')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
 
         @if (formError()) {
-          <div class="form-error-banner">
+          <div class="form-error-banner" role="alert">
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> {{ formError() }}</span>
           </div>
         }
 
         <form [formGroup]="projectForm" (ngSubmit)="saveProject()" class="project-form">
           <div class="form-scroll-body">
-            
-            <!-- SECTION 1: Project Information -->
-            <div class="form-section-card">
-              <div class="section-card-header">
-                <span class="section-step">1</span>
-                <span class="section-heading">{{ i18n.isRtl() ? 'معلومات المشروع' : 'Project Information' }}</span>
-              </div>
-              <div class="section-card-body">
-                <div class="form-row">
-                  <div class="form-group flex-2">
-                    <label class="form-label" for="proj-title">{{ i18n.t('portfolioFieldTitle') }} *</label>
-                    <input
-                      id="proj-title"
-                      type="text"
-                      formControlName="title"
-                      (blur)="generateSlug()"
-                      class="form-input"
-                    />
-                    @if (submitAttempted() && projectForm.get('title')?.invalid) {
-                      <span class="field-error">{{ i18n.isRtl() ? 'اسم المشروع مطلوب (الحد الأقصى 200 حرف).' : 'Project name is required (max 200 characters).' }}</span>
-                    }
+            <div class="editor-grid-layout">
+              <!-- Main Column: Info + Cover + Gallery -->
+              <div class="editor-main-col">
+                <!-- SECTION 1: Project Information -->
+                <div class="form-section-card">
+                  <div class="section-card-header">
+                    <span class="section-step">1</span>
+                    <span class="section-heading">{{ i18n.isRtl() ? 'معلومات المشروع' : 'Project Information' }}</span>
                   </div>
+                  <div class="section-card-body">
+                    <div class="form-row">
+                      <div class="form-group flex-2">
+                        <label class="form-label" for="proj-title">{{ i18n.t('portfolioFieldTitle') }} *</label>
+                        <input
+                          id="proj-title"
+                          type="text"
+                          formControlName="title"
+                          (blur)="generateSlug()"
+                          class="form-input"
+                          [placeholder]="i18n.isRtl() ? 'مثال: منصة إدارة سلاسل الإمداد' : 'e.g. OmniSupply Cloud ERP'"
+                        />
+                        @if (submitAttempted() && projectForm.get('title')?.invalid) {
+                          <span class="field-error">{{ i18n.isRtl() ? 'اسم المشروع مطلوب (الحد الأقصى 200 حرف).' : 'Project name is required (max 200 characters).' }}</span>
+                        }
+                      </div>
 
-                  <div class="form-group flex-2">
-                    <label class="form-label" for="proj-slug">{{ i18n.t('portfolioFieldSlug') }} *</label>
-                    <input
-                      id="proj-slug"
-                      type="text"
-                      dir="ltr"
-                      formControlName="slug"
-                      class="form-input font-mono"
-                    />
-                    <span class="field-hint">{{ i18n.isRtl() ? 'يُنشأ تلقائياً من العنوان. أحرف إنجليزية صغيرة وأرقام وشرطات فقط.' : 'Auto-generated from title. Lowercase alphanumeric and hyphens only.' }}</span>
-                    @if (submitAttempted() && projectForm.get('slug')?.invalid) {
-                      <span class="field-error">{{ i18n.isRtl() ? 'صيغة الرابط غير صالحة.' : 'Invalid slug format (lowercase hyphen-separated).' }}</span>
-                    }
-                  </div>
-                </div>
+                      <div class="form-group flex-2">
+                        <label class="form-label" for="proj-slug">{{ i18n.t('portfolioFieldSlug') }} *</label>
+                        <input
+                          id="proj-slug"
+                          type="text"
+                          dir="ltr"
+                          formControlName="slug"
+                          class="form-input font-mono"
+                          placeholder="smart-logistics-platform"
+                        />
+                        <span class="field-hint">{{ i18n.isRtl() ? 'يُنشأ تلقائياً من العنوان. أحرف إنجليزية صغيرة وأرقام وشرطات فقط.' : 'Auto-generated from title. Lowercase letters, numbers, and hyphens only.' }}</span>
+                        @if (submitAttempted() && projectForm.get('slug')?.invalid) {
+                          <span class="field-error">{{ i18n.isRtl() ? 'صيغة الرابط غير صالحة.' : 'Invalid slug format (lowercase hyphen-separated).' }}</span>
+                        }
+                      </div>
+                    </div>
 
-                <div class="form-group">
-                  <div class="label-with-badge">
-                    <label class="form-label" for="proj-short">{{ i18n.t('portfolioFieldShortDesc') }} *</label>
-                    <span class="char-counter" dir="ltr">{{ (projectForm.get('shortDescription')?.value || '').length }} / 500</span>
-                  </div>
-                  <textarea
-                    id="proj-short"
-                    rows="2"
-                    formControlName="shortDescription"
-                    class="form-textarea"
-                  ></textarea>
-                  @if (submitAttempted() && projectForm.get('shortDescription')?.invalid) {
-                    <span class="field-error">{{ i18n.isRtl() ? 'الوصف المختصر مطلوب (الحد الأقصى 500 حرف).' : 'Short description is required (max 500 characters).' }}</span>
-                  }
-                </div>
-
-                <div class="form-group">
-                  <div class="label-with-badge">
-                    <label class="form-label" for="proj-desc">{{ i18n.t('portfolioFieldDesc') }} *</label>
-                    <span class="char-counter" dir="ltr">{{ (projectForm.get('description')?.value || '').length }} / 4000</span>
-                  </div>
-                  <textarea
-                    id="proj-desc"
-                    rows="6"
-                    formControlName="description"
-                    class="form-textarea"
-                  ></textarea>
-                  @if (submitAttempted() && projectForm.get('description')?.invalid) {
-                    <span class="field-error">{{ i18n.isRtl() ? 'الوصف الكامل مطلوب (الحد الأقصى 4000 حرف).' : 'Full description is required (max 4000 characters).' }}</span>
-                  }
-                </div>
-
-                <div class="form-row">
-                  <div class="form-group flex-1">
-                    <label class="form-label" for="proj-cat">{{ i18n.t('portfolioFieldCategory') }} *</label>
-                    <select id="proj-cat" formControlName="category" class="form-select">
-                      @for (cat of categories; track cat.value) {
-                        <option [value]="cat.value">{{ i18n.categoryLabel(cat.value) }}</option>
+                    <div class="form-group">
+                      <div class="label-with-badge">
+                        <label class="form-label" for="proj-short">{{ i18n.t('portfolioFieldShortDesc') }} *</label>
+                        <span class="char-counter" dir="ltr">{{ (projectForm.get('shortDescription')?.value || '').length }} / 500</span>
+                      </div>
+                      <textarea
+                        id="proj-short"
+                        rows="2"
+                        formControlName="shortDescription"
+                        class="form-textarea"
+                        [placeholder]="i18n.isRtl() ? 'ملخص سريع يظهر على كارت المشروع...' : 'Brief summary displayed on the project card...'"
+                      ></textarea>
+                      @if (submitAttempted() && projectForm.get('shortDescription')?.invalid) {
+                        <span class="field-error">{{ i18n.isRtl() ? 'الوصف المختصر مطلوب (الحد الأقصى 500 حرف).' : 'Short description is required (max 500 characters).' }}</span>
                       }
-                    </select>
-                  </div>
+                    </div>
 
-                  <div class="form-group flex-2">
-                    <label class="form-label" for="proj-tech">{{ i18n.t('portfolioFieldTech') }} *</label>
+                    <div class="form-group">
+                      <div class="label-with-badge">
+                        <label class="form-label" for="proj-desc">{{ i18n.t('portfolioFieldDesc') }} *</label>
+                        <span class="char-counter" dir="ltr">{{ (projectForm.get('description')?.value || '').length }} / 4000</span>
+                      </div>
+                      <textarea
+                        id="proj-desc"
+                        rows="7"
+                        formControlName="description"
+                        class="form-textarea"
+                        [placeholder]="i18n.isRtl() ? 'اشرح فكرة المشروع والأثر التجاري والتفاصيل كاملة...' : 'Describe the project goals, solution, and business impact...'"
+                      ></textarea>
+                      @if (submitAttempted() && projectForm.get('description')?.invalid) {
+                        <span class="field-error">{{ i18n.isRtl() ? 'الوصف الكامل مطلوب (الحد الأقصى 4000 حرف).' : 'Full description is required (max 4000 characters).' }}</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SECTION 2: Cover Image -->
+                <div class="form-section-card">
+                  <div class="section-card-header">
+                    <span class="section-step">2</span>
+                    <span class="section-heading">{{ i18n.isRtl() ? 'صورة الغلاف الرئيسية' : 'Main Cover Image' }}</span>
+                  </div>
+                  <div class="section-card-body">
                     <input
-                      id="proj-tech"
-                      type="text"
-                      dir="ltr"
-                      formControlName="technologiesInput"
-                      class="form-input"
+                      #fileInput
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp"
+                      style="display: none"
+                      (change)="onFileSelected($event)"
                     />
-                    @if (submitAttempted() && projectForm.get('technologiesInput')?.invalid) {
-                      <span class="field-error">{{ i18n.isRtl() ? 'يجب إدخال تقنية واحدة على الأقل.' : 'At least one technology is required.' }}</span>
+
+                    @if (uploadError()) {
+                      <div class="upload-alert error" role="alert">
+                        <span>{{ uploadError() }}</span>
+                      </div>
                     }
-                    @if (parsedTechnologies().length > 0) {
-                      <div class="tech-pills-preview">
-                        @for (tech of parsedTechnologies(); track $index) {
-                          <span class="preview-tech-pill">{{ tech }}</span>
+
+                    <div
+                      class="upload-dropzone"
+                      [class.dragging]="isDragging()"
+                      [class.has-image]="!!imagePreviewUrl() && !imageLoadError()"
+                      (dragover)="onDragOver($event)"
+                      (dragleave)="onDragLeave($event)"
+                      (drop)="onDrop($event)"
+                    >
+                      @if (isUploading()) {
+                        <div class="upload-progress">
+                          <span class="spinner-md"></span>
+                          <span class="upload-progress-text">{{ i18n.isRtl() ? 'جاري رفع الصورة إلى السيرفر...' : 'Uploading image to server...' }}</span>
+                        </div>
+                      } @else if (!imagePreviewUrl() || imageLoadError()) {
+                        <div class="dropzone-content" (click)="fileInput.click()">
+                          <div class="upload-icon-circle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                          </div>
+                          <div class="dropzone-text">
+                            <strong class="dropzone-title">{{ i18n.isRtl() ? 'اضغط لرفع صورة الغلاف أو اسحبها وأفلتها هنا' : 'Click to upload cover image or drag & drop' }}</strong>
+                            <span class="dropzone-hint">{{ i18n.isRtl() ? 'يدعم JPG, PNG, WEBP (حد أقصى 10 ميجابايت)' : 'Supports JPG, PNG, WEBP (Max 10 MB)' }}</span>
+                          </div>
+                          <button type="button" class="btn-browse-file" (click)="$event.stopPropagation(); fileInput.click()">
+                            {{ i18n.isRtl() ? 'اختيار صورة من الجهاز' : 'Select from Computer' }}
+                          </button>
+                        </div>
+                      } @else {
+                        <div class="image-active-panel">
+                          <div class="active-preview-wrap">
+                            <img
+                              [src]="imagePreviewUrl()"
+                              [alt]="i18n.isRtl() ? 'معاينة صورة الغلاف' : 'Cover Image Preview'"
+                              (error)="onImageError()"
+                              (load)="onImageLoad()"
+                              class="active-preview-img"
+                            />
+                          </div>
+                          <div class="active-preview-details">
+                            <div class="meta-row">
+                              <span class="status-indicator ready">{{ i18n.isRtl() ? 'الصورة مفعّلة' : 'Image Active' }}</span>
+                              @if (selectedFileName()) {
+                                <span class="file-name" dir="ltr">{{ selectedFileName() }}</span>
+                              }
+                              @if (selectedFileSize()) {
+                                <span class="file-size" dir="ltr">({{ selectedFileSize() }})</span>
+                              }
+                            </div>
+                            <p class="media-hint">{{ i18n.isRtl() ? 'تظهر هذه الصورة كغلاف رئيسي على كارت المشروع وصفحة التفاصيل.' : 'Displayed as the main cover on the portfolio card and details page.' }}</p>
+                            <div class="media-action-buttons">
+                              <button type="button" class="btn-replace" (click)="fileInput.click()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-xs"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                <span>{{ i18n.isRtl() ? 'تغيير الصورة' : 'Replace Image' }}</span>
+                              </button>
+                              <button type="button" class="btn-remove-img" (click)="removeImage()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-xs"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                <span>{{ i18n.isRtl() ? 'إزالة الصورة' : 'Remove Image' }}</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      }
+                    </div>
+
+                    <div class="manual-url-accordion">
+                      <button type="button" class="url-toggle-btn" (click)="toggleManualUrl()">
+                        <span>
+                          {{ showManualUrlInput()
+                            ? (i18n.isRtl() ? '▾ إخفاء حقل الرابط المباشر' : '▾ Hide direct URL input')
+                            : (i18n.isRtl() ? '▸ أو أضف رابط صورة خارجي مباشرة' : '▸ Or specify external image URL directly') }}
+                        </span>
+                      </button>
+                      @if (showManualUrlInput()) {
+                        <div class="manual-url-field">
+                          <label class="form-label" for="proj-thumb">{{ i18n.isRtl() ? 'رابط الصورة' : 'Image URL' }}</label>
+                          <input
+                            id="proj-thumb"
+                            type="text"
+                            dir="ltr"
+                            placeholder="/uploads/portfolio/... or https://..."
+                            formControlName="thumbnailUrl"
+                            class="form-input"
+                          />
+                        </div>
+                      }
+                    </div>
+                    @if (submitAttempted() && projectForm.get('thumbnailUrl')?.invalid) {
+                      <span class="field-error">{{ i18n.isRtl() ? 'صورة الغلاف مطلوبة. ارفع صورة أو أضف رابطاً صالحاً.' : 'Cover image is required. Please upload an image or provide a valid URL.' }}</span>
+                    }
+                  </div>
+                </div>
+
+                <!-- SECTION 3: Project Image Gallery -->
+                <div class="form-section-card">
+                  <div class="section-card-header">
+                    <span class="section-step">3</span>
+                    <span class="section-heading">{{ i18n.isRtl() ? 'معرض صور المشروع' : 'Project Image Gallery' }}</span>
+                    <span class="gallery-badge-count">{{ galleryImages().length }}</span>
+                  </div>
+                  <div class="section-card-body">
+                    <input
+                      #galleryInput
+                      type="file"
+                      multiple
+                      accept=".jpg,.jpeg,.png,.webp"
+                      style="display: none"
+                      (change)="onGalleryFilesSelected($event)"
+                    />
+
+                    @if (galleryUploadError()) {
+                      <div class="upload-alert error" role="alert">
+                        <span>{{ galleryUploadError() }}</span>
+                      </div>
+                    }
+
+                    <div
+                      class="upload-dropzone gallery-dropzone"
+                      [class.dragging]="isGalleryDragging()"
+                      (dragover)="onGalleryDragOver($event)"
+                      (dragleave)="onGalleryDragLeave($event)"
+                      (drop)="onGalleryDrop($event)"
+                      (click)="galleryInput.click()"
+                    >
+                      @if (isUploadingGallery()) {
+                        <div class="upload-progress">
+                          <span class="spinner-md"></span>
+                          <span class="upload-progress-text">{{ i18n.isRtl() ? 'جاري رفع صور المعرض...' : 'Uploading gallery images...' }}</span>
+                        </div>
+                      } @else {
+                        <div class="dropzone-content compact">
+                          <div class="upload-icon-circle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                          </div>
+                          <div class="dropzone-text">
+                            <strong class="dropzone-title">{{ i18n.isRtl() ? 'ارفع عدة صور لمعرض المشروع دفعة واحدة' : 'Upload multiple images for the project gallery' }}</strong>
+                            <span class="dropzone-hint">{{ i18n.isRtl() ? 'اسحب الصور هنا أو اضغط لاختيار عدة ملفات (JPG, PNG, WEBP)' : 'Drag images here or click to select multiple files (JPG, PNG, WEBP)' }}</span>
+                          </div>
+                          <button type="button" class="btn-browse-file" (click)="$event.stopPropagation(); galleryInput.click()">
+                            {{ i18n.isRtl() ? '+ إضافة صور للمعرض' : '+ Add Gallery Images' }}
+                          </button>
+                        </div>
+                      }
+                    </div>
+
+                    <div class="gallery-url-add-row">
+                      <input
+                        type="text"
+                        dir="ltr"
+                        class="form-input"
+                        [(ngModel)]="galleryUrlInput"
+                        [ngModelOptions]="{ standalone: true }"
+                        (keydown.enter)="$event.preventDefault(); addGalleryUrl()"
+                        [placeholder]="i18n.isRtl() ? 'أو الصق رابط صورة (https://...) واضغط إضافة' : 'Or paste an image URL (https://...) and click Add'"
+                      />
+                      <button type="button" class="btn-add-url" (click)="addGalleryUrl()">
+                        {{ i18n.isRtl() ? 'إضافة' : 'Add' }}
+                      </button>
+                    </div>
+
+                    @if (galleryImages().length > 0) {
+                      <div class="gallery-preview-grid">
+                        @for (img of galleryImages(); track img; let idx = $index) {
+                          <div class="gallery-thumb-card" [class.is-cover]="img === projectForm.get('thumbnailUrl')?.value">
+                            <img [src]="img" [alt]="(i18n.isRtl() ? 'صورة ' : 'Gallery image ') + (idx + 1)" />
+                            @if (img === projectForm.get('thumbnailUrl')?.value) {
+                              <span class="cover-pill">{{ i18n.isRtl() ? 'الغلاف' : 'Cover' }}</span>
+                            }
+                            <div class="gallery-thumb-actions">
+                              <button type="button" (click)="moveGalleryImage(idx, -1)" [disabled]="idx === 0" [attr.title]="i18n.isRtl() ? 'تقديم' : 'Move earlier'">
+                                {{ i18n.isRtl() ? '→' : '←' }}
+                              </button>
+                              <button type="button" (click)="moveGalleryImage(idx, 1)" [disabled]="idx === galleryImages().length - 1" [attr.title]="i18n.isRtl() ? 'تأخير' : 'Move later'">
+                                {{ i18n.isRtl() ? '←' : '→' }}
+                              </button>
+                              <button type="button" (click)="setAsCover(img)" [attr.title]="i18n.isRtl() ? 'تعيين كغلاف' : 'Set as cover'">★</button>
+                              <button type="button" class="danger" (click)="removeGalleryImage(idx)" [attr.title]="i18n.isRtl() ? 'حذف الصورة' : 'Remove image'">×</button>
+                            </div>
+                          </div>
                         }
                       </div>
                     }
                   </div>
                 </div>
               </div>
-            </div>
 
-            <!-- SECTION 2: Project Media -->
-            <div class="form-section-card">
-              <div class="section-card-header">
-                <span class="section-step">2</span>
-                <span class="section-heading">Project Media</span>
-              </div>
-              <div class="section-card-body">
-                <!-- Hidden native file input -->
-                <input
-                  #fileInput
-                  type="file"
-                  accept=".jpg,.jpeg,.png,.webp"
-                  style="display: none"
-                  (change)="onFileSelected($event)"
-                />
-
-                @if (uploadError()) {
-                  <div class="upload-alert error">
-                    <span class="alert-icon">⚠</span>
-                    <span>{{ uploadError() }}</span>
+              <!-- Side Column: Category, Link, Publishing -->
+              <div class="editor-side-col">
+                <!-- SECTION 4: Classification & Links -->
+                <div class="form-section-card">
+                  <div class="section-card-header">
+                    <span class="section-step">4</span>
+                    <span class="section-heading">{{ i18n.isRtl() ? 'التصنيف والرابط' : 'Category & Link' }}</span>
                   </div>
-                }
+                  <div class="section-card-body">
+                    <div class="form-group">
+                      <label class="form-label" for="proj-cat">{{ i18n.t('portfolioFieldCategory') }} *</label>
+                      <select id="proj-cat" formControlName="category" class="form-select">
+                        @for (cat of categories; track cat.value) {
+                          <option [value]="cat.value">{{ i18n.categoryLabel(cat.value) }}</option>
+                        }
+                      </select>
+                    </div>
 
-                <!-- Direct Upload Dropzone -->
-                <div
-                  class="upload-dropzone"
-                  [class.dragging]="isDragging()"
-                  [class.has-image]="!!imagePreviewUrl() && !imageLoadError()"
-                  (dragover)="onDragOver($event)"
-                  (dragleave)="onDragLeave($event)"
-                  (drop)="onDrop($event)"
-                >
-                  @if (isUploading()) {
-                    <div class="upload-progress">
-                      <span class="spinner-md"></span>
-                      <span class="upload-progress-text">Uploading image to secure server storage...</span>
-                    </div>
-                  } @else if (!imagePreviewUrl() || imageLoadError()) {
-                    <div class="dropzone-content" (click)="fileInput.click()">
-                      <div class="upload-icon-circle">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <div class="form-group">
+                      <div class="label-with-badge">
+                        <label class="form-label" for="proj-url">{{ i18n.isRtl() ? 'رابط المشروع المباشر' : 'Live Project URL' }}</label>
+                        <span class="optional-badge">{{ i18n.isRtl() ? 'اختياري' : 'Optional' }}</span>
                       </div>
-                      <div class="dropzone-text">
-                        <strong class="dropzone-title">Click to upload image or drag &amp; drop</strong>
-                        <span class="dropzone-hint">Supports JPG, PNG, WEBP from your computer (Max 10 MB)</span>
-                      </div>
-                      <button type="button" class="btn-browse-file" (click)="$event.stopPropagation(); fileInput.click()">
-                        Select from Computer
-                      </button>
-                    </div>
-                  } @else {
-                    <!-- Has Image: Preview + Meta + Controls -->
-                    <div class="image-active-panel">
-                      <div class="active-preview-wrap">
-                        <img
-                          [src]="imagePreviewUrl()"
-                          alt="Project Thumbnail Preview"
-                          (error)="onImageError()"
-                          (load)="onImageLoad()"
-                          class="active-preview-img"
-                        />
-                      </div>
-                      <div class="active-preview-details">
-                        <div class="meta-row">
-                          <span class="status-indicator ready">Image Active</span>
-                          @if (selectedFileName()) {
-                            <span class="file-name">{{ selectedFileName() }}</span>
-                          }
-                          @if (selectedFileSize()) {
-                            <span class="file-size">({{ selectedFileSize() }})</span>
-                          }
-                        </div>
-                        <p class="media-hint">This real image will be displayed on the public website showcase and case study details.</p>
-                        <div class="media-action-buttons">
-                          <button type="button" class="btn-replace" (click)="fileInput.click()">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-xs"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                            <span>Replace Image</span>
-                          </button>
-                          <button type="button" class="btn-remove-img" (click)="removeImage()">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ui-svg ui-svg-xs"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                            <span>Remove Image</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  }
-                </div>
-
-                <!-- Fallback / Advance URL Option -->
-                <div class="manual-url-accordion">
-                  <button type="button" class="url-toggle-btn" (click)="toggleManualUrl()">
-                    <span>{{ showManualUrlInput() ? '▾ Hide direct URL input' : '▸ Or specify external image URL directly' }}</span>
-                  </button>
-                  @if (showManualUrlInput()) {
-                    <div class="manual-url-field animate-fade">
-                      <label class="form-label" for="proj-thumb">Image URL</label>
                       <input
-                        id="proj-thumb"
-                        type="text"
+                        id="proj-url"
+                        type="url"
                         dir="ltr"
-                        placeholder="/uploads/portfolio/... or https://..."
-                        formControlName="thumbnailUrl"
+                        formControlName="projectUrl"
                         class="form-input"
+                        placeholder="https://example.com"
                       />
+                      <span class="field-hint">{{ i18n.isRtl() ? 'عند إضافته يظهر زر "زيارة المشروع" في صفحة التفاصيل.' : 'Shows a "Visit Project" button on the public details page.' }}</span>
+                      @if (submitAttempted() && projectForm.get('projectUrl')?.hasError('invalidUrl')) {
+                        <span class="field-error">{{ i18n.isRtl() ? 'يرجى إدخال رابط يبدأ بـ http:// أو https://.' : 'Please enter a valid URL starting with http:// or https://.' }}</span>
+                      }
                     </div>
-                  }
-                </div>
-                @if (submitAttempted() && projectForm.get('thumbnailUrl')?.invalid) {
-                  <span class="field-error">Project image is required. Please upload an image or provide a valid URL.</span>
-                }
-              </div>
-            </div>
-
-            <!-- SECTION 3: Project Links -->
-            <div class="form-section-card">
-              <div class="section-card-header">
-                <span class="section-step">3</span>
-                <span class="section-heading">Project Links</span>
-              </div>
-              <div class="section-card-body">
-                <div class="form-group">
-                  <div class="label-with-badge">
-                    <label class="form-label" for="proj-url">Live Project URL</label>
-                    <span class="optional-badge">Optional</span>
                   </div>
-                  <input
-                    id="proj-url"
-                    type="url"
-                    formControlName="projectUrl"
-                    class="form-input"
-                  />
-                  <span class="field-hint">When provided, a 'Visit Project' button appears on the public project details page. Must start with http:// or https://.</span>
-                  @if (submitAttempted() && projectForm.get('projectUrl')?.hasError('invalidUrl')) {
-                    <span class="field-error">Please enter a valid web URL starting with http:// or https://.</span>
-                  }
                 </div>
-              </div>
-            </div>
 
-            <!-- SECTION 4: Publishing -->
-            <div class="form-section-card">
-              <div class="section-card-header">
-                <span class="section-step">4</span>
-                <span class="section-heading">Publishing</span>
-              </div>
-              <div class="section-card-body">
-                <div class="form-row options-row">
-                  <div class="form-group flex-1">
-                    <label class="form-label" for="proj-order">Display Order</label>
-                    <input
-                      id="proj-order"
-                      type="number"
-                      formControlName="displayOrder"
-                      class="form-input"
-                      min="0"
-                    />
-                    <span class="field-hint">Lower numbers appear first on the public portfolio.</span>
+                <!-- SECTION 5: Publishing -->
+                <div class="form-section-card">
+                  <div class="section-card-header">
+                    <span class="section-step">5</span>
+                    <span class="section-heading">{{ i18n.isRtl() ? 'إعدادات النشر' : 'Publishing' }}</span>
                   </div>
+                  <div class="section-card-body">
+                    <div class="form-group">
+                      <label class="form-label" for="proj-order">{{ i18n.t('portfolioFieldOrder') }}</label>
+                      <input
+                        id="proj-order"
+                        type="number"
+                        formControlName="displayOrder"
+                        class="form-input"
+                        min="0"
+                      />
+                      <span class="field-hint">{{ i18n.isRtl() ? 'الأرقام الأصغر تظهر أولاً في معرض الأعمال.' : 'Lower numbers appear first in the portfolio.' }}</span>
+                    </div>
 
-                  <div class="checkbox-group flex-2">
-                    <label class="checkbox-label">
-                      <input type="checkbox" formControlName="isPublished" />
-                      <span class="toggle-text">
-                        <strong>Publish on Public Website</strong>
-                        <small>When checked, project appears publicly in the portfolio section.</small>
-                      </span>
-                    </label>
+                    <div class="checkbox-stack">
+                      <label class="checkbox-card-toggle">
+                        <input type="checkbox" formControlName="isPublished" />
+                        <span class="toggle-text">
+                          <strong>{{ i18n.isRtl() ? 'نشر على الموقع العام' : 'Publish on Public Website' }}</strong>
+                          <small>{{ i18n.isRtl() ? 'عند التفعيل يظهر المشروع للزوار في صفحة أعمالنا.' : 'Visible to visitors in the portfolio section.' }}</small>
+                        </span>
+                      </label>
 
-                    <label class="checkbox-label">
-                      <input type="checkbox" formControlName="isFeatured" />
-                      <span class="toggle-text">
-                        <strong>Feature on Homepage</strong>
-                        <small>Highlights this project on the homepage showcase section.</small>
-                      </span>
-                    </label>
+                      <label class="checkbox-card-toggle">
+                        <input type="checkbox" formControlName="isFeatured" />
+                        <span class="toggle-text">
+                          <strong>{{ i18n.isRtl() ? 'تمييز في الصفحة الرئيسية' : 'Feature on Homepage' }}</strong>
+                          <small>{{ i18n.isRtl() ? 'يُبرز هذا المشروع ضمن المشاريع المختارة في الرئيسية.' : 'Highlights this project on the homepage showcase.' }}</small>
+                        </span>
+                      </label>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn-cancel" (click)="closeModal()" [disabled]="isSaving() || isUploading()">{{ i18n.t('cancel') }}</button>
-            <button type="submit" class="btn-save" [disabled]="isSaving() || isUploading()">
+            <button type="button" class="btn-cancel" (click)="closeModal()" [disabled]="isSaving() || isUploading() || isUploadingGallery()">{{ i18n.t('cancel') }}</button>
+            <button type="submit" class="btn-save" [disabled]="isSaving() || isUploading() || isUploadingGallery()">
               @if (isSaving()) {
                 <span class="spinner-sm"></span>
                 <span>{{ i18n.t('saving') }}</span>

@@ -1,0 +1,218 @@
+<div class="partners-admin-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ i18n.t('partnersTitle') }}</h1>
+      <p class="page-subtitle">{{ i18n.t('partnersSubtitle') }}</p>
+    </div>
+    <button type="button" class="btn-add" (click)="openCreateModal()">
+      + {{ i18n.t('partnersAddBtn') }}
+    </button>
+  </div>
+
+  @if (successMessage()) {
+    <div class="success-banner" role="status">
+      <span>{{ successMessage() }}</span>
+      <button type="button" class="close-btn" (click)="successMessage.set(null)" [attr.aria-label]="i18n.t('close')">×</button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="loadPartners()">{{ i18n.t('tryAgain') }}</button>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="loading-box">{{ i18n.t('loading') }}</div>
+  } @else if (partners().length === 0) {
+    <div class="empty-card">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"></path>
+        </svg>
+      </div>
+      <h3>{{ i18n.t('partnersEmpty') }}</h3>
+      <p>
+        {{ i18n.isRtl()
+          ? 'أضف أول شريك بلوجو ونوع الشراكة ليظهر تلقائياً في السكشن ثلاثي الأبعاد بالصفحة الرئيسية.'
+          : 'Add your first partner with a logo and label to showcase it inside the 3D carousel on the home page.' }}
+      </p>
+      <button type="button" class="btn-add" (click)="openCreateModal()">+ {{ i18n.t('partnersAddBtn') }}</button>
+    </div>
+  } @else {
+    <div class="cards-grid">
+      @for (p of partners(); track p.id) {
+        <article class="admin-partner-card" [class.is-hidden]="!p.isPublished">
+          <div class="card-logo">
+            <span class="order-chip">#{{ p.displayOrder }}</span>
+            @if (p.logoUrl && !brokenCardLogos()[p.id]) {
+              <img [src]="p.logoUrl" [alt]="p.name" (error)="onCardLogoError(p.id)" />
+            } @else {
+              <span class="logo-initial">{{ p.name.charAt(0) }}</span>
+            }
+          </div>
+
+          <div class="card-info">
+            <div class="card-title-row">
+              <h3>{{ p.name }}</h3>
+              <span class="vis-badge" [class.pub]="p.isPublished">
+                {{ p.isPublished ? i18n.t('published') : i18n.t('draft') }}
+              </span>
+            </div>
+
+            @if ((i18n.isRtl() ? p.tagAr || p.tagEn : p.tagEn || p.tagAr); as tag) {
+              <span class="partner-tag-pill">{{ tag }}</span>
+            }
+
+            @if (p.description) {
+              <p class="card-desc">{{ p.description }}</p>
+            }
+          </div>
+
+          <div class="card-actions">
+            <button type="button" class="btn-sm" (click)="openEditModal(p)">{{ i18n.t('edit') }}</button>
+            <button type="button" class="btn-sm" [disabled]="togglingId() === p.id" (click)="togglePublish(p)">
+              {{ p.isPublished ? i18n.t('unpublish') : i18n.t('publish') }}
+            </button>
+            <button type="button" class="btn-sm danger" (click)="confirmDelete(p)">{{ i18n.t('delete') }}</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  <!-- Add / Edit Full-Screen Editor -->
+  @if (isModalOpen()) {
+    <div class="modal-backdrop admin-fs-backdrop" (click)="closeModal()">
+      <div class="modal-card admin-fs-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>{{ isEditing() ? i18n.t('partnersEditTitle') : i18n.t('partnersCreateTitle') }}</h2>
+          <button type="button" class="close-btn" (click)="closeModal()" [attr.aria-label]="i18n.t('close')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        @if (formError()) {
+          <div class="error-banner" role="alert">{{ formError() }}</div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="save()" class="modal-form">
+          <div class="field">
+            <label for="pt-name">{{ i18n.t('partnersFieldName') }} *</label>
+            <input id="pt-name" type="text" formControlName="name" [placeholder]="i18n.isRtl() ? 'مثال: Microsoft Azure' : 'e.g. Microsoft Azure'" />
+          </div>
+
+          <div class="field">
+            <label>{{ i18n.isRtl() ? 'اختيارات سريعة لنوع الشراكة' : 'Quick Partnership Label Presets' }}</label>
+            <div class="preset-row">
+              @for (preset of tagPresets; track preset.en) {
+                <button type="button" class="preset-chip" (click)="applyTagPreset(preset)">
+                  {{ i18n.isRtl() ? preset.ar : preset.en }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="pt-tag-ar">{{ i18n.t('partnersFieldTagAr') }}</label>
+              <input id="pt-tag-ar" type="text" formControlName="tagAr" placeholder="شريك استراتيجي" />
+            </div>
+            <div class="field">
+              <label for="pt-tag-en">{{ i18n.t('partnersFieldTagEn') }}</label>
+              <input id="pt-tag-en" type="text" dir="ltr" formControlName="tagEn" placeholder="Strategic Partner" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>{{ i18n.t('partnersFieldLogo') }}</label>
+            <div class="logo-upload-row">
+              <label class="btn-upload">
+                {{ isUploading() ? i18n.t('portfolioUploading') : i18n.t('partnersUploadLogo') }}
+                <input type="file" accept=".jpg,.jpeg,.png,.webp,.svg" (change)="onLogoSelected($event)" hidden [disabled]="isUploading()" />
+              </label>
+              @if (logoPreview()) {
+                <button type="button" class="btn-clear-logo" (click)="clearLogo()">
+                  {{ i18n.isRtl() ? 'إزالة اللوجو' : 'Remove' }}
+                </button>
+              }
+              <span class="upload-hint">JPG, PNG, WEBP, SVG — max 5 MB</span>
+            </div>
+
+            @if (logoPreview() && !logoLoadError()) {
+              <div class="dual-preview-row">
+                <div class="preview-tile light">
+                  <span>{{ i18n.isRtl() ? 'الوضع الفاتح' : 'Light Mode' }}</span>
+                  <img [src]="logoPreview()" alt="Light preview" (error)="onPreviewLogoError()" />
+                </div>
+                <div class="preview-tile dark">
+                  <span>{{ i18n.isRtl() ? 'الوضع الداكن' : 'Dark Mode' }}</span>
+                  <div class="dark-logo-plate">
+                    <img [src]="logoPreview()" alt="Dark preview" (error)="onPreviewLogoError()" />
+                  </div>
+                </div>
+              </div>
+            } @else if (logoLoadError()) {
+              <div class="preview-error">
+                {{ i18n.isRtl() ? 'تعذر تحميل معاينة الرابط الحالي. تأكد من صحة الرابط.' : 'Could not load preview for this logo URL.' }}
+              </div>
+            }
+
+            <input
+              type="text"
+              dir="ltr"
+              formControlName="logoUrl"
+              [attr.aria-label]="i18n.t('partnersFieldLogo')"
+              placeholder="/uploads/partners/... or https://..."
+            />
+          </div>
+
+          <div class="field">
+            <label for="pt-desc">{{ i18n.t('partnersFieldDesc') }}</label>
+            <textarea id="pt-desc" rows="2" formControlName="description" maxlength="400"></textarea>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="pt-order">{{ i18n.t('partnersFieldOrder') }}</label>
+              <input id="pt-order" type="number" formControlName="displayOrder" min="0" max="10000" />
+            </div>
+            <div class="field checkbox-field">
+              <label>
+                <input type="checkbox" formControlName="isPublished" />
+                <span>{{ i18n.t('partnersFieldPublished') }}</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-sm" (click)="closeModal()">{{ i18n.t('cancel') }}</button>
+            <button type="submit" class="btn-add" [disabled]="isSaving() || isUploading()">
+              {{ isSaving() ? i18n.t('saving') : i18n.t('save') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  @if (partnerToDelete(); as target) {
+    <div class="modal-backdrop" (click)="cancelDelete()">
+      <div class="modal-card small" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <h2>{{ i18n.t('partnersDeleteTitle') }} "{{ target.name }}"{{ i18n.isRtl() ? '؟' : '?' }}</h2>
+        <p class="del-desc">{{ i18n.t('partnersDeleteText') }}</p>
+        <div class="modal-actions">
+          <button type="button" class="btn-sm" (click)="cancelDelete()">{{ i18n.t('cancel') }}</button>
+          <button type="button" class="btn-sm danger-solid" [disabled]="isDeleting()" (click)="executeDelete()">
+            {{ isDeleting() ? i18n.t('deleting') : i18n.t('delete') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

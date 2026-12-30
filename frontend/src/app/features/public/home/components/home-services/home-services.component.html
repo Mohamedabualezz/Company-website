@@ -38,7 +38,7 @@
 
     <!-- 3 Top + 2 Bottom Bento Cards Grid -->
     <div class="services-grid">
-      @for (service of services; track service.id; let idx = $index) {
+      @for (service of services(); track service.id; let idx = $index) {
         <a
           [routerLink]="['/services']"
           [queryParams]="{ service: service.id }"
@@ -99,7 +99,7 @@
               <h3 class="card-title">{{ loc.isRtl() ? service.titleAr : service.titleEn }}</h3>
               <p class="card-desc">{{ loc.isRtl() ? service.descriptionAr : service.descriptionEn }}</p>
               <div class="card-action-hint">
-                <span>{{ loc.isRtl() ? 'استكشف الخدمة' : 'Explore Service' }}</span>
+                <span>{{ loc.isRtl() ? service.actionLabelAr : service.actionLabelEn }}</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="action-arrow-svg" aria-hidden="true">
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                   <polyline points="13 6 19 12 13 18"></polyline>
@@ -114,6 +114,32 @@
           </div>
         </a>
       }
+    </div>
+
+    <!-- Custom Project CTA Strip -->
+    <div class="services-custom-cta">
+      <div class="custom-cta-content">
+        <span class="custom-cta-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+        </span>
+        <p class="custom-cta-text">
+          {{ loc.isRtl() ? siteHero.homeSections().servicesCustomCtaAr : siteHero.homeSections().servicesCustomCtaEn }}
+        </p>
+      </div>
+      <button type="button" (click)="startModal.open()" class="btn btn-primary custom-cta-btn">
+        <span>{{ loc.isRtl() ? siteHero.homeSections().servicesCustomBtnAr : siteHero.homeSections().servicesCustomBtnEn }}</span>
+        <span class="btn-arrow" aria-hidden="true">→</span>
+      </button>
     </div>
   </div>
 </section>

@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -8,6 +8,7 @@ import {
   UploadHeroBackgroundResponse,
   UploadHeroVideoResponse
 } from '../models/site-hero.model';
+import { HomeSectionsContent, parseHomeSectionsJson } from '../models/home-sections.model';
 
 export const DEFAULT_HERO_SETTINGS: SiteHeroSettings = {
   backgroundImageUrl: 'assets/images/hero/hero-bg.jpg',
@@ -68,8 +69,10 @@ export const DEFAULT_HERO_SETTINGS: SiteHeroSettings = {
   showServices: true,
   showProjects: true,
   showClients: true,
+  showPartners: true,
   showFounders: true,
   showContact: true,
+  homeSectionsJson: null,
   updatedAtUtc: null
 };
 
@@ -84,7 +87,11 @@ export class SiteHeroService {
 
   private readonly initialCache = this.readCachedSettings();
   readonly heroSettings = signal<SiteHeroSettings>(this.initialCache ?? DEFAULT_HERO_SETTINGS);
-  readonly hasBackgroundReady = signal<boolean>(this.initialCache !== null);
+  // Wait for the live API response before painting hero media so a replaced background never flashes on refresh
+  readonly hasBackgroundReady = signal<boolean>(false);
+  readonly homeSections = computed<HomeSectionsContent>(() =>
+    parseHomeSectionsJson(this.heroSettings().homeSectionsJson)
+  );
   private loaded = false;
 
   get isLoaded(): boolean {
@@ -236,8 +243,10 @@ export class SiteHeroService {
       showServices: raw.showServices ?? DEFAULT_HERO_SETTINGS.showServices,
       showProjects: raw.showProjects ?? DEFAULT_HERO_SETTINGS.showProjects,
       showClients: raw.showClients ?? DEFAULT_HERO_SETTINGS.showClients,
+      showPartners: raw.showPartners ?? DEFAULT_HERO_SETTINGS.showPartners,
       showFounders: raw.showFounders ?? DEFAULT_HERO_SETTINGS.showFounders,
       showContact: raw.showContact ?? DEFAULT_HERO_SETTINGS.showContact,
+      homeSectionsJson: raw.homeSectionsJson ?? null,
       updatedAtUtc: raw.updatedAtUtc ?? null
     };
   }

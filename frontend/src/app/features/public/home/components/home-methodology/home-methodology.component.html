@@ -71,7 +71,7 @@
           class="stepper-tabs"
           role="tablist"
           [attr.aria-label]="loc.isRtl() ? 'مراحل التنفيذ' : 'Execution stages'">
-          @for (stage of stages; track stage.step; let idx = $index) {
+          @for (stage of stages(); track $index; let idx = $index) {
             <button
               type="button"
               role="tab"
@@ -221,7 +221,7 @@
             <div class="panel-content">
               <div class="panel-meta-row">
                 <span class="phase-pill">
-                  {{ loc.isRtl() ? ('المرحلة ' + (activeIndex() + 1) + ' من ' + stages.length) : ('Stage ' + (activeIndex() + 1) + ' of ' + stages.length) }}
+                  {{ loc.isRtl() ? ('المرحلة ' + (activeIndex() + 1) + ' من ' + stages().length) : ('Stage ' + (activeIndex() + 1) + ' of ' + stages().length) }}
                 </span>
 
                 <button
@@ -305,7 +305,7 @@
                 <button
                   type="button"
                   class="step-nav-btn primary"
-                  [disabled]="activeIndex() === stages.length - 1"
+                  [disabled]="activeIndex() === stages().length - 1"
                   (click)="selectStage(activeIndex() + 1)">
                   <span>{{ loc.isRtl() ? 'التالي' : 'Next' }}</span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="nav-btn-arrow next" aria-hidden="true">
@@ -322,7 +322,7 @@
     <!-- Mobile Connected Timeline Accordion -->
     <div class="stepper-mobile">
       <div class="mobile-rail-line" aria-hidden="true"></div>
-      @for (item of stages; track item.step; let idx = $index) {
+      @for (item of stages(); track $index; let idx = $index) {
         <div
           class="accordion-item"
           [class.open]="activeIndex() === idx"

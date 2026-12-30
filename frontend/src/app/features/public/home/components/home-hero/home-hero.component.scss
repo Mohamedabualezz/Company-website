@@ -33,6 +33,12 @@
     object-position: center;
     z-index: 0;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 260ms ease;
+
+    &.is-ready {
+      opacity: 1;
+    }
   }
 
   // Solid flat dark overlay (no gradients) for crisp readability over any hero image or video

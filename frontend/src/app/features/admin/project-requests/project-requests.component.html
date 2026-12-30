@@ -92,65 +92,65 @@
         <p class="empty-desc">{{ i18n.isRtl() ? 'لا توجد طلبات تطابق معايير البحث أو الفلتر الحالي.' : 'No requests match your current search criteria or status filter.' }}</p>
       </div>
     } @else {
-      <div class="table-card">
-        <div class="table-responsive">
-          <table class="requests-table">
-            <thead>
-              <tr>
-                <th>{{ i18n.t('requestsReference') }}</th>
-                <th>{{ i18n.t('colClient') }}</th>
-                <th>{{ i18n.isRtl() ? 'نوع العميل' : 'Client Status' }}</th>
-                <th>{{ i18n.t('colTypeScope') }}</th>
-                <th>{{ i18n.t('status') }}</th>
-                <th>{{ i18n.t('date') }}</th>
-                <th class="text-right">{{ i18n.t('actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of result.items; track item.id) {
-                <tr class="clickable-row" [class.highlighted]="selectedRequest()?.id === item.id" (click)="openDetails(item)">
-                  <td data-label="#">
-                    <span class="ref-badge" dir="ltr">{{ item.referenceNumber || ('#' + ((result.page - 1) * result.pageSize + $index + 1)) }}</span>
-                  </td>
-                  <td>
-                    <div class="client-info">
-                      <strong class="client-name">{{ item.fullName }}</strong>
-                      @if (item.companyName) {
-                        <span class="client-company">{{ item.companyName }}</span>
-                      }
-                      <span class="client-email" dir="ltr">{{ item.email }}</span>
-                    </div>
-                  </td>
-                  <td>
+      <div class="cards-container">
+        <div class="requests-cards-grid">
+          @for (item of result.items; track item.id) {
+            <article
+              class="request-card"
+              [class.highlighted]="selectedRequest()?.id === item.id"
+              (click)="openDetails(item)">
+              <div class="req-card-header">
+                <span class="ref-badge" dir="ltr">{{ item.referenceNumber || ('#' + ((result.page - 1) * result.pageSize + $index + 1)) }}</span>
+                <span class="status-badge" [attr.data-status]="item.status">
+                  {{ i18n.statusLabel(item.status) }}
+                </span>
+              </div>
+
+              <div class="req-card-body">
+                <div class="client-block">
+                  <div class="client-name-row">
+                    <strong class="client-name" dir="auto">{{ item.fullName }}</strong>
                     <span class="client-pill" [class.returning]="item.isReturningClient" [class.new]="!item.isReturningClient">
                       {{ item.isReturningClient ? i18n.t('clientsReturningClient') : i18n.t('clientsNewClient') }}
                     </span>
-                  </td>
-                  <td>
-                    <div class="type-info">
-                      <span class="type-title">{{ i18n.projectTypeLabel(item.projectType) }}</span>
-                      @if (item.projectScope && item.projectScope !== formatProjectType(item.projectType)) {
-                        <span class="scope-tag">{{ item.projectScope }}</span>
-                      }
+                  </div>
+                  <div class="card-meta-stack">
+                    @if (item.companyName) {
+                      <div class="meta-pair">
+                        <span class="meta-lbl">{{ i18n.isRtl() ? 'الشركة' : 'Company' }}</span>
+                        <span class="client-company" dir="auto">{{ item.companyName }}</span>
+                      </div>
+                    }
+                    <div class="meta-pair">
+                      <span class="meta-lbl">{{ i18n.isRtl() ? 'البريد الإلكتروني' : 'Email' }}</span>
+                      <span class="client-email" dir="ltr">{{ item.email }}</span>
                     </div>
-                  </td>
-                  <td>
-                    <span class="status-badge" [attr.data-status]="item.status">
-                      {{ i18n.statusLabel(item.status) }}
-                    </span>
-                  </td>
-                  <td class="date-cell" dir="ltr">
-                    {{ item.createdAtUtc | date:'yyyy-MM-dd' }}
-                  </td>
-                  <td class="text-right" (click)="$event.stopPropagation()">
-                    <button type="button" class="btn-detail" (click)="openDetails(item)">
-                      {{ i18n.t('view') }}
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+                    @if (item.phone) {
+                      <div class="meta-pair">
+                        <span class="meta-lbl">{{ i18n.isRtl() ? 'رقم الهاتف' : 'Phone' }}</span>
+                        <span class="client-phone" dir="ltr">{{ item.phone }}</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                <div class="scope-box">
+                  <span class="scope-label">{{ i18n.t('colTypeScope') }}</span>
+                  <strong class="type-title">{{ i18n.projectTypeLabel(item.projectType) }}</strong>
+                  @if (item.projectScope && item.projectScope !== formatProjectType(item.projectType)) {
+                    <span class="scope-tag" dir="auto">{{ item.projectScope }}</span>
+                  }
+                </div>
+              </div>
+
+              <div class="req-card-footer" (click)="$event.stopPropagation()">
+                <span class="date-chip" dir="ltr">{{ item.createdAtUtc | date:'yyyy-MM-dd' }}</span>
+                <button type="button" class="btn-detail" (click)="openDetails(item)">
+                  {{ i18n.t('view') }}
+                </button>
+              </div>
+            </article>
+          }
         </div>
 
         <!-- Pagination Controls -->
@@ -181,10 +181,10 @@
     }
   }
 
-  <!-- Slide-Over Inspector Drawer -->
+  <!-- Full-Screen Project Request Inspector -->
   @if (selectedRequest(); as req) {
-    <div class="drawer-backdrop" (click)="closeDetails()">
-      <div class="drawer-panel" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <div class="drawer-backdrop admin-fs-backdrop" (click)="closeDetails()">
+      <div class="drawer-panel admin-fs-drawer" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
         <!-- Drawer Header -->
         <div class="drawer-header">
           <div class="header-main">
@@ -242,7 +242,7 @@
               </div>
               <div class="detail-item">
                 <span class="detail-label">{{ i18n.isRtl() ? 'رقم الهاتف' : 'Phone' }}</span>
-                <span class="detail-value" dir="ltr">{{ req.phone || (i18n.isRtl() ? 'غير متوفر' : 'Not provided') }}</span>
+                <span class="detail-value" [attr.dir]="req.phone ? 'ltr' : null">{{ req.phone || (i18n.isRtl() ? 'غير متوفر' : 'Not provided') }}</span>
               </div>
             </div>
           </div>

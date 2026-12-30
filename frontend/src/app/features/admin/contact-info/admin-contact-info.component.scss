@@ -87,10 +87,10 @@
   background-color: var(--admin-surface);
   border: 1px solid var(--admin-border);
   border-radius: $radius-lg;
-  padding: $space-6;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: $space-5;
+  gap: 14px;
 
   @media (max-width: $bp-mobile) {
     padding: $space-4;

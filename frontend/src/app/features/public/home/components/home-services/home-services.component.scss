@@ -23,6 +23,8 @@
   position: relative;
   overflow: hidden;
   background-color: var(--srv-bg);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 660px;
 
   :host-context([data-theme="dark"]) & {
     --srv-bg: #0F1F35;
@@ -342,4 +344,76 @@
       transform: scaleX(-1) translateX(3px);
     }
   }
+}
+
+.services-custom-cta {
+  margin-top: $space-8;
+  padding: $space-5 $space-6;
+  border-radius: $radius-xl;
+  background-color: var(--srv-card-bg);
+  border: 1px dashed var(--srv-card-hover-border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-4;
+  text-align: center;
+  transition: border-color $duration-normal ease, box-shadow $duration-normal $ease-out-expo, transform $duration-normal $ease-out-expo;
+
+  @include tablet-up {
+    flex-direction: row;
+    text-align: start;
+    padding: $space-5 $space-8;
+    gap: $space-6;
+  }
+
+  &:hover {
+    border-style: solid;
+    border-color: var(--srv-card-hover-border);
+    box-shadow: var(--srv-card-glow);
+  }
+}
+
+.custom-cta-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3;
+
+  @include tablet-up {
+    flex-direction: row;
+    gap: $space-4;
+  }
+}
+
+.custom-cta-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: $radius-md;
+  background-color: var(--srv-icon-bg);
+  border: 1px solid var(--srv-icon-border);
+  color: var(--srv-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  .card-svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.custom-cta-text {
+  margin: 0;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  font-weight: 800;
+  color: $color-text-primary;
+  line-height: 1.45;
+}
+
+.custom-cta-btn {
+  flex-shrink: 0;
+  padding-inline: $space-6;
 }

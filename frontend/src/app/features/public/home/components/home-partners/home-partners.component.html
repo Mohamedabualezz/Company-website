@@ -1,0 +1,132 @@
+@if (siteHero.heroSettings().showPartners && partners().length > 0) {
+  <section
+    #sectionEl
+    class="partners-section section-padding"
+    id="partners"
+    [class.is-revealed]="isRevealed()"
+    [attr.aria-label]="loc.isRtl() ? 'شركاؤنا' : 'Our Partners'">
+
+    <div class="partners-ambient-glow" aria-hidden="true"></div>
+
+    <div class="container partners-container">
+      <!-- Centered Section Header -->
+      @let sections = siteHero.homeSections();
+      <div class="partners-header text-center">
+        <h2 class="partners-title">
+          @if (loc.isRtl()) {
+            <span>{{ sections.partnersTitleAr }}</span>
+            @if (sections.partnersTitleHighlightAr) {
+              <span class="title-highlight"> {{ sections.partnersTitleHighlightAr }}</span>
+            }
+          } @else {
+            <span>{{ sections.partnersTitleEn }}</span>
+            @if (sections.partnersTitleHighlightEn) {
+              <span class="title-highlight"> {{ sections.partnersTitleHighlightEn }}</span>
+            }
+          }
+        </h2>
+
+        <p class="partners-subtitle">
+          {{ loc.isRtl() ? sections.partnersSubtitleAr : sections.partnersSubtitleEn }}
+        </p>
+      </div>
+
+      <!-- Continuous 3D Orbital Stage (never pauses on hover) -->
+      <div class="partners-3d-stage" [class.is-carousel]="isCarousel()">
+
+        <!-- Orbital Rings (visual depth floor) -->
+        <div class="orbit-floor" aria-hidden="true">
+          <div class="orbit-ring ring-outer"></div>
+          <div class="orbit-ring ring-inner"></div>
+          <div class="floor-spotlight"></div>
+        </div>
+
+        @let styles = cardStyles();
+        <div class="partners-track" [class.static-grid]="!isCarousel()" role="list">
+          @for (partner of partners(); track partner.id; let idx = $index) {
+            @let st = styles[idx];
+            <article
+              role="listitem"
+              class="partner-3d-card"
+              [class.is-front]="st.isFront"
+              [class.is-static]="!isCarousel()"
+              [style.transform]="isCarousel() ? st.transform : null"
+              [style.opacity]="isCarousel() ? st.opacity : null"
+              [style.z-index]="isCarousel() ? st.zIndex : null"
+              (click)="isCarousel() && !st.isFront && selectPartner(idx)">
+
+              <div class="card-depth-glare" aria-hidden="true"></div>
+
+              <!-- Rotating 3D Logo Emblem Pedestal -->
+              <div class="partner-emblem-stage">
+                <div class="emblem-halo" aria-hidden="true"></div>
+                <div class="partner-logo-plate">
+                  @if (partner.logoUrl && !brokenLogos()[partner.id]) {
+                    <img
+                      [src]="partner.logoUrl"
+                      [alt]="partner.name"
+                      class="partner-logo-img"
+                      loading="lazy"
+                      (error)="onLogoError(partner.id)"
+                    />
+                  } @else {
+                    <span class="partner-initial" aria-hidden="true">{{ partner.name.charAt(0) }}</span>
+                  }
+                </div>
+              </div>
+
+              <div class="partner-info">
+                @if (getPartnerTag(partner); as tag) {
+                  <span class="partner-badge">{{ tag }}</span>
+                }
+                <h3 class="partner-name" dir="auto">{{ partner.name }}</h3>
+                @if (partner.description) {
+                  <p class="partner-desc" dir="auto">{{ partner.description }}</p>
+                }
+              </div>
+            </article>
+          }
+        </div>
+
+        <!-- Subtle Pagination Dots & Arrows (when 3+ partners) -->
+        @if (isCarousel()) {
+          <div class="partners-controls">
+            <button
+              type="button"
+              class="orbit-nav-btn"
+              (click)="prev()"
+              [attr.aria-label]="loc.isRtl() ? 'الشريك السابق' : 'Previous partner'">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="nav-arrow prev-arrow" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+
+            <div class="orbit-dots" role="tablist" [attr.aria-label]="loc.isRtl() ? 'التنقل بين الشركاء' : 'Partner pagination'">
+              @for (partner of partners(); track partner.id; let idx = $index) {
+                <button
+                  type="button"
+                  role="tab"
+                  class="orbit-dot"
+                  [class.active]="activeIndex() === idx"
+                  [attr.aria-selected]="activeIndex() === idx"
+                  [attr.aria-label]="partner.name"
+                  (click)="selectPartner(idx)">
+                </button>
+              }
+            </div>
+
+            <button
+              type="button"
+              class="orbit-nav-btn"
+              (click)="next()"
+              [attr.aria-label]="loc.isRtl() ? 'الشريك التالي' : 'Next partner'">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="nav-arrow next-arrow" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+}

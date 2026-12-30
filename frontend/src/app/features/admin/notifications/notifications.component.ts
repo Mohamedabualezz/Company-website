@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AdminNotificationsService } from '../../../core/services/admin-notifications.service';
 import { SignalRNotificationService } from '../../../core/services/signalr-notification.service';
@@ -19,6 +19,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   private readonly notificationsService = inject(AdminNotificationsService);
   private readonly signalRService = inject(SignalRNotificationService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   readonly i18n = inject(AdminI18nService);
   readonly webPush = inject(WebPushService);
 
@@ -36,7 +37,14 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   private sub = new Subscription();
 
   ngOnInit(): void {
-    this.loadNotifications();
+    this.sub.add(
+      this.route.queryParamMap.subscribe(params => {
+        const unread = params.get('unreadOnly');
+        this.unreadOnlyFilter = unread === 'true';
+        this.currentPage = 1;
+        this.loadNotifications();
+      })
+    );
     void this.webPush.initialize();
 
     this.sub.add(

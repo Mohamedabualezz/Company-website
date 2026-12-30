@@ -268,9 +268,9 @@
     background-color: var(--admin-surface);
     border: 1px solid var(--admin-border);
     border-radius: $radius-lg;
-    padding: $space-5;
+    padding: 14px 16px;
     display: flex;
-    gap: $space-4;
+    gap: 12px;
 
     &.is-unread {
       border-color: var(--admin-accent-border);

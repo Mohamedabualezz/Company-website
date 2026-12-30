@@ -420,6 +420,7 @@ var webRootPath = app.Environment.WebRootPath ?? Path.Combine(Directory.GetCurre
 Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "portfolio"));
 Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "avatars"));
 Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "clients"));
+Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "partners"));
 Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "hero"));
 
 app.UseDefaultFiles();

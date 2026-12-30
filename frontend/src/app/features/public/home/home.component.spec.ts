@@ -29,6 +29,7 @@ describe('HomeComponent (Featured Projects)', () => {
     // Flush secondary startup requests cleanly
     httpMock.match(req => req.url.includes('/site-settings/')).forEach(r => r.flush({}));
     httpMock.match(req => req.url === `${environment.apiUrl}/clients`).forEach(r => r.flush([]));
+    httpMock.match(req => req.url === `${environment.apiUrl}/partners`).forEach(r => r.flush([]));
 
     expect(fixture.nativeElement.querySelectorAll('.skeleton-card').length).toBe(3);
 

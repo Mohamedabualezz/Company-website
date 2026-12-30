@@ -36,10 +36,10 @@ describe('HomeHeroComponent', () => {
     expect(stage.style.backgroundImage).toBe('none');
   });
 
-  it('should immediately render the cached hero background image when available', async () => {
+  it('should not flash stale cached hero background image before live settings arrive', async () => {
     localStorage.setItem(
       'invox_hero_settings_v1',
-      JSON.stringify({ backgroundImageUrl: 'https://cdn.example.com/uploads/hero/new-hero.webp' })
+      JSON.stringify({ backgroundImageUrl: 'https://cdn.example.com/uploads/hero/old-hero.webp' })
     );
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
@@ -49,17 +49,10 @@ describe('HomeHeroComponent', () => {
     const cachedFixture = TestBed.createComponent(HomeHeroComponent);
     cachedFixture.detectChanges();
     const stage = cachedFixture.nativeElement.querySelector('.invox-hero-stage') as HTMLElement;
-    expect(stage.style.backgroundImage).toContain('new-hero.webp');
+    expect(stage.style.backgroundImage).toBe('none');
   });
 
-  it('should render background video when configured and fall back on error', async () => {
-    localStorage.setItem(
-      'invox_hero_settings_v1',
-      JSON.stringify({
-        backgroundImageUrl: 'https://cdn.example.com/uploads/hero/poster.webp',
-        backgroundVideoUrl: 'https://cdn.example.com/uploads/hero/loop.mp4'
-      })
-    );
+  it('should render background video without flashing old image and fall back on error', async () => {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
       imports: [HomeHeroComponent],
@@ -67,11 +60,22 @@ describe('HomeHeroComponent', () => {
     }).compileComponents();
 
     const vidFixture = TestBed.createComponent(HomeHeroComponent);
+    const siteHero = vidFixture.componentInstance.siteHero;
+    siteHero.heroSettings.set({
+      ...siteHero.heroSettings(),
+      backgroundImageUrl: 'https://cdn.example.com/uploads/hero/old-poster.webp',
+      backgroundVideoUrl: 'https://cdn.example.com/uploads/hero/loop.mp4'
+    });
+    siteHero.hasBackgroundReady.set(true);
     vidFixture.detectChanges();
+
+    const stage = vidFixture.nativeElement.querySelector('.invox-hero-stage') as HTMLElement;
+    expect(stage.style.backgroundImage).toBe('none');
+
     const videoEl = vidFixture.nativeElement.querySelector('video.invox-hero-video') as HTMLVideoElement;
     expect(videoEl).toBeTruthy();
     expect(videoEl.getAttribute('src')).toBe('https://cdn.example.com/uploads/hero/loop.mp4');
-    expect(videoEl.getAttribute('poster')).toBe('https://cdn.example.com/uploads/hero/poster.webp');
+    expect(videoEl.getAttribute('poster')).toBeNull();
     expect(videoEl.muted).toBe(true);
     expect(videoEl.volume).toBe(0);
 
@@ -85,6 +89,7 @@ describe('HomeHeroComponent', () => {
     vidFixture.componentInstance.onVideoError();
     vidFixture.detectChanges();
     expect(vidFixture.nativeElement.querySelector('video.invox-hero-video')).toBeNull();
+    expect(stage.style.backgroundImage).toContain('old-poster.webp');
   });
 
   it('should create the cleaned home hero component', () => {

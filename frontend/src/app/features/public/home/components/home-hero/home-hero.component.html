@@ -1,13 +1,15 @@
 <section
+  #heroSection
   class="invox-hero-stage"
   [style.background-image]="heroBgImageCss()"
   [style.--hero-overlay-color]="heroOverlayColor()"
   [attr.aria-label]="loc.isRtl() ? 'القسم الرئيسي - إنفوكس' : 'Home Hero Section - INVOX'">
   @if (heroBgVideoUrl(); as videoUrl) {
     <video
+      #heroVideo
       class="invox-hero-video"
+      [class.is-ready]="videoReady()"
       [src]="videoUrl"
-      [attr.poster]="heroBgPosterUrl()"
       autoplay
       muted
       [muted]="true"
@@ -17,6 +19,8 @@
       preload="metadata"
       aria-hidden="true"
       (loadedmetadata)="enforceMuted($event)"
+      (loadeddata)="onVideoReady()"
+      (canplay)="onVideoReady()"
       (volumechange)="enforceMuted($event)"
       (error)="onVideoError()">
     </video>

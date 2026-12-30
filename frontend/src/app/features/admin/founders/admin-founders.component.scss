@@ -178,11 +178,40 @@
 
   .contact-summary {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px 12px;
-    font-size: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: start;
+    gap: 8px;
+    font-size: 12.5px;
     color: var(--admin-text-secondary);
     overflow-wrap: anywhere;
+
+    .contact-pair {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: start;
+      gap: 2px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .contact-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--admin-text-muted);
+      text-align: start;
+    }
+
+    .contact-val {
+      color: var(--admin-text);
+      font-weight: 600;
+      align-self: flex-start;
+      text-align: start;
+      unicode-bidi: isolate;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
 
     .link-pill {
       color: var(--admin-accent-text);

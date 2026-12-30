@@ -59,8 +59,10 @@ export interface SiteHeroSettings {
   showServices: boolean;
   showProjects: boolean;
   showClients: boolean;
+  showPartners: boolean;
   showFounders: boolean;
   showContact: boolean;
+  homeSectionsJson?: string | null;
   updatedAtUtc: string | null;
 }
 

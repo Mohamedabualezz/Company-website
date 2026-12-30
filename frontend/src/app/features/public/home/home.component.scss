@@ -45,6 +45,8 @@
   --proj-bg: var(--section-bg-contrast, #1D3557);
   --proj-card-bg: #1A3251;
   --proj-card-hover-bg: #1D3557;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
   --proj-card-border: rgba(168, 218, 220, 0.16);
   --proj-card-hover-border: rgba(168, 218, 220, 0.5);
   --proj-card-shadow: 0 18px 40px -18px rgba(15, 31, 53, 0.65);
@@ -232,22 +234,14 @@
   gap: 8px;
   padding: 11px 22px;
   border-radius: $radius-full;
-  background-color: rgba(255, 255, 255, 0.07);
+  background-color: rgba(15, 31, 53, 0.42);
   border: 1px solid rgba(168, 218, 220, 0.28);
   color: #F1FAEE;
   font-size: 0.9rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   transition: background-color $duration-fast ease, border-color $duration-fast ease, transform $duration-normal $ease-out-expo, box-shadow $duration-normal ease;
-
-  @include mobile {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background-color: rgba(15, 31, 53, 0.72);
-  }
 
   .view-all-arrow {
     width: 16px;
@@ -501,22 +495,14 @@
     z-index: 2;
     padding: 4px 11px;
     border-radius: $radius-full;
-    background-color: rgba(15, 31, 53, 0.72);
+    background-color: rgba(15, 31, 53, 0.88);
     border: 1px solid rgba(168, 218, 220, 0.3);
     color: #F1FAEE;
     font-size: 0.72rem;
     font-weight: 700;
     line-height: 1.3;
     letter-spacing: 0.01em;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     pointer-events: none;
-
-    @include mobile {
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      background-color: rgba(15, 31, 53, 0.86);
-    }
   }
 
   .media-artwork {
@@ -783,6 +769,15 @@
 .about-section {
   background-color: #457B9D;
   border-top: 1px solid rgba(241, 250, 238, 0.18);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+
+  .section-tag {
+    &::before {
+      display: none;
+      content: none;
+    }
+  }
 
   :host-context([data-theme="dark"]) & {
     background-color: #244B68;
@@ -886,18 +881,11 @@
 
   .about-assurance-panel {
     background-color: var(--assurance-bg);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--assurance-border);
     border-radius: $radius-xl;
     padding: $space-5;
     box-shadow: 0 12px 28px -10px rgba(29, 53, 87, 0.14);
     transition: transform $duration-slow $ease-out-expo, border-color $duration-normal ease;
-
-    @include mobile {
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-    }
 
     &:hover {
       transform: translateY(-3px);
@@ -1095,6 +1083,8 @@
   position: relative;
   overflow: hidden;
   background: linear-gradient(135deg, #E63946 0%, #D62839 100%);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
   padding-top: $space-12;
   padding-bottom: $space-12;
   border-top: 1px solid rgba(241, 250, 238, 0.2);

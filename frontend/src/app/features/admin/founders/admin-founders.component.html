@@ -55,10 +55,16 @@
 
           <div class="contact-summary">
             @if (f.phone) {
-              <span dir="ltr">{{ f.phone }}</span>
+              <div class="contact-pair">
+                <span class="contact-lbl">{{ i18n.t('phone') }}</span>
+                <span class="contact-val" dir="ltr">{{ f.phone }}</span>
+              </div>
             }
             @if (f.email) {
-              <span dir="ltr">{{ f.email }}</span>
+              <div class="contact-pair">
+                <span class="contact-lbl">{{ i18n.t('email') }}</span>
+                <span class="contact-val" dir="ltr">{{ f.email }}</span>
+              </div>
             }
             @if (f.portfolioUrl) {
               <a [href]="f.portfolioUrl" target="_blank" rel="noopener noreferrer" class="link-pill">Portfolio ↗</a>
@@ -76,11 +82,16 @@
 
   <!-- Create / Edit Modal -->
   @if (isModalOpen()) {
-    <div class="modal-backdrop" (click)="closeModal()">
-      <div class="modal-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <div class="modal-backdrop admin-fs-backdrop" (click)="closeModal()">
+      <div class="modal-dialog admin-fs-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
         <div class="modal-header">
           <h2>{{ editingId() ? i18n.t('foundersEditTitle') : i18n.t('foundersCreateTitle') }}</h2>
-          <button type="button" class="close-btn" (click)="closeModal()" [attr.aria-label]="i18n.t('close')">×</button>
+          <button type="button" class="close-btn" (click)="closeModal()" [attr.aria-label]="i18n.t('close')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
 
         @if (modalError()) {

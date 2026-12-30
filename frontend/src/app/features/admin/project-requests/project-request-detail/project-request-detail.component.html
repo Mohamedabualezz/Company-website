@@ -92,7 +92,11 @@
             </div>
             <div class="info-item">
               <span class="info-label">{{ i18n.isRtl() ? 'رقم الهاتف' : 'Phone' }}</span>
-              <a [href]="'tel:' + req.phone" class="info-link" dir="ltr">{{ req.phone || (i18n.isRtl() ? 'غير متوفر' : 'Not provided') }}</a>
+              @if (req.phone) {
+                <a [href]="'tel:' + req.phone" class="info-link" dir="ltr">{{ req.phone }}</a>
+              } @else {
+                <span class="info-value">{{ i18n.isRtl() ? 'غير متوفر' : 'Not provided' }}</span>
+              }
             </div>
           </div>
 

@@ -24,13 +24,13 @@ public class UpdatePortfolioProjectDto
     [Required(ErrorMessage = "Category is required.")]
     public string Category { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "At least one technology is required.")]
-    [MinLength(1, ErrorMessage = "At least one technology must be specified.")]
     public List<string> Technologies { get; set; } = [];
 
     [Required(ErrorMessage = "Thumbnail URL is required.")]
     [StringLength(500, ErrorMessage = "Thumbnail URL cannot exceed 500 characters.")]
     public string ThumbnailUrl { get; set; } = string.Empty;
+
+    public List<string> GalleryImages { get; set; } = [];
 
     [Url(ErrorMessage = "Please enter a valid URL (e.g. https://example.com).")]
     [StringLength(500, ErrorMessage = "Project URL cannot exceed 500 characters.")]

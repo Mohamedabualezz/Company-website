@@ -39,9 +39,9 @@
         <!-- A. Project Header -->
         <header class="project-header-block">
           <span class="project-category-tag">{{ formatCategory(proj.category) }}</span>
-          <h1 class="project-main-title">{{ proj.title }}</h1>
+          <h1 class="project-main-title" dir="auto">{{ proj.title }}</h1>
           @if (proj.shortDescription) {
-            <p class="project-lead-desc">{{ proj.shortDescription }}</p>
+            <p class="project-lead-desc" dir="auto">{{ proj.shortDescription }}</p>
           }
 
           @if (proj.projectUrl) {
@@ -58,16 +58,31 @@
           }
         </header>
 
-        <!-- B. Main Project Image Showcase -->
+        <!-- B. Tight-Fit Active Image Showcase + Large Side-by-Side Gallery Slider -->
+        @let showcaseUrl = activeShowcaseImage();
+        @let gallery = allImages();
         <div class="showcase-media-wrapper">
-          <div class="showcase-image-box">
-            @if (proj.thumbnailUrl && !imageLoadError()) {
+          <div
+            class="showcase-image-box"
+            [class.is-svg]="isSvgImage(showcaseUrl)"
+            [class.is-fallback]="!showcaseUrl || imageLoadError()"
+            (click)="showcaseUrl && !imageLoadError() && openLightbox(showcaseUrl, activeGalleryIndex())">
+            @if (showcaseUrl && !imageLoadError()) {
               <img
-                [src]="proj.thumbnailUrl"
+                [src]="showcaseUrl"
                 [alt]="proj.title"
                 (error)="onImageError()"
-                class="showcase-img"
+                class="showcase-img is-zoomable"
+                [class.is-svg]="isSvgImage(showcaseUrl)"
               />
+              <span class="zoom-hint-pill" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  <line x1="11" y1="8" x2="11" y2="14"></line>
+                  <line x1="8" y1="11" x2="14" y2="11"></line>
+                </svg>
+              </span>
             } @else {
               <div class="showcase-fallback">
                 <span class="fallback-icon" aria-hidden="true">
@@ -81,6 +96,80 @@
               </div>
             }
           </div>
+
+          @if (gallery.length > 1) {
+            <div class="project-gallery-carousel" [attr.aria-label]="loc.isRtl() ? 'معرض صور المشروع' : 'Project Gallery'">
+              <div class="gallery-header-bar">
+                <div class="gallery-title-group">
+                  <h2 class="gallery-heading">{{ loc.isRtl() ? 'معرض صور المشروع' : 'Project Gallery' }}</h2>
+                  <span class="gallery-counter" dir="ltr">{{ activeGalleryIndex() + 1 }} / {{ gallery.length }}</span>
+                </div>
+                <div class="gallery-nav-controls">
+                  <button
+                    type="button"
+                    class="gallery-arrow-btn"
+                    (click)="prevImage()"
+                    [attr.aria-label]="loc.isRtl() ? 'الصورة السابقة' : 'Previous image'">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="arrow-svg prev-svg" aria-hidden="true">
+                      <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="gallery-arrow-btn"
+                    (click)="nextImage()"
+                    [attr.aria-label]="loc.isRtl() ? 'الصورة التالية' : 'Next image'">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="arrow-svg next-svg" aria-hidden="true">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div #galleryTrack class="gallery-slider-track" role="listbox">
+                @for (img of gallery; track img; let idx = $index) {
+                  <div
+                    role="option"
+                    tabindex="0"
+                    [attr.data-gallery-idx]="idx"
+                    [attr.aria-selected]="activeGalleryIndex() === idx"
+                    class="gallery-slide-card"
+                    [class.active]="activeGalleryIndex() === idx"
+                    (click)="selectGalleryImage(idx)"
+                    (dblclick)="openLightbox(img, idx)"
+                    (keydown.enter)="selectGalleryImage(idx)"
+                    (keydown.space)="$event.preventDefault(); selectGalleryImage(idx)"
+                    [attr.aria-label]="(loc.isRtl() ? 'عرض صورة ' : 'Show image ') + (idx + 1)">
+                    <img [src]="img" [alt]="proj.title + ' ' + (idx + 1)" loading="lazy" />
+                    <span class="slide-index-badge" dir="ltr">{{ idx + 1 }}</span>
+                    <button
+                      type="button"
+                      class="slide-expand-btn"
+                      [attr.aria-label]="loc.isRtl() ? 'تكبير الصورة' : 'Zoom image'"
+                      (click)="$event.stopPropagation(); openLightbox(img, idx)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <polyline points="9 21 3 21 3 15"></polyline>
+                        <line x1="21" y1="3" x2="14" y2="10"></line>
+                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                      </svg>
+                    </button>
+                  </div>
+                }
+              </div>
+
+              <div class="gallery-dots" aria-hidden="true">
+                @for (img of gallery; track img; let idx = $index) {
+                  <button
+                    type="button"
+                    class="gallery-dot"
+                    [class.active]="activeGalleryIndex() === idx"
+                    (click)="selectGalleryImage(idx)">
+                  </button>
+                }
+              </div>
+            </div>
+          }
         </div>
       </div>
     </section>
@@ -89,13 +178,12 @@
     <section class="detail-body-section section-padding">
       <div class="container">
         <div class="case-study-grid">
-          
           <!-- Main Editorial Column -->
           <div class="case-study-main">
             <div class="article-block">
               <h2 class="article-heading">{{ loc.t('detail_overview') }}</h2>
               <div class="article-content">
-                <p class="article-paragraph">{{ proj.description }}</p>
+                <p class="article-paragraph" dir="auto">{{ proj.description }}</p>
               </div>
             </div>
           </div>
@@ -104,7 +192,7 @@
           <aside class="case-study-sidebar">
             <div class="info-card">
               <h3 class="info-card-title">{{ loc.isRtl() ? 'بيانات المشروع' : 'Project Information' }}</h3>
-              
+
               <div class="info-row">
                 <span class="info-label">{{ loc.isRtl() ? 'التصنيف' : 'Category' }}</span>
                 <span class="info-value">{{ formatCategory(proj.category) }}</span>
@@ -139,9 +227,49 @@
               </a>
             </div>
           </aside>
-
         </div>
       </div>
     </section>
+  }
+
+  <!-- Lightbox Viewer -->
+  @if (lightboxUrl(); as lbUrl) {
+    <div class="gallery-lightbox" (click)="closeLightbox()" role="dialog" aria-modal="true">
+      <button type="button" class="lightbox-close" (click)="closeLightbox()" [attr.aria-label]="loc.isRtl() ? 'إغلاق' : 'Close'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      @if (allImages().length > 1) {
+        <button
+          type="button"
+          class="lightbox-nav prev"
+          (click)="$event.stopPropagation(); prevImage()"
+          [attr.aria-label]="loc.isRtl() ? 'الصورة السابقة' : 'Previous image'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+      }
+
+      <img [src]="lbUrl" [alt]="project()?.title || ''" [class.is-svg]="isSvgImage(lbUrl)" (click)="$event.stopPropagation()" />
+
+      @if (allImages().length > 1) {
+        <button
+          type="button"
+          class="lightbox-nav next"
+          (click)="$event.stopPropagation(); nextImage()"
+          [attr.aria-label]="loc.isRtl() ? 'الصورة التالية' : 'Next image'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+        <div class="lightbox-counter" dir="ltr" (click)="$event.stopPropagation()">
+          {{ activeGalleryIndex() + 1 }} / {{ allImages().length }}
+        </div>
+      }
+    </div>
   }
 </div>

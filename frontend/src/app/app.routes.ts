@@ -139,6 +139,11 @@ export const routes: Routes = [
         title: 'Our Clients Showcase – INVOX Founder Admin'
       },
       {
+        path: 'partners',
+        loadComponent: () => import('./features/admin/partners/admin-partners.component').then(m => m.AdminPartnersComponent),
+        title: 'Partners Management – INVOX Founder Admin'
+      },
+      {
         path: 'founders',
         loadComponent: () => import('./features/admin/founders/admin-founders.component').then(m => m.AdminFoundersComponent),
         title: 'Founders Management – INVOX Founder Admin'

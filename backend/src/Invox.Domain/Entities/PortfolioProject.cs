@@ -15,6 +15,7 @@ public class PortfolioProject : BaseEntity, IAggregateRoot
     public PortfolioCategory Category { get; private set; } = PortfolioCategory.Web;
     public List<string> Technologies { get; private set; } = [];
     public string ThumbnailUrl { get; private set; } = string.Empty;
+    public List<string> GalleryImages { get; private set; } = [];
     public string? ProjectUrl { get; private set; }
     public bool IsFeatured { get; private set; }
     public int DisplayOrder { get; private set; }
@@ -29,8 +30,9 @@ public class PortfolioProject : BaseEntity, IAggregateRoot
         string shortDescription,
         string description,
         PortfolioCategory category,
-        IEnumerable<string> technologies,
+        IEnumerable<string>? technologies,
         string thumbnailUrl,
+        IEnumerable<string>? galleryImages = null,
         string? projectUrl = null,
         bool isFeatured = false,
         int displayOrder = 0,
@@ -43,6 +45,7 @@ public class PortfolioProject : BaseEntity, IAggregateRoot
         Category = category;
         Technologies = technologies?.ToList() ?? [];
         ThumbnailUrl = thumbnailUrl;
+        GalleryImages = galleryImages?.ToList() ?? [];
         ProjectUrl = projectUrl;
         IsFeatured = isFeatured;
         DisplayOrder = displayOrder;
@@ -56,8 +59,9 @@ public class PortfolioProject : BaseEntity, IAggregateRoot
         string shortDescription,
         string description,
         PortfolioCategory category,
-        IEnumerable<string> technologies,
+        IEnumerable<string>? technologies,
         string thumbnailUrl,
+        IEnumerable<string>? galleryImages,
         string? projectUrl,
         bool isFeatured,
         int displayOrder,
@@ -70,6 +74,7 @@ public class PortfolioProject : BaseEntity, IAggregateRoot
         Category = category;
         Technologies = technologies?.ToList() ?? [];
         ThumbnailUrl = thumbnailUrl;
+        GalleryImages = galleryImages?.ToList() ?? [];
         ProjectUrl = projectUrl;
         IsFeatured = isFeatured;
         DisplayOrder = displayOrder;

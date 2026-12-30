@@ -92,53 +92,43 @@
         <p class="empty-desc">{{ i18n.isRtl() ? 'لا توجد رسائل تطابق معايير البحث أو الفلتر الحالي.' : 'No inquiries match your current search criteria or status filter.' }}</p>
       </div>
     } @else {
-      <div class="table-card">
-        <div class="table-responsive">
-          <table class="messages-table">
-            <thead>
-              <tr>
-                <th>{{ i18n.t('colSender') }}</th>
-                <th>{{ i18n.t('colSubject') }}</th>
-                <th>{{ i18n.t('status') }}</th>
-                <th>{{ i18n.t('date') }}</th>
-                <th class="text-right">{{ i18n.t('actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of result.items; track item.id) {
-                <tr [class.highlighted]="selectedMessage()?.id === item.id" [class.is-unread]="item.status === 'Unread'">
-                  <td>
-                    <div class="sender-info">
-                      <strong class="sender-name">{{ item.fullName }}</strong>
-                      <span class="sender-email" dir="ltr">{{ item.email }}</span>
-                      @if (item.phone) {
-                        <span class="sender-phone" dir="ltr">{{ item.phone }}</span>
-                      }
-                    </div>
-                  </td>
-                  <td>
-                    <div class="subject-info">
-                      <span class="subject-title">{{ item.subject }}</span>
-                      <span class="preview-text">{{ item.message | slice:0:80 }}{{ item.message.length > 80 ? '...' : '' }}</span>
-                    </div>
-                  </td>
-                  <td>
-                    <span class="status-badge" [attr.data-status]="item.status">
-                      {{ i18n.statusLabel(item.status) }}
-                    </span>
-                  </td>
-                  <td class="date-cell" dir="ltr">
-                    {{ item.createdAtUtc | date:'yyyy-MM-dd' }}
-                  </td>
-                  <td class="text-right">
-                    <button type="button" class="btn-view" (click)="openDetails(item)">
-                      {{ i18n.t('view') }}
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+      <div class="cards-container">
+        <div class="messages-cards-grid">
+          @for (item of result.items; track item.id) {
+            <article
+              class="message-card"
+              [class.highlighted]="selectedMessage()?.id === item.id"
+              [class.is-unread]="item.status === 'Unread'"
+              (click)="openDetails(item)">
+              <div class="msg-card-header">
+                <div class="sender-head">
+                  <div class="sender-avatar" aria-hidden="true">{{ item.fullName.charAt(0) }}</div>
+                  <div class="sender-meta">
+                    <strong class="sender-name" dir="auto">{{ item.fullName }}</strong>
+                    <span class="sender-email" dir="ltr">{{ item.email }}</span>
+                    @if (item.phone) {
+                      <span class="sender-phone" dir="ltr">{{ item.phone }}</span>
+                    }
+                  </div>
+                </div>
+                <span class="status-badge" [attr.data-status]="item.status">
+                  {{ i18n.statusLabel(item.status) }}
+                </span>
+              </div>
+
+              <div class="msg-card-body">
+                <strong class="subject-title" dir="auto">{{ item.subject }}</strong>
+                <p class="preview-text" dir="auto">{{ item.message | slice:0:120 }}{{ item.message.length > 120 ? '...' : '' }}</p>
+              </div>
+
+              <div class="msg-card-footer" (click)="$event.stopPropagation()">
+                <span class="date-chip" dir="ltr">{{ item.createdAtUtc | date:'yyyy-MM-dd' }}</span>
+                <button type="button" class="btn-view" (click)="openDetails(item)">
+                  {{ i18n.t('view') }}
+                </button>
+              </div>
+            </article>
+          }
         </div>
 
         <!-- Pagination Controls -->
@@ -169,10 +159,10 @@
     }
   }
 
-  <!-- Slide-Over Message Inspector Drawer -->
+  <!-- Full-Screen Message Inspector -->
   @if (selectedMessage(); as msg) {
-    <div class="drawer-backdrop" (click)="closeDetails()">
-      <div class="drawer-panel" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <div class="drawer-backdrop admin-fs-backdrop" (click)="closeDetails()">
+      <div class="drawer-panel admin-fs-drawer" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
         <!-- Drawer Header -->
         <div class="drawer-header">
           <div class="header-main">
@@ -211,7 +201,7 @@
               </div>
               <div class="detail-item">
                 <span class="detail-label">{{ i18n.isRtl() ? 'رقم الهاتف' : 'Phone' }}</span>
-                <span class="detail-value" dir="ltr">{{ msg.phone || (i18n.isRtl() ? 'غير متوفر' : 'Not provided') }}</span>
+                <span class="detail-value" [attr.dir]="msg.phone ? 'ltr' : null">{{ msg.phone || (i18n.isRtl() ? 'غير متوفر' : 'Not provided') }}</span>
               </div>
               <div class="detail-item">
                 <span class="detail-label">{{ i18n.isRtl() ? 'تاريخ الاستلام' : 'Received Timestamp' }}</span>

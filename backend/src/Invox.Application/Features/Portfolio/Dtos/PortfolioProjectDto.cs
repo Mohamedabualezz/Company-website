@@ -13,6 +13,7 @@ public class PortfolioProjectDto
     public string Category { get; set; } = string.Empty;
     public List<string> Technologies { get; set; } = [];
     public string ThumbnailUrl { get; set; } = string.Empty;
+    public List<string> GalleryImages { get; set; } = [];
     public string? ProjectUrl { get; set; }
     public bool IsFeatured { get; set; }
     public int DisplayOrder { get; set; }

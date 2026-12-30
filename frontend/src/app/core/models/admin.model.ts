@@ -143,6 +143,7 @@ export interface AdminPortfolioProject {
   category: string;
   technologies: string[];
   thumbnailUrl: string;
+  galleryImages?: string[];
   projectUrl?: string | null;
   isFeatured: boolean;
   displayOrder: number;
@@ -167,6 +168,7 @@ export interface CreatePortfolioProjectDto {
   category: string;
   technologies: string[];
   thumbnailUrl: string;
+  galleryImages: string[];
   projectUrl?: string | null;
   isFeatured: boolean;
   displayOrder: number;
@@ -181,6 +183,7 @@ export interface UpdatePortfolioProjectDto {
   category: string;
   technologies: string[];
   thumbnailUrl: string;
+  galleryImages: string[];
   projectUrl?: string | null;
   isFeatured: boolean;
   displayOrder: number;

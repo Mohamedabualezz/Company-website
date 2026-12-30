@@ -43,7 +43,7 @@
   background-color: var(--admin-surface);
   border: 1px solid var(--admin-border);
   border-radius: $radius-lg;
-  padding: $space-6;
+  padding: 16px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -103,30 +103,32 @@
 
   .header-stats {
     display: flex;
-    gap: $space-3;
+    flex-wrap: wrap;
+    gap: 8px;
 
     .stat-box {
       background-color: var(--admin-surface-2);
       border: 1px solid var(--admin-border);
       border-radius: $radius-md;
-      padding: $space-3 $space-4;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
+      padding: 7px 12px;
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
 
       .stat-label {
-        font-size: 11px;
-        text-transform: uppercase;
+        font-size: 12px;
         color: var(--admin-text-muted);
         font-weight: 700;
-        letter-spacing: 0.05em;
+        white-space: nowrap;
       }
 
       .stat-value {
-        font-size: 16px;
-        font-weight: 700;
+        font-size: 14px;
+        font-weight: 800;
         color: var(--admin-text);
+        white-space: nowrap;
       }
     }
   }
@@ -135,46 +137,62 @@
 .profile-header-card.unified-header {
   flex-direction: column;
   align-items: stretch;
-  gap: $space-4;
+  gap: 12px;
 
   .header-top-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: $space-4;
+    gap: 12px;
   }
 
   .header-contact-strip {
     display: flex;
     flex-wrap: wrap;
-    gap: $space-3;
-    padding-top: $space-4;
+    align-items: stretch;
+    gap: 8px;
+    padding-top: 12px;
     border-top: 1px solid var(--admin-border);
 
     .contact-pill {
-      display: inline-flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: start;
+      gap: 2px;
       background-color: var(--admin-surface-2);
       border: 1px solid var(--admin-border);
       border-radius: $radius-md;
-      padding: 8px 12px;
+      padding: 7px 12px;
       font-size: 13px;
+      width: fit-content;
       max-width: 100%;
 
       .pill-lbl {
         font-size: 11px;
-        text-transform: uppercase;
         color: var(--admin-text-muted);
         font-weight: 700;
+        text-align: start;
+      }
+
+      .pill-val-row {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-self: flex-start;
+        max-width: 100%;
       }
 
       .pill-val.link {
         color: var(--admin-accent-text);
         text-decoration: none;
         font-weight: 600;
+        align-self: flex-start;
+        text-align: start;
+        unicode-bidi: isolate;
+        max-width: 100%;
         overflow-wrap: anywhere;
 
         &:hover {
@@ -268,7 +286,7 @@
   background-color: var(--admin-surface);
   border: 1px solid var(--admin-border);
   border-radius: $radius-lg;
-  padding: $space-6;
+  padding: 16px 18px;
   min-width: 0;
 
   .card-header-flex {

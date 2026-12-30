@@ -74,6 +74,7 @@ public class AdminPortfolioService : IAdminPortfolioService
                 Category = p.Category.ToString(),
                 Technologies = p.Technologies,
                 ThumbnailUrl = p.ThumbnailUrl,
+                GalleryImages = p.GalleryImages,
                 ProjectUrl = p.ProjectUrl,
                 IsFeatured = p.IsFeatured,
                 DisplayOrder = p.DisplayOrder,
@@ -132,10 +133,7 @@ public class AdminPortfolioService : IAdminPortfolioService
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        if (cleanedTechnologies.Count == 0)
-        {
-            throw new ArgumentException("At least one valid technology is required.", nameof(dto.Technologies));
-        }
+        var cleanedGallery = CleanGalleryImages(dto.GalleryImages);
 
         var entity = new PortfolioProject(
             title: dto.Title.Trim(),
@@ -145,6 +143,7 @@ public class AdminPortfolioService : IAdminPortfolioService
             category: category,
             technologies: cleanedTechnologies,
             thumbnailUrl: dto.ThumbnailUrl.Trim(),
+            galleryImages: cleanedGallery,
             projectUrl: string.IsNullOrWhiteSpace(dto.ProjectUrl) ? null : dto.ProjectUrl.Trim(),
             isFeatured: dto.IsFeatured,
             displayOrder: dto.DisplayOrder,
@@ -205,10 +204,7 @@ public class AdminPortfolioService : IAdminPortfolioService
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        if (cleanedTechnologies.Count == 0)
-        {
-            throw new ArgumentException("At least one valid technology is required.", nameof(dto.Technologies));
-        }
+        var cleanedGallery = CleanGalleryImages(dto.GalleryImages);
 
         entity.Update(
             title: dto.Title.Trim(),
@@ -218,6 +214,7 @@ public class AdminPortfolioService : IAdminPortfolioService
             category: category,
             technologies: cleanedTechnologies,
             thumbnailUrl: dto.ThumbnailUrl.Trim(),
+            galleryImages: cleanedGallery,
             projectUrl: string.IsNullOrWhiteSpace(dto.ProjectUrl) ? null : dto.ProjectUrl.Trim(),
             isFeatured: dto.IsFeatured,
             displayOrder: dto.DisplayOrder,
@@ -256,6 +253,33 @@ public class AdminPortfolioService : IAdminPortfolioService
         return true;
     }
 
+    private static List<string> CleanGalleryImages(IEnumerable<string>? images)
+    {
+        if (images == null) return [];
+        var list = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var raw in images)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) continue;
+            var trimmed = raw.Trim();
+            if (trimmed.Length > 500 || trimmed.Contains("..")) continue;
+
+            var isLocal = trimmed.StartsWith("assets/", StringComparison.OrdinalIgnoreCase)
+                || trimmed.StartsWith("/assets/", StringComparison.OrdinalIgnoreCase)
+                || trimmed.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase);
+            var isHttp = Uri.TryCreate(trimmed, UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+
+            if ((isLocal || isHttp) && seen.Add(trimmed))
+            {
+                list.Add(trimmed);
+            }
+        }
+
+        return list;
+    }
+
     private static AdminPortfolioProjectDto MapToDto(PortfolioProject entity)
     {
         return new AdminPortfolioProjectDto
@@ -268,6 +292,7 @@ public class AdminPortfolioService : IAdminPortfolioService
             Category = entity.Category.ToString(),
             Technologies = entity.Technologies,
             ThumbnailUrl = entity.ThumbnailUrl,
+            GalleryImages = entity.GalleryImages,
             ProjectUrl = entity.ProjectUrl,
             IsFeatured = entity.IsFeatured,
             DisplayOrder = entity.DisplayOrder,

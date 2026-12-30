@@ -540,6 +540,8 @@
   background-color: rgba(0, 0, 0, 0.52);
   z-index: 1001;
   pointer-events: auto;
+  touch-action: none;
+  overscroll-behavior: none;
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   animation: fadeIn 200ms ease;
@@ -557,6 +559,9 @@
   width: min(320px, 84vw);
   height: 100dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
   background-color: var(--bg-primary, #FFFFFF);
   border-inline-end: 1px solid var(--border-subtle, #CFE3E5);

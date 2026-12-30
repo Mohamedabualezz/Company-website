@@ -11,6 +11,7 @@ export interface AdminStrings {
   navContactMessages: string;
   navPortfolio: string;
   navShowcaseClients: string;
+  navPartners: string;
   navFounders: string;
   navHeroSettings: string;
   navContactInfo: string;
@@ -307,6 +308,24 @@ export interface AdminStrings {
   showcaseDeleteText: string;
   showcaseFileError: string;
 
+  // Partners
+  partnersTitle: string;
+  partnersSubtitle: string;
+  partnersAddBtn: string;
+  partnersEmpty: string;
+  partnersEditTitle: string;
+  partnersCreateTitle: string;
+  partnersFieldName: string;
+  partnersFieldTagAr: string;
+  partnersFieldTagEn: string;
+  partnersFieldDesc: string;
+  partnersFieldLogo: string;
+  partnersFieldOrder: string;
+  partnersFieldPublished: string;
+  partnersUploadLogo: string;
+  partnersDeleteTitle: string;
+  partnersDeleteText: string;
+
   // Account Settings
   settingsTitle: string;
   settingsSubtitle: string;
@@ -347,8 +366,9 @@ const EN_STRINGS: AdminStrings = {
   navContactMessages: 'Contact Messages',
   navPortfolio: 'Portfolio Projects',
   navShowcaseClients: 'Our Clients (Public)',
+  navPartners: 'Our Partners',
   navFounders: 'Founders',
-  navHeroSettings: 'Hero Section',
+  navHeroSettings: 'Homepage Sections',
   navContactInfo: 'Contact Info & Links',
   navNotifications: 'Notifications',
   navSettings: 'Settings',
@@ -477,7 +497,7 @@ const EN_STRINGS: AdminStrings = {
   heroSettingsHighlightsLabel: 'Bottom 4 Highlights',
   heroSettingsSaveBtn: 'Save Hero Section',
   heroSettingsResetTexts: 'Reset Default Texts',
-  heroSettingsSavedSuccess: 'Hero section saved and updated on the public home page.',
+  heroSettingsSavedSuccess: 'Homepage section settings saved and updated on the public home page.',
   heroSettingsLoadError: 'Could not load hero section settings.',
   heroSettingsSaveError: 'Failed to save hero settings. Please fill in all required fields.',
   heroSettingsFileError: 'Only JPG, PNG, or WEBP images up to 8 MB are allowed.',
@@ -632,6 +652,23 @@ const EN_STRINGS: AdminStrings = {
   showcaseDeleteText: 'Are you sure you want to remove this client logo from the public site?',
   showcaseFileError: 'Only JPG, PNG, WEBP, or SVG files up to 5 MB are allowed.',
 
+  partnersTitle: 'Our Partners',
+  partnersSubtitle: 'Manage strategic & technology partners showcased in the 3D home section',
+  partnersAddBtn: 'Add Partner',
+  partnersEmpty: 'No partners added yet.',
+  partnersEditTitle: 'Edit Partner',
+  partnersCreateTitle: 'Add New Partner',
+  partnersFieldName: 'Partner Name',
+  partnersFieldTagAr: 'Partnership Label (Arabic)',
+  partnersFieldTagEn: 'Partnership Label (English)',
+  partnersFieldDesc: 'Short Description (optional)',
+  partnersFieldLogo: 'Partner Logo',
+  partnersFieldOrder: 'Display Order',
+  partnersFieldPublished: 'Published (Visible)',
+  partnersUploadLogo: 'Upload Logo',
+  partnersDeleteTitle: 'Delete Partner',
+  partnersDeleteText: 'Are you sure you want to remove this partner from the public 3D showcase?',
+
   settingsTitle: 'Account Settings',
   settingsSubtitle: 'Manage your founder profile, login email, and password',
   settingsProfileTitle: 'Founder Profile',
@@ -670,8 +707,9 @@ const AR_STRINGS: AdminStrings = {
   navContactMessages: 'رسائل التواصل',
   navPortfolio: 'معرض الأعمال',
   navShowcaseClients: 'شعارات العملاء',
+  navPartners: 'شركائنا',
   navFounders: 'المؤسسون',
-  navHeroSettings: 'القسم الرئيسي (الهيرو)',
+  navHeroSettings: 'أقسام الصفحة الرئيسية',
   navContactInfo: 'بيانات التواصل والروابط',
   navNotifications: 'الإشعارات',
   navSettings: 'الإعدادات',
@@ -800,7 +838,7 @@ const AR_STRINGS: AdminStrings = {
   heroSettingsHighlightsLabel: 'المزايا الأربع أسفل الهيرو',
   heroSettingsSaveBtn: 'حفظ إعدادات الهيرو',
   heroSettingsResetTexts: 'استعادة النصوص الافتراضية',
-  heroSettingsSavedSuccess: 'تم حفظ إعدادات الهيرو وتحديث الصفحة الرئيسية بنجاح.',
+  heroSettingsSavedSuccess: 'تم حفظ إعدادات القسم وتحديث الصفحة الرئيسية بنجاح.',
   heroSettingsLoadError: 'تعذر تحميل إعدادات الهيرو.',
   heroSettingsSaveError: 'فشل حفظ الإعدادات. يرجى التأكد من ملء جميع الحقول المطلوبة.',
   heroSettingsFileError: 'يُسمح فقط بصور JPG أو PNG أو WEBP بحد أقصى 8 ميجابايت.',
@@ -954,6 +992,23 @@ const AR_STRINGS: AdminStrings = {
   showcaseDeleteTitle: 'حذف شعار العميل',
   showcaseDeleteText: 'هل أنت متأكد من إزالة شعار هذا العميل من الموقع العام؟',
   showcaseFileError: 'يُسمح فقط بملفات JPG أو PNG أو WEBP أو SVG بحجم أقصى 5 ميجابايت.',
+
+  partnersTitle: 'شركائنا',
+  partnersSubtitle: 'إدارة الشركاء الاستراتيجيين والتقنيين الظاهرين في عرض الـ 3D بالصفحة الرئيسية',
+  partnersAddBtn: 'إضافة شريك',
+  partnersEmpty: 'لا يوجد شركاء مضافون حتى الآن.',
+  partnersEditTitle: 'تعديل بيانات الشريك',
+  partnersCreateTitle: 'إضافة شريك جديد',
+  partnersFieldName: 'اسم الشريك',
+  partnersFieldTagAr: 'نوع الشراكة (عربي)',
+  partnersFieldTagEn: 'نوع الشراكة (إنجليزي)',
+  partnersFieldDesc: 'نبذة مختصرة عن الشراكة (اختياري)',
+  partnersFieldLogo: 'لوجو الشريك',
+  partnersFieldOrder: 'ترتيب العرض',
+  partnersFieldPublished: 'منشور (ظاهر في الرئيسية)',
+  partnersUploadLogo: 'رفع لوجو',
+  partnersDeleteTitle: 'حذف الشريك',
+  partnersDeleteText: 'هل أنت متأكد من إزالة هذا الشريك من العرض ثلاثي الأبعاد في الموقع؟',
 
   settingsTitle: 'إعدادات الحساب',
   settingsSubtitle: 'إدارة اسم الحساب والبريد الإلكتروني وكلمة المرور',

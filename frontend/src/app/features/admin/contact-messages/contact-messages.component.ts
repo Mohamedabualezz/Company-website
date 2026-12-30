@@ -46,6 +46,11 @@ export class ContactMessagesComponent implements OnInit, OnDestroy {
     this.sub.add(
       this.route.queryParamMap.subscribe(params => {
         const targetId = params.get('id');
+        const statusParam = params.get('status');
+        if (statusParam && (statusParam === 'All' || this.availableStatuses.includes(statusParam))) {
+          this.selectedStatus = statusParam;
+          this.currentPage = 1;
+        }
         this.loadData(true);
         if (targetId) {
           this.contactService.getContactMessageById(targetId.trim()).subscribe({

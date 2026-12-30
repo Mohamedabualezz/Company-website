@@ -7,6 +7,7 @@ export interface PortfolioProject {
   category: 'Web' | 'Mobile' | 'AI' | 'SaaS' | 'ERP' | string;
   technologies: string[];
   thumbnailUrl: string;
+  galleryImages?: string[];
   projectUrl?: string | null;
   isFeatured: boolean;
   displayOrder: number;

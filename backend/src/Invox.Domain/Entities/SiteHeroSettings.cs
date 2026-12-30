@@ -153,8 +153,12 @@ public class SiteHeroSettings : BaseEntity, IAggregateRoot
     public bool ShowServices { get; private set; } = true;
     public bool ShowProjects { get; private set; } = true;
     public bool ShowClients { get; private set; } = true;
+    public bool ShowPartners { get; private set; } = true;
     public bool ShowFounders { get; private set; } = true;
     public bool ShowContact { get; private set; } = true;
+
+    // JSON payload storing editable cards/items for homepage sections (services, methodology, about, partners, CTA)
+    public string? HomeSectionsJson { get; private set; }
 
     // Required for EF Core
     private SiteHeroSettings() { }
@@ -342,13 +346,21 @@ public class SiteHeroSettings : BaseEntity, IAggregateRoot
         bool showProjects,
         bool showClients,
         bool showFounders,
-        bool showContact)
+        bool showContact,
+        bool showPartners = true)
     {
         ShowServices = showServices;
         ShowProjects = showProjects;
         ShowClients = showClients;
+        ShowPartners = showPartners;
         ShowFounders = showFounders;
         ShowContact = showContact;
+        UpdatedAtUtc = DateTime.UtcNow;
+    }
+
+    public void UpdateHomeSectionsJson(string? json)
+    {
+        HomeSectionsJson = string.IsNullOrWhiteSpace(json) ? null : json.Trim();
         UpdatedAtUtc = DateTime.UtcNow;
     }
 

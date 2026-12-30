@@ -75,7 +75,7 @@ public class CreatePortfolioProjectDtoTests
     }
 
     [Fact]
-    public void EmptyTechnologiesList_FailsValidation()
+    public void EmptyTechnologiesList_PassesValidation()
     {
         var dto = new CreatePortfolioProjectDto
         {
@@ -84,11 +84,12 @@ public class CreatePortfolioProjectDtoTests
             ShortDescription = "Short description",
             Description = "Full description",
             Category = "Web",
-            Technologies = [], // Empty list
-            ThumbnailUrl = "https://cdn.invox.local/thumb.png"
+            Technologies = [],
+            ThumbnailUrl = "https://cdn.invox.local/thumb.png",
+            GalleryImages = ["https://cdn.invox.local/gallery-1.png"]
         };
 
         var errors = ValidateModel(dto);
-        Assert.Contains(errors, e => e.MemberNames.Contains(nameof(CreatePortfolioProjectDto.Technologies)));
+        Assert.Empty(errors);
     }
 }

@@ -1,14 +1,45 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { SiteHeroService, DEFAULT_HERO_SETTINGS } from '../../../core/services/site-hero.service';
 import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 import { SiteHeroSettings, UpdateSiteHeroSettingsDto } from '../../../core/models/site-hero.model';
+import {
+  EditableAboutPillar,
+  EditableAssuranceItem,
+  HomeSectionsContent,
+  cloneDefaultHomeSections,
+  parseHomeSectionsJson
+} from '../../../core/models/home-sections.model';
+
+export type HomeSectionKey =
+  | 'hero'
+  | 'services'
+  | 'projects'
+  | 'methodology'
+  | 'about'
+  | 'partners'
+  | 'cta'
+  | 'visibility';
+
+interface SectionHubCard {
+  key: HomeSectionKey;
+  order: string;
+  icon: HomeSectionKey;
+  titleAr: string;
+  titleEn: string;
+  descAr: string;
+  descEn: string;
+  quickLink?: string;
+  quickLinkAr?: string;
+  quickLinkEn?: string;
+}
 
 @Component({
   selector: 'app-admin-hero-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink],
   templateUrl: './admin-hero-settings.component.html',
   styleUrl: './admin-hero-settings.component.scss'
 })
@@ -25,6 +56,111 @@ export class AdminHeroSettingsComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly lastUpdatedUtc = signal<string | null>(null);
   readonly previewLang = signal<'ar' | 'en'>('ar');
+
+  readonly activeSection = signal<HomeSectionKey | null>(null);
+  readonly sectionsDraft = signal<HomeSectionsContent>(cloneDefaultHomeSections());
+  readonly sectionsDirty = signal<boolean>(false);
+
+  private lastSavedSnapshot: SiteHeroSettings | null = null;
+
+  readonly hubCards: SectionHubCard[] = [
+    {
+      key: 'hero',
+      order: '01',
+      icon: 'hero',
+      titleAr: 'الهيرو (الواجهة الرئيسية)',
+      titleEn: 'Hero Section',
+      descAr: 'الصورة أو الفيديو بالخلفية، شفافية الطبقة، العنوان المتحرك، الأزرار، والمميزات الأربع.',
+      descEn: 'Background image or video, overlay opacity, headline, CTAs, highlights, and microcopy.'
+    },
+    {
+      key: 'services',
+      order: '02',
+      icon: 'services',
+      titleAr: 'سكشن الخدمات',
+      titleEn: 'Services Section',
+      descAr: 'عنوان القسم والشارة + تعديل جميع كروت الخدمات الـ 5 وشريط الطلب المخصص بالأسفل.',
+      descEn: 'Section heading, all 5 service cards, button labels, and the custom project CTA strip.'
+    },
+    {
+      key: 'projects',
+      order: '03',
+      icon: 'projects',
+      titleAr: 'سكشن المشاريع المميزة',
+      titleEn: 'Featured Projects',
+      descAr: 'الشارة، العنوان، الوصف، وإظهار/إخفاء القسم في الصفحة الرئيسية.',
+      descEn: 'Tag, title, subtitle, and visibility toggle for the featured projects showcase.',
+      quickLink: '/admin/portfolio',
+      quickLinkAr: 'إدارة المشاريع',
+      quickLinkEn: 'Manage Projects'
+    },
+    {
+      key: 'methodology',
+      order: '04',
+      icon: 'methodology',
+      titleAr: 'منهجية العمل (إزاي بنشتغل)',
+      titleEn: 'Work Methodology',
+      descAr: 'عنوان القسم + تعديل تفاصيل المراحل الـ 5 بالكامل (العنوان، الوصف، الملاحظة، المخرجات).',
+      descEn: 'Section heading and full editing of all 5 stages, callouts, and deliverables.'
+    },
+    {
+      key: 'about',
+      order: '05',
+      icon: 'about',
+      titleAr: 'سكشن من نحن',
+      titleEn: 'About INVOX',
+      descAr: 'العنوان والكلام الرئيسي + ضماناتنا الفعلية مع كل عميل + الكروت الصغيرة بالأسفل.',
+      descEn: 'Main narrative, concrete client assurances, and the bottom value pillars.'
+    },
+    {
+      key: 'partners',
+      order: '06',
+      icon: 'partners',
+      titleAr: 'سكشن شركائنا',
+      titleEn: 'Our Partners',
+      descAr: 'العنوان، الجزء الملوّن، الوصف، وإظهار/إخفاء السكشن المتحرك ثلاثي الأبعاد.',
+      descEn: 'Title, highlighted phrase, subtitle, and visibility toggle for the 3D carousel.',
+      quickLink: '/admin/partners',
+      quickLinkAr: 'إدارة الشركاء',
+      quickLinkEn: 'Manage Partners'
+    },
+    {
+      key: 'cta',
+      order: '07',
+      icon: 'cta',
+      titleAr: 'بانر الدعوة لاتخاذ إجراء',
+      titleEn: 'Bottom CTA Banner',
+      descAr: 'البانر الختامي أسفل الصفحة الرئيسية: العنوان، الوصف، نص الزر، والنص التطميني.',
+      descEn: 'Closing conversion banner: title, subtitle, button text, and reassuring microcopy.'
+    },
+    {
+      key: 'visibility',
+      order: '08',
+      icon: 'visibility',
+      titleAr: 'إظهار وإخفاء الصفحات والأقسام',
+      titleEn: 'Page & Section Visibility',
+      descAr: 'التحكم السريع في ظهور صفحات الموقع في الناف بار والفوتر والصفحة الرئيسية.',
+      descEn: 'Control which public pages and homepage sections are visible to visitors.'
+    }
+  ];
+
+  readonly activeCard = computed(() => {
+    const key = this.activeSection();
+    if (!key) return null;
+    return this.hubCards.find(c => c.key === key) ?? null;
+  });
+
+  readonly visiblePagesCount = computed(() => {
+    const v = this.form.getRawValue();
+    return [
+      v.showServices !== false,
+      v.showProjects !== false,
+      v.showClients !== false,
+      v.showPartners !== false,
+      v.showFounders !== false,
+      v.showContact !== false
+    ].filter(Boolean).length;
+  });
 
   form: FormGroup = this.fb.group({
     backgroundImageUrl: [DEFAULT_HERO_SETTINGS.backgroundImageUrl, [Validators.required, Validators.maxLength(600)]],
@@ -85,6 +221,7 @@ export class AdminHeroSettingsComponent implements OnInit {
     showServices: [DEFAULT_HERO_SETTINGS.showServices],
     showProjects: [DEFAULT_HERO_SETTINGS.showProjects],
     showClients: [DEFAULT_HERO_SETTINGS.showClients],
+    showPartners: [DEFAULT_HERO_SETTINGS.showPartners],
     showFounders: [DEFAULT_HERO_SETTINGS.showFounders],
     showContact: [DEFAULT_HERO_SETTINGS.showContact]
   });
@@ -92,6 +229,133 @@ export class AdminHeroSettingsComponent implements OnInit {
   ngOnInit(): void {
     this.previewLang.set(this.i18n.isRtl() ? 'ar' : 'en');
     this.loadSettings();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.activeSection() && !this.isSaving() && !this.isUploading() && !this.isUploadingVideo()) {
+      this.closeSection();
+    }
+  }
+
+  openSection(key: HomeSectionKey): void {
+    this.successMessage.set(null);
+    this.errorMessage.set(null);
+    this.activeSection.set(key);
+  }
+
+  closeSection(): void {
+    if (this.lastSavedSnapshot && (this.form.dirty || this.sectionsDirty())) {
+      this.patchAll(this.lastSavedSnapshot);
+    }
+    this.activeSection.set(null);
+    this.errorMessage.set(null);
+  }
+
+  getCardVisibility(key: HomeSectionKey): boolean | null {
+    const v = this.form.getRawValue();
+    switch (key) {
+      case 'services': return v.showServices !== false;
+      case 'projects': return v.showProjects !== false;
+      case 'partners': return v.showPartners !== false;
+      default: return null;
+    }
+  }
+
+  getCardPreviewTitle(key: HomeSectionKey): string {
+    const v = this.form.getRawValue();
+    const s = this.sectionsDraft();
+    const ar = this.i18n.isRtl();
+    switch (key) {
+      case 'hero': return (ar ? v.titleAr : v.titleEn) || '';
+      case 'services': return (ar ? v.servicesTitleAr : v.servicesTitleEn) || '';
+      case 'projects': return (ar ? v.projectsTitleAr : v.projectsTitleEn) || '';
+      case 'methodology': return (ar ? v.methodologyTitleAr : v.methodologyTitleEn) || '';
+      case 'about': return (ar ? v.aboutTitleAr : v.aboutTitleEn) || '';
+      case 'partners': return `${ar ? s.partnersTitleAr : s.partnersTitleEn} ${ar ? s.partnersTitleHighlightAr : s.partnersTitleHighlightEn}`.trim();
+      case 'cta': return (ar ? v.ctaTitleAr : v.ctaTitleEn) || '';
+      case 'visibility':
+        return ar
+          ? `${this.visiblePagesCount()} من 6 صفحات ظاهرة حاليًا`
+          : `${this.visiblePagesCount()} of 6 pages currently visible`;
+    }
+  }
+
+  getCardMeta(key: HomeSectionKey): string {
+    const v = this.form.getRawValue();
+    const s = this.sectionsDraft();
+    const ar = this.i18n.isRtl();
+    switch (key) {
+      case 'hero':
+        if (v.backgroundVideoUrl?.trim()) {
+          return ar ? 'خلفية فيديو • 4 مميزات' : 'Video bg • 4 highlights';
+        }
+        return ar ? 'خلفية صورة • 4 مميزات' : 'Image bg • 4 highlights';
+      case 'services':
+        return ar ? `${s.servicesCards.length} كروت خدمات + شريط مخصص` : `${s.servicesCards.length} service cards + custom CTA`;
+      case 'projects':
+        return ar ? 'عناوين السكشن + رابط إدارة المشاريع' : 'Headings + portfolio link';
+      case 'methodology':
+        return ar ? `${s.methodologyStages.length} مراحل تفصيلية` : `${s.methodologyStages.length} detailed stages`;
+      case 'about':
+        return ar ? `${s.aboutAssurances.length} ضمانات • ${s.aboutPillars.length} كروت سفلية` : `${s.aboutAssurances.length} guarantees • ${s.aboutPillars.length} pillars`;
+      case 'partners':
+        return ar ? 'عناوين السكشن + رابط إدارة الشركاء' : 'Headings + partners link';
+      case 'cta':
+        return ar ? `زر: ${v.ctaButtonAr}` : `CTA: ${v.ctaButtonEn}`;
+      case 'visibility':
+        return ar ? 'الناف بار • الفوتر • الرئيسية' : 'Navbar • Footer • Home';
+    }
+  }
+
+  markSectionsDirty(): void {
+    this.sectionsDirty.set(true);
+  }
+
+  addAssurance(): void {
+    const nextItem: EditableAssuranceItem = {
+      icon: 'shield',
+      titleAr: 'ضمان جديد',
+      titleEn: 'New Guarantee'
+    };
+    this.sectionsDraft.update(s => ({
+      ...s,
+      aboutAssurances: [...s.aboutAssurances, nextItem]
+    }));
+    this.markSectionsDirty();
+  }
+
+  removeAssurance(index: number): void {
+    this.sectionsDraft.update(s => ({
+      ...s,
+      aboutAssurances: s.aboutAssurances.filter((_, i) => i !== index)
+    }));
+    this.markSectionsDirty();
+  }
+
+  addPillar(): void {
+    const nextNum = String(this.sectionsDraft().aboutPillars.length + 1).padStart(2, '0');
+    const nextItem: EditableAboutPillar = {
+      num: nextNum,
+      icon: 'compass',
+      titleAr: 'عنوان الركيزة',
+      titleEn: 'Pillar Title',
+      descAr: 'وصف مختصر يوضح القيمة المضافة للعميل.',
+      descEn: 'Brief description highlighting client value.'
+    };
+    this.sectionsDraft.update(s => ({
+      ...s,
+      aboutPillars: [...s.aboutPillars, nextItem]
+    }));
+    this.markSectionsDirty();
+  }
+
+  removePillar(index: number): void {
+    this.sectionsDraft.update(s => ({
+      ...s,
+      aboutPillars: s.aboutPillars.filter((_, i) => i !== index)
+    }));
+    this.markSectionsDirty();
   }
 
   get previewBgCss(): string {
@@ -120,7 +384,8 @@ export class AdminHeroSettingsComponent implements OnInit {
 
     this.heroService.getPublicSettings().subscribe({
       next: (data) => {
-        this.patchForm(data);
+        this.lastSavedSnapshot = { ...data };
+        this.patchAll(data);
         this.lastUpdatedUtc.set(data.updatedAtUtc);
         this.isLoading.set(false);
       },
@@ -206,13 +471,149 @@ export class AdminHeroSettingsComponent implements OnInit {
     if (video.volume !== 0) video.volume = 0;
   }
 
-  resetTextsToDefault(): void {
-    this.patchForm({
-      ...DEFAULT_HERO_SETTINGS,
-      backgroundImageUrl: this.form.get('backgroundImageUrl')?.value || DEFAULT_HERO_SETTINGS.backgroundImageUrl,
-      overlayOpacity: Number(this.form.get('overlayOpacity')?.value ?? DEFAULT_HERO_SETTINGS.overlayOpacity)
-    });
+  resetActiveSection(): void {
+    const key = this.activeSection();
+    if (!key) return;
+    const defaults = cloneDefaultHomeSections();
+
+    switch (key) {
+      case 'hero':
+        this.form.patchValue({
+          eyebrowAr: DEFAULT_HERO_SETTINGS.eyebrowAr,
+          eyebrowEn: DEFAULT_HERO_SETTINGS.eyebrowEn,
+          titleAr: DEFAULT_HERO_SETTINGS.titleAr,
+          titleEn: DEFAULT_HERO_SETTINGS.titleEn,
+          subtitleAr: DEFAULT_HERO_SETTINGS.subtitleAr,
+          subtitleEn: DEFAULT_HERO_SETTINGS.subtitleEn,
+          primaryCtaAr: DEFAULT_HERO_SETTINGS.primaryCtaAr,
+          primaryCtaEn: DEFAULT_HERO_SETTINGS.primaryCtaEn,
+          secondaryCtaAr: DEFAULT_HERO_SETTINGS.secondaryCtaAr,
+          secondaryCtaEn: DEFAULT_HERO_SETTINGS.secondaryCtaEn,
+          highlight1Ar: DEFAULT_HERO_SETTINGS.highlight1Ar,
+          highlight1En: DEFAULT_HERO_SETTINGS.highlight1En,
+          highlight2Ar: DEFAULT_HERO_SETTINGS.highlight2Ar,
+          highlight2En: DEFAULT_HERO_SETTINGS.highlight2En,
+          highlight3Ar: DEFAULT_HERO_SETTINGS.highlight3Ar,
+          highlight3En: DEFAULT_HERO_SETTINGS.highlight3En,
+          highlight4Ar: DEFAULT_HERO_SETTINGS.highlight4Ar,
+          highlight4En: DEFAULT_HERO_SETTINGS.highlight4En
+        });
+        this.sectionsDraft.update(s => ({
+          ...s,
+          heroMicrocopyAr: defaults.heroMicrocopyAr,
+          heroMicrocopyEn: defaults.heroMicrocopyEn
+        }));
+        break;
+
+      case 'services':
+        this.form.patchValue({
+          servicesTagAr: DEFAULT_HERO_SETTINGS.servicesTagAr,
+          servicesTagEn: DEFAULT_HERO_SETTINGS.servicesTagEn,
+          servicesTitleAr: DEFAULT_HERO_SETTINGS.servicesTitleAr,
+          servicesTitleEn: DEFAULT_HERO_SETTINGS.servicesTitleEn,
+          servicesTitleHighlightAr: DEFAULT_HERO_SETTINGS.servicesTitleHighlightAr,
+          servicesTitleHighlightEn: DEFAULT_HERO_SETTINGS.servicesTitleHighlightEn,
+          servicesSubtitleAr: DEFAULT_HERO_SETTINGS.servicesSubtitleAr,
+          servicesSubtitleEn: DEFAULT_HERO_SETTINGS.servicesSubtitleEn
+        });
+        this.sectionsDraft.update(s => ({
+          ...s,
+          servicesCards: defaults.servicesCards,
+          servicesCustomCtaAr: defaults.servicesCustomCtaAr,
+          servicesCustomCtaEn: defaults.servicesCustomCtaEn,
+          servicesCustomBtnAr: defaults.servicesCustomBtnAr,
+          servicesCustomBtnEn: defaults.servicesCustomBtnEn
+        }));
+        break;
+
+      case 'projects':
+        this.form.patchValue({
+          projectsTagAr: DEFAULT_HERO_SETTINGS.projectsTagAr,
+          projectsTagEn: DEFAULT_HERO_SETTINGS.projectsTagEn,
+          projectsTitleAr: DEFAULT_HERO_SETTINGS.projectsTitleAr,
+          projectsTitleEn: DEFAULT_HERO_SETTINGS.projectsTitleEn,
+          projectsSubtitleAr: DEFAULT_HERO_SETTINGS.projectsSubtitleAr,
+          projectsSubtitleEn: DEFAULT_HERO_SETTINGS.projectsSubtitleEn
+        });
+        break;
+
+      case 'methodology':
+        this.form.patchValue({
+          methodologyTagAr: DEFAULT_HERO_SETTINGS.methodologyTagAr,
+          methodologyTagEn: DEFAULT_HERO_SETTINGS.methodologyTagEn,
+          methodologyTitleAr: DEFAULT_HERO_SETTINGS.methodologyTitleAr,
+          methodologyTitleEn: DEFAULT_HERO_SETTINGS.methodologyTitleEn,
+          methodologyTitleHighlightAr: DEFAULT_HERO_SETTINGS.methodologyTitleHighlightAr,
+          methodologyTitleHighlightEn: DEFAULT_HERO_SETTINGS.methodologyTitleHighlightEn,
+          methodologySubtitleAr: DEFAULT_HERO_SETTINGS.methodologySubtitleAr,
+          methodologySubtitleEn: DEFAULT_HERO_SETTINGS.methodologySubtitleEn
+        });
+        this.sectionsDraft.update(s => ({
+          ...s,
+          methodologyStages: defaults.methodologyStages
+        }));
+        break;
+
+      case 'about':
+        this.form.patchValue({
+          aboutTagAr: DEFAULT_HERO_SETTINGS.aboutTagAr,
+          aboutTagEn: DEFAULT_HERO_SETTINGS.aboutTagEn,
+          aboutTitleAr: DEFAULT_HERO_SETTINGS.aboutTitleAr,
+          aboutTitleEn: DEFAULT_HERO_SETTINGS.aboutTitleEn,
+          aboutSubtitleAr: DEFAULT_HERO_SETTINGS.aboutSubtitleAr,
+          aboutSubtitleEn: DEFAULT_HERO_SETTINGS.aboutSubtitleEn
+        });
+        this.sectionsDraft.update(s => ({
+          ...s,
+          aboutAssurancesHeadingAr: defaults.aboutAssurancesHeadingAr,
+          aboutAssurancesHeadingEn: defaults.aboutAssurancesHeadingEn,
+          aboutAssurances: defaults.aboutAssurances,
+          aboutPillars: defaults.aboutPillars
+        }));
+        break;
+
+      case 'partners':
+        this.sectionsDraft.update(s => ({
+          ...s,
+          partnersTitleAr: defaults.partnersTitleAr,
+          partnersTitleHighlightAr: defaults.partnersTitleHighlightAr,
+          partnersTitleEn: defaults.partnersTitleEn,
+          partnersTitleHighlightEn: defaults.partnersTitleHighlightEn,
+          partnersSubtitleAr: defaults.partnersSubtitleAr,
+          partnersSubtitleEn: defaults.partnersSubtitleEn
+        }));
+        break;
+
+      case 'cta':
+        this.form.patchValue({
+          ctaTitleAr: DEFAULT_HERO_SETTINGS.ctaTitleAr,
+          ctaTitleEn: DEFAULT_HERO_SETTINGS.ctaTitleEn,
+          ctaSubtitleAr: DEFAULT_HERO_SETTINGS.ctaSubtitleAr,
+          ctaSubtitleEn: DEFAULT_HERO_SETTINGS.ctaSubtitleEn,
+          ctaButtonAr: DEFAULT_HERO_SETTINGS.ctaButtonAr,
+          ctaButtonEn: DEFAULT_HERO_SETTINGS.ctaButtonEn
+        });
+        this.sectionsDraft.update(s => ({
+          ...s,
+          ctaMicrocopyAr: defaults.ctaMicrocopyAr,
+          ctaMicrocopyEn: defaults.ctaMicrocopyEn
+        }));
+        break;
+
+      case 'visibility':
+        this.form.patchValue({
+          showServices: true,
+          showProjects: true,
+          showClients: true,
+          showPartners: true,
+          showFounders: true,
+          showContact: true
+        });
+        break;
+    }
+
     this.form.markAsDirty();
+    this.markSectionsDirty();
   }
 
   save(): void {
@@ -285,16 +686,18 @@ export class AdminHeroSettingsComponent implements OnInit {
       showServices: v.showServices !== false,
       showProjects: v.showProjects !== false,
       showClients: v.showClients !== false,
+      showPartners: v.showPartners !== false,
       showFounders: v.showFounders !== false,
-      showContact: v.showContact !== false
+      showContact: v.showContact !== false,
+      homeSectionsJson: JSON.stringify(this.sectionsDraft())
     };
 
     this.isSaving.set(true);
     this.heroService.updateSettings(dto).subscribe({
       next: (saved) => {
-        this.patchForm(saved);
+        this.lastSavedSnapshot = { ...saved };
+        this.patchAll(saved);
         this.lastUpdatedUtc.set(saved.updatedAtUtc);
-        this.form.markAsPristine();
         this.successMessage.set(this.i18n.t('heroSettingsSavedSuccess'));
         this.isSaving.set(false);
       },
@@ -305,7 +708,7 @@ export class AdminHeroSettingsComponent implements OnInit {
     });
   }
 
-  private patchForm(data: SiteHeroSettings): void {
+  private patchAll(data: SiteHeroSettings): void {
     this.form.patchValue({
       backgroundImageUrl: data.backgroundImageUrl,
       backgroundVideoUrl: data.backgroundVideoUrl || '',
@@ -365,8 +768,12 @@ export class AdminHeroSettingsComponent implements OnInit {
       showServices: data.showServices !== false,
       showProjects: data.showProjects !== false,
       showClients: data.showClients !== false,
+      showPartners: data.showPartners !== false,
       showFounders: data.showFounders !== false,
       showContact: data.showContact !== false
     });
+    this.sectionsDraft.set(parseHomeSectionsJson(data.homeSectionsJson));
+    this.form.markAsPristine();
+    this.sectionsDirty.set(false);
   }
 }
