@@ -367,6 +367,14 @@
   }
 }
 
+.empty-services-state {
+  padding: $space-12 $space-6;
+  background-color: var(--bg-card, #FFFFFF);
+  border: 1px dashed var(--border-subtle, #CFE3E5);
+  border-radius: $radius-xl;
+  color: var(--text-secondary, #4A657A);
+}
+
 // ==============================================================================
 // 4. COMPREHENSIVE ERP & BUSINESS SYSTEMS SECTION
 // ==============================================================================

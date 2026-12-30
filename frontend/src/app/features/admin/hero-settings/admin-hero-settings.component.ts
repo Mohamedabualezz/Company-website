@@ -8,6 +8,7 @@ import { SiteHeroSettings, UpdateSiteHeroSettingsDto } from '../../../core/model
 import {
   EditableAboutPillar,
   EditableAssuranceItem,
+  EditableErpModuleItem,
   HomeSectionsContent,
   cloneDefaultHomeSections,
   parseHomeSectionsJson
@@ -16,7 +17,12 @@ import {
 export type HomeSectionKey =
   | 'hero'
   | 'services'
+  | 'services-page'
   | 'projects'
+  | 'projects-page'
+  | 'clients-page'
+  | 'founders-page'
+  | 'contact-page'
   | 'methodology'
   | 'about'
   | 'partners'
@@ -77,14 +83,26 @@ export class AdminHeroSettingsComponent implements OnInit {
       key: 'services',
       order: '02',
       icon: 'services',
-      titleAr: 'سكشن الخدمات',
-      titleEn: 'Services Section',
-      descAr: 'عنوان القسم والشارة + تعديل جميع كروت الخدمات الـ 5 وشريط الطلب المخصص بالأسفل.',
-      descEn: 'Section heading, all 5 service cards, button labels, and the custom project CTA strip.'
+      titleAr: 'سكشن الخدمات (الرئيسية)',
+      titleEn: 'Services Section (Home)',
+      descAr: 'عنوان القسم والشارة + تعديل وإظهار/إخفاء كروت الخدمات الـ 5 وشريط الطلب المخصص.',
+      descEn: 'Section heading, all 5 service cards with visibility toggles, and the custom project CTA strip.'
+    },
+    {
+      key: 'services-page',
+      order: '03',
+      icon: 'services-page',
+      titleAr: 'صفحة خدماتنا (/services)',
+      titleEn: 'Services Page (/services)',
+      descAr: 'تحكم كامل في كل نصوص صفحة «خدماتنا» بالناف بار + إظهار/إخفاء كل خدمة ووحدات ERP.',
+      descEn: 'Full control over every text block on /services plus show/hide toggles for each service and ERP modules.',
+      quickLink: '/services',
+      quickLinkAr: 'معاينة الصفحة',
+      quickLinkEn: 'View Page'
     },
     {
       key: 'projects',
-      order: '03',
+      order: '04',
       icon: 'projects',
       titleAr: 'سكشن المشاريع المميزة',
       titleEn: 'Featured Projects',
@@ -96,7 +114,7 @@ export class AdminHeroSettingsComponent implements OnInit {
     },
     {
       key: 'methodology',
-      order: '04',
+      order: '05',
       icon: 'methodology',
       titleAr: 'منهجية العمل (إزاي بنشتغل)',
       titleEn: 'Work Methodology',
@@ -105,7 +123,7 @@ export class AdminHeroSettingsComponent implements OnInit {
     },
     {
       key: 'about',
-      order: '05',
+      order: '06',
       icon: 'about',
       titleAr: 'سكشن من نحن',
       titleEn: 'About INVOX',
@@ -114,7 +132,7 @@ export class AdminHeroSettingsComponent implements OnInit {
     },
     {
       key: 'partners',
-      order: '06',
+      order: '07',
       icon: 'partners',
       titleAr: 'سكشن شركائنا',
       titleEn: 'Our Partners',
@@ -126,7 +144,7 @@ export class AdminHeroSettingsComponent implements OnInit {
     },
     {
       key: 'cta',
-      order: '07',
+      order: '08',
       icon: 'cta',
       titleAr: 'بانر الدعوة لاتخاذ إجراء',
       titleEn: 'Bottom CTA Banner',
@@ -134,8 +152,56 @@ export class AdminHeroSettingsComponent implements OnInit {
       descEn: 'Closing conversion banner: title, subtitle, button text, and reassuring microcopy.'
     },
     {
+      key: 'projects-page',
+      order: '09',
+      icon: 'projects-page',
+      titleAr: 'صفحة أعمالنا (/projects)',
+      titleEn: 'Projects Page (/projects)',
+      descAr: 'تحكم في عنوان ووصف صفحة «أعمالنا» بالناف بار، أسماء أزرار الفلاتر، وحالة القائمة الفارغة.',
+      descEn: 'Control /projects header copy, filter pill labels, view button text, and empty state.',
+      quickLink: '/admin/portfolio',
+      quickLinkAr: 'إدارة المشاريع',
+      quickLinkEn: 'Manage Portfolio'
+    },
+    {
+      key: 'clients-page',
+      order: '10',
+      icon: 'clients-page',
+      titleAr: 'صفحة عملاؤنا (/clients)',
+      titleEn: 'Clients Page (/clients)',
+      descAr: 'تحكم في عنوان ووصف صفحة «عملاؤنا» بالناف بار، نص زر زيارة الموقع، وإظهار/إخفاء الصفحة.',
+      descEn: 'Control /clients header copy, website button label, empty state, and visibility.',
+      quickLink: '/admin/showcase-clients',
+      quickLinkAr: 'إدارة العملاء',
+      quickLinkEn: 'Manage Clients'
+    },
+    {
+      key: 'founders-page',
+      order: '11',
+      icon: 'founders-page',
+      titleAr: 'صفحة المؤسسون (/founders)',
+      titleEn: 'Founders Page (/founders)',
+      descAr: 'تحكم في عنوان ووصف صفحة «المؤسسون» بالناف بار، تسمية التعليم، زر البورتفوليو، وإظهار/إخفاء الصفحة.',
+      descEn: 'Control /founders header copy, education label, portfolio button, and visibility.',
+      quickLink: '/admin/founders',
+      quickLinkAr: 'إدارة المؤسسين',
+      quickLinkEn: 'Manage Founders'
+    },
+    {
+      key: 'contact-page',
+      order: '12',
+      icon: 'contact-page',
+      titleAr: 'صفحة تواصل معنا (/contact)',
+      titleEn: 'Contact Page (/contact)',
+      descAr: 'تحكم في كل نصوص صفحة «تواصل معنا» بالناف بار: الهيدر، الاستشارة المجانية، نموذج الرسالة، ومنشئ المشاريع.',
+      descEn: 'Control all copy on /contact: header, consultation box, builder callout, and contact form.',
+      quickLink: '/admin/contact-info',
+      quickLinkAr: 'بيانات التواصل',
+      quickLinkEn: 'Contact Info'
+    },
+    {
       key: 'visibility',
-      order: '08',
+      order: '13',
       icon: 'visibility',
       titleAr: 'إظهار وإخفاء الصفحات والأقسام',
       titleEn: 'Page & Section Visibility',
@@ -255,8 +321,13 @@ export class AdminHeroSettingsComponent implements OnInit {
   getCardVisibility(key: HomeSectionKey): boolean | null {
     const v = this.form.getRawValue();
     switch (key) {
-      case 'services': return v.showServices !== false;
-      case 'projects': return v.showProjects !== false;
+      case 'services':
+      case 'services-page': return v.showServices !== false;
+      case 'projects':
+      case 'projects-page': return v.showProjects !== false;
+      case 'clients-page': return v.showClients !== false;
+      case 'founders-page': return v.showFounders !== false;
+      case 'contact-page': return v.showContact !== false;
       case 'partners': return v.showPartners !== false;
       default: return null;
     }
@@ -269,7 +340,12 @@ export class AdminHeroSettingsComponent implements OnInit {
     switch (key) {
       case 'hero': return (ar ? v.titleAr : v.titleEn) || '';
       case 'services': return (ar ? v.servicesTitleAr : v.servicesTitleEn) || '';
+      case 'services-page': return (ar ? s.servicesPageTitleAr : s.servicesPageTitleEn) || '';
       case 'projects': return (ar ? v.projectsTitleAr : v.projectsTitleEn) || '';
+      case 'projects-page': return (ar ? s.projectsPageTitleAr : s.projectsPageTitleEn) || '';
+      case 'clients-page': return (ar ? s.clientsPageTitleAr : s.clientsPageTitleEn) || '';
+      case 'founders-page': return (ar ? s.foundersPageTitleAr : s.foundersPageTitleEn) || '';
+      case 'contact-page': return (ar ? s.contactPageTitleAr : s.contactPageTitleEn) || '';
       case 'methodology': return (ar ? v.methodologyTitleAr : v.methodologyTitleEn) || '';
       case 'about': return (ar ? v.aboutTitleAr : v.aboutTitleEn) || '';
       case 'partners': return `${ar ? s.partnersTitleAr : s.partnersTitleEn} ${ar ? s.partnersTitleHighlightAr : s.partnersTitleHighlightEn}`.trim();
@@ -291,10 +367,27 @@ export class AdminHeroSettingsComponent implements OnInit {
           return ar ? 'خلفية فيديو • 4 مميزات' : 'Video bg • 4 highlights';
         }
         return ar ? 'خلفية صورة • 4 مميزات' : 'Image bg • 4 highlights';
-      case 'services':
-        return ar ? `${s.servicesCards.length} كروت خدمات + شريط مخصص` : `${s.servicesCards.length} service cards + custom CTA`;
+      case 'services': {
+        const visibleCount = s.servicesCards.filter(c => c.isVisible !== false).length;
+        return ar ? `${visibleCount} من ${s.servicesCards.length} خدمات ظاهرة + شريط مخصص` : `${visibleCount} of ${s.servicesCards.length} services visible + custom CTA`;
+      }
+      case 'services-page': {
+        const visibleCount = s.servicesPageItems.filter(c => c.isVisible !== false).length;
+        const modCount = s.servicesPageErpModules.filter(m => m.isVisible !== false).length;
+        return ar
+          ? `${visibleCount} خدمات ظاهرة • ${s.servicesPageShowErpModules !== false ? modCount + ' وحدات ERP' : 'وحدات ERP مخفية'}`
+          : `${visibleCount} visible services • ${s.servicesPageShowErpModules !== false ? modCount + ' ERP modules' : 'ERP modules hidden'}`;
+      }
       case 'projects':
         return ar ? 'عناوين السكشن + رابط إدارة المشاريع' : 'Headings + portfolio link';
+      case 'projects-page':
+        return ar ? 'عنوان الصفحة • الفلاتر • رابط إدارة المشاريع' : 'Header • Filters • Portfolio link';
+      case 'clients-page':
+        return ar ? 'عنوان الصفحة • الأزرار • رابط إدارة العملاء' : 'Header • Buttons • Clients link';
+      case 'founders-page':
+        return ar ? 'عنوان الصفحة • التسميات • رابط إدارة المؤسسين' : 'Header • Labels • Founders link';
+      case 'contact-page':
+        return ar ? 'الهيدر • الاستشارة • النموذج • رابط التواصل' : 'Header • Consultation • Form • Contact link';
       case 'methodology':
         return ar ? `${s.methodologyStages.length} مراحل تفصيلية` : `${s.methodologyStages.length} detailed stages`;
       case 'about':
@@ -310,6 +403,127 @@ export class AdminHeroSettingsComponent implements OnInit {
 
   markSectionsDirty(): void {
     this.sectionsDirty.set(true);
+  }
+
+  /**
+   * Keeps service visibility synchronized across both the Homepage cards and the /services page.
+   */
+  setServiceVisibility(serviceId: string, isVisible: boolean): void {
+    this.sectionsDraft.update(s => ({
+      ...s,
+      servicesCards: s.servicesCards.map(c => c.id === serviceId ? { ...c, isVisible } : c),
+      servicesPageItems: s.servicesPageItems.map(item => item.id === serviceId ? { ...item, isVisible } : item)
+    }));
+    this.markSectionsDirty();
+  }
+
+  addServiceHighlight(serviceIndex: number, lang: 'ar' | 'en'): void {
+    this.sectionsDraft.update(s => {
+      const items = s.servicesPageItems.map((item, idx) => {
+        if (idx !== serviceIndex) return item;
+        return lang === 'ar'
+          ? { ...item, highlightsAr: [...item.highlightsAr, ''] }
+          : { ...item, highlightsEn: [...item.highlightsEn, ''] };
+      });
+      return { ...s, servicesPageItems: items };
+    });
+    this.markSectionsDirty();
+  }
+
+  removeServiceHighlight(serviceIndex: number, lang: 'ar' | 'en', itemIndex: number): void {
+    this.sectionsDraft.update(s => {
+      const items = s.servicesPageItems.map((item, idx) => {
+        if (idx !== serviceIndex) return item;
+        return lang === 'ar'
+          ? { ...item, highlightsAr: item.highlightsAr.filter((_, i) => i !== itemIndex) }
+          : { ...item, highlightsEn: item.highlightsEn.filter((_, i) => i !== itemIndex) };
+      });
+      return { ...s, servicesPageItems: items };
+    });
+    this.markSectionsDirty();
+  }
+
+  updateServiceHighlight(serviceIndex: number, lang: 'ar' | 'en', itemIndex: number, value: string): void {
+    this.sectionsDraft.update(s => {
+      const items = s.servicesPageItems.map((item, idx) => {
+        if (idx !== serviceIndex) return item;
+        return lang === 'ar'
+          ? { ...item, highlightsAr: item.highlightsAr.map((v, i) => i === itemIndex ? value : v) }
+          : { ...item, highlightsEn: item.highlightsEn.map((v, i) => i === itemIndex ? value : v) };
+      });
+      return { ...s, servicesPageItems: items };
+    });
+    this.markSectionsDirty();
+  }
+
+  addServiceCapability(serviceIndex: number, lang: 'ar' | 'en'): void {
+    this.sectionsDraft.update(s => {
+      const items = s.servicesPageItems.map((item, idx) => {
+        if (idx !== serviceIndex) return item;
+        return lang === 'ar'
+          ? { ...item, capabilitiesAr: [...item.capabilitiesAr, ''] }
+          : { ...item, capabilitiesEn: [...item.capabilitiesEn, ''] };
+      });
+      return { ...s, servicesPageItems: items };
+    });
+    this.markSectionsDirty();
+  }
+
+  removeServiceCapability(serviceIndex: number, lang: 'ar' | 'en', itemIndex: number): void {
+    this.sectionsDraft.update(s => {
+      const items = s.servicesPageItems.map((item, idx) => {
+        if (idx !== serviceIndex) return item;
+        return lang === 'ar'
+          ? { ...item, capabilitiesAr: item.capabilitiesAr.filter((_, i) => i !== itemIndex) }
+          : { ...item, capabilitiesEn: item.capabilitiesEn.filter((_, i) => i !== itemIndex) };
+      });
+      return { ...s, servicesPageItems: items };
+    });
+    this.markSectionsDirty();
+  }
+
+  updateServiceCapability(serviceIndex: number, lang: 'ar' | 'en', itemIndex: number, value: string): void {
+    this.sectionsDraft.update(s => {
+      const items = s.servicesPageItems.map((item, idx) => {
+        if (idx !== serviceIndex) return item;
+        return lang === 'ar'
+          ? { ...item, capabilitiesAr: item.capabilitiesAr.map((v, i) => i === itemIndex ? value : v) }
+          : { ...item, capabilitiesEn: item.capabilitiesEn.map((v, i) => i === itemIndex ? value : v) };
+      });
+      return { ...s, servicesPageItems: items };
+    });
+    this.markSectionsDirty();
+  }
+
+  addErpModule(): void {
+    const nextIdx = this.sectionsDraft().servicesPageErpModules.length + 1;
+    const nextMod: EditableErpModuleItem = {
+      code: `MOD${nextIdx}`,
+      titleAr: 'وحدة جديدة',
+      titleEn: 'New Module',
+      subtitleAr: 'وصف مختصر',
+      subtitleEn: 'Short subtitle',
+      descAr: 'وصف تفاصيل الوحدة وفائدتها التشغيلية.',
+      descEn: 'Description of this module and its operational value.',
+      isVisible: true
+    };
+    this.sectionsDraft.update(s => ({
+      ...s,
+      servicesPageErpModules: [...s.servicesPageErpModules, nextMod]
+    }));
+    this.markSectionsDirty();
+  }
+
+  removeErpModule(index: number): void {
+    this.sectionsDraft.update(s => ({
+      ...s,
+      servicesPageErpModules: s.servicesPageErpModules.filter((_, i) => i !== index)
+    }));
+    this.markSectionsDirty();
+  }
+
+  trackByIndex(index: number): number {
+    return index;
   }
 
   addAssurance(): void {
@@ -526,6 +740,34 @@ export class AdminHeroSettingsComponent implements OnInit {
         }));
         break;
 
+      case 'services-page':
+        this.sectionsDraft.update(s => ({
+          ...s,
+          servicesPageTagAr: defaults.servicesPageTagAr,
+          servicesPageTagEn: defaults.servicesPageTagEn,
+          servicesPageTitleAr: defaults.servicesPageTitleAr,
+          servicesPageTitleEn: defaults.servicesPageTitleEn,
+          servicesPageSubtitleAr: defaults.servicesPageSubtitleAr,
+          servicesPageSubtitleEn: defaults.servicesPageSubtitleEn,
+          servicesPageItems: defaults.servicesPageItems,
+          servicesPageShowErpModules: defaults.servicesPageShowErpModules,
+          servicesPageErpBadgeAr: defaults.servicesPageErpBadgeAr,
+          servicesPageErpBadgeEn: defaults.servicesPageErpBadgeEn,
+          servicesPageErpTitleAr: defaults.servicesPageErpTitleAr,
+          servicesPageErpTitleEn: defaults.servicesPageErpTitleEn,
+          servicesPageErpSubtitleAr: defaults.servicesPageErpSubtitleAr,
+          servicesPageErpSubtitleEn: defaults.servicesPageErpSubtitleEn,
+          servicesPageErpModules: defaults.servicesPageErpModules,
+          servicesPageCtaTitleAr: defaults.servicesPageCtaTitleAr,
+          servicesPageCtaTitleEn: defaults.servicesPageCtaTitleEn,
+          servicesPageCtaSubtitleAr: defaults.servicesPageCtaSubtitleAr,
+          servicesPageCtaSubtitleEn: defaults.servicesPageCtaSubtitleEn,
+          servicesPageCtaBtnAr: defaults.servicesPageCtaBtnAr,
+          servicesPageCtaBtnEn: defaults.servicesPageCtaBtnEn,
+          servicesCards: s.servicesCards.map(c => ({ ...c, isVisible: true }))
+        }));
+        break;
+
       case 'projects':
         this.form.patchValue({
           projectsTagAr: DEFAULT_HERO_SETTINGS.projectsTagAr,
@@ -597,6 +839,110 @@ export class AdminHeroSettingsComponent implements OnInit {
           ...s,
           ctaMicrocopyAr: defaults.ctaMicrocopyAr,
           ctaMicrocopyEn: defaults.ctaMicrocopyEn
+        }));
+        break;
+
+      case 'projects-page':
+        this.sectionsDraft.update(s => ({
+          ...s,
+          projectsPageTagAr: defaults.projectsPageTagAr,
+          projectsPageTagEn: defaults.projectsPageTagEn,
+          projectsPageTitleAr: defaults.projectsPageTitleAr,
+          projectsPageTitleEn: defaults.projectsPageTitleEn,
+          projectsPageSubtitleAr: defaults.projectsPageSubtitleAr,
+          projectsPageSubtitleEn: defaults.projectsPageSubtitleEn,
+          projectsPageFilterAllAr: defaults.projectsPageFilterAllAr,
+          projectsPageFilterAllEn: defaults.projectsPageFilterAllEn,
+          projectsPageFilterWebAr: defaults.projectsPageFilterWebAr,
+          projectsPageFilterWebEn: defaults.projectsPageFilterWebEn,
+          projectsPageFilterMobileAr: defaults.projectsPageFilterMobileAr,
+          projectsPageFilterMobileEn: defaults.projectsPageFilterMobileEn,
+          projectsPageFilterAiAr: defaults.projectsPageFilterAiAr,
+          projectsPageFilterAiEn: defaults.projectsPageFilterAiEn,
+          projectsPageFilterSaasAr: defaults.projectsPageFilterSaasAr,
+          projectsPageFilterSaasEn: defaults.projectsPageFilterSaasEn,
+          projectsPageFilterErpAr: defaults.projectsPageFilterErpAr,
+          projectsPageFilterErpEn: defaults.projectsPageFilterErpEn,
+          projectsPageViewBtnAr: defaults.projectsPageViewBtnAr,
+          projectsPageViewBtnEn: defaults.projectsPageViewBtnEn,
+          projectsPageEmptyTitleAr: defaults.projectsPageEmptyTitleAr,
+          projectsPageEmptyTitleEn: defaults.projectsPageEmptyTitleEn,
+          projectsPageEmptyDescAr: defaults.projectsPageEmptyDescAr,
+          projectsPageEmptyDescEn: defaults.projectsPageEmptyDescEn
+        }));
+        break;
+
+      case 'clients-page':
+        this.sectionsDraft.update(s => ({
+          ...s,
+          clientsPageTagAr: defaults.clientsPageTagAr,
+          clientsPageTagEn: defaults.clientsPageTagEn,
+          clientsPageTitleAr: defaults.clientsPageTitleAr,
+          clientsPageTitleEn: defaults.clientsPageTitleEn,
+          clientsPageSubtitleAr: defaults.clientsPageSubtitleAr,
+          clientsPageSubtitleEn: defaults.clientsPageSubtitleEn,
+          clientsPageEmptyTitleAr: defaults.clientsPageEmptyTitleAr,
+          clientsPageEmptyTitleEn: defaults.clientsPageEmptyTitleEn,
+          clientsPageEmptyDescAr: defaults.clientsPageEmptyDescAr,
+          clientsPageEmptyDescEn: defaults.clientsPageEmptyDescEn,
+          clientsPageVisitBtnAr: defaults.clientsPageVisitBtnAr,
+          clientsPageVisitBtnEn: defaults.clientsPageVisitBtnEn
+        }));
+        break;
+
+      case 'founders-page':
+        this.sectionsDraft.update(s => ({
+          ...s,
+          foundersPageTagAr: defaults.foundersPageTagAr,
+          foundersPageTagEn: defaults.foundersPageTagEn,
+          foundersPageTitleAr: defaults.foundersPageTitleAr,
+          foundersPageTitleEn: defaults.foundersPageTitleEn,
+          foundersPageSubtitleAr: defaults.foundersPageSubtitleAr,
+          foundersPageSubtitleEn: defaults.foundersPageSubtitleEn,
+          foundersPageEmptyTitleAr: defaults.foundersPageEmptyTitleAr,
+          foundersPageEmptyTitleEn: defaults.foundersPageEmptyTitleEn,
+          foundersPageEmptyDescAr: defaults.foundersPageEmptyDescAr,
+          foundersPageEmptyDescEn: defaults.foundersPageEmptyDescEn,
+          foundersPageEducationLabelAr: defaults.foundersPageEducationLabelAr,
+          foundersPageEducationLabelEn: defaults.foundersPageEducationLabelEn,
+          foundersPagePortfolioBtnAr: defaults.foundersPagePortfolioBtnAr,
+          foundersPagePortfolioBtnEn: defaults.foundersPagePortfolioBtnEn
+        }));
+        break;
+
+      case 'contact-page':
+        this.sectionsDraft.update(s => ({
+          ...s,
+          contactPageTagAr: defaults.contactPageTagAr,
+          contactPageTagEn: defaults.contactPageTagEn,
+          contactPageTitleAr: defaults.contactPageTitleAr,
+          contactPageTitleEn: defaults.contactPageTitleEn,
+          contactPageSubtitleAr: defaults.contactPageSubtitleAr,
+          contactPageSubtitleEn: defaults.contactPageSubtitleEn,
+          contactPageChannelsTitleAr: defaults.contactPageChannelsTitleAr,
+          contactPageChannelsTitleEn: defaults.contactPageChannelsTitleEn,
+          contactPageChannelsDescAr: defaults.contactPageChannelsDescAr,
+          contactPageChannelsDescEn: defaults.contactPageChannelsDescEn,
+          contactPageConsultBadgeAr: defaults.contactPageConsultBadgeAr,
+          contactPageConsultBadgeEn: defaults.contactPageConsultBadgeEn,
+          contactPageConsultTitleAr: defaults.contactPageConsultTitleAr,
+          contactPageConsultTitleEn: defaults.contactPageConsultTitleEn,
+          contactPageConsultDescAr: defaults.contactPageConsultDescAr,
+          contactPageConsultDescEn: defaults.contactPageConsultDescEn,
+          contactPageBuilderBadgeAr: defaults.contactPageBuilderBadgeAr,
+          contactPageBuilderBadgeEn: defaults.contactPageBuilderBadgeEn,
+          contactPageBuilderTitleAr: defaults.contactPageBuilderTitleAr,
+          contactPageBuilderTitleEn: defaults.contactPageBuilderTitleEn,
+          contactPageBuilderDescAr: defaults.contactPageBuilderDescAr,
+          contactPageBuilderDescEn: defaults.contactPageBuilderDescEn,
+          contactPageBuilderBtnAr: defaults.contactPageBuilderBtnAr,
+          contactPageBuilderBtnEn: defaults.contactPageBuilderBtnEn,
+          contactPageFormTitleAr: defaults.contactPageFormTitleAr,
+          contactPageFormTitleEn: defaults.contactPageFormTitleEn,
+          contactPageFormDescAr: defaults.contactPageFormDescAr,
+          contactPageFormDescEn: defaults.contactPageFormDescEn,
+          contactPageFormBtnAr: defaults.contactPageFormBtnAr,
+          contactPageFormBtnEn: defaults.contactPageFormBtnEn
         }));
         break;
 

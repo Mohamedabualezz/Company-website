@@ -24,7 +24,7 @@ const TITLE_AR_MAP: Record<string, string> = {
   'Portfolio Management – INVOX Founder Admin': 'معرض الأعمال – لوحة إدارة إنفوكس',
   'Our Clients Showcase – INVOX Founder Admin': 'شعارات العملاء – لوحة إدارة إنفوكس',
   'Founders Management – INVOX Founder Admin': 'إدارة المؤسسين – لوحة إدارة إنفوكس',
-  'Hero Section Settings – INVOX Founder Admin': 'إعدادات القسم الرئيسي – لوحة إدارة إنفوكس',
+  'Hero Section Settings – INVOX Founder Admin': 'الأقسام الرئيسية – لوحة إدارة إنفوكس',
   'Contact Info & Links – INVOX Founder Admin': 'بيانات التواصل والروابط – لوحة إدارة إنفوكس',
   'Founder Notifications – INVOX Founder Admin': 'الإشعارات – لوحة إدارة إنفوكس',
   'Account Settings – INVOX Founder Admin': 'إعدادات الحساب – لوحة إدارة إنفوكس'

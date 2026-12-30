@@ -1,10 +1,11 @@
 <div class="contact-page">
+  @let cfg = siteHero.homeSections();
   <section class="page-hero">
     <div class="container text-center">
-      <span class="section-tag">{{ loc.t('contact_page_tag') }}</span>
-      <h1 class="text-h1 page-title">{{ loc.t('contact_page_title') }}</h1>
+      <span class="section-tag">{{ loc.isRtl() ? cfg.contactPageTagAr : cfg.contactPageTagEn }}</span>
+      <h1 class="text-h1 page-title">{{ loc.isRtl() ? cfg.contactPageTitleAr : cfg.contactPageTitleEn }}</h1>
       <p class="text-body-lg page-sub">
-        {{ loc.t('contact_page_sub') }}
+        {{ loc.isRtl() ? cfg.contactPageSubtitleAr : cfg.contactPageSubtitleEn }}
       </p>
     </div>
   </section>
@@ -16,18 +17,18 @@
         <aside class="contact-info-col">
           <div class="info-card">
             <div class="info-header">
-              <h2 class="info-title">{{ loc.t('contact_direct_channels') }}</h2>
+              <h2 class="info-title">{{ loc.isRtl() ? cfg.contactPageChannelsTitleAr : cfg.contactPageChannelsTitleEn }}</h2>
               <p class="info-desc">
-                {{ loc.t('contact_direct_desc') }}
+                {{ loc.isRtl() ? cfg.contactPageChannelsDescAr : cfg.contactPageChannelsDescEn }}
               </p>
             </div>
 
             <!-- Dedicated Free Consultation Box -->
             @let contactInfo = siteContact.contactInfo();
             <div class="consultation-box" id="consultation">
-              <span class="consultation-badge">{{ loc.t('contact_consultation_badge') }}</span>
-              <h3 class="consultation-title">{{ loc.t('contact_consultation_title') }}</h3>
-              <p class="consultation-desc">{{ loc.t('contact_consultation_desc') }}</p>
+              <span class="consultation-badge">{{ loc.isRtl() ? cfg.contactPageConsultBadgeAr : cfg.contactPageConsultBadgeEn }}</span>
+              <h3 class="consultation-title">{{ loc.isRtl() ? cfg.contactPageConsultTitleAr : cfg.contactPageConsultTitleEn }}</h3>
+              <p class="consultation-desc">{{ loc.isRtl() ? cfg.contactPageConsultDescAr : cfg.contactPageConsultDescEn }}</p>
 
               <!-- Full Direct Channels List (matches Client Portal / Footer) -->
               @if (contactInfo.whatsAppUrls.length > 0 || contactInfo.phones.length > 0 || contactInfo.emails.length > 0 || contactInfo.facebookUrls.length > 0 || contactInfo.instagramUrls.length > 0) {
@@ -141,13 +142,13 @@
 
             <!-- Dedicated Project Builder Callout -->
             <div class="builder-callout">
-              <span class="callout-badge">{{ loc.t('contact_builder_badge') }}</span>
-              <h3 class="callout-title">{{ loc.t('contact_builder_title') }}</h3>
+              <span class="callout-badge">{{ loc.isRtl() ? cfg.contactPageBuilderBadgeAr : cfg.contactPageBuilderBadgeEn }}</span>
+              <h3 class="callout-title">{{ loc.isRtl() ? cfg.contactPageBuilderTitleAr : cfg.contactPageBuilderTitleEn }}</h3>
               <p class="callout-desc">
-                {{ loc.t('contact_builder_desc') }}
+                {{ loc.isRtl() ? cfg.contactPageBuilderDescAr : cfg.contactPageBuilderDescEn }}
               </p>
               <a routerLink="/start-project" class="btn btn-primary btn-callout">
-                <span>{{ loc.t('contact_builder_btn') }}</span>
+                <span>{{ loc.isRtl() ? cfg.contactPageBuilderBtnAr : cfg.contactPageBuilderBtnEn }}</span>
               </a>
             </div>
           </div>
@@ -169,8 +170,8 @@
               </div>
             } @else {
               <div class="form-header">
-                <h2 class="form-title">{{ loc.t('contact_form_title') }}</h2>
-                <p class="form-sub">{{ loc.t('contact_form_desc') }}</p>
+                <h2 class="form-title">{{ loc.isRtl() ? cfg.contactPageFormTitleAr : cfg.contactPageFormTitleEn }}</h2>
+                <p class="form-sub">{{ loc.isRtl() ? cfg.contactPageFormDescAr : cfg.contactPageFormDescEn }}</p>
               </div>
 
               @if (submitError()) {
@@ -265,7 +266,7 @@
                     @if (isSubmitting()) {
                       <span>{{ loc.t('contact_sending') }}</span>
                     } @else {
-                      <span>{{ loc.t('contact_send_btn') }}</span>
+                      <span>{{ loc.isRtl() ? cfg.contactPageFormBtnAr : cfg.contactPageFormBtnEn }}</span>
                     }
                   </button>
                 </div>

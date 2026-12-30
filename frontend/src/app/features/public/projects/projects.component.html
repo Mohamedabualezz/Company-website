@@ -1,21 +1,22 @@
 <div class="projects-page">
+  @let cfg = siteHero.homeSections();
   <!-- Header -->
   <section class="page-hero">
     <div class="container text-center">
-      <span class="section-tag">{{ loc.t('projects_page_tag') }}</span>
-      <h1 class="text-h1 page-title">{{ loc.t('projects_page_title') }}</h1>
+      <span class="section-tag">{{ loc.isRtl() ? cfg.projectsPageTagAr : cfg.projectsPageTagEn }}</span>
+      <h1 class="text-h1 page-title">{{ loc.isRtl() ? cfg.projectsPageTitleAr : cfg.projectsPageTitleEn }}</h1>
       <p class="text-body-lg page-sub">
-        {{ loc.t('projects_page_sub') }}
+        {{ loc.isRtl() ? cfg.projectsPageSubtitleAr : cfg.projectsPageSubtitleEn }}
       </p>
 
       <!-- Category Filter Pills -->
       <div class="filter-pills">
-        <button type="button" class="pill" [class.active]="selectedCategory() === 'All'" (click)="setCategory('All')">{{ loc.t('projects_filter_all') }}</button>
-        <button type="button" class="pill" [class.active]="selectedCategory() === 'Web'" (click)="setCategory('Web')">{{ loc.t('projects_filter_web') }}</button>
-        <button type="button" class="pill" [class.active]="selectedCategory() === 'Mobile'" (click)="setCategory('Mobile')">{{ loc.t('projects_filter_mobile') }}</button>
-        <button type="button" class="pill" [class.active]="selectedCategory() === 'AI'" (click)="setCategory('AI')">{{ loc.t('projects_filter_ai') }}</button>
-        <button type="button" class="pill" [class.active]="selectedCategory() === 'SaaS'" (click)="setCategory('SaaS')">{{ loc.t('projects_filter_saas') }}</button>
-        <button type="button" class="pill" [class.active]="selectedCategory() === 'ERP'" (click)="setCategory('ERP')">{{ loc.t('projects_filter_erp') }}</button>
+        <button type="button" class="pill" [class.active]="selectedCategory() === 'All'" (click)="setCategory('All')">{{ loc.isRtl() ? cfg.projectsPageFilterAllAr : cfg.projectsPageFilterAllEn }}</button>
+        <button type="button" class="pill" [class.active]="selectedCategory() === 'Web'" (click)="setCategory('Web')">{{ loc.isRtl() ? cfg.projectsPageFilterWebAr : cfg.projectsPageFilterWebEn }}</button>
+        <button type="button" class="pill" [class.active]="selectedCategory() === 'Mobile'" (click)="setCategory('Mobile')">{{ loc.isRtl() ? cfg.projectsPageFilterMobileAr : cfg.projectsPageFilterMobileEn }}</button>
+        <button type="button" class="pill" [class.active]="selectedCategory() === 'AI'" (click)="setCategory('AI')">{{ loc.isRtl() ? cfg.projectsPageFilterAiAr : cfg.projectsPageFilterAiEn }}</button>
+        <button type="button" class="pill" [class.active]="selectedCategory() === 'SaaS'" (click)="setCategory('SaaS')">{{ loc.isRtl() ? cfg.projectsPageFilterSaasAr : cfg.projectsPageFilterSaasEn }}</button>
+        <button type="button" class="pill" [class.active]="selectedCategory() === 'ERP'" (click)="setCategory('ERP')">{{ loc.isRtl() ? cfg.projectsPageFilterErpAr : cfg.projectsPageFilterErpEn }}</button>
       </div>
     </div>
   </section>
@@ -52,9 +53,9 @@
           <span class="state-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-lg"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
           </span>
-          <h2 class="state-title">{{ loc.t('projects_empty_title') }}</h2>
-          <p class="state-text">{{ loc.t('projects_empty_desc') }}</p>
-          <button type="button" class="btn btn-secondary" (click)="setCategory('All')">{{ loc.t('projects_filter_all') }}</button>
+          <h2 class="state-title">{{ loc.isRtl() ? cfg.projectsPageEmptyTitleAr : cfg.projectsPageEmptyTitleEn }}</h2>
+          <p class="state-text">{{ loc.isRtl() ? cfg.projectsPageEmptyDescAr : cfg.projectsPageEmptyDescEn }}</p>
+          <button type="button" class="btn btn-secondary" (click)="setCategory('All')">{{ loc.isRtl() ? cfg.projectsPageFilterAllAr : cfg.projectsPageFilterAllEn }}</button>
         </div>
       }
 
@@ -107,7 +108,7 @@
 
                 <div class="card-actions">
                   <a [routerLink]="['/projects', project.slug]" class="link-detail">
-                    <span>{{ loc.t('projects_view_study') }}</span>
+                    <span>{{ loc.isRtl() ? cfg.projectsPageViewBtnAr : cfg.projectsPageViewBtnEn }}</span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="action-arrow" aria-hidden="true">
                       <line x1="5" y1="12" x2="19" y2="12"></line>
                       <polyline points="12 5 19 12 12 19"></polyline>

@@ -1,120 +1,140 @@
 <div class="services-page">
+  @let cfg = pageConfig();
+
   <!-- Page Hero Header -->
   <section class="page-hero">
     <div class="container text-center">
-      <span class="section-tag">{{ loc.t('services_page_tag') }}</span>
-      <h1 class="text-h1 page-title">{{ loc.t('services_page_title') }}</h1>
+      <span class="section-tag">{{ loc.isRtl() ? cfg.servicesPageTagAr : cfg.servicesPageTagEn }}</span>
+      <h1 class="text-h1 page-title">{{ loc.isRtl() ? cfg.servicesPageTitleAr : cfg.servicesPageTitleEn }}</h1>
       <p class="text-body-lg page-sub">
-        {{ loc.t('services_page_sub') }}
+        {{ loc.isRtl() ? cfg.servicesPageSubtitleAr : cfg.servicesPageSubtitleEn }}
       </p>
 
       <!-- Quick Nav Anchor Pills -->
-      <div class="service-anchors">
-        @for (srv of servicesList; track srv.id) {
-          <button
-            type="button"
-            class="anchor-pill"
-            [class.active]="selectedService() === srv.id"
-            (click)="selectService(srv.id)">
-            {{ loc.isRtl() ? srv.titleAr : srv.titleEn }}
-          </button>
-        }
-      </div>
+      @if (servicesList().length > 0) {
+        <div class="service-anchors">
+          @for (srv of servicesList(); track srv.id) {
+            <button
+              type="button"
+              class="anchor-pill"
+              [class.active]="selectedService() === srv.id"
+              (click)="selectService(srv.id)">
+              {{ loc.isRtl() ? srv.titleAr : srv.titleEn }}
+            </button>
+          }
+        </div>
+      }
     </div>
   </section>
 
   <!-- Detailed Services Breakdown -->
   <section class="services-detail-list">
     <div class="container">
-      <div class="services-stack">
-        @for (service of servicesList; track service.id; let idx = $index) {
-          <article
-            class="service-detail-card"
-            [id]="service.id"
-            [class.reverse]="idx % 2 === 1"
-            [class.active-card]="selectedService() === service.id">
+      @if (servicesList().length === 0) {
+        <div class="empty-services-state text-center">
+          <p class="text-body-lg">
+            {{ loc.isRtl() ? 'لا توجد خدمات معروضة حالياً. يمكنك التواصل معنا مباشرة لطلب مشروع مخصص.' : 'No services are currently listed. Feel free to contact us directly for a custom project.' }}
+          </p>
+        </div>
+      } @else {
+        <div class="services-stack">
+          @for (service of servicesList(); track service.id; let idx = $index) {
+            <article
+              class="service-detail-card"
+              [id]="service.id"
+              [class.reverse]="idx % 2 === 1"
+              [class.active-card]="selectedService() === service.id">
 
-            <!-- Content Column -->
-            <div class="detail-content">
-              <div class="detail-header-meta">
-                <span class="detail-index">0{{ idx + 1 }}</span>
-                <span class="detail-badge">{{ loc.isRtl() ? service.categoryAr : service.categoryEn }}</span>
-              </div>
+              <!-- Content Column -->
+              <div class="detail-content">
+                <div class="detail-header-meta">
+                  <span class="detail-index">0{{ idx + 1 }}</span>
+                  <span class="detail-badge">{{ loc.isRtl() ? service.categoryAr : service.categoryEn }}</span>
+                </div>
 
-              <h2 class="detail-title">{{ loc.isRtl() ? service.titleAr : service.titleEn }}</h2>
-              <p class="detail-desc">{{ loc.isRtl() ? service.descriptionAr : service.descriptionEn }}</p>
+                <h2 class="detail-title">{{ loc.isRtl() ? service.titleAr : service.titleEn }}</h2>
+                <p class="detail-desc">{{ loc.isRtl() ? service.descriptionAr : service.descriptionEn }}</p>
 
-              <!-- Key Highlights Pills -->
-              <div class="highlights-pills">
-                @for (hl of (loc.isRtl() ? service.highlightsAr : service.highlightsEn); track hl) {
-                  <span class="hl-pill">
-                    <span class="hl-dot" aria-hidden="true"></span>
-                    <span>{{ hl }}</span>
-                  </span>
+                <!-- Key Highlights Pills -->
+                @if ((loc.isRtl() ? service.highlightsAr : service.highlightsEn).length > 0) {
+                  <div class="highlights-pills">
+                    @for (hl of (loc.isRtl() ? service.highlightsAr : service.highlightsEn); track $index) {
+                      @if (hl.trim()) {
+                        <span class="hl-pill">
+                          <span class="hl-dot" aria-hidden="true"></span>
+                          <span>{{ hl }}</span>
+                        </span>
+                      }
+                    }
+                  </div>
                 }
-              </div>
 
-              <!-- Core Deliverables Checklist -->
-              <div class="capabilities-box">
-                <ul class="cap-list">
-                  @for (cap of (loc.isRtl() ? service.capabilitiesAr : service.capabilitiesEn); track cap) {
-                    <li>
-                      <span class="check-bullet" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                      </span>
-                      <span>{{ cap }}</span>
-                    </li>
-                  }
-                </ul>
-              </div>
+                <!-- Core Deliverables Checklist -->
+                @if ((loc.isRtl() ? service.capabilitiesAr : service.capabilitiesEn).length > 0) {
+                  <div class="capabilities-box">
+                    <ul class="cap-list">
+                      @for (cap of (loc.isRtl() ? service.capabilitiesAr : service.capabilitiesEn); track $index) {
+                        @if (cap.trim()) {
+                          <li>
+                            <span class="check-bullet" aria-hidden="true">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-xs"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </span>
+                            <span>{{ cap }}</span>
+                          </li>
+                        }
+                      }
+                    </ul>
+                  </div>
+                }
 
-              <!-- Direct Action Button -->
-              <div class="card-action-group">
-                <a [routerLink]="['/start-project']" [queryParams]="{ service: service.id }" class="btn btn-primary">
-                  <span>{{ loc.t('services_request_service') }}</span>
-                </a>
-              </div>
-            </div>
-
-            <!-- Visual Artwork Column -->
-            <div class="detail-visual-col">
-              <div class="visual-card-frame">
-                <app-service-artwork [serviceId]="service.id" size="showcase"></app-service-artwork>
-              </div>
-            </div>
-
-          </article>
-
-          <!-- COMPREHENSIVE ERP & BUSINESS SYSTEMS EXPANSION -->
-          @if (service.id === 'erp') {
-            <div class="erp-comprehensive-showcase">
-              <div class="erp-section-block">
-                <div class="erp-block-header text-center">
-                  <span class="badge-accent">{{ loc.isRtl() ? 'وحدات المنظومة المتكاملة' : 'UNIFIED ERP ARCHITECTURE' }}</span>
-                  <h3 class="erp-block-title">{{ loc.t('services_erp_suite_title') }}</h3>
-                  <p class="erp-block-sub">{{ loc.t('services_erp_suite_sub') }}</p>
+                <!-- Direct Action Button -->
+                <div class="card-action-group">
+                  <a [routerLink]="['/start-project']" [queryParams]="{ service: service.id }" class="btn btn-primary">
+                    <span>{{ (loc.isRtl() ? service.requestBtnAr : service.requestBtnEn) || loc.t('services_request_service') }}</span>
+                  </a>
                 </div>
+              </div>
 
-                <div class="erp-modules-grid">
-                  @for (mod of erpModules; track mod.code) {
-                    <div class="erp-module-card">
-                      <div class="module-card-top">
-                        <span class="module-acronym">{{ mod.code }}</span>
-                        <div class="module-arrow-indicator" aria-hidden="true">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="ui-svg ui-svg-xs"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <!-- Visual Artwork Column -->
+              <div class="detail-visual-col">
+                <div class="visual-card-frame">
+                  <app-service-artwork [serviceId]="service.id" size="showcase"></app-service-artwork>
+                </div>
+              </div>
+
+            </article>
+
+            <!-- COMPREHENSIVE ERP & BUSINESS SYSTEMS EXPANSION (Toggleable) -->
+            @if (service.id === 'erp' && showErpShowcase()) {
+              <div class="erp-comprehensive-showcase">
+                <div class="erp-section-block">
+                  <div class="erp-block-header text-center">
+                    <span class="badge-accent">{{ loc.isRtl() ? cfg.servicesPageErpBadgeAr : cfg.servicesPageErpBadgeEn }}</span>
+                    <h3 class="erp-block-title">{{ loc.isRtl() ? cfg.servicesPageErpTitleAr : cfg.servicesPageErpTitleEn }}</h3>
+                    <p class="erp-block-sub">{{ loc.isRtl() ? cfg.servicesPageErpSubtitleAr : cfg.servicesPageErpSubtitleEn }}</p>
+                  </div>
+
+                  <div class="erp-modules-grid">
+                    @for (mod of erpModules(); track mod.code + '_' + $index) {
+                      <div class="erp-module-card">
+                        <div class="module-card-top">
+                          <span class="module-acronym">{{ mod.code }}</span>
+                          <div class="module-arrow-indicator" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="ui-svg ui-svg-xs"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                          </div>
                         </div>
+                        <h4 class="module-card-title">{{ loc.isRtl() ? mod.titleAr : mod.titleEn }}</h4>
+                        <span class="module-card-subtitle">{{ loc.isRtl() ? mod.subtitleAr : mod.subtitleEn }}</span>
+                        <p class="module-card-desc">{{ loc.isRtl() ? mod.descAr : mod.descEn }}</p>
                       </div>
-                      <h4 class="module-card-title">{{ loc.isRtl() ? mod.titleAr : mod.titleEn }}</h4>
-                      <span class="module-card-subtitle">{{ loc.isRtl() ? mod.subtitleAr : mod.subtitleEn }}</span>
-                      <p class="module-card-desc">{{ loc.isRtl() ? mod.descAr : mod.descEn }}</p>
-                    </div>
-                  }
+                    }
+                  </div>
                 </div>
               </div>
-            </div>
+            }
           }
-        }
-      </div>
+        </div>
+      }
     </div>
   </section>
 
@@ -123,12 +143,12 @@
     <div class="container">
       <div class="conversion-banner">
         <div class="banner-text">
-          <h2 class="banner-title">{{ loc.t('cta_banner_title') }}</h2>
-          <p class="banner-sub">{{ loc.t('cta_banner_sub') }}</p>
+          <h2 class="banner-title">{{ loc.isRtl() ? cfg.servicesPageCtaTitleAr : cfg.servicesPageCtaTitleEn }}</h2>
+          <p class="banner-sub">{{ loc.isRtl() ? cfg.servicesPageCtaSubtitleAr : cfg.servicesPageCtaSubtitleEn }}</p>
         </div>
         <div class="banner-cta">
           <a routerLink="/start-project" class="btn btn-white">
-            <span>{{ loc.t('cta_banner_btn') }}</span>
+            <span>{{ loc.isRtl() ? cfg.servicesPageCtaBtnAr : cfg.servicesPageCtaBtnEn }}</span>
           </a>
         </div>
       </div>

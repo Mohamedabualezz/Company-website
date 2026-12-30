@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { PortfolioProject } from '../../../core/models/portfolio.model';
 import { LocalizationService } from '../../../core/services/localization.service';
+import { SiteHeroService } from '../../../core/services/site-hero.service';
 
 @Component({
   selector: 'app-projects',
@@ -15,6 +16,7 @@ import { LocalizationService } from '../../../core/services/localization.service
 export class ProjectsComponent implements OnInit {
   private readonly portfolioService = inject(PortfolioService);
   readonly loc = inject(LocalizationService);
+  readonly siteHero = inject(SiteHeroService);
 
   selectedCategory = signal<string>('All');
   projects = signal<PortfolioProject[]>([]);
@@ -47,6 +49,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.siteHero.ensureLoaded();
     this.loadProjects();
   }
 

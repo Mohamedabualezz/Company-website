@@ -1,9 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ServicesComponent } from './services.component';
 import { LocalizationService } from '../../../core/services/localization.service';
+import { SiteHeroService } from '../../../core/services/site-hero.service';
+import { cloneDefaultHomeSections } from '../../../core/models/home-sections.model';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { provideRouter } from '@angular/router';
+import { signal } from '@angular/core';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 describe('ServicesComponent', () => {
@@ -18,11 +21,17 @@ describe('ServicesComponent', () => {
       isRtl: vi.fn(() => false)
     };
 
+    const siteHeroMock = {
+      homeSections: signal(cloneDefaultHomeSections()),
+      ensureLoaded: vi.fn()
+    };
+
     await TestBed.configureTestingModule({
       imports: [ServicesComponent],
       providers: [
         provideRouter([]),
         { provide: LocalizationService, useValue: localizationServiceMock },
+        { provide: SiteHeroService, useValue: siteHeroMock },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -45,13 +54,13 @@ describe('ServicesComponent', () => {
   });
 
   it('should render all 5 core services', () => {
-    expect(component.servicesList.length).toBe(5);
-    const serviceIds = component.servicesList.map(s => s.id);
+    expect(component.servicesList().length).toBe(5);
+    const serviceIds = component.servicesList().map(s => s.id);
     expect(serviceIds).toEqual(['web', 'mobile', 'ai', 'saas', 'erp']);
   });
 
   it('should render 8 enterprise ERP modules with cards in DOM', () => {
-    expect(component.erpModules.length).toBe(8);
+    expect(component.erpModules().length).toBe(8);
     const compiled = fixture.nativeElement as HTMLElement;
     const erpSection = compiled.querySelector('.erp-section-block');
     expect(erpSection).toBeTruthy();

@@ -1,12 +1,11 @@
 <div class="our-clients-page" [dir]="loc.isRtl() ? 'rtl' : 'ltr'">
+  @let cfg = siteHero.homeSections();
   <section class="page-hero">
     <div class="container text-center">
-      <span class="section-tag">{{ loc.isRtl() ? 'شركاء النجاح' : 'Trusted Partners' }}</span>
-      <h1 class="text-h1 page-title">{{ loc.isRtl() ? 'عملاؤنا' : 'Our Clients' }}</h1>
+      <span class="section-tag">{{ loc.isRtl() ? cfg.clientsPageTagAr : cfg.clientsPageTagEn }}</span>
+      <h1 class="text-h1 page-title">{{ loc.isRtl() ? cfg.clientsPageTitleAr : cfg.clientsPageTitleEn }}</h1>
       <p class="text-body-lg page-sub">
-        {{ loc.isRtl()
-          ? 'نخبة من الشركات والمؤسسات التي تشرّفنا بالعمل معها وبناء حلولها الرقمية.'
-          : 'Organizations and businesses we are proud to build digital solutions with.' }}
+        {{ loc.isRtl() ? cfg.clientsPageSubtitleAr : cfg.clientsPageSubtitleEn }}
       </p>
     </div>
   </section>
@@ -27,8 +26,8 @@
         </div>
       } @else if (clients().length === 0) {
         <div class="state-box empty-state">
-          <h2>{{ loc.isRtl() ? 'قائمة العملاء قيد التحديث' : 'No Clients Listed Yet' }}</h2>
-          <p>{{ loc.isRtl() ? 'سيتم إضافة شعارات وبيانات عملائنا هنا قريباً.' : 'Our client showcase will appear here soon.' }}</p>
+          <h2>{{ loc.isRtl() ? cfg.clientsPageEmptyTitleAr : cfg.clientsPageEmptyTitleEn }}</h2>
+          <p>{{ loc.isRtl() ? cfg.clientsPageEmptyDescAr : cfg.clientsPageEmptyDescEn }}</p>
         </div>
       } @else {
         <div class="clients-grid">
@@ -52,7 +51,7 @@
               @if (c.websiteUrl) {
                 <div class="client-footer">
                   <a [href]="c.websiteUrl" target="_blank" rel="noopener noreferrer" class="client-link">
-                    <span>{{ loc.isRtl() ? 'زيارة الموقع' : 'Visit Website' }}</span>
+                    <span>{{ loc.isRtl() ? cfg.clientsPageVisitBtnAr : cfg.clientsPageVisitBtnEn }}</span>
                     <span aria-hidden="true">{{ loc.isRtl() ? '↖' : '↗' }}</span>
                   </a>
                 </div>

@@ -1,11 +1,11 @@
 <div class="hero-admin-page">
   <div class="page-header">
     <div>
-      <h1 class="page-title">{{ i18n.isRtl() ? 'أقسام الصفحة الرئيسية' : 'Homepage Sections' }}</h1>
+      <h1 class="page-title">{{ i18n.isRtl() ? 'الأقسام الرئيسية' : 'Main Sections' }}</h1>
       <p class="page-subtitle">
         {{ i18n.isRtl()
-          ? 'اختر أي قسم لتفتح صفحة تعديل كاملة تحتوي على كل نصوصه وكروته وإعداداته بالعربي والإنجليزي.'
-          : 'Pick any section to open a dedicated full-screen editor containing all of its copy, cards, and settings.' }}
+          ? 'تحكم في كل أقسام الصفحة الرئيسية وجميع صفحات الناف بار (خدماتنا، أعمالنا، عملاؤنا، المؤسسون، تواصل معنا) بالعربي والإنجليزي.'
+          : 'Control every homepage section and navbar page (Services, Projects, Clients, Founders, Contact) in Arabic and English.' }}
       </p>
     </div>
     <div class="header-meta-group">
@@ -72,10 +72,43 @@
                     <rect x="3" y="14" width="7" height="7" rx="1"></rect>
                   </svg>
                 }
+                @case ('services-page') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="8" y1="13" x2="16" y2="13"></line>
+                    <line x1="8" y1="17" x2="14" y2="17"></line>
+                  </svg>
+                }
                 @case ('projects') {
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
                     <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
+                  </svg>
+                }
+                @case ('projects-page') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                }
+                @case ('clients-page') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21h18"></path>
+                    <path d="M5 21V7l8-4v18"></path>
+                    <path d="M19 21V11l-6-4"></path>
+                  </svg>
+                }
+                @case ('founders-page') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                }
+                @case ('contact-page') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
                   </svg>
                 }
                 @case ('methodology') {
@@ -441,14 +474,33 @@
                 </section>
 
                 <section class="settings-card">
-                  <h3 class="card-title">{{ i18n.isRtl() ? 'كروت الخدمات (5 كروت)' : 'Service Cards (5 Cards)' }}</h3>
+                  <div class="card-header-with-action">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'كروت الخدمات (5 كروت)' : 'Service Cards (5 Cards)' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'إخفاء أي خدمة يخفيها من الصفحة الرئيسية ومن صفحة «خدماتنا» معاً.' : 'Hiding a service removes it from both the homepage and /services.' }}</p>
+                    </div>
+                    <button type="button" class="btn-outline btn-sm" (click)="openSection('services-page')">
+                      {{ i18n.isRtl() ? 'تعديل صفحة خدماتنا بالكامل' : 'Edit Full /services Page' }}
+                    </button>
+                  </div>
                   <div class="subitems-list">
                     @for (svc of sectionsDraft().servicesCards; track svc.id; let i = $index) {
-                      <div class="subitem-card">
+                      <div class="subitem-card" [class.is-hidden-card]="svc.isVisible === false">
                         <div class="subitem-head">
                           <span class="subitem-index">0{{ i + 1 }}</span>
                           <strong>{{ i18n.isRtl() ? svc.titleAr : svc.titleEn }}</strong>
                           <span class="subitem-id-pill" dir="ltr">{{ svc.id }}</span>
+                          <label class="vis-control-pill subitem-vis-toggle">
+                            <span class="vis-state-badge" [class.on]="svc.isVisible !== false" [class.off]="svc.isVisible === false">
+                              {{ svc.isVisible !== false ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+                            </span>
+                            <input
+                              type="checkbox"
+                              class="vis-toggle"
+                              [checked]="svc.isVisible !== false"
+                              (change)="setServiceVisibility(svc.id, $any($event.target).checked)"
+                            />
+                          </label>
                         </div>
                         <div class="settings-grid">
                           <div class="field-group">
@@ -491,6 +543,313 @@
                       <input type="text" dir="ltr" class="form-input" name="servicesCustomCtaEn" [(ngModel)]="sectionsDraft().servicesCustomCtaEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
                       <label>{{ i18n.isRtl() ? 'نص الزر الأحمر (إنجليزي)' : 'Button Label (EN)' }}</label>
                       <input type="text" dir="ltr" class="form-input" name="servicesCustomBtnEn" [(ngModel)]="sectionsDraft().servicesCustomBtnEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                  </div>
+                </section>
+              }
+
+              <!-- 2B. FULL SERVICES PAGE (/services) EDITOR -->
+              @if (current.key === 'services-page') {
+                <section class="settings-card">
+                  <div class="inline-visibility-row">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'حالة ظهور صفحة «خدماتنا» بالكامل' : 'Services Page Global Visibility' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'إظهار أو إخفاء رابط «خدماتنا» من الناف بار والفوتر وصفحة /services.' : 'Show or hide the Services link in the navbar, footer, and /services route.' }}</p>
+                    </div>
+                    <label class="vis-control-pill">
+                      <span class="vis-state-badge" [class.on]="form.get('showServices')?.value" [class.off]="!form.get('showServices')?.value">
+                        {{ form.get('showServices')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+                      </span>
+                      <input type="checkbox" class="vis-toggle" formControlName="showServices" />
+                    </label>
+                  </div>
+                </section>
+
+                <!-- Services Page Hero Header -->
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'عنوان ومقدمة صفحة «خدماتنا»' : 'Services Page Header' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة العلوية (عربي)' : 'Tag (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="spTagAr" [(ngModel)]="sectionsDraft().servicesPageTagAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="spTitleAr" [(ngModel)]="sectionsDraft().servicesPageTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف التعريفي (عربي)' : 'Subtitle (AR)' }}</label>
+                      <textarea rows="3" dir="rtl" class="form-textarea" name="spSubAr" [(ngModel)]="sectionsDraft().servicesPageSubtitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة العلوية (إنجليزي)' : 'Tag (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="spTagEn" [(ngModel)]="sectionsDraft().servicesPageTagEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="spTitleEn" [(ngModel)]="sectionsDraft().servicesPageTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف التعريفي (إنجليزي)' : 'Subtitle (EN)' }}</label>
+                      <textarea rows="3" dir="ltr" class="form-textarea" name="spSubEn" [(ngModel)]="sectionsDraft().servicesPageSubtitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Individual Services Details & Visibility -->
+                <section class="settings-card">
+                  <div>
+                    <h3 class="card-title">{{ i18n.isRtl() ? 'الخدمات المعروضة في صفحة «خدماتنا»' : 'Detailed Services List' }}</h3>
+                    <p class="card-desc">{{ i18n.isRtl() ? 'تحكم في كل كلام كل خدمة ومميزاتها ونقاطها، وإخفاء أي خدمة يخفيها من صفحة /services ومن الصفحة الرئيسية معاً.' : 'Edit every service text, highlights, and capabilities. Hiding a service hides it from both /services and the homepage.' }}</p>
+                  </div>
+
+                  <div class="subitems-list">
+                    @for (item of sectionsDraft().servicesPageItems; track item.id; let si = $index) {
+                      <div class="subitem-card" [class.is-hidden-card]="item.isVisible === false">
+                        <div class="subitem-head">
+                          <span class="subitem-index">0{{ si + 1 }}</span>
+                          <strong>{{ i18n.isRtl() ? item.titleAr : item.titleEn }}</strong>
+                          <span class="subitem-id-pill" dir="ltr">{{ item.id }}</span>
+                          <label class="vis-control-pill subitem-vis-toggle">
+                            <span class="vis-state-badge" [class.on]="item.isVisible !== false" [class.off]="item.isVisible === false">
+                              {{ item.isVisible !== false ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+                            </span>
+                            <input
+                              type="checkbox"
+                              class="vis-toggle"
+                              [checked]="item.isVisible !== false"
+                              (change)="setServiceVisibility(item.id, $any($event.target).checked)"
+                            />
+                          </label>
+                        </div>
+
+                        <div class="settings-grid">
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'التصنيف / الشارة (عربي)' : 'Category Badge (AR)' }}</label>
+                            <input type="text" dir="rtl" class="form-input" [name]="'spCatAr_' + si" [(ngModel)]="item.categoryAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'عنوان الخدمة (عربي)' : 'Title (AR)' }}</label>
+                            <input type="text" dir="rtl" class="form-input" [name]="'spItemTitleAr_' + si" [(ngModel)]="item.titleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Description (AR)' }}</label>
+                            <textarea rows="3" dir="rtl" class="form-textarea" [name]="'spItemDescAr_' + si" [(ngModel)]="item.descriptionAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                            <label>{{ i18n.isRtl() ? 'نص زر الطلب (عربي)' : 'Request Button (AR)' }}</label>
+                            <input type="text" dir="rtl" class="form-input" [name]="'spItemBtnAr_' + si" [(ngModel)]="item.requestBtnAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                          </div>
+
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'التصنيف / الشارة (إنجليزي)' : 'Category Badge (EN)' }}</label>
+                            <input type="text" dir="ltr" class="form-input" [name]="'spCatEn_' + si" [(ngModel)]="item.categoryEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'عنوان الخدمة (إنجليزي)' : 'Title (EN)' }}</label>
+                            <input type="text" dir="ltr" class="form-input" [name]="'spItemTitleEn_' + si" [(ngModel)]="item.titleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Description (EN)' }}</label>
+                            <textarea rows="3" dir="ltr" class="form-textarea" [name]="'spItemDescEn_' + si" [(ngModel)]="item.descriptionEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                            <label>{{ i18n.isRtl() ? 'نص زر الطلب (إنجليزي)' : 'Request Button (EN)' }}</label>
+                            <input type="text" dir="ltr" class="form-input" [name]="'spItemBtnEn_' + si" [(ngModel)]="item.requestBtnEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                          </div>
+                        </div>
+
+                        <!-- Highlights Pills Editor -->
+                        <div class="list-editor-block">
+                          <h4 class="sub-section-title">{{ i18n.isRtl() ? 'الشارات والمميزات الصغيرة' : 'Highlight Pills' }}</h4>
+                          <div class="settings-grid">
+                            <div class="dynamic-list-col">
+                              <div class="dynamic-list-head">
+                                <span>{{ i18n.isRtl() ? 'عربي' : 'Arabic' }}</span>
+                                <button type="button" class="btn-outline btn-xs" (click)="addServiceHighlight(si, 'ar')">+ {{ i18n.isRtl() ? 'إضافة' : 'Add' }}</button>
+                              </div>
+                              @for (hl of item.highlightsAr; track $index; let hi = $index) {
+                                <div class="dynamic-list-row">
+                                  <input
+                                    type="text"
+                                    dir="rtl"
+                                    class="form-input"
+                                    [value]="hl"
+                                    (input)="updateServiceHighlight(si, 'ar', hi, $any($event.target).value)"
+                                  />
+                                  <button type="button" class="btn-danger-ghost btn-xs" (click)="removeServiceHighlight(si, 'ar', hi)" [attr.aria-label]="i18n.isRtl() ? 'حذف' : 'Remove'">×</button>
+                                </div>
+                              }
+                            </div>
+
+                            <div class="dynamic-list-col">
+                              <div class="dynamic-list-head">
+                                <span>{{ i18n.isRtl() ? 'إنجليزي' : 'English' }}</span>
+                                <button type="button" class="btn-outline btn-xs" (click)="addServiceHighlight(si, 'en')">+ {{ i18n.isRtl() ? 'إضافة' : 'Add' }}</button>
+                              </div>
+                              @for (hl of item.highlightsEn; track $index; let hi = $index) {
+                                <div class="dynamic-list-row">
+                                  <input
+                                    type="text"
+                                    dir="ltr"
+                                    class="form-input"
+                                    [value]="hl"
+                                    (input)="updateServiceHighlight(si, 'en', hi, $any($event.target).value)"
+                                  />
+                                  <button type="button" class="btn-danger-ghost btn-xs" (click)="removeServiceHighlight(si, 'en', hi)" [attr.aria-label]="i18n.isRtl() ? 'حذف' : 'Remove'">×</button>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Capabilities Checklist Editor -->
+                        <div class="list-editor-block">
+                          <h4 class="sub-section-title">{{ i18n.isRtl() ? 'قائمة المميزات والنقاط (✓)' : 'Capabilities Checklist (✓)' }}</h4>
+                          <div class="settings-grid">
+                            <div class="dynamic-list-col">
+                              <div class="dynamic-list-head">
+                                <span>{{ i18n.isRtl() ? 'عربي' : 'Arabic' }}</span>
+                                <button type="button" class="btn-outline btn-xs" (click)="addServiceCapability(si, 'ar')">+ {{ i18n.isRtl() ? 'إضافة' : 'Add' }}</button>
+                              </div>
+                              @for (cap of item.capabilitiesAr; track $index; let ci = $index) {
+                                <div class="dynamic-list-row">
+                                  <input
+                                    type="text"
+                                    dir="rtl"
+                                    class="form-input"
+                                    [value]="cap"
+                                    (input)="updateServiceCapability(si, 'ar', ci, $any($event.target).value)"
+                                  />
+                                  <button type="button" class="btn-danger-ghost btn-xs" (click)="removeServiceCapability(si, 'ar', ci)" [attr.aria-label]="i18n.isRtl() ? 'حذف' : 'Remove'">×</button>
+                                </div>
+                              }
+                            </div>
+
+                            <div class="dynamic-list-col">
+                              <div class="dynamic-list-head">
+                                <span>{{ i18n.isRtl() ? 'إنجليزي' : 'English' }}</span>
+                                <button type="button" class="btn-outline btn-xs" (click)="addServiceCapability(si, 'en')">+ {{ i18n.isRtl() ? 'إضافة' : 'Add' }}</button>
+                              </div>
+                              @for (cap of item.capabilitiesEn; track $index; let ci = $index) {
+                                <div class="dynamic-list-row">
+                                  <input
+                                    type="text"
+                                    dir="ltr"
+                                    class="form-input"
+                                    [value]="cap"
+                                    (input)="updateServiceCapability(si, 'en', ci, $any($event.target).value)"
+                                  />
+                                  <button type="button" class="btn-danger-ghost btn-xs" (click)="removeServiceCapability(si, 'en', ci)" [attr.aria-label]="i18n.isRtl() ? 'حذف' : 'Remove'">×</button>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </section>
+
+                <!-- ERP Modules Block (Same Subitem Card Design + Toggle + Add/Remove) -->
+                <section class="settings-card">
+                  <div class="card-header-with-action">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'وحدات منظومة ERP (أسفل خدمة ERP)' : 'ERP Modules Grid (Below ERP Card)' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'يمكنك إخفاء القسم بالكامل ليظهر ERP بنفس تصميم باقي الخدمات تماماً، أو تعديل وإظهار/إخفاء وإضافة وحدات.' : 'Hide this block to keep ERP matching the exact same layout as the other services, or customize each module.' }}</p>
+                    </div>
+                    <div class="erp-header-controls">
+                      <label class="vis-control-pill">
+                        <span class="vis-state-badge" [class.on]="sectionsDraft().servicesPageShowErpModules !== false" [class.off]="sectionsDraft().servicesPageShowErpModules === false">
+                          {{ sectionsDraft().servicesPageShowErpModules !== false ? (i18n.isRtl() ? 'ظاهر' : 'Visible') : (i18n.isRtl() ? 'مخفي' : 'Hidden') }}
+                        </span>
+                        <input
+                          type="checkbox"
+                          class="vis-toggle"
+                          name="spShowErpModules"
+                          [(ngModel)]="sectionsDraft().servicesPageShowErpModules"
+                          [ngModelOptions]="{ standalone: true }"
+                          (ngModelChange)="markSectionsDirty()"
+                        />
+                      </label>
+                      <button type="button" class="btn-outline btn-sm" (click)="addErpModule()">
+                        + {{ i18n.isRtl() ? 'إضافة وحدة' : 'Add Module' }}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة العلوية (عربي)' : 'Badge (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="erpBadgeAr" [(ngModel)]="sectionsDraft().servicesPageErpBadgeAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="erpTitleAr" [(ngModel)]="sectionsDraft().servicesPageErpTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (AR)' }}</label>
+                      <textarea rows="2" dir="rtl" class="form-textarea" name="erpSubAr" [(ngModel)]="sectionsDraft().servicesPageErpSubtitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة العلوية (إنجليزي)' : 'Badge (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="erpBadgeEn" [(ngModel)]="sectionsDraft().servicesPageErpBadgeEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="erpTitleEn" [(ngModel)]="sectionsDraft().servicesPageErpTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (EN)' }}</label>
+                      <textarea rows="2" dir="ltr" class="form-textarea" name="erpSubEn" [(ngModel)]="sectionsDraft().servicesPageErpSubtitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                  </div>
+
+                  <div class="subitems-list">
+                    @for (mod of sectionsDraft().servicesPageErpModules; track $index; let mi = $index) {
+                      <div class="subitem-card" [class.is-hidden-card]="mod.isVisible === false">
+                        <div class="subitem-head">
+                          <span class="subitem-index">{{ mod.code || ('0' + (mi + 1)) }}</span>
+                          <strong>{{ i18n.isRtl() ? mod.titleAr : mod.titleEn }}</strong>
+                          <label class="vis-control-pill subitem-vis-toggle">
+                            <span class="vis-state-badge" [class.on]="mod.isVisible !== false" [class.off]="mod.isVisible === false">
+                              {{ mod.isVisible !== false ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+                            </span>
+                            <input
+                              type="checkbox"
+                              class="vis-toggle"
+                              [name]="'erpVis_' + mi"
+                              [(ngModel)]="mod.isVisible"
+                              [ngModelOptions]="{ standalone: true }"
+                              (ngModelChange)="markSectionsDirty()"
+                            />
+                          </label>
+                          @if (sectionsDraft().servicesPageErpModules.length > 1) {
+                            <button type="button" class="btn-danger-ghost btn-xs" (click)="removeErpModule(mi)">
+                              {{ i18n.isRtl() ? 'حذف' : 'Remove' }}
+                            </button>
+                          }
+                        </div>
+
+                        <div class="field-group">
+                          <label>{{ i18n.isRtl() ? 'الكود المختصر (مثل POS / HR)' : 'Short Code (e.g. POS / HR)' }}</label>
+                          <input type="text" dir="ltr" class="form-input" [name]="'erpCode_' + mi" [(ngModel)]="mod.code" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                        </div>
+
+                        <div class="settings-grid">
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'اسم الوحدة (عربي)' : 'Module Title (AR)' }}</label>
+                            <input type="text" dir="rtl" class="form-input" [name]="'erpTitleAr_' + mi" [(ngModel)]="mod.titleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'عنوان فرعي (عربي)' : 'Subtitle (AR)' }}</label>
+                            <input type="text" dir="rtl" class="form-input" [name]="'erpSubAr_' + mi" [(ngModel)]="mod.subtitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Description (AR)' }}</label>
+                            <textarea rows="2" dir="rtl" class="form-textarea" [name]="'erpDescAr_' + mi" [(ngModel)]="mod.descAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                          </div>
+                          <div class="field-group">
+                            <label>{{ i18n.isRtl() ? 'اسم الوحدة (إنجليزي)' : 'Module Title (EN)' }}</label>
+                            <input type="text" dir="ltr" class="form-input" [name]="'erpTitleEn_' + mi" [(ngModel)]="mod.titleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'عنوان فرعي (إنجليزي)' : 'Subtitle (EN)' }}</label>
+                            <input type="text" dir="ltr" class="form-input" [name]="'erpSubEn_' + mi" [(ngModel)]="mod.subtitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Description (EN)' }}</label>
+                            <textarea rows="2" dir="ltr" class="form-textarea" [name]="'erpDescEn_' + mi" [(ngModel)]="mod.descEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </section>
+
+                <!-- Services Page Bottom CTA Banner -->
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'البانر الختامي أسفل صفحة «خدماتنا»' : 'Bottom CTA Banner (/services)' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="spCtaTitleAr" [(ngModel)]="sectionsDraft().servicesPageCtaTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (AR)' }}</label>
+                      <textarea rows="2" dir="rtl" class="form-textarea" name="spCtaSubAr" [(ngModel)]="sectionsDraft().servicesPageCtaSubtitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                      <label>{{ i18n.isRtl() ? 'نص الزر (عربي)' : 'Button Label (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="spCtaBtnAr" [(ngModel)]="sectionsDraft().servicesPageCtaBtnAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="spCtaTitleEn" [(ngModel)]="sectionsDraft().servicesPageCtaTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (EN)' }}</label>
+                      <textarea rows="2" dir="ltr" class="form-textarea" name="spCtaSubEn" [(ngModel)]="sectionsDraft().servicesPageCtaSubtitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                      <label>{{ i18n.isRtl() ? 'نص الزر (إنجليزي)' : 'Button Label (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="spCtaBtnEn" [(ngModel)]="sectionsDraft().servicesPageCtaBtnEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
                     </div>
                   </div>
                 </section>
@@ -832,7 +1191,371 @@
                 </section>
               }
 
-              <!-- 8. PAGE VISIBILITY EDITOR -->
+              <!-- 8. PROJECTS PAGE (/projects) EDITOR -->
+              @if (current.key === 'projects-page') {
+                <section class="settings-card">
+                  <div class="inline-visibility-row">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'حالة ظهور صفحة «أعمالنا»' : 'Projects Page Visibility' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'إظهار أو إخفاء رابط «أعمالنا» من الناف بار والفوتر وقسم المشاريع.' : 'Show or hide the Projects page from the navbar, footer, and homepage.' }}</p>
+                    </div>
+                    <label class="vis-control-pill">
+                      <span class="vis-state-badge" [class.on]="form.get('showProjects')?.value" [class.off]="!form.get('showProjects')?.value">
+                        {{ form.get('showProjects')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+                      </span>
+                      <input type="checkbox" class="vis-toggle" formControlName="showProjects" />
+                    </label>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'عنوان ومقدمة صفحة «أعمالنا»' : 'Projects Page Header' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ppTagAr" [(ngModel)]="sectionsDraft().projectsPageTagAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ppTitleAr" [(ngModel)]="sectionsDraft().projectsPageTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (AR)' }}</label>
+                      <textarea rows="3" dir="rtl" class="form-textarea" name="ppSubAr" [(ngModel)]="sectionsDraft().projectsPageSubtitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ppTagEn" [(ngModel)]="sectionsDraft().projectsPageTagEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ppTitleEn" [(ngModel)]="sectionsDraft().projectsPageTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (EN)' }}</label>
+                      <textarea rows="3" dir="ltr" class="form-textarea" name="ppSubEn" [(ngModel)]="sectionsDraft().projectsPageSubtitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'أسماء أزرار الفلاتر والأزرار' : 'Filter Pills & Labels' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الكل (عربي)' : 'All (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ppFAllAr" [(ngModel)]="sectionsDraft().projectsPageFilterAllAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الويب (عربي)' : 'Web (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ppFWebAr" [(ngModel)]="sectionsDraft().projectsPageFilterWebAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الموبايل (عربي)' : 'Mobile (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ppFMobAr" [(ngModel)]="sectionsDraft().projectsPageFilterMobileAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الذكاء الاصطناعي (عربي)' : 'AI (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ppFAiAr" [(ngModel)]="sectionsDraft().projectsPageFilterAiAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'SaaS (عربي)' : 'SaaS (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ppFSaasAr" [(ngModel)]="sectionsDraft().projectsPageFilterSaasAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'ERP (عربي)' : 'ERP (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ppFErpAr" [(ngModel)]="sectionsDraft().projectsPageFilterErpAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'زر تفاصيل المشروع (عربي)' : 'View Project Button (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ppViewAr" [(ngModel)]="sectionsDraft().projectsPageViewBtnAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الكل (إنجليزي)' : 'All (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ppFAllEn" [(ngModel)]="sectionsDraft().projectsPageFilterAllEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الويب (إنجليزي)' : 'Web (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ppFWebEn" [(ngModel)]="sectionsDraft().projectsPageFilterWebEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الموبايل (إنجليزي)' : 'Mobile (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ppFMobEn" [(ngModel)]="sectionsDraft().projectsPageFilterMobileEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الذكاء الاصطناعي (إنجليزي)' : 'AI (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ppFAiEn" [(ngModel)]="sectionsDraft().projectsPageFilterAiEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'SaaS (إنجليزي)' : 'SaaS (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ppFSaasEn" [(ngModel)]="sectionsDraft().projectsPageFilterSaasEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'ERP (إنجليزي)' : 'ERP (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ppFErpEn" [(ngModel)]="sectionsDraft().projectsPageFilterErpEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'زر تفاصيل المشروع (إنجليزي)' : 'View Project Button (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ppViewEn" [(ngModel)]="sectionsDraft().projectsPageViewBtnEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'رسالة عدم وجود مشاريع' : 'Empty State Text' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ppEmpTAr" [(ngModel)]="sectionsDraft().projectsPageEmptyTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Description (AR)' }}</label>
+                      <textarea rows="2" dir="rtl" class="form-textarea" name="ppEmpDAr" [(ngModel)]="sectionsDraft().projectsPageEmptyDescAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ppEmpTEn" [(ngModel)]="sectionsDraft().projectsPageEmptyTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Description (EN)' }}</label>
+                      <textarea rows="2" dir="ltr" class="form-textarea" name="ppEmpDEn" [(ngModel)]="sectionsDraft().projectsPageEmptyDescEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card quick-manage-banner">
+                  <div>
+                    <h3 class="card-title">{{ i18n.isRtl() ? 'إضافة أو تعديل المشاريع نفسها' : 'Manage Portfolio Projects' }}</h3>
+                    <p class="card-desc">{{ i18n.isRtl() ? 'افتح صفحة معرض الأعمال لإضافة أو تعديل أو إخفاء أي مشروع.' : 'Open Portfolio to add, edit, or unpublish individual projects.' }}</p>
+                  </div>
+                  <a routerLink="/admin/portfolio" class="btn-outline">{{ i18n.isRtl() ? 'الذهاب لمعرض الأعمال ←' : 'Go to Portfolio →' }}</a>
+                </section>
+              }
+
+              <!-- 9. CLIENTS PAGE (/clients) EDITOR -->
+              @if (current.key === 'clients-page') {
+                <section class="settings-card">
+                  <div class="inline-visibility-row">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'حالة ظهور صفحة «عملاؤنا»' : 'Clients Page Visibility' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'إظهار أو إخفاء رابط «عملاؤنا» من الناف بار والفوتر.' : 'Show or hide the Clients page from the navbar and footer.' }}</p>
+                    </div>
+                    <label class="vis-control-pill">
+                      <span class="vis-state-badge" [class.on]="form.get('showClients')?.value" [class.off]="!form.get('showClients')?.value">
+                        {{ form.get('showClients')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+                      </span>
+                      <input type="checkbox" class="vis-toggle" formControlName="showClients" />
+                    </label>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'عنوان ومقدمة صفحة «عملاؤنا»' : 'Clients Page Header' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="cpTagAr" [(ngModel)]="sectionsDraft().clientsPageTagAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="cpTitleAr" [(ngModel)]="sectionsDraft().clientsPageTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (AR)' }}</label>
+                      <textarea rows="3" dir="rtl" class="form-textarea" name="cpSubAr" [(ngModel)]="sectionsDraft().clientsPageSubtitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                      <label>{{ i18n.isRtl() ? 'نص زر زيارة الموقع (عربي)' : 'Visit Website Button (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="cpBtnAr" [(ngModel)]="sectionsDraft().clientsPageVisitBtnAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="cpTagEn" [(ngModel)]="sectionsDraft().clientsPageTagEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="cpTitleEn" [(ngModel)]="sectionsDraft().clientsPageTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (EN)' }}</label>
+                      <textarea rows="3" dir="ltr" class="form-textarea" name="cpSubEn" [(ngModel)]="sectionsDraft().clientsPageSubtitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                      <label>{{ i18n.isRtl() ? 'نص زر زيارة الموقع (إنجليزي)' : 'Visit Website Button (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="cpBtnEn" [(ngModel)]="sectionsDraft().clientsPageVisitBtnEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'رسالة القائمة الفارغة' : 'Empty State Text' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="cpEmpTAr" [(ngModel)]="sectionsDraft().clientsPageEmptyTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Description (AR)' }}</label>
+                      <textarea rows="2" dir="rtl" class="form-textarea" name="cpEmpDAr" [(ngModel)]="sectionsDraft().clientsPageEmptyDescAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="cpEmpTEn" [(ngModel)]="sectionsDraft().clientsPageEmptyTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Description (EN)' }}</label>
+                      <textarea rows="2" dir="ltr" class="form-textarea" name="cpEmpDEn" [(ngModel)]="sectionsDraft().clientsPageEmptyDescEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card quick-manage-banner">
+                  <div>
+                    <h3 class="card-title">{{ i18n.isRtl() ? 'إضافة أو تعديل شعارات العملاء' : 'Manage Client Logos' }}</h3>
+                    <p class="card-desc">{{ i18n.isRtl() ? 'افتح صفحة شعارات العملاء لإضافة أو تعديل أو إخفاء أي عميل.' : 'Open Showcase Clients to add, edit, or hide client cards.' }}</p>
+                  </div>
+                  <a routerLink="/admin/showcase-clients" class="btn-outline">{{ i18n.isRtl() ? 'الذهاب لشعارات العملاء ←' : 'Go to Clients →' }}</a>
+                </section>
+              }
+
+              <!-- 10. FOUNDERS PAGE (/founders) EDITOR -->
+              @if (current.key === 'founders-page') {
+                <section class="settings-card">
+                  <div class="inline-visibility-row">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'حالة ظهور صفحة «المؤسسون»' : 'Founders Page Visibility' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'إظهار أو إخفاء رابط «المؤسسون» من الناف بار والفوتر.' : 'Show or hide the Founders page from the navbar and footer.' }}</p>
+                    </div>
+                    <label class="vis-control-pill">
+                      <span class="vis-state-badge" [class.on]="form.get('showFounders')?.value" [class.off]="!form.get('showFounders')?.value">
+                        {{ form.get('showFounders')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+                      </span>
+                      <input type="checkbox" class="vis-toggle" formControlName="showFounders" />
+                    </label>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'عنوان ومقدمة صفحة «المؤسسون»' : 'Founders Page Header' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="fpTagAr" [(ngModel)]="sectionsDraft().foundersPageTagAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="fpTitleAr" [(ngModel)]="sectionsDraft().foundersPageTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (AR)' }}</label>
+                      <textarea rows="3" dir="rtl" class="form-textarea" name="fpSubAr" [(ngModel)]="sectionsDraft().foundersPageSubtitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                      <label>{{ i18n.isRtl() ? 'تسمية التعليم (عربي)' : 'Education Label (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="fpEduAr" [(ngModel)]="sectionsDraft().foundersPageEducationLabelAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'نص زر البورتفوليو (عربي)' : 'Portfolio Button (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="fpPortAr" [(ngModel)]="sectionsDraft().foundersPagePortfolioBtnAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="fpTagEn" [(ngModel)]="sectionsDraft().foundersPageTagEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="fpTitleEn" [(ngModel)]="sectionsDraft().foundersPageTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (EN)' }}</label>
+                      <textarea rows="3" dir="ltr" class="form-textarea" name="fpSubEn" [(ngModel)]="sectionsDraft().foundersPageSubtitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                      <label>{{ i18n.isRtl() ? 'تسمية التعليم (إنجليزي)' : 'Education Label (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="fpEduEn" [(ngModel)]="sectionsDraft().foundersPageEducationLabelEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'نص زر البورتفوليو (إنجليزي)' : 'Portfolio Button (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="fpPortEn" [(ngModel)]="sectionsDraft().foundersPagePortfolioBtnEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'رسالة القائمة الفارغة' : 'Empty State Text' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'العنوان (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="fpEmpTAr" [(ngModel)]="sectionsDraft().foundersPageEmptyTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Description (AR)' }}</label>
+                      <textarea rows="2" dir="rtl" class="form-textarea" name="fpEmpDAr" [(ngModel)]="sectionsDraft().foundersPageEmptyDescAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'العنوان (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="fpEmpTEn" [(ngModel)]="sectionsDraft().foundersPageEmptyTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Description (EN)' }}</label>
+                      <textarea rows="2" dir="ltr" class="form-textarea" name="fpEmpDEn" [(ngModel)]="sectionsDraft().foundersPageEmptyDescEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card quick-manage-banner">
+                  <div>
+                    <h3 class="card-title">{{ i18n.isRtl() ? 'إضافة أو تعديل بطاقات المؤسسين' : 'Manage Founder Profiles' }}</h3>
+                    <p class="card-desc">{{ i18n.isRtl() ? 'افتح صفحة المؤسسين لإضافة أو تعديل صور وبيانات المؤسسين.' : 'Open Founders management to edit photos, bios, and contact links.' }}</p>
+                  </div>
+                  <a routerLink="/admin/founders" class="btn-outline">{{ i18n.isRtl() ? 'الذهاب لإدارة المؤسسين ←' : 'Go to Founders →' }}</a>
+                </section>
+              }
+
+              <!-- 11. CONTACT PAGE (/contact) EDITOR -->
+              @if (current.key === 'contact-page') {
+                <section class="settings-card">
+                  <div class="inline-visibility-row">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'حالة ظهور صفحة «تواصل معنا»' : 'Contact Page Visibility' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'إظهار أو إخفاء رابط «تواصل معنا» من الناف بار والفوتر.' : 'Show or hide the Contact page from the navbar and footer.' }}</p>
+                    </div>
+                    <label class="vis-control-pill">
+                      <span class="vis-state-badge" [class.on]="form.get('showContact')?.value" [class.off]="!form.get('showContact')?.value">
+                        {{ form.get('showContact')?.value ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+                      </span>
+                      <input type="checkbox" class="vis-toggle" formControlName="showContact" />
+                    </label>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'عنوان ومقدمة صفحة «تواصل معنا»' : 'Contact Page Header' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة (عربي)' : 'Tag (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ctTagAr" [(ngModel)]="sectionsDraft().contactPageTagAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (عربي)' : 'Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ctTitleAr" [(ngModel)]="sectionsDraft().contactPageTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Subtitle (AR)' }}</label>
+                      <textarea rows="3" dir="rtl" class="form-textarea" name="ctSubAr" [(ngModel)]="sectionsDraft().contactPageSubtitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'الشارة (إنجليزي)' : 'Tag (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ctTagEn" [(ngModel)]="sectionsDraft().contactPageTagEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'العنوان الرئيسي (إنجليزي)' : 'Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ctTitleEn" [(ngModel)]="sectionsDraft().contactPageTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Subtitle (EN)' }}</label>
+                      <textarea rows="3" dir="ltr" class="form-textarea" name="ctSubEn" [(ngModel)]="sectionsDraft().contactPageSubtitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'قسم قنوات التواصل والاستشارة المجانية' : 'Direct Channels & Free Consultation' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'عنوان القنوات (عربي)' : 'Channels Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ctChTAr" [(ngModel)]="sectionsDraft().contactPageChannelsTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'وصف القنوات (عربي)' : 'Channels Description (AR)' }}</label>
+                      <textarea rows="2" dir="rtl" class="form-textarea" name="ctChDAr" [(ngModel)]="sectionsDraft().contactPageChannelsDescAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                      <label>{{ i18n.isRtl() ? 'شارة الاستشارة (عربي)' : 'Consultation Badge (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ctCBAr" [(ngModel)]="sectionsDraft().contactPageConsultBadgeAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'عنوان الاستشارة (عربي)' : 'Consultation Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ctCTAr" [(ngModel)]="sectionsDraft().contactPageConsultTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'وصف الاستشارة (عربي)' : 'Consultation Description (AR)' }}</label>
+                      <textarea rows="2" dir="rtl" class="form-textarea" name="ctCDAr" [(ngModel)]="sectionsDraft().contactPageConsultDescAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'عنوان القنوات (إنجليزي)' : 'Channels Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ctChTEn" [(ngModel)]="sectionsDraft().contactPageChannelsTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'وصف القنوات (إنجليزي)' : 'Channels Description (EN)' }}</label>
+                      <textarea rows="2" dir="ltr" class="form-textarea" name="ctChDEn" [(ngModel)]="sectionsDraft().contactPageChannelsDescEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                      <label>{{ i18n.isRtl() ? 'شارة الاستشارة (إنجليزي)' : 'Consultation Badge (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ctCBEn" [(ngModel)]="sectionsDraft().contactPageConsultBadgeEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'عنوان الاستشارة (إنجليزي)' : 'Consultation Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ctCTEn" [(ngModel)]="sectionsDraft().contactPageConsultTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'وصف الاستشارة (إنجليزي)' : 'Consultation Description (EN)' }}</label>
+                      <textarea rows="2" dir="ltr" class="form-textarea" name="ctCDEn" [(ngModel)]="sectionsDraft().contactPageConsultDescEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3 class="card-title">{{ i18n.isRtl() ? 'صندوق منشئ المشاريع ونموذج الرسالة' : 'Project Builder Callout & Form Copy' }}</h3>
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'شارة المنشئ (عربي)' : 'Builder Badge (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ctBBAr" [(ngModel)]="sectionsDraft().contactPageBuilderBadgeAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'عنوان المنشئ (عربي)' : 'Builder Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ctBTAr" [(ngModel)]="sectionsDraft().contactPageBuilderTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'وصف المنشئ (عربي)' : 'Builder Description (AR)' }}</label>
+                      <textarea rows="2" dir="rtl" class="form-textarea" name="ctBDAr" [(ngModel)]="sectionsDraft().contactPageBuilderDescAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                      <label>{{ i18n.isRtl() ? 'زر المنشئ (عربي)' : 'Builder Button (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ctBBtnAr" [(ngModel)]="sectionsDraft().contactPageBuilderBtnAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'عنوان النموذج (عربي)' : 'Form Title (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ctFTAr" [(ngModel)]="sectionsDraft().contactPageFormTitleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'وصف النموذج (عربي)' : 'Form Description (AR)' }}</label>
+                      <textarea rows="2" dir="rtl" class="form-textarea" name="ctFDAr" [(ngModel)]="sectionsDraft().contactPageFormDescAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                      <label>{{ i18n.isRtl() ? 'زر الإرسال (عربي)' : 'Submit Button (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="ctFBtnAr" [(ngModel)]="sectionsDraft().contactPageFormBtnAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'شارة المنشئ (إنجليزي)' : 'Builder Badge (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ctBBEn" [(ngModel)]="sectionsDraft().contactPageBuilderBadgeEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'عنوان المنشئ (إنجليزي)' : 'Builder Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ctBTEn" [(ngModel)]="sectionsDraft().contactPageBuilderTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'وصف المنشئ (إنجليزي)' : 'Builder Description (EN)' }}</label>
+                      <textarea rows="2" dir="ltr" class="form-textarea" name="ctBDEn" [(ngModel)]="sectionsDraft().contactPageBuilderDescEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                      <label>{{ i18n.isRtl() ? 'زر المنشئ (إنجليزي)' : 'Builder Button (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ctBBtnEn" [(ngModel)]="sectionsDraft().contactPageBuilderBtnEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'عنوان النموذج (إنجليزي)' : 'Form Title (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ctFTEn" [(ngModel)]="sectionsDraft().contactPageFormTitleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                      <label>{{ i18n.isRtl() ? 'وصف النموذج (إنجليزي)' : 'Form Description (EN)' }}</label>
+                      <textarea rows="2" dir="ltr" class="form-textarea" name="ctFDEn" [(ngModel)]="sectionsDraft().contactPageFormDescEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                      <label>{{ i18n.isRtl() ? 'زر الإرسال (إنجليزي)' : 'Submit Button (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="ctFBtnEn" [(ngModel)]="sectionsDraft().contactPageFormBtnEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card quick-manage-banner">
+                  <div>
+                    <h3 class="card-title">{{ i18n.isRtl() ? 'تعديل أرقام الهاتف والواتساب والروابط' : 'Manage Contact Channels' }}</h3>
+                    <p class="card-desc">{{ i18n.isRtl() ? 'افتح صفحة بيانات التواصل والروابط لتعديل الأرقام والإيميلات وساعات العمل.' : 'Open Contact Info to update phone numbers, emails, socials, and working hours.' }}</p>
+                  </div>
+                  <a routerLink="/admin/contact-info" class="btn-outline">{{ i18n.isRtl() ? 'الذهاب لبيانات التواصل ←' : 'Go to Contact Info →' }}</a>
+                </section>
+              }
+
+              <!-- 12. PAGE VISIBILITY EDITOR -->
               @if (current.key === 'visibility') {
                 <section class="settings-card">
                   <div class="card-header">

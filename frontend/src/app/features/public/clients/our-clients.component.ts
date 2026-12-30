@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ShowcaseClientsService } from '../../../core/services/showcase-clients.service';
 import { ShowcaseClient } from '../../../core/models/showcase-client.model';
 import { LocalizationService } from '../../../core/services/localization.service';
+import { SiteHeroService } from '../../../core/services/site-hero.service';
 
 @Component({
   selector: 'app-our-clients',
@@ -14,6 +15,7 @@ import { LocalizationService } from '../../../core/services/localization.service
 export class OurClientsComponent implements OnInit {
   private readonly clientsService = inject(ShowcaseClientsService);
   readonly loc = inject(LocalizationService);
+  readonly siteHero = inject(SiteHeroService);
 
   readonly clients = signal<ShowcaseClient[]>([]);
   readonly isLoading = signal<boolean>(true);
@@ -21,6 +23,7 @@ export class OurClientsComponent implements OnInit {
   readonly brokenLogos = signal<Record<string, boolean>>({});
 
   ngOnInit(): void {
+    this.siteHero.ensureLoaded();
     this.loadClients();
   }
 

@@ -33,5 +33,13 @@ export class HomeServicesComponent implements OnInit {
     this.siteHero.ensureLoaded();
   }
 
-  readonly services = computed(() => this.siteHero.homeSections().servicesCards);
+  readonly services = computed(() => {
+    const hs = this.siteHero.homeSections();
+    const hiddenPageIds = new Set(
+      (hs.servicesPageItems ?? [])
+        .filter(item => item.isVisible === false)
+        .map(item => item.id)
+    );
+    return hs.servicesCards.filter(card => card.isVisible !== false && !hiddenPageIds.has(card.id));
+  });
 }

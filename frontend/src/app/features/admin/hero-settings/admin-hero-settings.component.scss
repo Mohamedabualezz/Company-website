@@ -210,6 +210,12 @@
       color: #059669;
       border-color: rgba(5, 150, 105, 0.25);
     }
+
+    &[data-section='services-page'] {
+      background-color: rgba(69, 123, 157, 0.14);
+      color: var(--admin-accent-text, #457B9D);
+      border-color: rgba(69, 123, 157, 0.3);
+    }
   }
 
   .hub-top-badges {
@@ -720,8 +726,20 @@
     gap: $space-3;
   }
 
+  &.is-hidden-card {
+    border-style: dashed;
+    border-color: rgba(220, 38, 38, 0.42);
+    background-color: var(--admin-danger-bg, rgba(239, 68, 68, 0.06));
+    opacity: 0.82;
+  }
+
   &.compact-subitem {
     gap: $space-3;
+  }
+
+  .subitem-vis-toggle {
+    margin-inline-start: auto;
+    gap: 8px;
   }
 
   .subitem-head {
@@ -1064,6 +1082,76 @@
     font-size: 13.5px;
     font-weight: 800;
     color: var(--admin-accent-text, var(--admin-text));
+  }
+}
+
+.list-editor-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: $space-3;
+  border-top: 1px solid var(--admin-border);
+  min-width: 0;
+
+  .sub-section-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--admin-accent-text, var(--admin-text));
+  }
+}
+
+.dynamic-list-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+
+  .dynamic-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--admin-text-secondary);
+  }
+
+  .dynamic-list-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+
+    .form-input {
+      flex: 1;
+      height: 38px;
+    }
+
+    .btn-danger-ghost {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      font-size: 16px;
+      line-height: 1;
+    }
+  }
+}
+
+.erp-header-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  @media (max-width: $bp-mobile) {
+    width: 100%;
+    justify-content: space-between;
+
+    > .btn-outline {
+      flex: 1 1 140px;
+    }
   }
 }
 

@@ -1,12 +1,11 @@
 <div class="founders-page" [dir]="loc.isRtl() ? 'rtl' : 'ltr'">
+  @let cfg = siteHero.homeSections();
   <section class="page-hero">
     <div class="container text-center">
-      <span class="section-tag">{{ loc.isRtl() ? 'قيادة إنفوكس' : 'INVOX Leadership' }}</span>
-      <h1 class="text-h1 page-title">{{ loc.isRtl() ? 'المؤسسون' : 'Our Founders' }}</h1>
+      <span class="section-tag">{{ loc.isRtl() ? cfg.foundersPageTagAr : cfg.foundersPageTagEn }}</span>
+      <h1 class="text-h1 page-title">{{ loc.isRtl() ? cfg.foundersPageTitleAr : cfg.foundersPageTitleEn }}</h1>
       <p class="text-body-lg page-sub">
-        {{ loc.isRtl()
-          ? 'تعرّف على الفريق المؤسس لشركة إنفوكس، خلفياتنا الأكاديمية، أعمالنا السابقة، وطرق التواصل المباشر معنا.'
-          : 'Meet the founding team behind INVOX, our academic backgrounds, personal portfolios, and direct contact channels.' }}
+        {{ loc.isRtl() ? cfg.foundersPageSubtitleAr : cfg.foundersPageSubtitleEn }}
       </p>
     </div>
   </section>
@@ -27,11 +26,9 @@
         </div>
       } @else if (founders().length === 0) {
         <div class="state-box empty-state">
-          <h2>{{ loc.isRtl() ? 'صفحة المؤسسين قيد التحديث' : 'Founders Profiles Coming Soon' }}</h2>
+          <h2>{{ loc.isRtl() ? cfg.foundersPageEmptyTitleAr : cfg.foundersPageEmptyTitleEn }}</h2>
           <p>
-            {{ loc.isRtl()
-              ? 'سيتم إضافة صور وبيانات المؤسسين قريباً من لوحة التحكم.'
-              : 'Our founders profiles and portfolios will appear here soon.' }}
+            {{ loc.isRtl() ? cfg.foundersPageEmptyDescAr : cfg.foundersPageEmptyDescEn }}
           </p>
         </div>
       } @else {
@@ -66,7 +63,7 @@
                     </svg>
                   </span>
                   <div class="meta-text">
-                    <span class="meta-label">{{ loc.isRtl() ? 'التعليم' : 'Education' }}</span>
+                    <span class="meta-label">{{ loc.isRtl() ? cfg.foundersPageEducationLabelAr : cfg.foundersPageEducationLabelEn }}</span>
                     <span class="meta-value">{{ edu }}</span>
                   </div>
                 </div>
@@ -107,7 +104,7 @@
                 <div class="founder-footer">
                   @if (f.portfolioUrl) {
                     <a [href]="f.portfolioUrl" target="_blank" rel="noopener noreferrer" class="portfolio-link">
-                      <span>{{ loc.isRtl() ? 'عرض البورتفوليو' : 'View Portfolio' }}</span>
+                      <span>{{ loc.isRtl() ? cfg.foundersPagePortfolioBtnAr : cfg.foundersPagePortfolioBtnEn }}</span>
                       <span aria-hidden="true">{{ loc.isRtl() ? '↖' : '↗' }}</span>
                     </a>
                   }

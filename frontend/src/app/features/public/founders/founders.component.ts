@@ -4,6 +4,7 @@ import { FounderService } from '../../../core/services/founder.service';
 import { FounderProfile } from '../../../core/models/founder.model';
 import { LocalizationService } from '../../../core/services/localization.service';
 import { SiteContactService } from '../../../core/services/site-contact.service';
+import { SiteHeroService } from '../../../core/services/site-hero.service';
 
 @Component({
   selector: 'app-founders',
@@ -16,6 +17,7 @@ export class FoundersComponent implements OnInit {
   private readonly founderService = inject(FounderService);
   readonly loc = inject(LocalizationService);
   readonly siteContact = inject(SiteContactService);
+  readonly siteHero = inject(SiteHeroService);
 
   readonly founders = signal<FounderProfile[]>([]);
   readonly isLoading = signal<boolean>(true);
@@ -23,6 +25,7 @@ export class FoundersComponent implements OnInit {
   readonly brokenPhotos = signal<Record<string, boolean>>({});
 
   ngOnInit(): void {
+    this.siteHero.ensureLoaded();
     this.loadFounders();
   }
 
