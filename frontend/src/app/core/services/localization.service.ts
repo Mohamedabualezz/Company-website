@@ -683,10 +683,6 @@ export class LocalizationService {
       // Storage unavailable fallback
     }
 
-    if (typeof navigator !== 'undefined' && navigator.language?.startsWith('ar')) {
-      return 'ar';
-    }
-
-    return 'en';
+    return 'ar';
   }
 }

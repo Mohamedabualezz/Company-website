@@ -21,16 +21,6 @@ export class ThemeService {
   constructor() {
     // Apply the active theme class and data-attribute to <html> immediately
     this.applyTheme(this.currentTheme());
-
-    // Listen for OS system preference changes if user has not explicitly set a manual preference
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-        const stored = this.getStoredTheme();
-        if (!stored) {
-          this.setTheme(e.matches ? 'dark' : 'light', false);
-        }
-      });
-    }
   }
 
   /**
@@ -63,14 +53,6 @@ export class ThemeService {
     const stored = this.getStoredTheme();
     if (stored === 'dark' || stored === 'light') {
       return stored;
-    }
-
-    // Check system OS preference
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (prefersDark) {
-        return 'dark';
-      }
     }
 
     // Default to 'light' to preserve signature INVOX white-and-blue branding
