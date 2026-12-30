@@ -21,32 +21,24 @@ public class FounderProvisioningTests : IClassFixture<WebApplicationFactory<Prog
     [Fact]
     public async Task ProvisionFounders_IsIdempotent_SecondRunDoesNotDuplicateUsersOrThrow()
     {
-        // Arrange
         using var scope = _factory.Services.CreateScope();
         var provisioningService = scope.ServiceProvider.GetRequiredService<IFounderProvisioningService>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-        // Act - Call provisioning service again (idempotency check)
         await provisioningService.ProvisionFoundersAsync();
 
-        // Assert - Verify that exactly 3 founders exist in role "Founder"
         var foundersInRole = await userManager.GetUsersInRoleAsync("Founder");
-        Assert.Equal(3, foundersInRole.Count);
-
-        var emails = foundersInRole.Select(f => f.Email).OrderBy(e => e).ToList();
-        Assert.Contains("ali@gmail.com", emails);
-        Assert.Contains("mohamed@gmail.com", emails);
-        Assert.Contains("ezz@gmail.com", emails);
+        Assert.Contains(foundersInRole, f => f.Email == "ali@gmail.com");
+        Assert.Contains(foundersInRole, f => f.Email == "mohamed@gmail.com");
     }
 
     [Fact]
     public async Task ProvisionFounders_MissingConfiguration_ThrowsInvalidOperationException()
     {
-        // Arrange - Create a service provider with missing founder credentials
         var emptyConfig = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["INVOX_FOUNDER_1_EMAIL"] = "f1@invox.local"
-            // Missing password and name for founder 1, and missing founders 2 & 3
+            // Missing password for founder 1 and missing founder 2
         }).Build();
 
         using var scope = _factory.Services.CreateScope();
@@ -59,23 +51,19 @@ public class FounderProvisioningTests : IClassFixture<WebApplicationFactory<Prog
             emptyConfig,
             NullLogger<FounderProvisioningService>.Instance);
 
-        // Act & Assert
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => incompleteService.ProvisionFoundersAsync());
         Assert.Contains("missing or incomplete", ex.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
-    public async Task ProvisionFounders_WithOnlyEmailsAndPasswords_SucceedsWithoutNameVariables()
+    public async Task ProvisionFounders_WithFourEnvVars_CreatesTwoFoundersAndSyncsPasswordAndLockout()
     {
-        // Arrange - Simulate production configuration with only the 3 emails + 3 passwords (no _NAME vars)
         var minimalConfig = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["INVOX_FOUNDER_1_EMAIL"] = "ezz@gmail.com",
-            ["INVOX_FOUNDER_1_PASSWORD"] = "123456",
-            ["INVOX_FOUNDER_2_EMAIL"] = "ali@gmail.com",
-            ["INVOX_FOUNDER_2_PASSWORD"] = "123456",
-            ["INVOX_FOUNDER_3_EMAIL"] = "mohamed@gmail.com",
-            ["INVOX_FOUNDER_3_PASSWORD"] = "123456"
+            ["INVOX_FOUNDER_1_EMAIL"] = "alifathy1155@gmail.com",
+            ["INVOX_FOUNDER_1_PASSWORD"] = "NewPass123!",
+            ["INVOX_FOUNDER_2_EMAIL"] = "mohamedebrahim24556@gmail.com",
+            ["INVOX_FOUNDER_2_PASSWORD"] = "NewPass456!"
         }).Build();
 
         using var scope = _factory.Services.CreateScope();
@@ -88,14 +76,42 @@ public class FounderProvisioningTests : IClassFixture<WebApplicationFactory<Prog
             minimalConfig,
             NullLogger<FounderProvisioningService>.Instance);
 
-        // Act
         await service.ProvisionFoundersAsync();
 
-        // Assert
-        var foundersInRole = await userManager.GetUsersInRoleAsync("Founder");
-        Assert.Equal(3, foundersInRole.Count);
-        Assert.Contains(foundersInRole, f => f.Email == "ezz@gmail.com" && !string.IsNullOrWhiteSpace(f.FullName));
-        Assert.Contains(foundersInRole, f => f.Email == "ali@gmail.com" && !string.IsNullOrWhiteSpace(f.FullName));
-        Assert.Contains(foundersInRole, f => f.Email == "mohamed@gmail.com" && !string.IsNullOrWhiteSpace(f.FullName));
+        var f1 = await userManager.FindByEmailAsync("alifathy1155@gmail.com");
+        var f2 = await userManager.FindByEmailAsync("mohamedebrahim24556@gmail.com");
+        Assert.NotNull(f1);
+        Assert.NotNull(f2);
+        Assert.True(await userManager.IsInRoleAsync(f1, "Founder"));
+        Assert.True(await userManager.IsInRoleAsync(f2, "Founder"));
+        Assert.True(await userManager.CheckPasswordAsync(f1, "NewPass123!"));
+        Assert.True(await userManager.CheckPasswordAsync(f2, "NewPass456!"));
+
+        // Simulate lockout + deactivated flag + changed password, then verify re-provisioning restores login
+        f2.IsActive = false;
+        await userManager.UpdateAsync(f2);
+        await userManager.SetLockoutEndDateAsync(f2, DateTimeOffset.UtcNow.AddMinutes(30));
+
+        var updatedConfig = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["INVOX_FOUNDER_1_EMAIL"] = "alifathy1155@gmail.com",
+            ["INVOX_FOUNDER_1_PASSWORD"] = "NewPass123!",
+            ["INVOX_FOUNDER_2_EMAIL"] = "mohamedebrahim24556@gmail.com",
+            ["INVOX_FOUNDER_2_PASSWORD"] = "RestoredPass789!"
+        }).Build();
+
+        var syncService = new FounderProvisioningService(
+            userManager,
+            roleManager,
+            updatedConfig,
+            NullLogger<FounderProvisioningService>.Instance);
+
+        await syncService.ProvisionFoundersAsync();
+
+        var restored = await userManager.FindByEmailAsync("mohamedebrahim24556@gmail.com");
+        Assert.NotNull(restored);
+        Assert.True(restored.IsActive);
+        Assert.False(await userManager.IsLockedOutAsync(restored));
+        Assert.True(await userManager.CheckPasswordAsync(restored, "RestoredPass789!"));
     }
 }

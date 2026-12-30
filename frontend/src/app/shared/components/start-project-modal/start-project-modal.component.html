@@ -15,8 +15,10 @@
         </button>
       </div>
 
-      <!-- Heading -->
-      <div class="dialog-header">
+      <!-- Scrollable Body (keeps top close bar always accessible on mobile) -->
+      <div class="dialog-scroll-body">
+        <!-- Heading -->
+        <div class="dialog-header">
         <h2 class="dialog-title">
           {{ loc.isRtl() ? 'كيف تفضّل البدء معنا؟' : 'How would you like to start?' }}
         </h2>
@@ -130,6 +132,7 @@
             </div>
           }
         </div>
+      </div>
       </div>
     </div>
   </div>

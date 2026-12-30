@@ -43,13 +43,13 @@ public class FounderProvisioningService : IFounderProvisioningService
         var defaultFounders = new[]
         {
             (Index: 1, LegacyEmail: "founder1@invox.local"),
-            (Index: 2, LegacyEmail: "founder2@invox.local"),
-            (Index: 3, LegacyEmail: "founder3@invox.local")
+            (Index: 2, LegacyEmail: "founder2@invox.local")
         };
 
         var configuredEmails = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        // 2. Validate and provision each of the exactly 3 founders
+        // 2. Validate and provision each of the 2 founders from the 4 environment variables
+        //    (INVOX_FOUNDER_1_EMAIL, INVOX_FOUNDER_1_PASSWORD, INVOX_FOUNDER_2_EMAIL, INVOX_FOUNDER_2_PASSWORD)
         foreach (var def in defaultFounders)
         {
             int i = def.Index;
@@ -63,6 +63,9 @@ public class FounderProvisioningService : IFounderProvisioningService
                     $"Founder {i} configuration is missing or incomplete. " +
                     $"Required keys: INVOX_FOUNDER_{i}_EMAIL and INVOX_FOUNDER_{i}_PASSWORD (or Founders:Founder{i}:[Email/Password]).");
             }
+
+            // Trim surrounding accidental whitespace from env vars
+            password = password.Trim();
 
             var email = NormalizeEmail(rawEmail);
             configuredEmails.Add(email);
@@ -136,23 +139,48 @@ public class FounderProvisioningService : IFounderProvisioningService
                     userUpdated = true;
                 }
 
-                // Ensure MustChangePassword is false
+                // Ensure account is active, confirmed, and never forced to change password
+                if (!existingUser.IsActive)
+                {
+                    existingUser.IsActive = true;
+                    userUpdated = true;
+                }
+
+                if (!existingUser.EmailConfirmed)
+                {
+                    existingUser.EmailConfirmed = true;
+                    userUpdated = true;
+                }
+
                 if (existingUser.MustChangePassword)
                 {
                     existingUser.MustChangePassword = false;
                     userUpdated = true;
                 }
 
-                // If migrating from legacy account, ensure initial password works
-                if (isMigratedFromLegacy)
+                // Always keep founder password synced with environment variable so production logins stay authoritative
+                var canLogin = await _userManager.CheckPasswordAsync(existingUser, password);
+                if (!canLogin)
                 {
-                    var canLogin = await _userManager.CheckPasswordAsync(existingUser, password);
-                    if (!canLogin)
+                    var resetToken = await _userManager.GeneratePasswordResetTokenAsync(existingUser);
+                    var resetResult = await _userManager.ResetPasswordAsync(existingUser, resetToken, password);
+                    if (!resetResult.Succeeded)
                     {
-                        var resetToken = await _userManager.GeneratePasswordResetTokenAsync(existingUser);
-                        await _userManager.ResetPasswordAsync(existingUser, resetToken, password);
-                        _logger.LogInformation("Set initial password for migrated founder account: {Email}", email);
+                        var errors = string.Join("; ", resetResult.Errors.Select(e => e.Description));
+                        throw new InvalidOperationException($"Failed to sync password for founder {i} account ({email}): {errors}");
                     }
+                    _logger.LogInformation("Synced password from environment configuration for founder account: {Email}", email);
+                }
+
+                // Clear any previous lockout / failed attempts so the founder can sign in immediately
+                if (existingUser.LockoutEnd != null && existingUser.LockoutEnd > DateTimeOffset.UtcNow)
+                {
+                    await _userManager.SetLockoutEndDateAsync(existingUser, null);
+                    _logger.LogInformation("Cleared lockout for founder account: {Email}", email);
+                }
+                if (existingUser.AccessFailedCount > 0)
+                {
+                    await _userManager.ResetAccessFailedCountAsync(existingUser);
                 }
 
                 // Ensure Founder role is present
