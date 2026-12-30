@@ -66,6 +66,22 @@
           class="hero-preview-stage"
           [attr.dir]="previewLang() === 'ar' ? 'rtl' : 'ltr'"
           [style.background-image]="previewBgCss">
+          @if (previewVideoUrl; as vidUrl) {
+            <video
+              class="hero-preview-video"
+              [src]="vidUrl"
+              autoplay
+              muted
+              [muted]="true"
+              [volume]="0"
+              loop
+              playsinline
+              preload="metadata"
+              aria-hidden="true"
+              (loadedmetadata)="enforceMuted($event)"
+              (volumechange)="enforceMuted($event)">
+            </video>
+          }
           <div class="hero-preview-overlay" [style.background-color]="previewOverlayRgba"></div>
           <div class="hero-preview-content">
             <span class="preview-badge">
@@ -130,6 +146,39 @@
               </button>
             </div>
             <span class="field-hint">{{ i18n.t('heroSettingsBgHint') }}</span>
+          </div>
+
+          <div class="field-group">
+            <label for="heroVideoUrl">{{ i18n.t('heroSettingsVideoUrlLabel') }}</label>
+            <input
+              id="heroVideoUrl"
+              type="text"
+              dir="ltr"
+              class="form-input"
+              formControlName="backgroundVideoUrl"
+              placeholder="https://.../hero-loop.mp4" />
+            <div class="upload-actions-row">
+              <label class="btn-outline upload-btn" [class.disabled]="isUploadingVideo()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
+                  <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                </svg>
+                <span>{{ isUploadingVideo() ? i18n.t('portfolioUploading') : i18n.t('heroSettingsUploadVideo') }}</span>
+                <input
+                  type="file"
+                  accept=".mp4,.webm,video/mp4,video/webm"
+                  hidden
+                  [disabled]="isUploadingVideo()"
+                  (change)="onVideoSelected($event)" />
+              </label>
+
+              @if (form.get('backgroundVideoUrl')?.value) {
+                <button type="button" class="btn-ghost" (click)="clearBackgroundVideo()">
+                  {{ i18n.t('heroSettingsClearVideo') }}
+                </button>
+              }
+            </div>
+            <span class="field-hint">{{ i18n.t('heroSettingsVideoHint') }}</span>
           </div>
 
           <div class="field-group">

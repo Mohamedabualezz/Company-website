@@ -12,140 +12,144 @@
 // ==============================================================================
 :root, [data-theme="light"], .theme-light {
   --bg-primary: #FFFFFF;
-  --bg-secondary: #EEF3F9;
-  --bg-tertiary: #EEF3F9;
+  --bg-secondary: #F1FAEE;
+  --bg-tertiary: #E4F3F1;
   --bg-card: #FFFFFF;
-  --bg-card-hover: #F8FAFC;
-  --bg-card-alt: #EEF3F9;
-  --text-primary: #111111;
-  --text-secondary: #64748B;
-  --text-muted: #94A3B8;
-  --border-subtle: #E2E8F0;
-  --border-hover: #CBD5E1;
-  --border-card: #E2E8F0;
-  --header-bg: rgba(255, 255, 255, 0.95);
+  --bg-card-hover: #F7FCF6;
+  --bg-card-alt: #F1FAEE;
+  --text-primary: #1D3557;
+  --text-secondary: #4A657A;
+  --text-muted: #6E8699;
+  --border-subtle: #CFE3E5;
+  --border-hover: #A8DADC;
+  --border-card: #CFE3E5;
+  --header-bg: rgba(255, 255, 255, 0.94);
   --header-scrolled-bg: #FFFFFF;
   --hero-gradient: #FFFFFF;
-  --logo-fill: #111111;
-  --shadow-card: 0 4px 12px -2px rgba(36, 75, 122, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
-  --shadow-card-hover: 0 16px 32px -8px rgba(36, 75, 122, 0.12), 0 4px 8px -2px rgba(0, 0, 0, 0.04);
+  --logo-fill: #1D3557;
+  --shadow-card: 0 4px 12px -2px rgba(29, 53, 87, 0.06), 0 2px 4px -1px rgba(15, 31, 53, 0.03);
+  --shadow-card-hover: 0 16px 32px -8px rgba(29, 53, 87, 0.14), 0 4px 8px -2px rgba(15, 31, 53, 0.05);
   --input-bg: #FFFFFF;
-  --input-border: #E2E8F0;
-  --input-text: #111111;
-  --input-placeholder: #94A3B8;
-  --badge-bg: #EEF3F9;
-  --badge-text: #3768A8;
-  --code-bg: #EEF3F9;
+  --input-border: #CFE3E5;
+  --input-text: #1D3557;
+  --input-placeholder: #6E8699;
+  --badge-bg: #E4F3F1;
+  --badge-text: #1D3557;
+  --code-bg: #F1FAEE;
   --modal-bg: #FFFFFF;
-  --color-accent-subtle-bg: #EEF3F9;
+  --color-accent-subtle-bg: #F1FAEE;
 
-  // Unified Homepage Surface & Brand Tokens (Light Mode)
+  // Unified Brand Palette Tokens (Light Mode — #E63946 | #F1FAEE | #A8DADC | #457B9D | #1D3557)
+  --brand-coral: #E63946;
+  --brand-coral-hover: #C92A37;
   --section-bg-base: #FFFFFF;
-  --section-bg-alt: #F4F7FB;
-  --section-bg-contrast: #0E1D34;
+  --section-bg-alt: #F1FAEE;
+  --section-bg-contrast: #1D3557;
   --surface-card: #FFFFFF;
-  --surface-card-hover: #F8FAFE;
-  --surface-border: #E2E8F0;
-  --brand-accent: #244B7A;
-  --brand-accent-mid: #3768A8;
-  --brand-accent-hover: #1C3D65;
-  --brand-accent-light: #EEF3F9;
-  --brand-accent-border: rgba(36, 75, 122, 0.2);
+  --surface-card-hover: #F7FCF6;
+  --surface-border: #CFE3E5;
+  --brand-accent: #457B9D;
+  --brand-accent-mid: #3A6A89;
+  --brand-accent-hover: #1D3557;
+  --brand-accent-light: #E4F3F1;
+  --brand-accent-border: rgba(69, 123, 157, 0.28);
 
   // Unified Admin Flat Theme Tokens (Light Mode)
-  --admin-bg: #F1F5F9;
+  --admin-bg: #F1FAEE;
   --admin-surface: #FFFFFF;
-  --admin-surface-2: #F8FAFC;
-  --admin-surface-3: #EEF3F9;
-  --admin-border: #E2E8F0;
-  --admin-border-strong: #CBD5E1;
-  --admin-text: #0F172A;
-  --admin-text-secondary: #475569;
-  --admin-text-muted: #64748B;
-  --admin-accent: #244B7A;
-  --admin-accent-hover: #1C3D65;
-  --admin-accent-text: #244B7A;
-  --admin-accent-soft: #EEF3F9;
-  --admin-accent-border: #BFDBFE;
+  --admin-surface-2: #F7FCF6;
+  --admin-surface-3: #E4F3F1;
+  --admin-border: #CFE3E5;
+  --admin-border-strong: #A8DADC;
+  --admin-text: #1D3557;
+  --admin-text-secondary: #3F5B72;
+  --admin-text-muted: #5F7A8E;
+  --admin-accent: #457B9D;
+  --admin-accent-hover: #1D3557;
+  --admin-accent-text: #1D3557;
+  --admin-accent-soft: #E4F3F1;
+  --admin-accent-border: #A8DADC;
   --admin-success: #047857;
   --admin-success-bg: #ECFDF5;
   --admin-warning: #B45309;
   --admin-warning-bg: #FFFBEB;
-  --admin-danger: #B91C1C;
+  --admin-danger: #E63946;
   --admin-danger-bg: #FEF2F2;
-  --admin-danger-solid: #DC2626;
-  --admin-input-bg: #F8FAFC;
-  --admin-shadow: 0 10px 24px rgba(15, 23, 42, 0.10);
-  --admin-backdrop: rgba(15, 23, 42, 0.50);
+  --admin-danger-solid: #E63946;
+  --admin-input-bg: #F7FCF6;
+  --admin-shadow: 0 10px 24px rgba(15, 31, 53, 0.10);
+  --admin-backdrop: rgba(15, 31, 53, 0.55);
 }
 
 [data-theme="dark"], .theme-dark {
-  --bg-primary: #0F1218;
-  --bg-secondary: #161A22;
-  --bg-tertiary: #1E232E;
-  --bg-card: #161A22;
-  --bg-card-hover: #1E232E;
-  --bg-card-alt: #1A1F29;
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --border-subtle: #242B38;
-  --border-hover: #333C4E;
-  --border-card: #242B38;
-  --header-bg: rgba(15, 18, 24, 0.95);
-  --header-scrolled-bg: #0F1218;
-  --hero-gradient: #0F1218;
-  --logo-fill: #FFFFFF;
+  --bg-primary: #0F1F35;
+  --bg-secondary: #1D3557;
+  --bg-tertiary: #1A3251;
+  --bg-card: #162B47;
+  --bg-card-hover: #1D3557;
+  --bg-card-alt: #132640;
+  --text-primary: #F1FAEE;
+  --text-secondary: #A8DADC;
+  --text-muted: #7DA4BA;
+  --border-subtle: #2B4B72;
+  --border-hover: #457B9D;
+  --border-card: #2B4B72;
+  --header-bg: rgba(15, 31, 53, 0.92);
+  --header-scrolled-bg: #0F1F35;
+  --hero-gradient: #0F1F35;
+  --logo-fill: #F1FAEE;
   --shadow-card: 0 4px 16px -2px rgba(0, 0, 0, 0.45), 0 2px 4px -1px rgba(0, 0, 0, 0.25);
   --shadow-card-hover: 0 16px 36px -8px rgba(0, 0, 0, 0.65), 0 4px 8px -2px rgba(0, 0, 0, 0.35);
-  --input-bg: #161A22;
-  --input-border: #242B38;
-  --input-text: #F8FAFC;
-  --input-placeholder: #64748B;
-  --badge-bg: rgba(55, 104, 168, 0.16);
-  --badge-text: #90B6E8;
-  --code-bg: #18191F;
-  --modal-bg: #161A22;
-  --color-accent-subtle-bg: rgba(55, 104, 168, 0.16);
+  --input-bg: #132640;
+  --input-border: #2B4B72;
+  --input-text: #F1FAEE;
+  --input-placeholder: #7DA4BA;
+  --badge-bg: rgba(168, 218, 220, 0.16);
+  --badge-text: #F1FAEE;
+  --code-bg: #132640;
+  --modal-bg: #162B47;
+  --color-accent-subtle-bg: rgba(168, 218, 220, 0.16);
 
-  // Unified Homepage Surface & Brand Tokens (Dark Mode)
-  --section-bg-base: #0B0F17;
-  --section-bg-alt: #101724;
-  --section-bg-contrast: #0E1726;
-  --surface-card: #151E2E;
-  --surface-card-hover: #1A2538;
-  --surface-border: #243044;
-  --brand-accent: #60A5FA;
-  --brand-accent-mid: #3B82F6;
-  --brand-accent-hover: #93C5FD;
-  --brand-accent-light: rgba(59, 130, 246, 0.14);
-  --brand-accent-border: rgba(96, 165, 250, 0.3);
+  // Unified Brand Palette Tokens (Dark Mode — #E63946 | #F1FAEE | #A8DADC | #457B9D | #1D3557)
+  --brand-coral: #E63946;
+  --brand-coral-hover: #F04F5B;
+  --section-bg-base: #0F1F35;
+  --section-bg-alt: #132640;
+  --section-bg-contrast: #1D3557;
+  --surface-card: #1A3251;
+  --surface-card-hover: #213D61;
+  --surface-border: #2B4B72;
+  --brand-accent: #A8DADC;
+  --brand-accent-mid: #457B9D;
+  --brand-accent-hover: #F1FAEE;
+  --brand-accent-light: rgba(168, 218, 220, 0.14);
+  --brand-accent-border: rgba(168, 218, 220, 0.32);
 
   // Unified Admin Flat Theme Tokens (Dark Mode)
-  --admin-bg: #0B0E14;
-  --admin-surface: #121721;
-  --admin-surface-2: #181F2C;
-  --admin-surface-3: #20293A;
-  --admin-border: #232C3D;
-  --admin-border-strong: #313E55;
-  --admin-text: #F1F5F9;
-  --admin-text-secondary: #94A3B8;
-  --admin-text-muted: #7C8CA3;
-  --admin-accent: #2563EB;
-  --admin-accent-hover: #1D4ED8;
-  --admin-accent-text: #93C5FD;
-  --admin-accent-soft: rgba(59, 130, 246, 0.14);
-  --admin-accent-border: rgba(96, 165, 250, 0.32);
+  --admin-bg: #0F1F35;
+  --admin-surface: #162B47;
+  --admin-surface-2: #1D3557;
+  --admin-surface-3: #244066;
+  --admin-border: #2B4B72;
+  --admin-border-strong: #457B9D;
+  --admin-text: #F1FAEE;
+  --admin-text-secondary: #A8DADC;
+  --admin-text-muted: #7DA4BA;
+  --admin-accent: #457B9D;
+  --admin-accent-hover: #538CB0;
+  --admin-accent-text: #F1FAEE;
+  --admin-accent-soft: rgba(168, 218, 220, 0.16);
+  --admin-accent-border: rgba(168, 218, 220, 0.34);
   --admin-success: #34D399;
   --admin-success-bg: rgba(16, 185, 129, 0.14);
   --admin-warning: #FBBF24;
   --admin-warning-bg: rgba(245, 158, 11, 0.14);
-  --admin-danger: #F87171;
-  --admin-danger-bg: rgba(239, 68, 68, 0.14);
-  --admin-danger-solid: #DC2626;
-  --admin-input-bg: #0E131C;
-  --admin-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-  --admin-backdrop: rgba(4, 7, 13, 0.72);
+  --admin-danger: #F0626E;
+  --admin-danger-bg: rgba(230, 57, 70, 0.16);
+  --admin-danger-solid: #E63946;
+  --admin-input-bg: #132640;
+  --admin-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  --admin-backdrop: rgba(15, 31, 53, 0.78);
 }
 
 // --- CSS Reset & Global Layout ---
@@ -230,7 +234,7 @@ input, textarea, select {
   &:focus {
     border-color: $color-dark-muted-blue !important;
     outline: none;
-    box-shadow: 0 0 0 3px rgba(55, 104, 168, 0.15);
+    box-shadow: 0 0 0 3px rgba(69, 123, 157, 0.2);
   }
 }
 
@@ -294,10 +298,10 @@ input, textarea, select {
 
   [data-theme="dark"] &,
   .theme-dark & {
-    color: #90B6E8;
+    color: #A8DADC;
 
     &::before {
-      background-color: #6094DC;
+      background-color: #E63946;
     }
   }
 }
@@ -313,58 +317,58 @@ input, textarea, select {
   }
 
   .brand-logo .logo-mark svg path[fill="#111111"] {
-    fill: #FFFFFF !important;
+    fill: #F1FAEE !important;
   }
 
   .site-header {
-    background-color: var(--header-bg, rgba(15, 18, 24, 0.95)) !important;
-    border-bottom-color: var(--border-subtle, #242B38) !important;
+    background-color: var(--header-bg, rgba(15, 31, 53, 0.92)) !important;
+    border-bottom-color: var(--border-subtle, #2B4B72) !important;
 
     &.scrolled {
-      background-color: var(--header-scrolled-bg, #0F1218) !important;
+      background-color: var(--header-scrolled-bg, #0F1F35) !important;
       box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6) !important;
     }
   }
 
   .mobile-drawer {
-    background-color: #12151C !important;
-    border-bottom-color: #242B38 !important;
+    background-color: #162B47 !important;
+    border-bottom-color: #2B4B72 !important;
   }
 
   .mobile-drawer-overlay {
-    background-color: rgba(0, 0, 0, 0.7) !important;
+    background-color: rgba(15, 31, 53, 0.78) !important;
   }
 
   .trust-card {
-    background-color: #161A22 !important;
-    border-color: #242B38 !important;
+    background-color: #162B47 !important;
+    border-color: #2B4B72 !important;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
   }
 
   .pillar-card, .service-card, .service-detail-card, .project-card, .info-card, .step-card, .summary-card {
-    background-color: #161A22 !important;
-    border-color: #242B38 !important;
+    background-color: #162B47 !important;
+    border-color: #2B4B72 !important;
 
     &:hover {
-      border-color: #333C4E !important;
-      background-color: #1E232E !important;
+      border-color: #A8DADC !important;
+      background-color: #1D3557 !important;
     }
   }
 
   .anchor-pill, .filter-pills .pill {
-    background-color: #161A22 !important;
-    border-color: #242B38 !important;
-    color: #94A3B8 !important;
+    background-color: #162B47 !important;
+    border-color: #2B4B72 !important;
+    color: #A8DADC !important;
 
     &:hover {
-      border-color: #333C4E !important;
-      color: #FFFFFF !important;
+      border-color: #A8DADC !important;
+      color: #F1FAEE !important;
     }
 
     &.active {
-      background-color: $color-dark-muted-blue !important;
-      border-color: $color-dark-muted-blue !important;
-      color: #FFFFFF !important;
+      background-color: $palette-cerulean !important;
+      border-color: #A8DADC !important;
+      color: #F1FAEE !important;
     }
   }
 }
@@ -376,7 +380,7 @@ input, textarea, select {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-secondary, #EEF3F9);
+  background: var(--bg-secondary, #F1FAEE);
 }
 
 ::-webkit-scrollbar-thumb {

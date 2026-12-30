@@ -1,5 +1,6 @@
 export interface SiteHeroSettings {
   backgroundImageUrl: string;
+  backgroundVideoUrl: string | null;
   overlayOpacity: number;
   eyebrowAr: string;
   eyebrowEn: string;
@@ -67,6 +68,12 @@ export type UpdateSiteHeroSettingsDto = Omit<SiteHeroSettings, 'updatedAtUtc'>;
 
 export interface UploadHeroBackgroundResponse {
   imageUrl: string;
+  relativeUrl: string;
+  fileName: string;
+}
+
+export interface UploadHeroVideoResponse {
+  videoUrl: string;
   relativeUrl: string;
   fileName: string;
 }

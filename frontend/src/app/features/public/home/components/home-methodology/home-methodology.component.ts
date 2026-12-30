@@ -29,7 +29,9 @@ export interface MethodologyStage {
   calloutIcon: 'target' | 'pen' | 'code' | 'flask' | 'trending';
 }
 
-const AUTO_ADVANCE_MS = 6000;
+const AUTO_ADVANCE_MS = 3200;
+const CURSOR_GLIDE_MS = 560;
+const CLICK_PULSE_MS = 380;
 
 @Component({
   selector: 'app-home-methodology',
@@ -46,6 +48,9 @@ export class HomeMethodologyComponent implements OnInit, AfterViewInit {
   @ViewChild('sectionEl') sectionEl?: ElementRef<HTMLElement>;
 
   readonly activeIndex = signal<number>(0);
+  readonly cursorIndex = signal<number>(0);
+  readonly isCursorClicking = signal<boolean>(false);
+  readonly flipToggle = signal<number>(0);
   readonly transitionDir = signal<'next' | 'prev'>('next');
   readonly isRevealed = signal<boolean>(false);
   readonly isAutoPlaying = signal<boolean>(true);
@@ -59,17 +64,22 @@ export class HomeMethodologyComponent implements OnInit, AfterViewInit {
     return Math.round((this.activeIndex() / (count - 1)) * 100);
   });
 
+  // Center position (percentage) of each step column inside a 5-column grid (10%, 30%, 50%, 70%, 90%)
+  readonly cursorOffsetPercent = computed(() => 10 + this.cursorIndex() * 20);
   readonly isTimerRunning = computed(() => this.isAutoPlaying() && !this.isHovered() && this.isRevealed());
+  readonly showVirtualCursor = computed(() => this.isAutoPlaying() && !this.isHovered() && this.isRevealed() && !this.reducedMotion);
 
   private observer: IntersectionObserver | null = null;
   private autoTimer: ReturnType<typeof setInterval> | null = null;
+  private glideTimeout: ReturnType<typeof setTimeout> | null = null;
+  private clickTimeout: ReturnType<typeof setTimeout> | null = null;
   private reducedMotion = false;
 
   constructor() {
     this.destroyRef.onDestroy(() => {
       this.observer?.disconnect();
       this.observer = null;
-      this.stopTimer();
+      this.stopAllTimers();
     });
   }
 
@@ -118,8 +128,11 @@ export class HomeMethodologyComponent implements OnInit, AfterViewInit {
     const prev = this.activeIndex();
     if (index === prev && fromUser) return;
 
+    this.clearSequenceTimers();
+    this.cursorIndex.set(index);
     this.transitionDir.set(index >= prev ? 'next' : 'prev');
     this.activeIndex.set(index);
+    this.flipToggle.update(v => v + 1);
     this.autoCycleKey.update(k => k + 1);
 
     if (fromUser && this.isAutoPlaying()) {
@@ -134,16 +147,20 @@ export class HomeMethodologyComponent implements OnInit, AfterViewInit {
     if (next) {
       this.startTimer();
     } else {
-      this.stopTimer();
+      this.stopAllTimers();
+      this.isCursorClicking.set(false);
     }
   }
 
   onPointerEnter(): void {
     this.isHovered.set(true);
+    this.clearSequenceTimers();
+    this.isCursorClicking.set(false);
   }
 
   onPointerLeave(): void {
     this.isHovered.set(false);
+    this.cursorIndex.set(this.activeIndex());
     this.autoCycleKey.update(k => k + 1);
     if (this.isAutoPlaying() && this.isRevealed()) {
       this.startTimer();
@@ -176,19 +193,53 @@ export class HomeMethodologyComponent implements OnInit, AfterViewInit {
     }
   }
 
+  private runAutoStep(targetIndex: number): void {
+    this.clearSequenceTimers();
+    // 1. Virtual cursor glides smoothly over to the target step card
+    this.cursorIndex.set(targetIndex);
+
+    // 2. Upon arrival, cursor clicks -> ripple -> 3D card flip reveals info
+    this.glideTimeout = setTimeout(() => {
+      if (this.isHovered() || !this.isAutoPlaying() || !this.isRevealed()) return;
+      this.isCursorClicking.set(true);
+
+      const prev = this.activeIndex();
+      this.transitionDir.set(targetIndex >= prev ? 'next' : 'prev');
+      this.activeIndex.set(targetIndex);
+      this.flipToggle.update(v => v + 1);
+      this.autoCycleKey.update(k => k + 1);
+
+      this.clickTimeout = setTimeout(() => {
+        this.isCursorClicking.set(false);
+      }, CLICK_PULSE_MS);
+    }, CURSOR_GLIDE_MS);
+  }
+
   private startTimer(): void {
-    this.stopTimer();
+    this.stopAllTimers();
     if (this.reducedMotion || !this.isAutoPlaying() || typeof window === 'undefined') {
       return;
     }
     this.autoTimer = setInterval(() => {
       if (this.isHovered() || !this.isAutoPlaying() || !this.isRevealed()) return;
       const next = (this.activeIndex() + 1) % this.stages.length;
-      this.selectStage(next, false);
+      this.runAutoStep(next);
     }, AUTO_ADVANCE_MS);
   }
 
-  private stopTimer(): void {
+  private clearSequenceTimers(): void {
+    if (this.glideTimeout) {
+      clearTimeout(this.glideTimeout);
+      this.glideTimeout = null;
+    }
+    if (this.clickTimeout) {
+      clearTimeout(this.clickTimeout);
+      this.clickTimeout = null;
+    }
+  }
+
+  private stopAllTimers(): void {
+    this.clearSequenceTimers();
     if (this.autoTimer) {
       clearInterval(this.autoTimer);
       this.autoTimer = null;

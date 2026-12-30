@@ -1,5 +1,5 @@
 <!-- ========================================================================= -->
-<!-- 4. WORK METHODOLOGY (Animated Connected Journey Stepper + Mobile Accordion) -->
+<!-- 4. WORK METHODOLOGY (Virtual Cursor + 3D Flip Journey + Mobile Accordion) -->
 <!-- ========================================================================= -->
 <section
   #sectionEl
@@ -40,16 +40,31 @@
       </p>
     </div>
 
-    <!-- Desktop / Tablet Connected Animated Stepper -->
-    <div
-      class="stepper-desktop"
-      (mouseenter)="onPointerEnter()"
-      (mouseleave)="onPointerLeave()">
+    <!-- Desktop / Tablet Connected Animated Stepper with Virtual Pointer -->
+    <div class="stepper-desktop">
 
-      <!-- Connected Progress Track & Step Nodes -->
+      <!-- Connected Progress Track & Step Cards -->
       <div class="stepper-rail-wrapper">
         <div class="stepper-rail-bg" aria-hidden="true">
           <div class="stepper-rail-fill" [style.width.%]="progressPercent()"></div>
+        </div>
+
+        <!-- Animated Virtual Pointer Cursor gliding & clicking each stage -->
+        <div
+          class="virtual-cursor"
+          [class.visible]="showVirtualCursor()"
+          [class.clicking]="isCursorClicking()"
+          [style.--cursor-pos]="cursorOffsetPercent() + '%'"
+          aria-hidden="true">
+          <span class="cursor-ripple"></span>
+          <svg viewBox="0 0 28 28" class="cursor-svg" fill="none">
+            <path
+              d="M6.5 3.5L22.5 13.2L15.2 15.2L12.1 22.8L6.5 3.5Z"
+              class="cursor-body"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+          </svg>
         </div>
 
         <div
@@ -67,6 +82,8 @@
               class="stepper-tab"
               [class.active]="activeIndex() === idx"
               [class.completed]="idx < activeIndex()"
+              [class.cursor-target]="showVirtualCursor() && cursorIndex() === idx"
+              [class.cursor-press]="isCursorClicking() && cursorIndex() === idx"
               (click)="selectStage(idx)"
               (keydown)="onTabKeydown($event, idx)">
               <span class="tab-node-shell">
@@ -80,29 +97,40 @@
                   }
                 </span>
               </span>
-              <span class="tab-step-label">{{ loc.isRtl() ? stage.phaseAr : stage.phaseEn }}</span>
-              <span class="tab-step-title">{{ loc.isRtl() ? stage.titleAr : stage.titleEn }}</span>
+              <span class="tab-card-body">
+                <span class="tab-step-label">{{ loc.isRtl() ? stage.phaseAr : stage.phaseEn }}</span>
+                <span class="tab-step-title">{{ loc.isRtl() ? stage.titleAr : stage.titleEn }}</span>
+              </span>
             </button>
           }
         </div>
       </div>
 
-      <!-- Elevated Animated Stage Showcase Card -->
-      <div class="stepper-panel-shell">
-        <!-- Top Auto-Advance Progress Line -->
-        <div class="panel-progress-track" aria-hidden="true">
-          <div
-            class="panel-progress-bar"
-            [class.running]="isTimerRunning()"
-            [class.alt]="autoCycleKey() % 2 === 1">
-          </div>
-        </div>
+      <!-- 3D Flip Stage Showcase Card -->
+      <div class="stepper-panel-perspective">
+        <div
+          class="stepper-panel-shell"
+          [class.flip-a]="flipToggle() > 0 && flipToggle() % 2 === 1"
+          [class.flip-b]="flipToggle() > 0 && flipToggle() % 2 === 0"
+          [class.dir-prev]="transitionDir() === 'prev'">
 
-        @for (stage of [activeStage()]; track stage.step) {
+          <!-- Sweeping light sheen on flip -->
+          <div class="panel-flip-sheen" aria-hidden="true"></div>
+
+          <!-- Top Auto-Advance Progress Line -->
+          <div class="panel-progress-track" aria-hidden="true">
+            <div
+              class="panel-progress-bar"
+              [class.running]="isTimerRunning()"
+              [class.alt]="autoCycleKey() % 2 === 1">
+            </div>
+          </div>
+
+          @let stage = activeStage();
           <div
             class="stepper-panel"
-            [class.dir-next]="transitionDir() === 'next'"
-            [class.dir-prev]="transitionDir() === 'prev'"
+            [class.reveal-a]="flipToggle() % 2 === 1"
+            [class.reveal-b]="flipToggle() % 2 === 0"
             role="tabpanel"
             [id]="'methodology-panel-' + activeIndex()"
             [attr.aria-labelledby]="'methodology-tab-' + activeIndex()">
@@ -287,7 +315,7 @@
               </div>
             </div>
           </div>
-        }
+        </div>
       </div>
     </div>
 

@@ -2,35 +2,46 @@
 @use '../../../../../../styles/mixins' as *;
 
 .services-section {
-  --srv-bg: var(--section-bg-base, #FFFFFF);
-  --srv-pill-bg: var(--brand-accent-light, #EEF3F9);
-  --srv-pill-border: var(--brand-accent-border, rgba(36, 75, 122, 0.22));
-  --srv-accent: var(--brand-accent, #244B7A);
-  --srv-accent-bright: var(--brand-accent-hover, #1C3D65);
-  --srv-card-bg: var(--surface-card, #FFFFFF);
-  --srv-card-hover-bg: var(--surface-card-hover, #F8FAFE);
-  --srv-card-border: var(--surface-border, #E2E8F0);
-  --srv-card-hover-border: var(--brand-accent-mid, #3768A8);
-  --srv-card-glow: 0 16px 38px -10px rgba(36, 75, 122, 0.16), 0 0 0 1px rgba(36, 75, 122, 0.12);
-  --srv-icon-bg: var(--brand-accent-light, #EEF3F9);
-  --srv-icon-border: var(--brand-accent-border, rgba(36, 75, 122, 0.2));
-  --srv-art-soft: rgba(55, 104, 168, 0.08);
-  --srv-art-mid: rgba(55, 104, 168, 0.16);
-  --srv-art-stroke: rgba(55, 104, 168, 0.45);
-  --srv-art-strong: var(--brand-accent, #244B7A);
-  --srv-cta-pill: var(--brand-accent, #244B7A);
+  --srv-bg: #F1FAEE;
+  --srv-pill-bg: #FFFFFF;
+  --srv-pill-border: rgba(69, 123, 157, 0.28);
+  --srv-accent: #1D3557;
+  --srv-accent-bright: #457B9D;
+  --srv-card-bg: #FFFFFF;
+  --srv-card-hover-bg: #FFFFFF;
+  --srv-card-border: #CFE3E5;
+  --srv-card-hover-border: #457B9D;
+  --srv-card-glow: 0 18px 38px -12px rgba(29, 53, 87, 0.16), 0 0 0 1px rgba(69, 123, 157, 0.18);
+  --srv-icon-bg: #F1FAEE;
+  --srv-icon-border: rgba(69, 123, 157, 0.24);
+  --srv-art-soft: rgba(69, 123, 157, 0.08);
+  --srv-art-mid: rgba(69, 123, 157, 0.16);
+  --srv-art-stroke: rgba(69, 123, 157, 0.45);
+  --srv-art-strong: #1D3557;
+  --srv-cta-pill: #457B9D;
 
   position: relative;
   overflow: hidden;
   background-color: var(--srv-bg);
 
   :host-context([data-theme="dark"]) & {
-    --srv-card-hover-border: #60A5FA;
-    --srv-card-glow: 0 0 28px -4px rgba(59, 130, 246, 0.28), inset 0 0 20px rgba(96, 165, 250, 0.05);
-    --srv-art-soft: rgba(59, 130, 246, 0.12);
-    --srv-art-mid: rgba(59, 130, 246, 0.22);
-    --srv-art-stroke: rgba(96, 165, 250, 0.42);
-    --srv-cta-pill: #2563EB;
+    --srv-bg: #0F1F35;
+    --srv-pill-bg: rgba(168, 218, 220, 0.14);
+    --srv-pill-border: rgba(168, 218, 220, 0.3);
+    --srv-accent: #A8DADC;
+    --srv-accent-bright: #F1FAEE;
+    --srv-card-bg: #162B47;
+    --srv-card-hover-bg: #1D3557;
+    --srv-card-border: #2B4B72;
+    --srv-card-hover-border: #A8DADC;
+    --srv-card-glow: 0 0 28px -4px rgba(69, 123, 157, 0.32), inset 0 0 20px rgba(168, 218, 220, 0.05);
+    --srv-icon-bg: rgba(168, 218, 220, 0.14);
+    --srv-icon-border: rgba(168, 218, 220, 0.28);
+    --srv-art-soft: rgba(69, 123, 157, 0.14);
+    --srv-art-mid: rgba(69, 123, 157, 0.24);
+    --srv-art-stroke: rgba(168, 218, 220, 0.45);
+    --srv-art-strong: #A8DADC;
+    --srv-cta-pill: #457B9D;
   }
 }
 
@@ -302,7 +313,7 @@
       padding: 8px 16px;
       background: var(--srv-cta-pill);
       color: #FFFFFF;
-      box-shadow: 0 6px 18px -4px rgba(55, 104, 168, 0.45);
+      box-shadow: 0 6px 18px -4px rgba(69, 123, 157, 0.45);
 
       .action-arrow-svg {
         transform: translateX(3px);

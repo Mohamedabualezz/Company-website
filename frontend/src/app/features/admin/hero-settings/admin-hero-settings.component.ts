@@ -20,6 +20,7 @@ export class AdminHeroSettingsComponent implements OnInit {
   readonly isLoading = signal<boolean>(true);
   readonly isSaving = signal<boolean>(false);
   readonly isUploading = signal<boolean>(false);
+  readonly isUploadingVideo = signal<boolean>(false);
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
   readonly lastUpdatedUtc = signal<string | null>(null);
@@ -27,6 +28,7 @@ export class AdminHeroSettingsComponent implements OnInit {
 
   form: FormGroup = this.fb.group({
     backgroundImageUrl: [DEFAULT_HERO_SETTINGS.backgroundImageUrl, [Validators.required, Validators.maxLength(600)]],
+    backgroundVideoUrl: [DEFAULT_HERO_SETTINGS.backgroundVideoUrl, [Validators.maxLength(600)]],
     overlayOpacity: [DEFAULT_HERO_SETTINGS.overlayOpacity, [Validators.required, Validators.min(20), Validators.max(92)]],
     eyebrowAr: [DEFAULT_HERO_SETTINGS.eyebrowAr, [Validators.required, Validators.maxLength(160)]],
     eyebrowEn: [DEFAULT_HERO_SETTINGS.eyebrowEn, [Validators.required, Validators.maxLength(160)]],
@@ -98,10 +100,17 @@ export class AdminHeroSettingsComponent implements OnInit {
     return `url("${safeUrl}")`;
   }
 
+  get previewVideoUrl(): string | null {
+    const raw = (this.form.get('backgroundVideoUrl')?.value || '').trim();
+    if (!raw) return null;
+    if (raw.startsWith('/') || /^https?:\/\//i.test(raw)) return raw;
+    return `/${raw}`;
+  }
+
   get previewOverlayRgba(): string {
     const raw = Number(this.form.get('overlayOpacity')?.value ?? DEFAULT_HERO_SETTINGS.overlayOpacity);
     const alpha = Math.min(92, Math.max(20, raw)) / 100;
-    return `rgba(9, 14, 26, ${alpha.toFixed(2)})`;
+    return `rgba(15, 31, 53, ${alpha.toFixed(2)})`;
   }
 
   loadSettings(): void {
@@ -156,6 +165,47 @@ export class AdminHeroSettingsComponent implements OnInit {
     this.form.markAsDirty();
   }
 
+  onVideoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+
+    const allowed = ['video/mp4', 'video/webm'];
+    if (!allowed.includes(file.type) || file.size > 35 * 1024 * 1024) {
+      this.errorMessage.set(this.i18n.t('heroSettingsVideoFileError'));
+      return;
+    }
+
+    this.isUploadingVideo.set(true);
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
+
+    this.heroService.uploadBackgroundVideo(file).subscribe({
+      next: (res) => {
+        this.form.patchValue({ backgroundVideoUrl: res.videoUrl });
+        this.form.markAsDirty();
+        this.isUploadingVideo.set(false);
+      },
+      error: (err) => {
+        this.errorMessage.set(err?.error?.message || this.i18n.t('heroSettingsVideoFileError'));
+        this.isUploadingVideo.set(false);
+      }
+    });
+  }
+
+  clearBackgroundVideo(): void {
+    this.form.patchValue({ backgroundVideoUrl: '' });
+    this.form.markAsDirty();
+  }
+
+  enforceMuted(event: Event): void {
+    const video = event.target as HTMLVideoElement | null;
+    if (!video) return;
+    if (!video.muted) video.muted = true;
+    if (video.volume !== 0) video.volume = 0;
+  }
+
   resetTextsToDefault(): void {
     this.patchForm({
       ...DEFAULT_HERO_SETTINGS,
@@ -178,6 +228,7 @@ export class AdminHeroSettingsComponent implements OnInit {
     const v = this.form.getRawValue();
     const dto: UpdateSiteHeroSettingsDto = {
       backgroundImageUrl: v.backgroundImageUrl.trim(),
+      backgroundVideoUrl: (v.backgroundVideoUrl || '').trim() || null,
       overlayOpacity: Number(v.overlayOpacity),
       eyebrowAr: v.eyebrowAr.trim(),
       eyebrowEn: v.eyebrowEn.trim(),
@@ -257,6 +308,7 @@ export class AdminHeroSettingsComponent implements OnInit {
   private patchForm(data: SiteHeroSettings): void {
     this.form.patchValue({
       backgroundImageUrl: data.backgroundImageUrl,
+      backgroundVideoUrl: data.backgroundVideoUrl || '',
       overlayOpacity: data.overlayOpacity,
       eyebrowAr: data.eyebrowAr,
       eyebrowEn: data.eyebrowEn,

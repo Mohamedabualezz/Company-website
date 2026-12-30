@@ -30,7 +30,7 @@
     padding: 4px 14px;
     background-color: $color-soft-blue-bg;
     color: $color-dark-muted-blue;
-    border: 1px solid rgba(55, 104, 168, 0.2);
+    border: 1px solid rgba(69, 123, 157, 0.2);
     border-radius: $radius-full;
     font-size: 0.75rem;
     font-weight: 700;
@@ -187,7 +187,7 @@
       padding: 3px 10px;
       background-color: $color-soft-blue-bg;
       color: $color-dark-muted-blue;
-      border: 1px solid rgba(55, 104, 168, 0.2);
+      border: 1px solid rgba(69, 123, 157, 0.2);
       border-radius: $radius-full;
       font-size: 0.6875rem;
       font-weight: 700;
@@ -255,19 +255,19 @@
 
     &:focus-visible {
       outline: none;
-      box-shadow: 0 0 0 3px rgba(55, 104, 168, 0.25);
+      box-shadow: 0 0 0 3px rgba(69, 123, 157, 0.25);
     }
 
     &.selected {
       border-color: $color-dark-muted-blue;
-      background-color: rgba(55, 104, 168, 0.04);
-      box-shadow: 0 0 0 1px $color-dark-muted-blue, 0 8px 20px -4px rgba(55, 104, 168, 0.18);
+      background-color: rgba(69, 123, 157, 0.04);
+      box-shadow: 0 0 0 1px $color-dark-muted-blue, 0 8px 20px -4px rgba(69, 123, 157, 0.18);
 
       .card-icon-box {
         background-color: $color-dark-muted-blue;
         color: #FFFFFF;
         border-color: $color-dark-muted-blue;
-        box-shadow: 0 4px 12px rgba(55, 104, 168, 0.3);
+        box-shadow: 0 4px 12px rgba(69, 123, 157, 0.3);
       }
 
       .card-title {
@@ -280,7 +280,7 @@
       height: 44px;
       border-radius: $radius-md;
       background-color: $color-soft-blue-bg;
-      border: 1px solid rgba(55, 104, 168, 0.18);
+      border: 1px solid rgba(69, 123, 157, 0.18);
       color: $color-dark-muted-blue;
       display: flex;
       align-items: center;
@@ -356,7 +356,7 @@
   // --- Other Service Custom Input Container ---
   .other-service-container {
     background-color: $color-bg-secondary;
-    border: 1.5px solid rgba(55, 104, 168, 0.25);
+    border: 1.5px solid rgba(69, 123, 157, 0.25);
     border-radius: $radius-lg;
     padding: $space-4 $space-5;
     display: flex;
@@ -375,7 +375,7 @@
         width: 32px;
         height: 32px;
         border-radius: $radius-sm;
-        background-color: rgba(55, 104, 168, 0.12);
+        background-color: rgba(69, 123, 157, 0.12);
         color: $color-dark-muted-blue;
         display: flex;
         align-items: center;
@@ -483,7 +483,7 @@
   &:focus {
     outline: none;
     border-color: $color-dark-muted-blue;
-    box-shadow: 0 0 0 3px rgba(55, 104, 168, 0.15);
+    box-shadow: 0 0 0 3px rgba(69, 123, 157, 0.15);
   }
 
   &.is-invalid {
@@ -575,7 +575,7 @@
     &:hover:not(:disabled) {
       background-color: $color-deep-blue;
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(36, 75, 122, 0.25);
+      box-shadow: 0 4px 12px rgba(29, 53, 87, 0.25);
     }
 
     &:disabled {
@@ -717,7 +717,7 @@
             font-size: 0.8125rem;
             font-weight: 700;
             white-space: nowrap;
-            color: var(--text-primary, #111111);
+            color: var(--text-primary, #0F1F35);
           }
         }
 
@@ -822,7 +822,7 @@
         font-weight: 800;
         color: $color-dark-muted-blue;
         background-color: $color-soft-blue-bg;
-        border: 1px solid rgba(55, 104, 168, 0.25);
+        border: 1px solid rgba(69, 123, 157, 0.25);
         border-radius: 50%;
         transition: all $duration-fast ease;
       }
@@ -1062,15 +1062,15 @@
 :host-context([data-theme="dark"]) {
   .form-control {
     background-color: #0E121A;
-    border-color: #242B38;
+    border-color: #2B4B72;
     color: #FFFFFF;
 
     &::placeholder {
-      color: #64748B;
+      color: #4A657A;
     }
 
     &:focus {
-      background-color: #121722;
+      background-color: #1D3557;
       border-color: $color-dark-muted-blue;
     }
   }
@@ -1079,8 +1079,8 @@
   .direct-reach-card,
   .value-prop-card,
   .confirmation-card {
-    background-color: #131722;
-    border-color: #242B38;
+    background-color: #0F1F35;
+    border-color: #2B4B72;
   }
 
   .section-tag,
@@ -1092,13 +1092,13 @@
   }
 
   .conf-summary-card {
-    background-color: #161A22;
-    border-color: #242B38;
+    background-color: #1D3557;
+    border-color: #2B4B72;
   }
 
   .social-icon-row {
     .social-icon-btn {
-      background-color: #161A22;
+      background-color: #1D3557;
       border-color: #262E3D;
 
       &.social-whatsapp {
@@ -1138,7 +1138,7 @@
   .value-prop-header {
     .value-prop-badge {
       background-color: #1A1F2C;
-      color: #93C5FD;
+      color: #A8DADC;
     }
   }
 
@@ -1146,111 +1146,111 @@
     .step-num {
       background-color: #1A1F2C;
       border-color: #2E384D;
-      color: #93C5FD;
+      color: #A8DADC;
     }
 
     &:hover .step-num {
-      border-color: #60A5FA;
+      border-color: #A8DADC;
     }
   }
 
   // Service Selection Dark Mode
   .service-selection-block {
     .service-heading-row {
-      border-bottom-color: #242B38;
+      border-bottom-color: #2B4B72;
 
       .service-selection-badge {
         background-color: #1A1F2C;
         border-color: #2E384D;
-        color: #93C5FD;
+        color: #A8DADC;
       }
 
       .service-selection-title {
-        color: #F8FAFC;
+        color: #F1FAEE;
       }
 
       .service-selection-sub {
-        color: #94A3B8;
+        color: #8BB2C4;
       }
     }
 
     .service-select-card {
-      background-color: #161A22;
-      border-color: #242B38;
+      background-color: #1D3557;
+      border-color: #2B4B72;
 
       &:hover {
-        border-color: #3B82F6;
+        border-color: #457B9D;
         box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.4);
       }
 
       &.selected {
-        border-color: #60A5FA;
-        background-color: rgba(96, 165, 250, 0.08);
-        box-shadow: 0 0 0 1px #60A5FA, 0 8px 24px -4px rgba(0, 0, 0, 0.5);
+        border-color: #A8DADC;
+        background-color: rgba(168, 218, 220, 0.08);
+        box-shadow: 0 0 0 1px #A8DADC, 0 8px 24px -4px rgba(0, 0, 0, 0.5);
 
         .card-icon-box {
-          background-color: #2563EB;
+          background-color: #457B9D;
           color: #FFFFFF;
-          border-color: #3B82F6;
-          box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
+          border-color: #457B9D;
+          box-shadow: 0 4px 16px rgba(29, 53, 87, 0.4);
         }
 
         .card-title {
-          color: #93C5FD;
+          color: #A8DADC;
         }
       }
 
       .card-icon-box {
-        background-color: rgba(96, 165, 250, 0.1);
-        border-color: rgba(96, 165, 250, 0.2);
-        color: #93C5FD;
+        background-color: rgba(168, 218, 220, 0.1);
+        border-color: rgba(168, 218, 220, 0.2);
+        color: #A8DADC;
       }
 
       .card-text-col {
         .card-title {
-          color: #F1F5F9;
+          color: #F1FAEE;
         }
 
         .card-desc {
-          color: #94A3B8;
+          color: #8BB2C4;
         }
       }
 
       .card-indicator {
         .indicator-inactive-circle {
-          border-color: #334155;
+          border-color: #356280;
         }
 
         .indicator-active-circle {
-          background-color: #3B82F6;
+          background-color: #457B9D;
         }
       }
     }
 
     .other-service-container {
-      background-color: #161A22;
-      border-color: rgba(96, 165, 250, 0.3);
+      background-color: #1D3557;
+      border-color: rgba(168, 218, 220, 0.3);
 
       .other-service-header {
         .other-icon-wrap {
-          background-color: rgba(96, 165, 250, 0.15);
-          color: #93C5FD;
+          background-color: rgba(168, 218, 220, 0.15);
+          color: #A8DADC;
         }
 
         .other-title-wrap {
           .other-label {
-            color: #F1F5F9;
+            color: #F1FAEE;
           }
 
           .other-hint {
-            color: #94A3B8;
+            color: #8BB2C4;
           }
         }
       }
 
       .other-input-wrap .other-service-input {
         background-color: #0E121A;
-        border-color: #242B38;
+        border-color: #2B4B72;
         color: #FFFFFF;
       }
     }

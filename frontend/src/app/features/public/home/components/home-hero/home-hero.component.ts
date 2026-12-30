@@ -20,15 +20,34 @@ export class HomeHeroComponent implements OnInit {
   readonly siteHero = inject(SiteHeroService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly heroBgImageCss = computed(() => {
+  readonly heroBgPosterUrl = computed(() => {
     if (!this.siteHero.hasBackgroundReady()) {
-      return 'none';
+      return null;
     }
     const raw = (this.siteHero.heroSettings().backgroundImageUrl || '').trim();
-    if (!raw) {
+    if (!raw) return null;
+    return raw.startsWith('/') || /^https?:\/\//i.test(raw) ? raw : `/${raw}`;
+  });
+
+  readonly heroBgVideoUrl = computed(() => {
+    if (this.videoFailed() || this.reducedMotion) {
+      return null;
+    }
+    const raw = (this.siteHero.heroSettings().backgroundVideoUrl || '').trim();
+    if (!raw) return null;
+    const normalized = raw.startsWith('/') || /^https?:\/\//i.test(raw) ? raw : `/${raw}`;
+    if (!/^(\/|https?:\/\/)/i.test(normalized)) return null;
+    return normalized;
+  });
+
+  readonly videoFailed = signal<boolean>(false);
+  private reducedMotion = false;
+
+  readonly heroBgImageCss = computed(() => {
+    const normalized = this.heroBgPosterUrl();
+    if (!normalized) {
       return 'none';
     }
-    const normalized = raw.startsWith('/') || /^https?:\/\//i.test(raw) ? raw : `/${raw}`;
     const safeUrl = normalized.replace(/"/g, '%22').replace(/'/g, '%27');
     return `url("${safeUrl}")`;
   });
@@ -36,7 +55,7 @@ export class HomeHeroComponent implements OnInit {
   readonly heroOverlayColor = computed(() => {
     const opacity = this.siteHero.heroSettings().overlayOpacity ?? 72;
     const alpha = Math.min(92, Math.max(20, opacity)) / 100;
-    return `rgba(9, 14, 26, ${alpha.toFixed(2)})`;
+    return `rgba(15, 31, 53, ${alpha.toFixed(2)})`;
   });
 
   readonly eyebrow = computed(() => {
@@ -89,13 +108,34 @@ export class HomeHeroComponent implements OnInit {
       this.startTypewriter(fullTitle);
     });
 
+    effect(() => {
+      // Reset error state whenever admin updates the video URL
+      this.siteHero.heroSettings().backgroundVideoUrl;
+      this.videoFailed.set(false);
+    });
+
     this.destroyRef.onDestroy(() => {
       this.clearTimers();
     });
   }
 
   ngOnInit(): void {
+    this.reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.siteHero.ensureLoaded();
+  }
+
+  onVideoError(): void {
+    this.videoFailed.set(true);
+  }
+
+  enforceMuted(event: Event): void {
+    const video = event.target as HTMLVideoElement | null;
+    if (!video) return;
+    if (!video.muted) video.muted = true;
+    if (video.volume !== 0) video.volume = 0;
   }
 
   private clearTimers(): void {

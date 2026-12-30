@@ -1,5 +1,6 @@
 // ==============================================================================
-// INVOX DESIGN SYSTEM - DESIGN TOKENS & SCSS VARIABLES
+// INVOX DESIGN SYSTEM - NAVY, CERULEAN, ICE CYAN, HONEYDEW & CORAL THEME
+// Palette: #E63946 | #F1FAEE | #A8DADC | #457B9D | #1D3557
 // ==============================================================================
 
 // --- Typography Families ---
@@ -7,61 +8,70 @@ $font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 
 $font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
 $font-arabic: 'Cairo', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 
+// --- Core Uploaded Palette ---
+$palette-coral: #E63946;
+$palette-coral-hover: #C92A37;
+$palette-honeydew: #F1FAEE;
+$palette-ice: #A8DADC;
+$palette-cerulean: #457B9D;
+$palette-navy: #1D3557;
+$palette-navy-deep: #0F1F35;
+
 // --- Primary Brand Colors (INVOX Global Color System) ---
 $color-white: #FFFFFF;
-$color-near-black: #111111;
-$color-dark-muted-blue: #3768A8;
-$color-deep-blue: #244B7A;
-$color-soft-blue-bg: #EEF3F9;
-$color-border-gray: #E2E8F0;
-$color-text-gray: #64748B;
+$color-near-black: #1D3557;
+$color-dark-muted-blue: #457B9D;
+$color-deep-blue: #1D3557;
+$color-soft-blue-bg: #F1FAEE;
+$color-border-gray: #CFE3E5;
+$color-text-gray: #4A657A;
 
-// --- Brand Accent Tokens ---
-$color-accent-blue: #3768A8;
-$color-accent-blue-hover: #244B7A;
-$color-accent-blue-active: #1C3D65;
-$color-accent-blue-light: #EEF3F9;
-$color-accent-blue-border: #E2E8F0;
-$color-accent-blue-glow: rgba(55, 104, 168, 0.22);
+// --- Brand Accent Tokens (keep existing SCSS variable names for compatibility) ---
+$color-accent-blue: #457B9D;
+$color-accent-blue-hover: #1D3557;
+$color-accent-blue-active: #0F1F35;
+$color-accent-blue-light: #F1FAEE;
+$color-accent-blue-border: #CFE3E5;
+$color-accent-blue-glow: rgba(69, 123, 157, 0.24);
 
-// Backwards compatibility aliases
-$color-accent-orange: $color-accent-blue;
-$color-accent-orange-hover: $color-accent-blue-hover;
-$color-accent-orange-active: $color-accent-blue-active;
-$color-accent-orange-light: $color-accent-blue-light;
-$color-accent-orange-border: $color-accent-blue-border;
-$color-accent-orange-glow: $color-accent-blue-glow;
+// Coral Red Highlight Alias
+$color-accent-orange: $palette-coral;
+$color-accent-orange-hover: $palette-coral-hover;
+$color-accent-orange-active: #A61E2A;
+$color-accent-orange-light: rgba(230, 57, 70, 0.1);
+$color-accent-orange-border: rgba(230, 57, 70, 0.3);
+$color-accent-orange-glow: rgba(230, 57, 70, 0.28);
 
 // --- Theme-Adaptive Dynamic Tokens (CSS Custom Properties) ---
 $color-bg-primary: var(--bg-primary, #FFFFFF);
-$color-bg-secondary: var(--bg-secondary, #EEF3F9);
-$color-bg-tertiary: var(--bg-tertiary, #EEF3F9);
+$color-bg-secondary: var(--bg-secondary, #F1FAEE);
+$color-bg-tertiary: var(--bg-tertiary, #E4F3F1);
 $color-bg-card: var(--bg-card, #FFFFFF);
-$color-bg-dark: #111111;
-$color-bg-dark-surface: #161A22;
-$color-bg-dark-card: #1E232E;
+$color-bg-dark: #0F1F35;
+$color-bg-dark-surface: #1D3557;
+$color-bg-dark-card: #1A3251;
 
 // --- Typography Colors ---
-$color-text-primary: var(--text-primary, #111111);
-$color-text-secondary: var(--text-secondary, #64748B);
-$color-text-muted: var(--text-muted, #94A3B8);
+$color-text-primary: var(--text-primary, #1D3557);
+$color-text-secondary: var(--text-secondary, #4A657A);
+$color-text-muted: var(--text-muted, #6E8699);
 $color-text-white: #FFFFFF;
-$color-text-inverse-muted: #94A3B8;
+$color-text-inverse-muted: #A8DADC;
 
 // --- Borders & Dividers ---
-$color-border-subtle: var(--border-subtle, #E2E8F0);
-$color-border-hover: var(--border-hover, #CBD5E1);
-$color-border-dark: #242B38;
+$color-border-subtle: var(--border-subtle, #CFE3E5);
+$color-border-hover: var(--border-hover, #A8DADC);
+$color-border-dark: #2B4B72;
 
 // --- Status & Semantics ---
 $color-status-success: #10B981;
 $color-status-success-bg: #ECFDF5;
 $color-status-warning: #F59E0B;
 $color-status-warning-bg: #FFFBEB;
-$color-status-error: #EF4444;
+$color-status-error: #E63946;
 $color-status-error-bg: #FEF2F2;
-$color-status-info: #3768A8;
-$color-status-info-bg: #EEF3F9;
+$color-status-info: #457B9D;
+$color-status-info-bg: #F1FAEE;
 
 // --- Spacing Scale (8pt Grid) ---
 $space-1: 4px;
@@ -89,12 +99,12 @@ $radius-2xl: 28px;
 $radius-full: 9999px;
 
 // --- Shadows & Elevation ---
-$shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
-$shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.04);
-$shadow-card: var(--shadow-card, 0 4px 12px -2px rgba(36, 75, 122, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02));
-$shadow-card-hover: var(--shadow-card-hover, 0 16px 32px -8px rgba(36, 75, 122, 0.12), 0 4px 8px -2px rgba(0, 0, 0, 0.04));
-$shadow-blue-glow: 0 8px 24px -4px rgba(55, 104, 168, 0.28);
-$shadow-dark-card: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+$shadow-xs: 0 1px 2px 0 rgba(15, 31, 53, 0.05);
+$shadow-sm: 0 2px 4px 0 rgba(15, 31, 53, 0.05);
+$shadow-card: var(--shadow-card, 0 4px 12px -2px rgba(29, 53, 87, 0.07), 0 2px 4px -1px rgba(15, 31, 53, 0.03));
+$shadow-card-hover: var(--shadow-card-hover, 0 16px 32px -8px rgba(29, 53, 87, 0.14), 0 4px 8px -2px rgba(15, 31, 53, 0.05));
+$shadow-blue-glow: 0 8px 24px -4px rgba(69, 123, 157, 0.28);
+$shadow-dark-card: 0 20px 40px -15px rgba(15, 31, 53, 0.65);
 
 // --- Motion & Transitions ---
 $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);

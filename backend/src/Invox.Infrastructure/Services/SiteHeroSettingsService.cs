@@ -97,6 +97,7 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
         CancellationToken cancellationToken = default)
     {
         var bgUrl = ValidateBackgroundUrl(dto.BackgroundImageUrl);
+        var videoUrl = ValidateOptionalVideoUrl(dto.BackgroundVideoUrl);
 
         var entity = await _context.SiteHeroSettings
             .OrderBy(x => x.CreatedAtUtc)
@@ -133,6 +134,7 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
         }
 
         ApplySectionTitles(entity, dto);
+        entity.UpdateBackgroundVideo(videoUrl);
 
         try
         {
@@ -157,6 +159,7 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
                 dto.Highlight3Ar, dto.Highlight3En,
                 dto.Highlight4Ar, dto.Highlight4En);
             ApplySectionTitles(existing, dto);
+            existing.UpdateBackgroundVideo(videoUrl);
 
             await _context.SaveChangesAsync(cancellationToken);
             return MapToDto(existing);
@@ -200,6 +203,39 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
         throw new ArgumentException("Background image URL must be a valid local path or http(s) URL.");
     }
 
+    private static string? ValidateOptionalVideoUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return null;
+        }
+
+        var trimmed = url.Trim();
+        if (trimmed.Length > 600)
+        {
+            throw new ArgumentException("Background video URL must not exceed 600 characters.");
+        }
+
+        if (trimmed.StartsWith("assets/", StringComparison.OrdinalIgnoreCase) ||
+            trimmed.StartsWith("/assets/", StringComparison.OrdinalIgnoreCase) ||
+            trimmed.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
+        {
+            if (trimmed.Contains(".."))
+            {
+                throw new ArgumentException("Invalid background video path.");
+            }
+            return trimmed;
+        }
+
+        if (Uri.TryCreate(trimmed, UriKind.Absolute, out var uri) &&
+            (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        {
+            return trimmed;
+        }
+
+        throw new ArgumentException("Background video URL must be a valid local path or http(s) URL.");
+    }
+
     private static void ApplySectionTitles(SiteHeroSettings entity, UpdateSiteHeroSettingsDto dto)
     {
         entity.UpdateSectionTitles(
@@ -234,6 +270,7 @@ public class SiteHeroSettingsService : ISiteHeroSettingsService
         return new SiteHeroSettingsDto
         {
             BackgroundImageUrl = entity.BackgroundImageUrl,
+            BackgroundVideoUrl = entity.BackgroundVideoUrl,
             OverlayOpacity = entity.OverlayOpacity,
             EyebrowAr = entity.EyebrowAr,
             EyebrowEn = entity.EyebrowEn,

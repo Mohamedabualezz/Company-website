@@ -72,13 +72,13 @@ import { Component, input } from '@angular/core';
     }
 
     .artwork-wrap {
-      --art-soft: rgba(55, 104, 168, 0.08);
-      --art-mid: rgba(55, 104, 168, 0.16);
-      --art-tile: #EEF3F9;
-      --art-stroke: rgba(55, 104, 168, 0.48);
-      --art-strong: #3768A8;
-      --art-muted: rgba(55, 104, 168, 0.25);
-      --art-glow: #244B7A;
+      --art-soft: rgba(69, 123, 157, 0.08);
+      --art-mid: rgba(69, 123, 157, 0.16);
+      --art-tile: #F1FAEE;
+      --art-stroke: rgba(69, 123, 157, 0.48);
+      --art-strong: #457B9D;
+      --art-muted: rgba(69, 123, 157, 0.25);
+      --art-glow: #1D3557;
 
       display: flex;
       align-items: center;
@@ -88,21 +88,21 @@ import { Component, input } from '@angular/core';
       &.is-showcase {
         max-width: 260px;
         margin: 0 auto;
-        filter: drop-shadow(0 16px 28px rgba(55, 104, 168, 0.14));
+        filter: drop-shadow(0 16px 28px rgba(69, 123, 157, 0.14));
       }
     }
 
     :host-context([data-theme="dark"]) .artwork-wrap {
-      --art-soft: rgba(55, 104, 168, 0.14);
-      --art-mid: rgba(55, 104, 168, 0.24);
-      --art-tile: rgba(55, 104, 168, 0.2);
-      --art-stroke: rgba(96, 165, 250, 0.45);
-      --art-strong: #60A5FA;
-      --art-muted: rgba(96, 165, 250, 0.28);
-      --art-glow: #93C5FD;
+      --art-soft: rgba(69, 123, 157, 0.14);
+      --art-mid: rgba(69, 123, 157, 0.24);
+      --art-tile: rgba(69, 123, 157, 0.2);
+      --art-stroke: rgba(168, 218, 220, 0.45);
+      --art-strong: #A8DADC;
+      --art-muted: rgba(168, 218, 220, 0.28);
+      --art-glow: #A8DADC;
 
       &.is-showcase {
-        filter: drop-shadow(0 18px 34px rgba(55, 104, 168, 0.28));
+        filter: drop-shadow(0 18px 34px rgba(69, 123, 157, 0.28));
       }
     }
 

@@ -122,12 +122,12 @@
 
   &.returning {
     background-color: rgba(99, 102, 241, 0.12);
-    color: #4338CA;
+    color: #457B9D;
     border: 1px solid rgba(99, 102, 241, 0.28);
 
     :host-context([data-theme="dark"]) & {
       background-color: rgba(99, 102, 241, 0.18);
-      color: #A5B4FC;
+      color: #A8DADC;
       border-color: rgba(99, 102, 241, 0.36);
     }
   }
@@ -148,11 +148,11 @@
 
   &.returning {
     background-color: rgba(99, 102, 241, 0.12);
-    color: #4338CA;
+    color: #457B9D;
 
     :host-context([data-theme="dark"]) & {
       background-color: rgba(99, 102, 241, 0.18);
-      color: #A5B4FC;
+      color: #A8DADC;
     }
   }
 }
@@ -187,12 +187,12 @@
 
   &[data-status="InProgress"] {
     background-color: rgba(99, 102, 241, 0.12);
-    color: #4338CA;
+    color: #457B9D;
     border: 1px solid rgba(99, 102, 241, 0.3);
 
     :host-context([data-theme="dark"]) & {
       background-color: rgba(99, 102, 241, 0.18);
-      color: #A5B4FC;
+      color: #A8DADC;
       border-color: rgba(99, 102, 241, 0.38);
     }
   }

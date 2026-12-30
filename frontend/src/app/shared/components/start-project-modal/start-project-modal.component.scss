@@ -4,7 +4,7 @@
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background-color: rgba(15, 23, 42, 0.65);
+  background-color: rgba(15, 31, 53, 0.65);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
@@ -19,9 +19,9 @@
   width: 100%;
   max-width: 780px;
   background-color: var(--modal-bg, #FFFFFF);
-  border: 1px solid var(--border-card, #E2E8F0);
+  border: 1px solid var(--border-card, #CFE3E5);
   border-radius: $radius-2xl;
-  box-shadow: 0 28px 64px -16px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 28px 64px -16px rgba(15, 31, 53, 0.35);
   overflow: hidden;
   animation: modalSlideUp 0.24s $ease-out-expo;
 }
@@ -31,8 +31,8 @@
   align-items: center;
   justify-content: space-between;
   padding: $space-4 $space-6;
-  background-color: var(--bg-secondary, #EEF3F9);
-  border-bottom: 1px solid var(--border-subtle, #E2E8F0);
+  background-color: var(--bg-secondary, #F1FAEE);
+  border-bottom: 1px solid var(--border-subtle, #CFE3E5);
 
   @media (max-width: $bp-mobile) {
     padding: $space-3 $space-4;
@@ -58,7 +58,7 @@
     .strip-subtitle {
       font-size: 13px;
       font-weight: 600;
-      color: var(--text-secondary, #64748B);
+      color: var(--text-secondary, #4A657A);
     }
   }
 
@@ -66,9 +66,9 @@
     width: 34px;
     height: 34px;
     border-radius: $radius-full;
-    border: 1px solid var(--border-subtle, #E2E8F0);
+    border: 1px solid var(--border-subtle, #CFE3E5);
     background-color: var(--bg-card, #FFFFFF);
-    color: var(--text-secondary, #64748B);
+    color: var(--text-secondary, #4A657A);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -81,7 +81,7 @@
     }
 
     &:hover {
-      color: var(--text-primary, #111111);
+      color: var(--text-primary, #0F1F35);
       border-color: $color-accent-blue;
     }
   }
@@ -98,7 +98,7 @@
     margin: 0 0 $space-2;
     font-size: 1.5rem;
     font-weight: 800;
-    color: var(--text-primary, #111111);
+    color: var(--text-primary, #0F1F35);
     line-height: 1.25;
 
     @media (max-width: $bp-mobile) {
@@ -109,7 +109,7 @@
   .dialog-desc {
     margin: 0;
     font-size: 0.9375rem;
-    color: var(--text-secondary, #64748B);
+    color: var(--text-secondary, #4A657A);
     line-height: 1.6;
   }
 }
@@ -132,12 +132,12 @@
   padding: $space-5;
   border-radius: $radius-xl;
   background-color: var(--bg-card, #FFFFFF);
-  border: 1px solid var(--border-card, #E2E8F0);
+  border: 1px solid var(--border-card, #CFE3E5);
   transition: border-color $duration-fast ease, box-shadow $duration-fast ease;
 
   &.choice-card-portal {
     border: 2px solid $color-accent-blue;
-    background: linear-gradient(180deg, rgba(55, 104, 168, 0.05) 0%, transparent 100%);
+    background: linear-gradient(180deg, rgba(69, 123, 157, 0.05) 0%, transparent 100%);
   }
 
   .card-top {
@@ -160,8 +160,8 @@
       }
 
       &.icon-neutral {
-        background-color: var(--bg-secondary, #EEF3F9);
-        color: var(--text-primary, #111111);
+        background-color: var(--bg-secondary, #F1FAEE);
+        color: var(--text-primary, #0F1F35);
       }
 
       &.icon-primary {
@@ -177,13 +177,13 @@
       border-radius: $radius-full;
 
       &.tag-neutral {
-        background-color: var(--bg-secondary, #EEF3F9);
-        color: var(--text-secondary, #64748B);
+        background-color: var(--bg-secondary, #F1FAEE);
+        color: var(--text-secondary, #4A657A);
       }
 
       &.tag-primary {
-        background-color: var(--badge-bg, #EEF3F9);
-        color: var(--badge-text, #3768A8);
+        background-color: var(--badge-bg, #F1FAEE);
+        color: var(--badge-text, #457B9D);
       }
     }
   }
@@ -192,13 +192,13 @@
     margin: 0 0 $space-2;
     font-size: 1.125rem;
     font-weight: 700;
-    color: var(--text-primary, #111111);
+    color: var(--text-primary, #0F1F35);
   }
 
   .card-body {
     margin: 0 0 $space-5;
     font-size: 0.875rem;
-    color: var(--text-secondary, #64748B);
+    color: var(--text-secondary, #4A657A);
     line-height: 1.6;
     flex: 1;
   }
@@ -266,7 +266,7 @@
   display: flex;
   align-items: center;
   gap: $space-2;
-  color: var(--text-muted, #94A3B8);
+  color: var(--text-muted, #8BB2C4);
   font-size: 12px;
 
   &::before,
@@ -274,7 +274,7 @@
     content: '';
     flex: 1;
     height: 1px;
-    background-color: var(--border-subtle, #E2E8F0);
+    background-color: var(--border-subtle, #CFE3E5);
   }
 }
 
@@ -292,7 +292,7 @@
 
   .google-status {
     font-size: 12px;
-    color: var(--text-secondary, #64748B);
+    color: var(--text-secondary, #4A657A);
   }
 
   .google-err {

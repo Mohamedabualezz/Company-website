@@ -13,6 +13,7 @@ public class SiteHeroSettingsConfiguration : IEntityTypeConfiguration<SiteHeroSe
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.BackgroundImageUrl).IsRequired().HasMaxLength(600);
+        builder.Property(x => x.BackgroundVideoUrl).HasMaxLength(600);
         builder.Property(x => x.OverlayOpacity).IsRequired();
 
         builder.Property(x => x.EyebrowAr).IsRequired().HasMaxLength(160);

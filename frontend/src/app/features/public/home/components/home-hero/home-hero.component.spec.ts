@@ -52,6 +52,41 @@ describe('HomeHeroComponent', () => {
     expect(stage.style.backgroundImage).toContain('new-hero.webp');
   });
 
+  it('should render background video when configured and fall back on error', async () => {
+    localStorage.setItem(
+      'invox_hero_settings_v1',
+      JSON.stringify({
+        backgroundImageUrl: 'https://cdn.example.com/uploads/hero/poster.webp',
+        backgroundVideoUrl: 'https://cdn.example.com/uploads/hero/loop.mp4'
+      })
+    );
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [HomeHeroComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents();
+
+    const vidFixture = TestBed.createComponent(HomeHeroComponent);
+    vidFixture.detectChanges();
+    const videoEl = vidFixture.nativeElement.querySelector('video.invox-hero-video') as HTMLVideoElement;
+    expect(videoEl).toBeTruthy();
+    expect(videoEl.getAttribute('src')).toBe('https://cdn.example.com/uploads/hero/loop.mp4');
+    expect(videoEl.getAttribute('poster')).toBe('https://cdn.example.com/uploads/hero/poster.webp');
+    expect(videoEl.muted).toBe(true);
+    expect(videoEl.volume).toBe(0);
+
+    // Enforces mute if browser or script attempts to unmute
+    videoEl.muted = false;
+    videoEl.volume = 1;
+    videoEl.dispatchEvent(new Event('volumechange'));
+    expect(videoEl.muted).toBe(true);
+    expect(videoEl.volume).toBe(0);
+
+    vidFixture.componentInstance.onVideoError();
+    vidFixture.detectChanges();
+    expect(vidFixture.nativeElement.querySelector('video.invox-hero-video')).toBeNull();
+  });
+
   it('should create the cleaned home hero component', () => {
     expect(component).toBeTruthy();
   });
@@ -72,7 +107,8 @@ describe('HomeHeroComponent', () => {
     const guaranteeCards = compiled.querySelectorAll('.invox-guarantee-card');
     expect(guaranteeCards.length).toBe(4);
 
-    // Typewriter headline reserves full text and micro-copy is visible
+    // Eyebrow badge removed, typewriter headline reserves full text, and micro-copy is visible
+    expect(compiled.querySelector('.invox-hero-badge')).toBeNull();
     const heading = compiled.querySelector('.invox-hero-heading');
     expect(heading?.getAttribute('aria-label')?.trim()).toBeTruthy();
     expect(compiled.querySelector('.invox-typing-cursor')).toBeTruthy();

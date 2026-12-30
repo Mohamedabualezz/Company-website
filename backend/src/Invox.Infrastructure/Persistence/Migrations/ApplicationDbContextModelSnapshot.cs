@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224103047_AddPageVisibilityToSiteHeroSettings";
+    public override string LastMigrationId => "20261230004028_AddBackgroundVideoUrlToSiteHeroSettings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -935,6 +935,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("BackgroundImageUrl")
                     .IsRequired()
+                    .HasMaxLength(600)
+                    .HasColumnType("nvarchar(600)");
+
+                b.Property<string>("BackgroundVideoUrl")
                     .HasMaxLength(600)
                     .HasColumnType("nvarchar(600)");
 

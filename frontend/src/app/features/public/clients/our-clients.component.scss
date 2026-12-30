@@ -7,8 +7,8 @@
 
 .page-hero {
   padding: $space-16 0 $space-10;
-  background-color: var(--bg-secondary, #EEF3F9);
-  border-bottom: 1px solid var(--border-subtle, #E2E8F0);
+  background-color: var(--bg-secondary, #F1FAEE);
+  border-bottom: 1px solid var(--border-subtle, #CFE3E5);
 
   @media (max-width: $bp-mobile) {
     padding: $space-10 0 $space-8;
@@ -20,9 +20,9 @@
     justify-content: center;
     padding: 6px 16px;
     border-radius: $radius-full;
-    background-color: var(--badge-bg, #EEF3F9);
-    color: var(--badge-text, #3768A8);
-    border: 1px solid rgba(55, 104, 168, 0.18);
+    background-color: var(--badge-bg, #F1FAEE);
+    color: var(--badge-text, #457B9D);
+    border: 1px solid rgba(69, 123, 157, 0.18);
     font-size: 12.5px;
     font-weight: 700;
     letter-spacing: 0;
@@ -36,13 +36,13 @@
 
   .page-title {
     margin: 0 0 $space-3;
-    color: var(--text-primary, #111111);
+    color: var(--text-primary, #0F1F35);
   }
 
   .page-sub {
     max-width: 620px;
     margin: 0 auto;
-    color: var(--text-secondary, #64748B);
+    color: var(--text-secondary, #4A657A);
   }
 }
 
@@ -53,17 +53,17 @@
 .state-box {
   text-align: center;
   padding: $space-12 $space-4;
-  color: var(--text-secondary, #64748B);
+  color: var(--text-secondary, #4A657A);
 
   h2 {
     margin: 0 0 $space-2;
-    color: var(--text-primary, #111111);
+    color: var(--text-primary, #0F1F35);
   }
 
   .spinner {
     width: 34px;
     height: 34px;
-    border: 3px solid var(--border-subtle, #E2E8F0);
+    border: 3px solid var(--border-subtle, #CFE3E5);
     border-top-color: $color-accent-blue;
     border-radius: 50%;
     margin: 0 auto $space-3;
@@ -91,21 +91,21 @@
   padding: $space-6;
   border-radius: $radius-xl;
   background-color: var(--bg-card, #FFFFFF);
-  border: 1px solid var(--border-card, #E2E8F0);
+  border: 1px solid var(--border-card, #CFE3E5);
   box-shadow: var(--shadow-card);
   transition: transform $duration-fast ease, box-shadow $duration-fast ease, border-color $duration-fast ease;
 
   &:hover {
     transform: translateY(-3px);
     box-shadow: var(--shadow-card-hover);
-    border-color: rgba(55, 104, 168, 0.35);
+    border-color: rgba(69, 123, 157, 0.35);
   }
 
   .client-logo-box {
     height: 110px;
     border-radius: $radius-lg;
-    background-color: var(--bg-secondary, #EEF3F9);
-    border: 1px solid var(--border-subtle, #E2E8F0);
+    background-color: var(--bg-secondary, #F1FAEE);
+    border: 1px solid var(--border-subtle, #CFE3E5);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -140,13 +140,13 @@
       margin: 0 0 $space-2;
       font-size: 1.125rem;
       font-weight: 800;
-      color: var(--text-primary, #111111);
+      color: var(--text-primary, #0F1F35);
     }
 
     .client-desc {
       margin: 0;
       font-size: 0.9rem;
-      color: var(--text-secondary, #64748B);
+      color: var(--text-secondary, #4A657A);
       line-height: 1.6;
     }
   }
@@ -154,7 +154,7 @@
   .client-footer {
     margin-top: $space-4;
     padding-top: $space-3;
-    border-top: 1px solid var(--border-subtle, #E2E8F0);
+    border-top: 1px solid var(--border-subtle, #CFE3E5);
 
     .client-link {
       display: inline-flex;

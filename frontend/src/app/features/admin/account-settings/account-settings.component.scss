@@ -16,13 +16,13 @@
   .header-icon {
     width: 48px;
     height: 48px;
-    background-color: rgba(55, 104, 168, 0.1);
-    border: 1px solid rgba(55, 104, 168, 0.25);
+    background-color: rgba(69, 123, 157, 0.1);
+    border: 1px solid rgba(69, 123, 157, 0.25);
     border-radius: $radius-lg;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #3B82F6;
+    color: #457B9D;
     flex-shrink: 0;
   }
 
@@ -36,7 +36,7 @@
 
   .page-subtitle {
     font-size: 14px;
-    color: #9CA3AF;
+    color: #8BB0C2;
     margin: 0;
   }
 }
@@ -69,18 +69,18 @@
     align-items: flex-start;
     gap: $space-3;
     padding-bottom: $space-4;
-    border-bottom: 1px solid #1C1C24;
+    border-bottom: 1px solid #1D3557;
 
     .card-header-icon {
       width: 36px;
       height: 36px;
-      background-color: #1A1A22;
-      border: 1px solid #2B2B38;
+      background-color: #1D3557;
+      border: 1px solid #2B4B72;
       border-radius: $radius-md;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #3B82F6;
+      color: #457B9D;
       flex-shrink: 0;
     }
 
@@ -90,9 +90,9 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: #3B82F6;
-      background-color: rgba(55, 104, 168, 0.1);
-      border: 1px solid rgba(55, 104, 168, 0.2);
+      color: #457B9D;
+      background-color: rgba(69, 123, 157, 0.1);
+      border: 1px solid rgba(69, 123, 157, 0.2);
       padding: 2px 8px;
       border-radius: $radius-full;
       margin-bottom: 6px;
@@ -135,7 +135,7 @@
     .detail-label {
       font-size: 11px;
       font-weight: 700;
-      color: #71717A;
+      color: #5F7A8E;
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
@@ -155,17 +155,17 @@
       .role-badge {
         display: inline-block;
         padding: 2px 8px;
-        background-color: rgba(55, 104, 168, 0.15);
-        border: 1px solid rgba(55, 104, 168, 0.3);
+        background-color: rgba(69, 123, 157, 0.15);
+        border: 1px solid rgba(69, 123, 157, 0.3);
         border-radius: $radius-full;
         font-size: 12px;
         font-weight: 700;
-        color: #3B82F6;
+        color: #457B9D;
       }
 
       .equality-note {
         font-size: 11px;
-        color: #9CA3AF;
+        color: #8BB0C2;
         font-weight: 500;
       }
     }
@@ -209,7 +209,7 @@
   .form-input {
     width: 100%;
     height: 42px;
-    background-color: #181820;
+    background-color: #1D3557;
     border: 1px solid #2A2A36;
     border-radius: $radius-md;
     padding: 0 $space-4;
@@ -223,8 +223,8 @@
 
     &:focus {
       outline: none;
-      border-color: #3B82F6;
-      box-shadow: 0 0 0 3px rgba(55, 104, 168, 0.15);
+      border-color: #457B9D;
+      box-shadow: 0 0 0 3px rgba(69, 123, 157, 0.15);
     }
 
     &.is-invalid {
@@ -315,12 +315,12 @@
 .diag-details {
   padding: $space-3 $space-4;
   border-radius: $radius-md;
-  background-color: var(--admin-bg-primary, #0F172A);
+  background-color: var(--admin-bg-primary, #0F1F35);
   border: 1px solid var(--admin-border-subtle, #27272A);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 12px;
   line-height: 1.65;
-  color: var(--admin-text-secondary, #CBD5E1);
+  color: var(--admin-text-secondary, #BCE2E4);
   overflow-x: auto;
   word-break: break-word;
 
@@ -334,7 +334,7 @@
   align-self: flex-start;
   height: 42px;
   padding: 0 $space-5;
-  background-color: var(--admin-accent, #3B82F6);
+  background-color: var(--admin-accent, #457B9D);
   color: #FFFFFF;
   border: none;
   border-radius: $radius-md;
@@ -348,7 +348,7 @@
   transition: background-color $duration-fast, transform $duration-fast;
 
   &:hover:not(:disabled) {
-    background-color: var(--admin-accent-hover, #2563EB);
+    background-color: var(--admin-accent-hover, #457B9D);
   }
 
   &:active:not(:disabled) {

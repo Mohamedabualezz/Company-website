@@ -79,6 +79,7 @@ public class SiteHeroSettings : BaseEntity, IAggregateRoot
     public const string DefaultCtaButtonEn = "Start Your Project";
 
     public string BackgroundImageUrl { get; private set; } = DefaultBackgroundImageUrl;
+    public string? BackgroundVideoUrl { get; private set; }
     public int OverlayOpacity { get; private set; } = DefaultOverlayOpacity;
 
     public string EyebrowAr { get; private set; } = DefaultEyebrowAr;
@@ -265,6 +266,14 @@ public class SiteHeroSettings : BaseEntity, IAggregateRoot
         Highlight3En = highlight3En.Trim();
         Highlight4Ar = highlight4Ar.Trim();
         Highlight4En = highlight4En.Trim();
+    }
+
+    public void UpdateBackgroundVideo(string? backgroundVideoUrl)
+    {
+        BackgroundVideoUrl = string.IsNullOrWhiteSpace(backgroundVideoUrl)
+            ? null
+            : backgroundVideoUrl.Trim();
+        UpdatedAtUtc = DateTime.UtcNow;
     }
 
     public void UpdateSectionTitles(

@@ -72,7 +72,7 @@
       background-color: $color-accent-blue;
       color: #FFFFFF;
       border-color: $color-accent-blue;
-      box-shadow: 0 6px 16px rgba(55, 104, 168, 0.25);
+      box-shadow: 0 6px 16px rgba(69, 123, 157, 0.25);
     }
   }
 }
@@ -100,7 +100,7 @@
 
 .service-detail-card {
   background-color: var(--bg-card, #FFFFFF);
-  border: 1px solid var(--border-card, #E2E8F0);
+  border: 1px solid var(--border-card, #CFE3E5);
   box-shadow: var(--shadow-card);
   padding: $space-6;
   display: grid;
@@ -134,12 +134,12 @@
   }
 
   &:hover {
-    border-color: rgba(55, 104, 168, 0.45);
+    border-color: rgba(69, 123, 157, 0.45);
     box-shadow: var(--shadow-card-hover);
   }
 
   &.active-card {
-    border-color: rgba(55, 104, 168, 0.4);
+    border-color: rgba(69, 123, 157, 0.4);
   }
 
   // --- Content Column ---
@@ -163,8 +163,8 @@
       font-size: 0.75rem;
       font-weight: 800;
       color: $color-accent-blue;
-      background-color: rgba(55, 104, 168, 0.1);
-      border: 1px solid rgba(55, 104, 168, 0.22);
+      background-color: rgba(69, 123, 157, 0.1);
+      border: 1px solid rgba(69, 123, 157, 0.22);
       padding: 4px 10px;
       border-radius: $radius-full;
     }
@@ -175,9 +175,9 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--badge-text, #3768A8);
-      background-color: var(--badge-bg, #EEF3F9);
-      border: 1px solid rgba(55, 104, 168, 0.18);
+      color: var(--badge-text, #457B9D);
+      background-color: var(--badge-bg, #F1FAEE);
+      border: 1px solid rgba(69, 123, 157, 0.18);
       padding: 4px 12px;
       border-radius: $radius-full;
     }
@@ -187,7 +187,7 @@
     font-size: clamp(1.5rem, 2.4vw, 2.05rem);
     font-weight: 800;
     margin-bottom: $space-2;
-    color: var(--text-primary, #111111);
+    color: var(--text-primary, #0F1F35);
     letter-spacing: -0.02em;
     line-height: 1.22;
   }
@@ -195,7 +195,7 @@
   .detail-desc {
     font-size: 0.9375rem;
     line-height: 1.65;
-    color: var(--text-secondary, #64748B);
+    color: var(--text-secondary, #4A657A);
     margin: 0 0 $space-4 0;
   }
 
@@ -211,12 +211,12 @@
       align-items: center;
       gap: 6px;
       padding: 5px 12px;
-      background-color: var(--bg-secondary, #EEF3F9);
-      border: 1px solid var(--border-subtle, #E2E8F0);
+      background-color: var(--bg-secondary, #F1FAEE);
+      border: 1px solid var(--border-subtle, #CFE3E5);
       border-radius: $radius-full;
       font-size: 0.78125rem;
       font-weight: 600;
-      color: var(--text-primary, #111111);
+      color: var(--text-primary, #0F1F35);
 
       .hl-dot {
         width: 6px;
@@ -232,7 +232,7 @@
   .capabilities-box {
     width: 100%;
     padding-top: $space-4;
-    border-top: 1px solid var(--border-subtle, #E2E8F0);
+    border-top: 1px solid var(--border-subtle, #CFE3E5);
     margin-bottom: $space-6;
 
     .cap-list {
@@ -248,14 +248,14 @@
         align-items: flex-start;
         gap: 10px;
         font-size: 0.875rem;
-        color: var(--text-primary, #111111);
+        color: var(--text-primary, #0F1F35);
         line-height: 1.5;
 
         .check-bullet {
           width: 20px;
           height: 20px;
           border-radius: 50%;
-          background-color: rgba(55, 104, 168, 0.1);
+          background-color: rgba(69, 123, 157, 0.1);
           color: $color-accent-blue;
           display: inline-flex;
           align-items: center;
@@ -318,9 +318,9 @@
     padding: $space-6;
     border-radius: $radius-xl;
     background:
-      radial-gradient(circle at center, rgba(55, 104, 168, 0.1) 0%, transparent 65%),
+      radial-gradient(circle at center, rgba(69, 123, 157, 0.1) 0%, transparent 65%),
       linear-gradient(145deg, #F6F9FE 0%, #EAF1FB 100%);
-    border: 1px solid rgba(55, 104, 168, 0.18);
+    border: 1px solid rgba(69, 123, 157, 0.18);
     overflow: hidden;
     box-sizing: border-box;
     transition: border-color $duration-normal ease, box-shadow $duration-normal ease;
@@ -329,7 +329,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background-image: radial-gradient(rgba(55, 104, 168, 0.12) 1px, transparent 1px);
+      background-image: radial-gradient(rgba(69, 123, 157, 0.12) 1px, transparent 1px);
       background-size: 20px 20px;
       pointer-events: none;
     }
@@ -341,7 +341,7 @@
     }
 
     &:hover {
-      border-color: rgba(55, 104, 168, 0.35);
+      border-color: rgba(69, 123, 157, 0.35);
 
       app-service-artwork {
         transform: translateY(-4px) scale(1.04);
@@ -375,11 +375,11 @@
 
   .erp-section-block {
     position: relative;
-    background: linear-gradient(180deg, rgba(238, 243, 249, 0.6) 0%, rgba(248, 250, 252, 0.4) 100%);
-    border: 1px solid #E2E8F0;
+    background: linear-gradient(180deg, rgba(241, 250, 238, 0.6) 0%, rgba(248, 250, 252, 0.4) 100%);
+    border: 1px solid #CFE3E5;
     border-radius: $radius-2xl;
     padding: $space-6;
-    box-shadow: 0 4px 20px -2px rgba(36, 75, 122, 0.04);
+    box-shadow: 0 4px 20px -2px rgba(29, 53, 87, 0.04);
 
     @include tablet-up {
       padding: $space-8;
@@ -396,7 +396,7 @@
       .erp-block-title {
         font-size: clamp(1.4rem, 2.2vw, 1.85rem);
         font-weight: 800;
-        color: var(--text-primary, #111111);
+        color: var(--text-primary, #0F1F35);
         margin-bottom: $space-2;
         letter-spacing: -0.02em;
         line-height: 1.25;
@@ -404,7 +404,7 @@
 
       .erp-block-sub {
         font-size: 0.9375rem;
-        color: var(--text-secondary, #64748B);
+        color: var(--text-secondary, #4A657A);
         line-height: 1.6;
         margin: 0;
       }
@@ -428,21 +428,21 @@
     .erp-module-card {
       position: relative;
       background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      border: 1px solid #CFE3E5;
       border-radius: $radius-xl;
       padding: $space-5;
       display: flex;
       flex-direction: column;
       height: 100%;
-      box-shadow: 0 2px 8px -2px rgba(36, 75, 122, 0.04);
+      box-shadow: 0 2px 8px -2px rgba(29, 53, 87, 0.04);
       transition: transform $duration-normal $ease-out-expo,
                   border-color $duration-normal ease,
                   box-shadow $duration-normal $ease-out-expo;
 
       &:hover {
         transform: translateY(-3px);
-        border-color: rgba(55, 104, 168, 0.45);
-        box-shadow: 0 12px 24px -4px rgba(36, 75, 122, 0.1);
+        border-color: rgba(69, 123, 157, 0.45);
+        box-shadow: 0 12px 24px -4px rgba(29, 53, 87, 0.1);
 
         .module-card-top .module-arrow-indicator {
           color: $color-accent-blue;
@@ -470,7 +470,7 @@
         }
 
         .module-arrow-indicator {
-          color: var(--text-muted, #94A3B8);
+          color: var(--text-muted, #8BB2C4);
           display: flex;
           align-items: center;
           transition: transform $duration-fast ease, color $duration-fast ease;
@@ -480,7 +480,7 @@
       .module-card-title {
         font-size: 0.95rem;
         font-weight: 700;
-        color: var(--text-primary, #111111);
+        color: var(--text-primary, #0F1F35);
         margin-bottom: 4px;
         line-height: 1.35;
       }
@@ -495,7 +495,7 @@
 
       .module-card-desc {
         font-size: 0.8125rem;
-        color: var(--text-secondary, #64748B);
+        color: var(--text-secondary, #4A657A);
         line-height: 1.55;
         margin: 0;
         margin-top: auto;
@@ -519,8 +519,8 @@
 
   .conversion-banner {
     background: linear-gradient(135deg, #F5F9FF 0%, #E8F0FC 100%);
-    border: 1px solid rgba(55, 104, 168, 0.22);
-    box-shadow: 0 18px 40px -14px rgba(36, 75, 122, 0.16);
+    border: 1px solid rgba(69, 123, 157, 0.22);
+    box-shadow: 0 18px 40px -14px rgba(29, 53, 87, 0.16);
     border-radius: $radius-2xl;
     padding: $space-8 $space-6;
     display: flex;
@@ -542,14 +542,14 @@
     .banner-title {
       font-size: clamp(1.5rem, 3vw, 2.25rem);
       font-weight: 800;
-      color: #0F172A;
+      color: #0F1F35;
       letter-spacing: -0.025em;
       margin-bottom: $space-2;
     }
 
     .banner-sub {
       font-size: clamp(0.9375rem, 1.4vw, 1.05rem);
-      color: #475569;
+      color: #3F5B72;
       margin: 0;
       max-width: 620px;
     }
@@ -578,43 +578,43 @@
 :host-context([data-theme="dark"]),
 :host-context(.theme-dark) {
   .page-hero {
-    background: radial-gradient(circle at top center, rgba(55, 104, 168, 0.14) 0%, #0F1218 70%);
+    background: radial-gradient(circle at top center, rgba(69, 123, 157, 0.14) 0%, #0F1F35 70%);
   }
 
   .service-detail-card {
-    background-color: #131722 !important;
-    border-color: #242B38 !important;
+    background-color: #0F1F35 !important;
+    border-color: #2B4B72 !important;
 
     &:hover {
-      background-color: #131722 !important;
-      border-color: rgba(96, 165, 250, 0.45) !important;
+      background-color: #0F1F35 !important;
+      border-color: rgba(168, 218, 220, 0.45) !important;
     }
 
     &.active-card {
-      border-color: rgba(96, 165, 250, 0.45) !important;
+      border-color: rgba(168, 218, 220, 0.45) !important;
     }
 
     .detail-header-meta {
       .detail-index {
-        color: #93C5FD;
-        background-color: rgba(55, 104, 168, 0.2);
-        border-color: rgba(147, 197, 253, 0.25);
+        color: #A8DADC;
+        background-color: rgba(69, 123, 157, 0.2);
+        border-color: rgba(168, 218, 220, 0.25);
       }
 
       .detail-badge {
-        color: #93C5FD;
-        background-color: rgba(55, 104, 168, 0.16);
-        border-color: rgba(147, 197, 253, 0.22);
+        color: #A8DADC;
+        background-color: rgba(69, 123, 157, 0.16);
+        border-color: rgba(168, 218, 220, 0.22);
       }
     }
 
     .highlights-pills .hl-pill {
       background-color: #181E2B;
       border-color: #262E3F;
-      color: #E2E8F0;
+      color: #CFE3E5;
 
       .hl-dot {
-        background-color: #60A5FA;
+        background-color: #A8DADC;
       }
     }
 
@@ -622,11 +622,11 @@
       border-top-color: #222938;
 
       .cap-list li {
-        color: #E2E8F0;
+        color: #CFE3E5;
 
         .check-bullet {
-          background-color: rgba(96, 165, 250, 0.16);
-          color: #93C5FD;
+          background-color: rgba(168, 218, 220, 0.16);
+          color: #A8DADC;
         }
       }
     }
@@ -644,37 +644,37 @@
 
   .detail-visual-col .visual-card-frame {
     background:
-      radial-gradient(circle at center, rgba(55, 104, 168, 0.18) 0%, #0E121B 75%);
+      radial-gradient(circle at center, rgba(69, 123, 157, 0.18) 0%, #0E121B 75%);
     border-color: #242E42;
 
     &::before {
-      background-image: radial-gradient(rgba(96, 165, 250, 0.12) 1px, transparent 1px);
+      background-image: radial-gradient(rgba(168, 218, 220, 0.12) 1px, transparent 1px);
     }
 
     &:hover {
-      border-color: rgba(96, 165, 250, 0.45);
+      border-color: rgba(168, 218, 220, 0.45);
     }
   }
 
   .erp-comprehensive-showcase {
     .badge-accent {
-      background-color: rgba(55, 104, 168, 0.18);
-      color: #90B6E8;
+      background-color: rgba(69, 123, 157, 0.18);
+      color: #A8DADC;
       border-color: rgba(144, 182, 232, 0.25);
     }
 
     .erp-section-block {
       background: linear-gradient(180deg, rgba(19, 23, 34, 0.95) 0%, rgba(15, 18, 24, 0.92) 100%);
-      border-color: #242B38;
+      border-color: #2B4B72;
       box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.45);
 
       .erp-block-header {
         .erp-block-title {
-          color: #F8FAFC;
+          color: #F1FAEE;
         }
 
         .erp-block-sub {
-          color: #94A3B8;
+          color: #8BB2C4;
         }
       }
     }
@@ -687,28 +687,28 @@
 
         &:hover {
           background: #1B2130;
-          border-color: rgba(96, 165, 250, 0.45);
+          border-color: rgba(168, 218, 220, 0.45);
           box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.5);
 
           .module-card-top .module-arrow-indicator {
-            color: #90B6E8;
+            color: #A8DADC;
           }
         }
 
         .module-card-top {
           .module-acronym {
-            color: #90B6E8;
-            background-color: rgba(55, 104, 168, 0.18);
+            color: #A8DADC;
+            background-color: rgba(69, 123, 157, 0.18);
             border-color: rgba(144, 182, 232, 0.25);
           }
 
           .module-arrow-indicator {
-            color: #64748B;
+            color: #4A657A;
           }
         }
 
         .module-card-title {
-          color: #F8FAFC;
+          color: #F1FAEE;
         }
 
         .module-card-subtitle {
@@ -716,19 +716,19 @@
         }
 
         .module-card-desc {
-          color: #94A3B8;
+          color: #8BB2C4;
         }
       }
     }
   }
 
   .services-cta-section .conversion-banner {
-    background: linear-gradient(135deg, #131926 0%, #19243A 100%);
-    border-color: rgba(96, 165, 250, 0.25);
+    background: linear-gradient(135deg, #1D3557 0%, #19243A 100%);
+    border-color: rgba(168, 218, 220, 0.25);
     box-shadow: 0 22px 48px -14px rgba(0, 0, 0, 0.6);
 
     .banner-title {
-      color: #F8FAFC;
+      color: #F1FAEE;
     }
 
     .banner-sub {
@@ -737,12 +737,12 @@
 
     .btn {
       background-color: #FFFFFF;
-      color: #0F172A;
+      color: #0F1F35;
       border-color: #FFFFFF;
 
       &:hover {
-        background-color: #E2ECFA;
-        border-color: #E2ECFA;
+        background-color: #F1FAEE;
+        border-color: #F1FAEE;
       }
     }
   }

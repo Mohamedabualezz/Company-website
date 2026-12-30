@@ -128,6 +128,11 @@ export interface AdminStrings {
   heroSettingsUploadBg: string;
   heroSettingsResetBg: string;
   heroSettingsBgHint: string;
+  heroSettingsVideoUrlLabel: string;
+  heroSettingsUploadVideo: string;
+  heroSettingsClearVideo: string;
+  heroSettingsVideoHint: string;
+  heroSettingsVideoFileError: string;
   heroSettingsOverlayLabel: string;
   heroSettingsOverlayHint: string;
   heroSettingsArSection: string;
@@ -450,11 +455,16 @@ const EN_STRINGS: AdminStrings = {
   heroSettingsSubtitle: 'Customize the home page hero background image, overlay darkness, and bilingual text',
   heroSettingsPreviewTitle: 'Live Preview',
   heroSettingsPreviewDesc: 'Preview how the hero section appears on the home page before saving',
-  heroSettingsBgSection: 'Background Image & Readability Overlay',
-  heroSettingsBgUrlLabel: 'Background Image Path or URL',
+  heroSettingsBgSection: 'Background Media & Readability Overlay',
+  heroSettingsBgUrlLabel: 'Background Image Path or URL (Fallback / Poster)',
   heroSettingsUploadBg: 'Upload Background Image',
   heroSettingsResetBg: 'Reset Default Image',
-  heroSettingsBgHint: 'Supports JPG, PNG, or WEBP up to 8 MB. Changes go live after clicking Save.',
+  heroSettingsBgHint: 'Supports JPG, PNG, or WEBP up to 8 MB. Used as poster/fallback when a video is active.',
+  heroSettingsVideoUrlLabel: 'Background Video Path or URL (Optional)',
+  heroSettingsUploadVideo: 'Upload Video',
+  heroSettingsClearVideo: 'Remove Video',
+  heroSettingsVideoHint: 'Supports MP4 or WEBM up to 35 MB. Plays muted & looped behind the overlay (falls back to image on reduced motion).',
+  heroSettingsVideoFileError: 'Invalid video file. Please upload an MP4 or WEBM file up to 35 MB.',
   heroSettingsOverlayLabel: 'Dark Overlay Opacity',
   heroSettingsOverlayHint: 'Adjust overlay darkness so white text stays crisp over any background image.',
   heroSettingsArSection: 'Arabic Content (RTL)',
@@ -768,11 +778,16 @@ const AR_STRINGS: AdminStrings = {
   heroSettingsSubtitle: 'تحكم في صورة الخلفية، درجة التعتيم، وكل النصوص العربية والإنجليزية في واجهة الصفحة الرئيسية',
   heroSettingsPreviewTitle: 'معاينة مباشرة',
   heroSettingsPreviewDesc: 'شاهد شكل الهيرو قبل الحفظ والنشر على الصفحة الرئيسية',
-  heroSettingsBgSection: 'صورة الخلفية ودرجة التعتيم',
-  heroSettingsBgUrlLabel: 'رابط أو مسار صورة الخلفية',
+  heroSettingsBgSection: 'خلفية القسم الرئيسي ودرجة التعتيم',
+  heroSettingsBgUrlLabel: 'رابط أو مسار صورة الخلفية (صورة بديلة / غلاف للفيديو)',
   heroSettingsUploadBg: 'رفع صورة خلفية جديدة',
   heroSettingsResetBg: 'استعادة الصورة الافتراضية',
-  heroSettingsBgHint: 'الصيغ المسموحة: JPG أو PNG أو WEBP بحد أقصى 8 ميجا. تُفعّل الصورة على الموقع بعد الضغط على حفظ.',
+  heroSettingsBgHint: 'الصيغ المسموحة: JPG أو PNG أو WEBP بحد أقصى 8 ميجا. تُستخدم كغلاف وبديل تلقائي عند تفعيل فيديو.',
+  heroSettingsVideoUrlLabel: 'رابط أو مسار فيديو الخلفية (اختياري)',
+  heroSettingsUploadVideo: 'رفع فيديو',
+  heroSettingsClearVideo: 'إزالة الفيديو',
+  heroSettingsVideoHint: 'الصيغ المسموحة: MP4 أو WEBM بحد أقصى 35 ميجا. يعمل صامتاً وبشكل متكرر خلف طبقة التعتيم.',
+  heroSettingsVideoFileError: 'ملف الفيديو غير صالح. يُرجى رفع ملف MP4 أو WEBM بحد أقصى 35 ميجا.',
   heroSettingsOverlayLabel: 'درجة التعتيم فوق الخلفية',
   heroSettingsOverlayHint: 'اضبط درجة التعتيم ليبقى النص الأبيض واضحاً مع أي صورة خلفية.',
   heroSettingsArSection: 'المحتوى العربي',

@@ -5,6 +5,7 @@ namespace Invox.Application.Features.SiteSettings.Dtos;
 public class SiteHeroSettingsDto
 {
     public string BackgroundImageUrl { get; set; } = string.Empty;
+    public string? BackgroundVideoUrl { get; set; }
     public int OverlayOpacity { get; set; } = 72;
 
     public string EyebrowAr { get; set; } = string.Empty;
@@ -86,6 +87,9 @@ public class UpdateSiteHeroSettingsDto
 {
     [MaxLength(600)]
     public string? BackgroundImageUrl { get; set; }
+
+    [MaxLength(600)]
+    public string? BackgroundVideoUrl { get; set; }
 
     [Range(20, 92)]
     public int OverlayOpacity { get; set; } = 72;

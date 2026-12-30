@@ -29,8 +29,8 @@
     display: inline-block;
     padding: 6px 14px;
     border-radius: $radius-full;
-    background-color: var(--badge-bg, #EEF3F9);
-    color: var(--badge-text, #3768A8);
+    background-color: var(--badge-bg, #F1FAEE);
+    color: var(--badge-text, #457B9D);
     font-size: 12px;
     font-weight: 700;
     margin-bottom: $space-4;
@@ -39,14 +39,14 @@
   .auth-heading {
     font-size: clamp(1.75rem, 3vw, 2.35rem);
     font-weight: 800;
-    color: var(--text-primary, #111111);
+    color: var(--text-primary, #0F1F35);
     margin: 0 0 $space-4;
     line-height: 1.25;
   }
 
   .auth-lead {
     font-size: 1rem;
-    color: var(--text-secondary, #64748B);
+    color: var(--text-secondary, #4A657A);
     line-height: 1.7;
     margin: 0 0 $space-6;
   }
@@ -63,7 +63,7 @@
       display: flex;
       align-items: center;
       gap: $space-3;
-      color: var(--text-primary, #111111);
+      color: var(--text-primary, #0F1F35);
       font-size: 0.9375rem;
       font-weight: 600;
 
@@ -80,17 +80,17 @@
   .guest-fallback {
     padding: $space-4;
     border-radius: $radius-lg;
-    background-color: var(--bg-secondary, #EEF3F9);
-    border: 1px solid var(--border-subtle, #E2E8F0);
+    background-color: var(--bg-secondary, #F1FAEE);
+    border: 1px solid var(--border-subtle, #CFE3E5);
     display: flex;
     flex-wrap: wrap;
     gap: $space-2;
     align-items: center;
     font-size: 0.875rem;
-    color: var(--text-secondary, #64748B);
+    color: var(--text-secondary, #4A657A);
 
     .guest-link {
-      color: var(--badge-text, #3768A8);
+      color: var(--badge-text, #457B9D);
       font-weight: 700;
       text-decoration: underline;
     }
@@ -99,7 +99,7 @@
 
 .auth-form-card {
   background-color: var(--bg-card, #FFFFFF);
-  border: 1px solid var(--border-card, #E2E8F0);
+  border: 1px solid var(--border-card, #CFE3E5);
   border-radius: $radius-2xl;
   padding: $space-8;
   box-shadow: var(--shadow-card);
@@ -116,7 +116,7 @@
   gap: $space-2;
   padding: 4px;
   border-radius: $radius-lg;
-  background-color: var(--bg-secondary, #EEF3F9);
+  background-color: var(--bg-secondary, #F1FAEE);
   margin-bottom: $space-6;
 
   .mode-tab {
@@ -124,7 +124,7 @@
     border: none;
     border-radius: $radius-md;
     background: transparent;
-    color: var(--text-secondary, #64748B);
+    color: var(--text-secondary, #4A657A);
     font-weight: 700;
     font-size: 0.9375rem;
     cursor: pointer;
@@ -132,7 +132,7 @@
 
     &.active {
       background-color: var(--bg-card, #FFFFFF);
-      color: var(--badge-text, #3768A8);
+      color: var(--badge-text, #457B9D);
       box-shadow: $shadow-xs;
     }
   }
@@ -173,16 +173,16 @@
   label {
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--text-primary, #111111);
+    color: var(--text-primary, #0F1F35);
   }
 
   input {
     width: 100%;
     padding: 11px 14px;
     border-radius: $radius-md;
-    border: 1px solid var(--input-border, #E2E8F0);
+    border: 1px solid var(--input-border, #CFE3E5);
     background-color: var(--input-bg, #FFFFFF);
-    color: var(--input-text, #111111);
+    color: var(--input-text, #0F1F35);
     font-size: 0.9375rem;
     outline: none;
     transition: border-color $duration-fast ease;
@@ -219,13 +219,13 @@
     border-radius: $radius-sm;
     background: none;
     border: none;
-    color: var(--badge-text, #3768A8);
+    color: var(--badge-text, #457B9D);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
 
     &:hover {
-      background-color: var(--bg-secondary, #EEF3F9);
+      background-color: var(--bg-secondary, #F1FAEE);
     }
   }
 }
@@ -242,7 +242,7 @@
   align-items: center;
   gap: $space-3;
   margin: $space-5 0 $space-4;
-  color: var(--text-muted, #94A3B8);
+  color: var(--text-muted, #8BB2C4);
   font-size: 12px;
 
   &::before,
@@ -250,7 +250,7 @@
     content: '';
     flex: 1;
     height: 1px;
-    background-color: var(--border-subtle, #E2E8F0);
+    background-color: var(--border-subtle, #CFE3E5);
   }
 }
 
@@ -263,7 +263,7 @@
   .forgot-link {
     font-size: 12px;
     font-weight: 700;
-    color: var(--badge-text, #3768A8);
+    color: var(--badge-text, #457B9D);
     text-decoration: none;
 
     &:hover {
@@ -286,16 +286,16 @@
   gap: 10px;
   padding: 10px 16px;
   border-radius: $radius-full;
-  border: 1px solid var(--input-border, #E2E8F0);
+  border: 1px solid var(--input-border, #CFE3E5);
   background-color: var(--bg-card, #FFFFFF);
-  color: var(--text-primary, #111111);
+  color: var(--text-primary, #0F1F35);
   font-size: 0.9375rem;
   font-weight: 700;
   cursor: pointer;
   transition: background-color $duration-fast ease, border-color $duration-fast ease;
 
   &:hover:not(:disabled) {
-    background-color: var(--bg-secondary, #EEF3F9);
+    background-color: var(--bg-secondary, #F1FAEE);
     border-color: $color-accent-blue;
   }
 

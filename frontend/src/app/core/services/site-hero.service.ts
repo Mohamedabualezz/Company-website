@@ -5,11 +5,13 @@ import { environment } from '../../../environments/environment';
 import {
   SiteHeroSettings,
   UpdateSiteHeroSettingsDto,
-  UploadHeroBackgroundResponse
+  UploadHeroBackgroundResponse,
+  UploadHeroVideoResponse
 } from '../models/site-hero.model';
 
 export const DEFAULT_HERO_SETTINGS: SiteHeroSettings = {
   backgroundImageUrl: 'assets/images/hero/hero-bg.jpg',
+  backgroundVideoUrl: null,
   overlayOpacity: 72,
   eyebrowAr: 'شريكك التقني للنمو والنجاح',
   eyebrowEn: 'Your Tech Partner for Growth',
@@ -128,6 +130,12 @@ export class SiteHeroService {
     return this.http.post<UploadHeroBackgroundResponse>(`${this.adminUrl}/upload-background`, formData);
   }
 
+  uploadBackgroundVideo(file: File): Observable<UploadHeroVideoResponse> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<UploadHeroVideoResponse>(`${this.adminUrl}/upload-video`, formData);
+  }
+
   private applySettings(data: SiteHeroSettings): void {
     this.heroSettings.set(data);
     this.hasBackgroundReady.set(true);
@@ -171,6 +179,7 @@ export class SiteHeroService {
 
     return {
       backgroundImageUrl: raw.backgroundImageUrl?.trim() || DEFAULT_HERO_SETTINGS.backgroundImageUrl,
+      backgroundVideoUrl: raw.backgroundVideoUrl?.trim() || null,
       overlayOpacity: opacity,
       eyebrowAr: raw.eyebrowAr?.trim() || DEFAULT_HERO_SETTINGS.eyebrowAr,
       eyebrowEn: raw.eyebrowEn?.trim() || DEFAULT_HERO_SETTINGS.eyebrowEn,

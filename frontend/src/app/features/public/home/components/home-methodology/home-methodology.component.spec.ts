@@ -39,12 +39,24 @@ describe('HomeMethodologyComponent', () => {
     expect(component.progressPercent()).toBe(50);
   });
 
-  it('should toggle auto-advance play/pause state', () => {
+  it('should toggle auto-advance play/pause state and expose virtual cursor', () => {
+    const cursor = fixture.nativeElement.querySelector('.virtual-cursor');
+    expect(cursor).toBeTruthy();
+
     const toggle = fixture.nativeElement.querySelector('.autoplay-toggle') as HTMLButtonElement;
     expect(component.isAutoPlaying()).toBe(true);
     toggle.click();
     fixture.detectChanges();
     expect(component.isAutoPlaying()).toBe(false);
+    expect(component.showVirtualCursor()).toBe(false);
+  });
+
+  it('should compute cursor offset percentages for each step', () => {
+    expect(component.cursorOffsetPercent()).toBe(10);
+    component.selectStage(2);
+    expect(component.cursorOffsetPercent()).toBe(50);
+    component.selectStage(4);
+    expect(component.cursorOffsetPercent()).toBe(90);
   });
 
   it('should support keyboard arrow navigation across tabs', () => {

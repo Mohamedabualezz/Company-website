@@ -3,19 +3,29 @@
   [style.background-image]="heroBgImageCss()"
   [style.--hero-overlay-color]="heroOverlayColor()"
   [attr.aria-label]="loc.isRtl() ? 'القسم الرئيسي - إنفوكس' : 'Home Hero Section - INVOX'">
+  @if (heroBgVideoUrl(); as videoUrl) {
+    <video
+      class="invox-hero-video"
+      [src]="videoUrl"
+      [attr.poster]="heroBgPosterUrl()"
+      autoplay
+      muted
+      [muted]="true"
+      [volume]="0"
+      loop
+      playsinline
+      preload="metadata"
+      aria-hidden="true"
+      (loadedmetadata)="enforceMuted($event)"
+      (volumechange)="enforceMuted($event)"
+      (error)="onVideoError()">
+    </video>
+  }
   <div class="container invox-hero-shell">
     
     <!-- Hero Pitch: Headlines, Description, CTAs & Trust Indicators -->
     <div class="invox-hero-pitch">
       
-      <!-- Small Professional Eyebrow Label -->
-      <div class="invox-hero-badge-wrap">
-        <span class="invox-hero-badge">
-          <span class="invox-hero-badge-dot" aria-hidden="true"></span>
-          {{ eyebrow() }}
-        </span>
-      </div>
-
       <!-- Main Heading with Typewriter Animation -->
       <h1 class="invox-hero-heading" [attr.aria-label]="heroTitle()">
         <span class="invox-hero-heading-reserve" aria-hidden="true">{{ heroTitle() }}</span>
