@@ -41,6 +41,24 @@ export interface AuthResponse {
   user: UserInfo;
 }
 
+export interface AdminAccount {
+  id: string;
+  email: string;
+  fullName: string;
+  role: string;
+  isActive: boolean;
+  isPrimary: boolean;
+  lastLoginAtUtc?: string | null;
+  createdAtUtc: string;
+}
+
+export interface CreateAdminAccountRequest {
+  fullName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
+
 export interface PagedResult<T> {
   items: T[];
   page: number;

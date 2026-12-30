@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap, catchError, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AuthResponse, ChangeEmailRequest, ChangePasswordRequest, LoginRequest, UpdateProfileRequest, UserInfo } from '../models/admin.model';
+import { AdminAccount, AuthResponse, ChangeEmailRequest, ChangePasswordRequest, CreateAdminAccountRequest, LoginRequest, UpdateProfileRequest, UserInfo } from '../models/admin.model';
 
 const TOKEN_KEY = 'invox_founder_token';
 const EXPIRES_KEY = 'invox_founder_expires_at';
@@ -128,6 +128,34 @@ export class AdminAuthService {
         this.persistUser(user);
       })
     );
+  }
+
+  /**
+   * Lists all admin/founder accounts with full dashboard access.
+   */
+  listAdminAccounts(): Observable<AdminAccount[]> {
+    return this.http.get<AdminAccount[]>(`${this.apiUrl}/admin/accounts`);
+  }
+
+  /**
+   * Creates a new admin/founder account with full dashboard permissions.
+   */
+  createAdminAccount(payload: CreateAdminAccountRequest): Observable<AdminAccount> {
+    return this.http.post<AdminAccount>(`${this.apiUrl}/admin/accounts`, payload);
+  }
+
+  /**
+   * Toggles active status for a non-primary admin/founder account.
+   */
+  toggleAdminAccountActive(id: string): Observable<AdminAccount> {
+    return this.http.patch<AdminAccount>(`${this.apiUrl}/admin/accounts/${id}/toggle-active`, {});
+  }
+
+  /**
+   * Deletes a non-primary admin/founder account.
+   */
+  deleteAdminAccount(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/admin/accounts/${id}`);
   }
 
   /**

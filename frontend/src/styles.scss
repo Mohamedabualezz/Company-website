@@ -11,6 +11,7 @@
 // THEME DESIGN TOKENS (LIGHT & DARK MODES)
 // ==============================================================================
 :root, [data-theme="light"], .theme-light {
+  color-scheme: light;
   --bg-primary: #FFFFFF;
   --bg-secondary: #F1FAEE;
   --bg-tertiary: #E4F3F1;
@@ -82,6 +83,7 @@
 }
 
 [data-theme="dark"], .theme-dark {
+  color-scheme: dark;
   --bg-primary: #0F1F35;
   --bg-secondary: #1D3557;
   --bg-tertiary: #1A3251;
@@ -241,6 +243,59 @@ input, textarea, select {
     border-color: $color-dark-muted-blue !important;
     outline: none;
     box-shadow: 0 0 0 3px rgba(69, 123, 157, 0.2);
+  }
+}
+
+// Keep browser autofill styling aligned with Light and Dark themes
+[data-theme="light"], .theme-light {
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--input-bg, #FFFFFF) inset !important;
+    box-shadow: 0 0 0 1000px var(--input-bg, #FFFFFF) inset !important;
+    -webkit-text-fill-color: var(--input-text, #1D3557) !important;
+    caret-color: var(--input-text, #1D3557) !important;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+}
+
+[data-theme="dark"], .theme-dark {
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--input-bg, #132640) inset !important;
+    box-shadow: 0 0 0 1000px var(--input-bg, #132640) inset !important;
+    -webkit-text-fill-color: var(--input-text, #F1FAEE) !important;
+    caret-color: var(--input-text, #F1FAEE) !important;
+    border-color: var(--input-border, #2B4B72) !important;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+
+  .admin-content-area {
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px var(--admin-input-bg, #132640) inset !important;
+      box-shadow: 0 0 0 1000px var(--admin-input-bg, #132640) inset !important;
+      -webkit-text-fill-color: var(--admin-text, #F1FAEE) !important;
+      caret-color: var(--admin-text, #F1FAEE) !important;
+      border-color: var(--admin-border-strong, #457B9D) !important;
+    }
   }
 }
 

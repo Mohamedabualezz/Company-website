@@ -199,13 +199,19 @@ public class FounderProvisioningService : IFounderProvisioningService
             }
         }
 
-        // 3. Clean up any orphaned legacy or temporary test accounts
+        // 3. Clean up only known orphaned legacy placeholder accounts (never delete accounts added from settings)
+        var legacyPlaceholderEmails = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "founder1@invox.local",
+            "founder2@invox.local"
+        };
+
         var allFounders = await _userManager.GetUsersInRoleAsync(FounderRoleName);
         foreach (var user in allFounders)
         {
             if (!string.IsNullOrEmpty(user.Email) && !configuredEmails.Contains(user.Email))
             {
-                if (user.Email.StartsWith("founder", StringComparison.OrdinalIgnoreCase) ||
+                if (legacyPlaceholderEmails.Contains(user.Email) ||
                     user.Email.StartsWith("f1@", StringComparison.OrdinalIgnoreCase))
                 {
                     await _userManager.DeleteAsync(user);

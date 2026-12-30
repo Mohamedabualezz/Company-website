@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { AdminAuthService } from '../../../core/services/admin-auth.service';
 import { AdminI18nService } from '../../../core/services/admin-i18n.service';
+import { AdminAccount } from '../../../core/models/admin.model';
 import { environment } from '../../../../environments/environment';
 
 interface TestEmailResult {
@@ -27,6 +28,23 @@ export function passwordsMatchValidator(control: AbstractControl): ValidationErr
     return { passwordMismatch: true };
   }
   return null;
+}
+
+export function createAccountPasswordsMatchValidator(control: AbstractControl): ValidationErrors | null {
+  const password = control.get('password')?.value;
+  const confirmPassword = control.get('confirmPassword')?.value;
+  if (password && confirmPassword && password !== confirmPassword) {
+    return { passwordMismatch: true };
+  }
+  return null;
+}
+
+export function requireLetterValidator(control: AbstractControl): ValidationErrors | null {
+  const value = (control.value ?? '') as string;
+  if (!value) {
+    return null;
+  }
+  return /\p{L}/u.test(value) ? null : { requiresLetter: true };
 }
 
 @Component({
@@ -73,6 +91,20 @@ export class AccountSettingsComponent implements OnInit {
   readonly testEmailResult = signal<TestEmailResult | null>(null);
   readonly testEmailHttpError = signal<string | null>(null);
 
+  // Admin / Founder Accounts Management State
+  readonly adminAccounts = signal<AdminAccount[]>([]);
+  readonly isLoadingAccounts = signal(false);
+  readonly accountsError = signal<string | null>(null);
+  readonly accountsSuccess = signal<string | null>(null);
+  readonly showCreateAccountForm = signal(false);
+  readonly isCreatingAccount = signal(false);
+  readonly createAccountSubmitAttempted = signal(false);
+  readonly createAccountError = signal<string | null>(null);
+  readonly showNewAdminPass = signal(false);
+  readonly showNewAdminConfirmPass = signal(false);
+  readonly busyAccountId = signal<string | null>(null);
+  readonly confirmDeleteAccountId = signal<string | null>(null);
+
   readonly profileForm = this.fb.group({
     fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]]
   });
@@ -92,6 +124,13 @@ export class AccountSettingsComponent implements OnInit {
     recipient: ['', [Validators.email]]
   });
 
+  readonly createAccountForm = this.fb.group({
+    fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(6), requireLetterValidator]],
+    confirmPassword: ['', [Validators.required]]
+  }, { validators: createAccountPasswordsMatchValidator });
+
   ngOnInit(): void {
     this.destroyRef.onDestroy(() => {
       for (const id of this.pendingTimers) {
@@ -105,6 +144,8 @@ export class AccountSettingsComponent implements OnInit {
       this.profileForm.patchValue({ fullName: user.fullName });
       this.testEmailForm.patchValue({ recipient: user.email });
     }
+
+    this.loadAdminAccounts();
   }
 
   private scheduleBannerClear(setter: (val: string | null) => void, delayMs: number): void {
@@ -126,6 +167,165 @@ export class AccountSettingsComponent implements OnInit {
 
   toggleEmailPass(): void {
     this.showEmailPass.update(v => !v);
+  }
+
+  toggleNewAdminPass(): void {
+    this.showNewAdminPass.update(v => !v);
+  }
+
+  toggleNewAdminConfirmPass(): void {
+    this.showNewAdminConfirmPass.update(v => !v);
+  }
+
+  toggleCreateAccountPanel(): void {
+    this.showCreateAccountForm.update(v => !v);
+    this.createAccountError.set(null);
+    this.createAccountSubmitAttempted.set(false);
+    if (!this.showCreateAccountForm()) {
+      this.createAccountForm.reset();
+    }
+  }
+
+  loadAdminAccounts(): void {
+    this.isLoadingAccounts.set(true);
+    this.accountsError.set(null);
+
+    this.authService.listAdminAccounts().subscribe({
+      next: (accounts) => {
+        this.adminAccounts.set(accounts);
+        this.isLoadingAccounts.set(false);
+      },
+      error: (err) => {
+        this.isLoadingAccounts.set(false);
+        this.accountsError.set(
+          err.error?.message ||
+          (this.i18n.isRtl() ? 'تعذر تحميل قائمة حسابات الأدمن والمؤسسين.' : 'Unable to load admin/founder accounts.')
+        );
+      }
+    });
+  }
+
+  onCreateAdminAccount(): void {
+    this.createAccountSubmitAttempted.set(true);
+    if (this.createAccountForm.invalid || this.isCreatingAccount()) {
+      return;
+    }
+
+    this.isCreatingAccount.set(true);
+    this.createAccountError.set(null);
+    this.accountsSuccess.set(null);
+
+    const { fullName, email, password, confirmPassword } = this.createAccountForm.getRawValue();
+
+    this.authService.createAdminAccount({
+      fullName: (fullName || '').trim(),
+      email: (email || '').trim(),
+      password: password || '',
+      confirmPassword: confirmPassword || ''
+    }).subscribe({
+      next: (created) => {
+        this.isCreatingAccount.set(false);
+        this.createAccountSubmitAttempted.set(false);
+        this.createAccountForm.reset();
+        this.showCreateAccountForm.set(false);
+        this.showNewAdminPass.set(false);
+        this.showNewAdminConfirmPass.set(false);
+        this.adminAccounts.update(list => [...list, created]);
+        this.accountsSuccess.set(
+          this.i18n.isRtl()
+            ? `تم إنشاء حساب الأدمن (${created.email}) بصلاحيات كاملة بنجاح.`
+            : `Admin account (${created.email}) created successfully with full permissions.`
+        );
+        this.scheduleBannerClear((v) => this.accountsSuccess.set(v), 6000);
+      },
+      error: (err) => {
+        this.isCreatingAccount.set(false);
+        if (err.error?.errors) {
+          const errs = Object.values(err.error.errors).flat().join(' ');
+          this.createAccountError.set(errs);
+        } else {
+          this.createAccountError.set(
+            err.error?.message ||
+            (this.i18n.isRtl() ? 'تعذر إنشاء الحساب. تأكد من صحة البيانات وأن البريد غير مستخدم.' : 'Failed to create account. Verify the details and ensure the email is unused.')
+          );
+        }
+      }
+    });
+  }
+
+  onToggleAccountActive(account: AdminAccount): void {
+    if (this.busyAccountId()) {
+      return;
+    }
+
+    this.busyAccountId.set(account.id);
+    this.accountsError.set(null);
+    this.accountsSuccess.set(null);
+
+    this.authService.toggleAdminAccountActive(account.id).subscribe({
+      next: (updated) => {
+        this.busyAccountId.set(null);
+        this.adminAccounts.update(list => list.map(a => a.id === updated.id ? updated : a));
+        this.accountsSuccess.set(
+          this.i18n.isRtl()
+            ? (updated.isActive ? `تم تفعيل حساب ${updated.email}.` : `تم تعطيل حساب ${updated.email}.`)
+            : (updated.isActive ? `Account ${updated.email} has been activated.` : `Account ${updated.email} has been deactivated.`)
+        );
+        this.scheduleBannerClear((v) => this.accountsSuccess.set(v), 5000);
+      },
+      error: (err) => {
+        this.busyAccountId.set(null);
+        this.accountsError.set(
+          err.error?.message ||
+          (this.i18n.isRtl() ? 'تعذر تحديث حالة الحساب.' : 'Failed to update account status.')
+        );
+      }
+    });
+  }
+
+  requestDeleteAccount(accountId: string): void {
+    this.confirmDeleteAccountId.set(accountId);
+  }
+
+  cancelDeleteAccount(): void {
+    this.confirmDeleteAccountId.set(null);
+  }
+
+  confirmDeleteAccount(account: AdminAccount): void {
+    if (this.busyAccountId()) {
+      return;
+    }
+
+    this.busyAccountId.set(account.id);
+    this.accountsError.set(null);
+    this.accountsSuccess.set(null);
+
+    this.authService.deleteAdminAccount(account.id).subscribe({
+      next: () => {
+        this.busyAccountId.set(null);
+        this.confirmDeleteAccountId.set(null);
+        this.adminAccounts.update(list => list.filter(a => a.id !== account.id));
+        this.accountsSuccess.set(
+          this.i18n.isRtl()
+            ? `تم حذف حساب ${account.email} نهائياً.`
+            : `Account ${account.email} has been permanently deleted.`
+        );
+        this.scheduleBannerClear((v) => this.accountsSuccess.set(v), 5000);
+      },
+      error: (err) => {
+        this.busyAccountId.set(null);
+        this.confirmDeleteAccountId.set(null);
+        this.accountsError.set(
+          err.error?.message ||
+          (this.i18n.isRtl() ? 'تعذر حذف الحساب.' : 'Failed to delete account.')
+        );
+      }
+    });
+  }
+
+  isCurrentAccount(account: AdminAccount): boolean {
+    const current = this.currentUser();
+    return !!current && current.id === account.id;
   }
 
   onUpdateProfile(): void {
