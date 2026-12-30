@@ -1,4 +1,14 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import {
+  Component,
+  AfterViewInit,
+  DestroyRef,
+  ElementRef,
+  OnInit,
+  ViewChild,
+  computed,
+  inject,
+  signal
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LocalizationService } from '../../../../../core/services/localization.service';
 import { SiteHeroService } from '../../../../../core/services/site-hero.service';
@@ -19,6 +29,8 @@ export interface MethodologyStage {
   calloutIcon: 'target' | 'pen' | 'code' | 'flask' | 'trending';
 }
 
+const AUTO_ADVANCE_MS = 6000;
+
 @Component({
   selector: 'app-home-methodology',
   standalone: true,
@@ -26,17 +38,161 @@ export interface MethodologyStage {
   templateUrl: './home-methodology.component.html',
   styleUrl: './home-methodology.component.scss'
 })
-export class HomeMethodologyComponent implements OnInit {
+export class HomeMethodologyComponent implements OnInit, AfterViewInit {
   readonly loc = inject(LocalizationService);
   readonly siteHero = inject(SiteHeroService);
-  hoveredStage = signal<number | null>(null);
+  private readonly destroyRef = inject(DestroyRef);
+
+  @ViewChild('sectionEl') sectionEl?: ElementRef<HTMLElement>;
+
+  readonly activeIndex = signal<number>(0);
+  readonly transitionDir = signal<'next' | 'prev'>('next');
+  readonly isRevealed = signal<boolean>(false);
+  readonly isAutoPlaying = signal<boolean>(true);
+  readonly isHovered = signal<boolean>(false);
+  readonly autoCycleKey = signal<number>(0);
+
+  readonly activeStage = computed(() => this.stages[this.activeIndex()] ?? this.stages[0]);
+  readonly progressPercent = computed(() => {
+    const count = this.stages.length;
+    if (count <= 1) return 100;
+    return Math.round((this.activeIndex() / (count - 1)) * 100);
+  });
+
+  readonly isTimerRunning = computed(() => this.isAutoPlaying() && !this.isHovered() && this.isRevealed());
+
+  private observer: IntersectionObserver | null = null;
+  private autoTimer: ReturnType<typeof setInterval> | null = null;
+  private reducedMotion = false;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.observer?.disconnect();
+      this.observer = null;
+      this.stopTimer();
+    });
+  }
 
   ngOnInit(): void {
     this.siteHero.ensureLoaded();
+    this.reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (this.reducedMotion) {
+      this.isAutoPlaying.set(false);
+    }
   }
 
-  setHoveredStage(index: number | null): void {
-    this.hoveredStage.set(index);
+  ngAfterViewInit(): void {
+    if (
+      typeof window === 'undefined' ||
+      this.reducedMotion ||
+      typeof IntersectionObserver === 'undefined' ||
+      !this.sectionEl?.nativeElement
+    ) {
+      this.isRevealed.set(true);
+      if (!this.reducedMotion && typeof window !== 'undefined') {
+        this.startTimer();
+      }
+      return;
+    }
+
+    this.observer = new IntersectionObserver(
+      entries => {
+        if (entries.some(e => e.isIntersecting)) {
+          this.isRevealed.set(true);
+          this.startTimer();
+          this.observer?.disconnect();
+          this.observer = null;
+        }
+      },
+      { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
+    );
+    this.observer.observe(this.sectionEl.nativeElement);
+  }
+
+  selectStage(index: number, fromUser: boolean = true): void {
+    if (index < 0 || index >= this.stages.length) return;
+    const prev = this.activeIndex();
+    if (index === prev && fromUser) return;
+
+    this.transitionDir.set(index >= prev ? 'next' : 'prev');
+    this.activeIndex.set(index);
+    this.autoCycleKey.update(k => k + 1);
+
+    if (fromUser && this.isAutoPlaying()) {
+      this.startTimer();
+    }
+  }
+
+  toggleAutoPlay(): void {
+    const next = !this.isAutoPlaying();
+    this.isAutoPlaying.set(next);
+    this.autoCycleKey.update(k => k + 1);
+    if (next) {
+      this.startTimer();
+    } else {
+      this.stopTimer();
+    }
+  }
+
+  onPointerEnter(): void {
+    this.isHovered.set(true);
+  }
+
+  onPointerLeave(): void {
+    this.isHovered.set(false);
+    this.autoCycleKey.update(k => k + 1);
+    if (this.isAutoPlaying() && this.isRevealed()) {
+      this.startTimer();
+    }
+  }
+
+  onTabKeydown(event: KeyboardEvent, currentIndex: number): void {
+    const isRtl = this.loc.isRtl();
+    let nextIndex = currentIndex;
+
+    if (event.key === 'ArrowRight') {
+      nextIndex = isRtl ? currentIndex - 1 : currentIndex + 1;
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = isRtl ? currentIndex + 1 : currentIndex - 1;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = this.stages.length - 1;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    if (nextIndex < 0) nextIndex = this.stages.length - 1;
+    if (nextIndex >= this.stages.length) nextIndex = 0;
+    this.selectStage(nextIndex);
+
+    if (typeof document !== 'undefined') {
+      document.getElementById(`methodology-tab-${nextIndex}`)?.focus();
+    }
+  }
+
+  private startTimer(): void {
+    this.stopTimer();
+    if (this.reducedMotion || !this.isAutoPlaying() || typeof window === 'undefined') {
+      return;
+    }
+    this.autoTimer = setInterval(() => {
+      if (this.isHovered() || !this.isAutoPlaying() || !this.isRevealed()) return;
+      const next = (this.activeIndex() + 1) % this.stages.length;
+      this.selectStage(next, false);
+    }, AUTO_ADVANCE_MS);
+  }
+
+  private stopTimer(): void {
+    if (this.autoTimer) {
+      clearInterval(this.autoTimer);
+      this.autoTimer = null;
+    }
   }
 
   readonly stages: MethodologyStage[] = [

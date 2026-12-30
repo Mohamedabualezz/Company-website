@@ -1,0 +1,54 @@
+@if (visibleClients().length > 0) {
+  <section
+    class="clients-strip-section"
+    [attr.aria-label]="loc.isRtl() ? 'عملاؤنا وشركاء النجاح' : 'Trusted by Our Clients'">
+    <div class="container clients-strip-inner">
+      <div class="clients-strip-meta">
+        <span class="strip-label">
+          {{ loc.isRtl() ? 'يثق بنا شركاء وعملاء في قطاعات متعددة' : 'Trusted by growing businesses and partners' }}
+        </span>
+        <a routerLink="/clients" class="strip-link">
+          <span>{{ loc.isRtl() ? 'عرض جميع العملاء' : 'View all clients' }}</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="strip-arrow" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+
+      <ul class="clients-logo-row" role="list">
+        @for (client of visibleClients(); track client.id) {
+          <li class="client-logo-item">
+            @if (isSafeUrl(client.websiteUrl)) {
+              <a
+                [href]="client.websiteUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="client-logo-link"
+                [attr.aria-label]="client.name"
+                [title]="client.name">
+                <img
+                  [src]="client.logoUrl"
+                  [alt]="client.name"
+                  class="client-logo-img"
+                  loading="lazy"
+                  (error)="onLogoError(client.id)"
+                />
+              </a>
+            } @else {
+              <div class="client-logo-link" [title]="client.name">
+                <img
+                  [src]="client.logoUrl"
+                  [alt]="client.name"
+                  class="client-logo-img"
+                  loading="lazy"
+                  (error)="onLogoError(client.id)"
+                />
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+}

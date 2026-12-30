@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LocalizationService } from '../../../../../core/services/localization.service';
@@ -26,14 +26,9 @@ export interface ServiceCard {
 export class HomeServicesComponent implements OnInit {
   readonly loc = inject(LocalizationService);
   readonly siteHero = inject(SiteHeroService);
-  activeServiceIndex = signal<number>(0);
 
   ngOnInit(): void {
     this.siteHero.ensureLoaded();
-  }
-
-  setActiveService(index: number): void {
-    this.activeServiceIndex.set(index);
   }
 
   readonly services: ServiceCard[] = [

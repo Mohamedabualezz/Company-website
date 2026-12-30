@@ -71,6 +71,12 @@ describe('HomeHeroComponent', () => {
 
     const guaranteeCards = compiled.querySelectorAll('.invox-guarantee-card');
     expect(guaranteeCards.length).toBe(4);
+
+    // Typewriter headline reserves full text and micro-copy is visible
+    const heading = compiled.querySelector('.invox-hero-heading');
+    expect(heading?.getAttribute('aria-label')?.trim()).toBeTruthy();
+    expect(compiled.querySelector('.invox-typing-cursor')).toBeTruthy();
+    expect(compiled.querySelector('.invox-hero-microcopy')?.textContent).toContain('Free consultation');
   });
 
   it('should confirm the laptop visual asset and old CSS showcase are deleted', () => {

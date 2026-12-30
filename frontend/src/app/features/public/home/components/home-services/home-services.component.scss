@@ -2,48 +2,35 @@
 @use '../../../../../../styles/mixins' as *;
 
 .services-section {
-  --srv-bg: #FFFFFF;
-  --srv-pill-bg: #EEF3F9;
-  --srv-pill-border: rgba(55, 104, 168, 0.25);
-  --srv-accent: #{$color-dark-muted-blue};
-  --srv-accent-bright: #244B7A;
-  --srv-card-bg: #FFFFFF;
-  --srv-card-hover-bg: #F8FAFE;
-  --srv-card-border: #E2E8F0;
-  --srv-card-hover-border: #{$color-dark-muted-blue};
-  --srv-card-glow: 0 16px 38px -10px rgba(55, 104, 168, 0.2), 0 0 0 1px rgba(55, 104, 168, 0.16);
-  --srv-icon-bg: #EEF3F9;
-  --srv-icon-border: rgba(55, 104, 168, 0.22);
+  --srv-bg: var(--section-bg-base, #FFFFFF);
+  --srv-pill-bg: var(--brand-accent-light, #EEF3F9);
+  --srv-pill-border: var(--brand-accent-border, rgba(36, 75, 122, 0.22));
+  --srv-accent: var(--brand-accent, #244B7A);
+  --srv-accent-bright: var(--brand-accent-hover, #1C3D65);
+  --srv-card-bg: var(--surface-card, #FFFFFF);
+  --srv-card-hover-bg: var(--surface-card-hover, #F8FAFE);
+  --srv-card-border: var(--surface-border, #E2E8F0);
+  --srv-card-hover-border: var(--brand-accent-mid, #3768A8);
+  --srv-card-glow: 0 16px 38px -10px rgba(36, 75, 122, 0.16), 0 0 0 1px rgba(36, 75, 122, 0.12);
+  --srv-icon-bg: var(--brand-accent-light, #EEF3F9);
+  --srv-icon-border: var(--brand-accent-border, rgba(36, 75, 122, 0.2));
   --srv-art-soft: rgba(55, 104, 168, 0.08);
   --srv-art-mid: rgba(55, 104, 168, 0.16);
   --srv-art-stroke: rgba(55, 104, 168, 0.45);
-  --srv-art-strong: #{$color-dark-muted-blue};
-  --srv-cta-pill: #3768A8;
-  --srv-dot: #CBD5E1;
+  --srv-art-strong: var(--brand-accent, #244B7A);
+  --srv-cta-pill: var(--brand-accent, #244B7A);
 
   position: relative;
   overflow: hidden;
   background-color: var(--srv-bg);
 
   :host-context([data-theme="dark"]) & {
-    --srv-bg: #0B101A;
-    --srv-pill-bg: rgba(55, 104, 168, 0.14);
-    --srv-pill-border: rgba(96, 165, 250, 0.3);
-    --srv-accent: #60A5FA;
-    --srv-accent-bright: #93C5FD;
-    --srv-card-bg: #161D2B;
-    --srv-card-hover-bg: #1A2334;
-    --srv-card-border: #232A38;
     --srv-card-hover-border: #60A5FA;
-    --srv-card-glow: 0 0 28px -4px rgba(55, 104, 168, 0.38), inset 0 0 20px rgba(96, 165, 250, 0.06);
-    --srv-icon-bg: rgba(55, 104, 168, 0.18);
-    --srv-icon-border: rgba(96, 165, 250, 0.32);
-    --srv-art-soft: rgba(55, 104, 168, 0.12);
-    --srv-art-mid: rgba(55, 104, 168, 0.22);
+    --srv-card-glow: 0 0 28px -4px rgba(59, 130, 246, 0.28), inset 0 0 20px rgba(96, 165, 250, 0.05);
+    --srv-art-soft: rgba(59, 130, 246, 0.12);
+    --srv-art-mid: rgba(59, 130, 246, 0.22);
     --srv-art-stroke: rgba(96, 165, 250, 0.42);
-    --srv-art-strong: #60A5FA;
-    --srv-cta-pill: #3768A8;
-    --srv-dot: #334155;
+    --srv-cta-pill: #2563EB;
   }
 }
 
@@ -325,27 +312,6 @@
     .card-visual-art {
       opacity: 1;
       transform: translateY(-4px) scale(1.04);
-    }
-  }
-}
-
-.services-dots-bar {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  margin-top: $space-8;
-
-  .services-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: $radius-full;
-    background-color: var(--srv-dot);
-    transition: width $duration-normal $ease-out-expo, background-color $duration-normal ease;
-
-    &.active {
-      width: 22px;
-      background-color: var(--srv-accent);
     }
   }
 }

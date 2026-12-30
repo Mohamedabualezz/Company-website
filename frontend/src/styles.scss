@@ -39,6 +39,19 @@
   --modal-bg: #FFFFFF;
   --color-accent-subtle-bg: #EEF3F9;
 
+  // Unified Homepage Surface & Brand Tokens (Light Mode)
+  --section-bg-base: #FFFFFF;
+  --section-bg-alt: #F4F7FB;
+  --section-bg-contrast: #0E1D34;
+  --surface-card: #FFFFFF;
+  --surface-card-hover: #F8FAFE;
+  --surface-border: #E2E8F0;
+  --brand-accent: #244B7A;
+  --brand-accent-mid: #3768A8;
+  --brand-accent-hover: #1C3D65;
+  --brand-accent-light: #EEF3F9;
+  --brand-accent-border: rgba(36, 75, 122, 0.2);
+
   // Unified Admin Flat Theme Tokens (Light Mode)
   --admin-bg: #F1F5F9;
   --admin-surface: #FFFFFF;
@@ -95,6 +108,19 @@
   --modal-bg: #161A22;
   --color-accent-subtle-bg: rgba(55, 104, 168, 0.16);
 
+  // Unified Homepage Surface & Brand Tokens (Dark Mode)
+  --section-bg-base: #0B0F17;
+  --section-bg-alt: #101724;
+  --section-bg-contrast: #0E1726;
+  --surface-card: #151E2E;
+  --surface-card-hover: #1A2538;
+  --surface-border: #243044;
+  --brand-accent: #60A5FA;
+  --brand-accent-mid: #3B82F6;
+  --brand-accent-hover: #93C5FD;
+  --brand-accent-light: rgba(59, 130, 246, 0.14);
+  --brand-accent-border: rgba(96, 165, 250, 0.3);
+
   // Unified Admin Flat Theme Tokens (Dark Mode)
   --admin-bg: #0B0E14;
   --admin-surface: #121721;
@@ -128,7 +154,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 90px;
   font-size: 16px;
   background-color: var(--bg-primary, #FFFFFF);

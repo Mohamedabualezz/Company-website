@@ -2,12 +2,13 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { clientAuthGuard, clientLoginGuard } from './core/guards/client-auth.guard';
 import { pageVisibilityGuard } from './core/guards/page-visibility.guard';
+import { HomeComponent } from './features/public/home/home.component';
 
 export const routes: Routes = [
   // --- Public Website Routes ---
   {
     path: '',
-    loadComponent: () => import('./features/public/home/home.component').then(m => m.HomeComponent),
+    component: HomeComponent,
     title: 'INVOX – Custom Software Solutions for Your Business Growth'
   },
   {

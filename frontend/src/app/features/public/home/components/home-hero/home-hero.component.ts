@@ -64,6 +64,12 @@ export class HomeHeroComponent implements OnInit {
     return this.loc.isRtl() ? s.secondaryCtaAr : s.secondaryCtaEn;
   });
 
+  readonly microCopy = computed(() =>
+    this.loc.isRtl()
+      ? 'استشارة مجانية • رد خلال 24 ساعة • بدون أي التزام'
+      : 'Free consultation • Reply within 24 hours • No commitment'
+  );
+
   readonly highlights = computed(() => {
     const s = this.siteHero.heroSettings();
     return this.loc.isRtl()

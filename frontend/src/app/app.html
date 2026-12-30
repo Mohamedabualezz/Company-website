@@ -4,7 +4,9 @@
     <main class="site-main">
       <router-outlet></router-outlet>
     </main>
-    <app-footer></app-footer>
+    @if (isRouteResolved()) {
+      <app-footer></app-footer>
+    }
     <app-start-project-modal></app-start-project-modal>
   </div>
 } @else {

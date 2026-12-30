@@ -40,13 +40,11 @@
     <div class="services-grid">
       @for (service of services; track service.id; let idx = $index) {
         <a
-          [routerLink]="['/start-project']"
+          [routerLink]="['/services']"
           [queryParams]="{ service: service.id }"
           class="service-card"
           [class.card-wide]="idx >= 3"
-          (mouseenter)="setActiveService(idx)"
-          (focus)="setActiveService(idx)"
-          [attr.aria-label]="loc.isRtl() ? 'طلب خدمة ' + service.titleAr : 'Request ' + service.titleEn">
+          [attr.aria-label]="loc.isRtl() ? 'استكشف خدمة ' + service.titleAr : 'Explore ' + service.titleEn">
 
           <div class="card-top">
             <div class="service-icon-box" aria-hidden="true">
@@ -101,7 +99,7 @@
               <h3 class="card-title">{{ loc.isRtl() ? service.titleAr : service.titleEn }}</h3>
               <p class="card-desc">{{ loc.isRtl() ? service.descriptionAr : service.descriptionEn }}</p>
               <div class="card-action-hint">
-                <span>{{ loc.t('services_request_service') }}</span>
+                <span>{{ loc.isRtl() ? 'استكشف الخدمة' : 'Explore Service' }}</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="action-arrow-svg" aria-hidden="true">
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                   <polyline points="13 6 19 12 13 18"></polyline>
@@ -115,13 +113,6 @@
             </div>
           </div>
         </a>
-      }
-    </div>
-
-    <!-- Bottom Capability Indicator Dots -->
-    <div class="services-dots-bar" aria-hidden="true">
-      @for (service of services; track service.id; let idx = $index) {
-        <span class="services-dot" [class.active]="activeServiceIndex() === idx"></span>
       }
     </div>
   </div>

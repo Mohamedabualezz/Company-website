@@ -471,7 +471,7 @@ export const TRANSLATIONS_AR: Translations = {
   portfolio_preview_tag: 'شغلنا على أرض الواقع',
   portfolio_preview_title: 'مشاريع حقيقية شغّالة وبتجيب نتيجة',
   portfolio_preview_desc: 'استكشف دراسات حالة واقعية تعكس عمقنا الهندسي، ومعايير أدائنا، والأثر التجاري الحقيقي الذي أحدثناه.',
-  portfolio_view_all: 'شوف باقي المشاريع',
+  portfolio_view_all: 'عرض جميع المشاريع',
   testimonials_tag: 'كلام عملائنا',
   testimonials_title: 'شركاؤنا بيقولوا إيه عن شغلنا',
 
