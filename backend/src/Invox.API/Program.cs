@@ -385,6 +385,7 @@ app.Use(async (context, next) =>
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; " +
             "font-src 'self' https://fonts.gstatic.com data:; " +
             "img-src 'self' data: blob: https:; " +
+            "media-src 'self' data: blob: https:; " +
             "connect-src 'self' ws: wss: https://accounts.google.com https://oauth2.googleapis.com; " +
             "frame-src 'self' https://accounts.google.com; " +
             "frame-ancestors 'self'; " +
@@ -434,23 +435,39 @@ app.UseStaticFiles(new StaticFileOptions
         {
             ctx.Context.Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
         }
+        else if (path.Equals("/init-theme.js", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Context.Response.Headers.CacheControl = "public, max-age=86400";
+        }
         else if (path.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
         {
-            ctx.Context.Response.Headers.CacheControl = "public, max-age=604800";
+            ctx.Context.Response.Headers.CacheControl = "public, max-age=2592000";
             if (path.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
             {
                 ctx.Context.Response.Headers["Content-Security-Policy"] = "sandbox; default-src 'none'; style-src 'unsafe-inline'";
             }
         }
+        else if (path.StartsWith("/assets/", StringComparison.OrdinalIgnoreCase)
+                 || path.EndsWith(".webp", StringComparison.OrdinalIgnoreCase)
+                 || path.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+                 || path.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)
+                 || path.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase)
+                 || path.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)
+                 || path.EndsWith(".ico", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Context.Response.Headers.CacheControl = "public, max-age=2592000";
+        }
         else if (path.EndsWith(".js", StringComparison.OrdinalIgnoreCase)
                  || path.EndsWith(".css", StringComparison.OrdinalIgnoreCase)
+                 || path.EndsWith(".woff2", StringComparison.OrdinalIgnoreCase)
+                 || path.EndsWith(".woff", StringComparison.OrdinalIgnoreCase)
                  || path.StartsWith("/media/", StringComparison.OrdinalIgnoreCase))
         {
             ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
         }
         else
         {
-            ctx.Context.Response.Headers.CacheControl = "public, max-age=86400";
+            ctx.Context.Response.Headers.CacheControl = "public, max-age=604800";
         }
     }
 });

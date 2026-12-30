@@ -164,14 +164,17 @@ public static class DependencyInjection
         {
             var publicKey = ResolveFirstNonEmpty(configuration, "VAPID_PUBLIC_KEY", "WebPush:PublicKey");
             var privateKey = ResolveFirstNonEmpty(configuration, "VAPID_PRIVATE_KEY", "WebPush:PrivateKey");
+            var configuredSubject = ResolveFirstNonEmpty(configuration, "VAPID_SUBJECT", "WebPush:Subject");
             var hasBoth = !string.IsNullOrWhiteSpace(publicKey) && !string.IsNullOrWhiteSpace(privateKey);
 
             options.Enabled = hasBoth;
             options.PublicKey = publicKey ?? string.Empty;
             options.PrivateKey = privateKey ?? string.Empty;
-            options.Subject = !string.IsNullOrWhiteSpace(companyEmail)
-                ? $"mailto:{companyEmail}"
-                : string.Empty;
+            options.Subject = !string.IsNullOrWhiteSpace(configuredSubject)
+                ? configuredSubject
+                : (!string.IsNullOrWhiteSpace(companyEmail)
+                    ? $"mailto:{companyEmail}"
+                    : string.Empty);
         });
 
         services.AddSingleton<IEmailTemplateService, EmailTemplateService>();

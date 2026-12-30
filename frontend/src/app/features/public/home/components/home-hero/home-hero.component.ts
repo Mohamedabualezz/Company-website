@@ -226,9 +226,10 @@ export class HomeHeroComponent implements OnInit {
     }
 
     const chars = this.segmentGraphemes(fullTitle);
-    let index = 0;
-    this.displayedTitle.set('');
-    this.isTyping.set(true);
+    // Paint the full headline immediately for instant LCP & readability, then cycle the typewriter effect
+    let index = chars.length;
+    this.displayedTitle.set(fullTitle);
+    this.isTyping.set(false);
 
     const eraseNext = () => {
       if (index > 0) {
@@ -251,12 +252,12 @@ export class HomeHeroComponent implements OnInit {
         const delay = lastChar === ' ' ? 45 : 65;
         this.typingTimer = setTimeout(typeNext, delay);
       } else {
-        // Wait 2 seconds after finishing before erasing and typing again
+        // Wait 2.5 seconds after finishing before erasing and typing again
         this.isTyping.set(false);
-        this.typingTimer = setTimeout(eraseNext, 2000);
+        this.typingTimer = setTimeout(eraseNext, 2500);
       }
     };
 
-    this.startTimer = setTimeout(typeNext, 180);
+    this.startTimer = setTimeout(eraseNext, 2600);
   }
 }
