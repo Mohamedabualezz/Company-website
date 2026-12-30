@@ -134,6 +134,7 @@
       letter-spacing: -0.025em;
       color: $color-text-primary;
       margin: 0 0 $space-4 0;
+      overflow-wrap: anywhere;
     }
 
     .project-lead-desc {
@@ -208,7 +209,7 @@
 
     .showcase-image-box {
       width: 100%;
-      min-height: 380px;
+      min-height: 240px;
       max-height: 640px;
       border-radius: 20px;
       overflow: hidden;
@@ -218,7 +219,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: $space-6;
+      padding: $space-3;
       box-sizing: border-box;
       box-shadow: 0 12px 36px -6px rgba(0, 0, 0, 0.12);
 
@@ -329,6 +330,10 @@
     border-radius: $radius-xl;
     padding: $space-6;
 
+    @media (max-width: $bp-mobile) {
+      padding: $space-4;
+    }
+
     :host-context([data-theme="dark"]) & {
       background-color: #151822;
       border-color: #2B4B72;
@@ -379,6 +384,7 @@
         font-weight: 700;
         color: $color-dark-muted-blue;
         text-decoration: none;
+        overflow-wrap: anywhere;
         transition: color 0.2s ease;
 
         &:hover {
@@ -411,6 +417,10 @@
     padding: $space-6;
     border: 1px solid rgba(255, 255, 255, 0.08);
     color: #FFFFFF;
+
+    @media (max-width: $bp-mobile) {
+      padding: $space-5;
+    }
 
     .conv-title {
       font-size: 1.125rem;

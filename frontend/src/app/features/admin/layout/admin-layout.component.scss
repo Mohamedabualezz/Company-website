@@ -344,6 +344,12 @@
   @media (max-width: $bp-mobile) {
     height: 60px;
     padding-inline: $space-3;
+    gap: $space-2;
+  }
+
+  @media (max-width: 390px) {
+    padding-inline: 10px;
+    gap: 6px;
   }
 
   .topbar-start {
@@ -416,6 +422,10 @@
     gap: $space-2;
     flex-shrink: 0;
 
+    @media (max-width: 390px) {
+      gap: 6px;
+    }
+
     .topbar-pill-btn {
       background-color: var(--admin-surface-2);
       border: 1px solid var(--admin-border-strong);
@@ -431,6 +441,12 @@
       &:hover {
         border-color: var(--admin-accent);
         color: var(--admin-accent-text);
+      }
+
+      @media (max-width: 390px) {
+        height: 32px;
+        padding-inline: 8px;
+        font-size: 11px;
       }
     }
 
@@ -452,6 +468,11 @@
       &:hover {
         border-color: var(--admin-accent);
         color: var(--admin-text);
+      }
+
+      @media (max-width: 390px) {
+        width: 32px;
+        height: 32px;
       }
 
       .notification-indicator {
@@ -554,8 +575,9 @@
       }
 
       @media (max-width: $bp-mobile) {
-        padding-inline: 9px;
-        font-size: 12px;
+        padding-inline: 8px;
+        font-size: 11.5px;
+        height: 32px;
       }
     }
   }
@@ -681,6 +703,11 @@
     width: 100%;
     box-shadow: var(--admin-shadow);
 
+    @media (max-width: $bp-mobile) {
+      padding: $space-5;
+      border-radius: $radius-lg;
+    }
+
     .modal-title {
       font-size: 20px;
       font-weight: 700;
@@ -698,7 +725,16 @@
     .modal-actions {
       display: flex;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: $space-3;
+
+      @media (max-width: $bp-mobile) {
+        flex-direction: column-reverse;
+
+        button {
+          width: 100%;
+        }
+      }
 
       .btn-cancel {
         background-color: var(--admin-surface-2);

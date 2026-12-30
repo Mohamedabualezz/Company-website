@@ -156,6 +156,11 @@ form {
     justify-content: center;
     padding: $space-8 $space-5;
 
+    @media (max-width: $bp-mobile) {
+      min-height: 230px;
+      padding: $space-6 $space-4;
+    }
+
     .hero-preview-video {
       position: absolute;
       inset: 0;
@@ -390,6 +395,12 @@ form {
   flex-wrap: wrap;
   align-items: center;
   gap: $space-3;
+
+  @media (max-width: $bp-mobile) {
+    button {
+      flex: 1 1 auto;
+    }
+  }
 }
 
 .btn-primary,
@@ -461,7 +472,8 @@ form {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: $space-4;
+  flex-wrap: wrap;
+  gap: $space-3 $space-4;
   padding: $space-4;
   border-radius: $radius-md;
   border: 1.5px solid var(--admin-border-strong, var(--admin-border));

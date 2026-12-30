@@ -140,6 +140,16 @@
       font-weight: 800;
     }
   }
+
+  @media (max-width: $bp-mobile) {
+    gap: 6px;
+    padding: 5px;
+
+    .tab-btn {
+      padding: 9px 10px;
+      font-size: 0.82rem;
+    }
+  }
 }
 
 .portal-alert {
@@ -496,6 +506,7 @@
 
   .chat-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: $space-3;
@@ -503,10 +514,15 @@
     border-bottom: 1px solid var(--border-subtle, #CFE3E5);
     background-color: var(--bg-secondary, #F1FAEE);
 
+    @media (max-width: $bp-mobile) {
+      padding: $space-3 $space-4;
+    }
+
     .chat-peer {
       display: flex;
       align-items: center;
       gap: $space-3;
+      min-width: 0;
 
       .peer-badge {
         width: 40px;
@@ -891,7 +907,7 @@
 
   .push-settings-info {
     flex: 1;
-    min-width: 240px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: $space-2;
@@ -1072,4 +1088,48 @@
   padding: 8px 14px;
   font-size: 0.85rem;
   min-height: 36px;
+}
+
+@media (max-width: $bp-mobile) {
+  .portal-header-card .header-user .user-greeting {
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .project-item-card .progress-steps .step {
+    padding: 6px;
+    font-size: 11px;
+  }
+
+  .chat-panel {
+    min-height: 400px;
+    max-height: 75dvh;
+
+    .chat-body {
+      padding: $space-3;
+    }
+
+    .chat-footer {
+      padding: $space-3;
+
+      .chat-input-bar {
+        input {
+          padding: 10px 12px;
+          font-size: 0.875rem;
+        }
+
+        .send-chat-btn {
+          padding: 10px 14px;
+          min-height: 40px;
+          font-size: 0.85rem;
+        }
+      }
+    }
+  }
+
+  .push-settings-card,
+  .settings-card,
+  .contact-channels-card {
+    padding: $space-4;
+  }
 }

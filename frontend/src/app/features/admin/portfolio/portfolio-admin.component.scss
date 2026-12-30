@@ -86,6 +86,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $space-2;
   font-size: 13px;
 
   .btn-retry {
@@ -120,7 +122,7 @@
 
     .search-icon {
       font-size: 14px;
-      margin-right: $space-2;
+      margin-inline-end: $space-2;
       color: #5F7A8E;
     }
 
@@ -279,9 +281,11 @@
       .project-titles {
         display: flex;
         flex-direction: column;
+        min-width: 0;
 
         .title-row {
           display: flex;
+          flex-wrap: wrap;
           align-items: center;
           gap: $space-2;
 
@@ -289,6 +293,7 @@
             color: #FFFFFF;
             font-size: 14px;
             font-weight: 600;
+            overflow-wrap: anywhere;
           }
 
           .featured-badge {
@@ -312,6 +317,7 @@
           font-family: $font-mono;
           font-size: 11px;
           color: #8BB0C2;
+          overflow-wrap: anywhere;
         }
       }
     }
@@ -392,6 +398,7 @@
 
     .action-buttons {
       display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
       gap: $space-2;
 
@@ -499,12 +506,17 @@
     border: 1px solid #2B4B72;
     border-radius: $radius-xl;
     width: 860px;
-    max-width: 95vw;
+    max-width: 100%;
     max-height: 92dvh;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+
+    @media (max-width: $bp-mobile) {
+      border-radius: $radius-lg;
+      max-height: calc(100dvh - 20px);
+    }
 
     .modal-header {
       padding: $space-5 $space-6;
@@ -556,6 +568,11 @@
         display: flex;
         flex-direction: column;
         gap: $space-5;
+
+        @media (max-width: $bp-mobile) {
+          padding: $space-4;
+          gap: $space-4;
+        }
       }
 
       .form-section-card {
@@ -566,6 +583,10 @@
         display: flex;
         flex-direction: column;
         gap: $space-4;
+
+        @media (max-width: $bp-mobile) {
+          padding: $space-4;
+        }
 
         .section-card-header {
           display: flex;
@@ -771,6 +792,12 @@
             background-color: #0A0A0D;
             border: 1px solid #2B4B72;
 
+            @media (max-width: $bp-tablet) {
+              width: 100%;
+              height: auto;
+              aspect-ratio: 16 / 10;
+            }
+
             .active-preview-img {
               width: 100%;
               height: 100%;
@@ -821,6 +848,7 @@
 
             .media-action-buttons {
               display: flex;
+              flex-wrap: wrap;
               gap: 8px;
 
               .btn-replace {
@@ -1029,7 +1057,17 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
+        flex-wrap: wrap;
         gap: $space-3;
+
+        @media (max-width: $bp-mobile) {
+          padding: $space-3 $space-4;
+
+          button {
+            flex: 1 1 auto;
+            justify-content: center;
+          }
+        }
 
         .btn-cancel {
           background-color: #1D3557;
@@ -1088,6 +1126,11 @@
     padding: $space-8;
     max-width: 440px;
     width: 100%;
+
+    @media (max-width: $bp-mobile) {
+      padding: $space-5;
+      border-radius: $radius-lg;
+    }
 
     .modal-title {
       font-size: 20px;
@@ -1148,6 +1191,10 @@
   padding: $space-16 $space-8;
   text-align: center;
 
+  @media (max-width: $bp-mobile) {
+    padding: $space-10 $space-4;
+  }
+
   .empty-icon {
     font-size: 40px;
     margin-bottom: $space-3;
@@ -1206,6 +1253,10 @@
     .filter-controls {
       flex-direction: column;
       align-items: stretch;
+
+      .status-select-wrap .status-select {
+        width: 100%;
+      }
     }
   }
 

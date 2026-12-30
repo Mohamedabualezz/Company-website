@@ -66,7 +66,7 @@
 
     .search-icon {
       font-size: 14px;
-      margin-right: $space-2;
+      margin-inline-end: $space-2;
       color: #5F7A8E;
       display: flex;
       align-items: center;
@@ -183,6 +183,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $space-2;
 
   .btn-retry {
     background-color: rgba(239, 68, 68, 0.2);
@@ -324,6 +326,7 @@
     color: #FFFFFF;
     font-size: 14px;
     font-weight: 600;
+    overflow-wrap: anywhere;
   }
 
   .client-company {
@@ -340,6 +343,7 @@
   .contact-email {
     color: $color-accent-blue;
     font-size: 13px;
+    overflow-wrap: anywhere;
   }
 
   .phone-row {

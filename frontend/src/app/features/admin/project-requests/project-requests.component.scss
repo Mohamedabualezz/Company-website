@@ -66,7 +66,7 @@
 
     .search-icon {
       font-size: 14px;
-      margin-right: $space-2;
+      margin-inline-end: $space-2;
       color: #5F7A8E;
     }
 
@@ -179,6 +179,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $space-2;
   font-size: 13px;
 
   .btn-retry {
@@ -466,7 +468,7 @@
     min-width: 0;
     box-sizing: border-box;
     background-color: #131317;
-    border-left: 1px solid #2B4B72;
+    border-inline-start: 1px solid #2B4B72;
     height: 100dvh;
     display: flex;
     flex-direction: column;
@@ -483,6 +485,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: $space-3;
 
       .header-main {
         display: flex;
@@ -507,6 +510,8 @@
         color: #8BB0C2;
         font-size: 18px;
         cursor: pointer;
+        flex-shrink: 0;
+        padding: 4px 6px;
 
         &:hover {
           color: #FFFFFF;
@@ -706,6 +711,10 @@
   border-radius: $radius-xl;
   padding: $space-16 $space-8;
   text-align: center;
+
+  @media (max-width: $bp-mobile) {
+    padding: $space-10 $space-4;
+  }
 
   .empty-icon {
     font-size: 40px;
@@ -929,6 +938,22 @@
 
   .drawer-quick-actions {
     padding: $space-3 $space-4;
+
+    button {
+      flex: 1 1 auto;
+      text-align: center;
+    }
+  }
+
+  .action-buttons-group {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: stretch;
+
+    button {
+      flex: 1 1 auto;
+      text-align: center;
+    }
   }
 }
 

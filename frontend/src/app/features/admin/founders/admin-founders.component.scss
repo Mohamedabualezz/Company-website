@@ -91,6 +91,7 @@
   .card-top {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: $space-4;
 
     .avatar-box {
@@ -126,11 +127,13 @@
         font-size: 16px;
         font-weight: 800;
         color: var(--admin-text);
+        overflow-wrap: anywhere;
       }
 
       .founder-role {
         font-size: 13px;
         color: var(--admin-text-secondary);
+        overflow-wrap: anywhere;
       }
 
       .badges-row {
@@ -179,6 +182,7 @@
     gap: 6px 12px;
     font-size: 12px;
     color: var(--admin-text-secondary);
+    overflow-wrap: anywhere;
 
     .link-pill {
       color: var(--admin-accent-text);
@@ -192,7 +196,12 @@
     padding-top: $space-3;
     border-top: 1px solid var(--admin-border);
     display: flex;
+    flex-wrap: wrap;
     gap: $space-2;
+
+    button {
+      flex: 1 1 auto;
+    }
   }
 }
 
@@ -211,7 +220,7 @@
 .modal-dialog {
   width: 100%;
   max-width: 780px;
-  max-height: 92vh;
+  max-height: 92dvh;
   overflow-y: auto;
   background-color: var(--admin-surface);
   border: 1px solid var(--admin-border);
@@ -220,6 +229,11 @@
   display: flex;
   flex-direction: column;
   gap: $space-5;
+
+  @media (max-width: $bp-mobile) {
+    padding: $space-4;
+    border-radius: $radius-lg;
+  }
 
   &.modal-sm {
     max-width: 440px;
@@ -387,9 +401,18 @@
 .modal-footer {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: $space-3;
   padding-top: $space-3;
   border-top: 1px solid var(--admin-border);
+
+  @media (max-width: $bp-mobile) {
+    flex-direction: column-reverse;
+
+    button {
+      width: 100%;
+    }
+  }
 }
 
 .btn-primary,

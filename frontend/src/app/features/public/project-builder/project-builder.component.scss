@@ -113,6 +113,10 @@
   overflow-wrap: anywhere;
   word-break: break-word;
 
+  @media (max-width: $bp-mobile) {
+    padding: $space-4;
+  }
+
   @include tablet-up {
     padding: $space-8;
   }
@@ -631,6 +635,10 @@
   border-radius: $radius-xl;
   padding: $space-6;
   box-shadow: $shadow-card;
+
+  @media (max-width: $bp-mobile) {
+    padding: $space-4;
+  }
   box-sizing: border-box;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -762,6 +770,10 @@
   border-radius: $radius-xl;
   padding: $space-6;
   box-shadow: $shadow-card;
+
+  @media (max-width: $bp-mobile) {
+    padding: $space-4;
+  }
   box-sizing: border-box;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -951,6 +963,12 @@
       font-weight: 800;
       color: $color-dark-muted-blue;
       letter-spacing: 0.04em;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+
+      @media (max-width: $bp-mobile) {
+        font-size: 1.05rem;
+      }
     }
 
     .ref-hint {
@@ -1000,6 +1018,12 @@
         border-bottom: 1px solid $color-border-subtle;
         min-width: 0;
 
+        @media (max-width: $bp-mobile) {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 2px;
+        }
+
         &:last-child {
           border-bottom: none;
           padding-bottom: 0;
@@ -1019,6 +1043,14 @@
 
           :host-context([dir="rtl"]) & {
             text-align: left;
+          }
+
+          @media (max-width: $bp-mobile) {
+            text-align: start;
+
+            :host-context([dir="rtl"]) & {
+              text-align: start;
+            }
           }
         }
       }

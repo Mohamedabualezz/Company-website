@@ -3,12 +3,26 @@ using System.Text;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
 using Invox.Domain.Entities;
+using Invox.Domain.Enums;
 using Microsoft.Extensions.Options;
 
 namespace Invox.Infrastructure.Services;
 
 public class EmailTemplateService : IEmailTemplateService
 {
+    // Unified INVOX brand palette (#E63946 | #F1FAEE | #A8DADC | #457B9D | #1D3557)
+    private const string NavyDark = "#0F1F35";
+    private const string Navy = "#1D3557";
+    private const string Cerulean = "#457B9D";
+    private const string Ice = "#A8DADC";
+    private const string Honeydew = "#F1FAEE";
+    private const string SurfaceSoft = "#F7FCF6";
+    private const string BorderSubtle = "#CFE3E5";
+    private const string TextPrimary = "#1D3557";
+    private const string TextSecondary = "#4A657A";
+    private const string TextMuted = "#5F7A8E";
+    private const string Coral = "#E63946";
+
     private readonly string _adminBaseUrl;
     private readonly string _supportEmail;
 
@@ -26,13 +40,15 @@ public class EmailTemplateService : IEmailTemplateService
         }
         _supportEmail = (configuredSupport ?? string.Empty).Trim();
     }
+
     public (string HtmlBody, string PlainTextBody) RenderProjectRequestEmail(ProjectRequest request)
     {
-        var refNum = WebUtility.HtmlEncode(request.ReferenceNumber);
+        var refNumRaw = request.ReferenceNumber;
+        var refNum = WebUtility.HtmlEncode(refNumRaw);
         var fullName = WebUtility.HtmlEncode(request.FullName);
         var companyName = string.IsNullOrWhiteSpace(request.CompanyName)
-            ? "<em>Not specified</em>"
-            : WebUtility.HtmlEncode(request.CompanyName);
+            ? "<em style=\"color: #5F7A8E;\">Not specified</em>"
+            : $"<span dir=\"auto\" style=\"unicode-bidi: isolate;\">{WebUtility.HtmlEncode(request.CompanyName)}</span>";
         var email = WebUtility.HtmlEncode(request.Email);
         var phone = WebUtility.HtmlEncode(request.Phone);
         var projectType = WebUtility.HtmlEncode(request.ProjectType);
@@ -41,143 +57,86 @@ public class EmailTemplateService : IEmailTemplateService
         var description = WebUtility.HtmlEncode(request.ProjectDescription);
         var isReturning = request.IsReturningClient;
         var clientStatusLabel = isReturning ? "Returning Client" : "New Client";
-        var clientBadgeBg = isReturning ? "#4f46e5" : "#059669";
+        var clientBadgeBg = isReturning ? Cerulean : "#059669";
         var submissionTime = request.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm:ss") + " UTC";
+        var adminUrl = $"{_adminBaseUrl}/admin/project-requests?referenceNumber={request.ReferenceNumber}";
+        var encodedAdminUrl = WebUtility.HtmlEncode(adminUrl);
 
         var featuresHtml = new StringBuilder();
         if (request.SelectedFeatures.Count > 0)
         {
-            featuresHtml.Append("<ul style=\"margin: 0; padding-left: 20px; color: #1e293b; font-size: 14px; line-height: 1.7;\">");
+            featuresHtml.Append("<ul style=\"margin: 0; padding-left: 20px; padding-right: 0; color: #1D3557; font-size: 14px; line-height: 1.7;\">");
             foreach (var feature in request.SelectedFeatures)
             {
-                featuresHtml.Append($"<li style=\"margin-bottom: 4px;\">{WebUtility.HtmlEncode(feature)}</li>");
+                featuresHtml.Append($"<li dir=\"auto\" style=\"margin-bottom: 4px; unicode-bidi: isolate; overflow-wrap: anywhere;\">{WebUtility.HtmlEncode(feature)}</li>");
             }
             featuresHtml.Append("</ul>");
         }
         else
         {
-            featuresHtml.Append("<span style=\"color: #64748b; font-size: 13px;\">None selected</span>");
+            featuresHtml.Append("<span style=\"color: #5F7A8E; font-size: 13px;\">None selected</span>");
         }
 
-        var clientPillBg = isReturning ? "#e0e7ff" : "#dcfce7";
-        var clientPillFg = isReturning ? "#3730a3" : "#166534";
+        var headerExtraHtml =
+            $@"<span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: {clientBadgeBg}; color: #FFFFFF; font-size: 11px; font-weight: 700; margin-left: 6px; margin-bottom: 4px;"">{clientStatusLabel}</span>";
 
-        var html = $@"<!DOCTYPE html>
-<html lang=""en"" dir=""ltr"">
-<head>
-  <meta charset=""utf-8"">
-  <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
-  <meta name=""color-scheme"" content=""light"">
-  <meta name=""supported-color-schemes"" content=""light"">
-  <title>New Project Inquiry - {refNum}</title>
-</head>
-<body style=""margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #0f172a; direction: ltr;"">
-  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: #f1f5f9; padding: 28px 14px;"">
-    <tr>
-      <td align=""center"">
-        <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""max-width: 580px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;"">
-          <!-- Clean Brand Header -->
-          <tr>
-            <td style=""background-color: #0f2342; padding: 26px 28px; text-align: left; border-bottom: 4px solid #2563eb;"">
-              <div style=""font-size: 24px; font-weight: 800; letter-spacing: 2px; color: #ffffff; line-height: 1;"">INVOX</div>
-              <div style=""margin-top: 12px;"">
-                <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: #1e3a63; color: #bfdbfe; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; margin-right: 6px; margin-bottom: 6px;"">NEW PROJECT INQUIRY</span>
-                <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: {clientBadgeBg}; color: #ffffff; font-size: 11px; font-weight: 700; margin-right: 6px; margin-bottom: 6px;"">{clientStatusLabel}</span>
-                <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: rgba(255,255,255,0.16); color: #f1f5f9; font-size: 11px; font-weight: 600; margin-bottom: 6px;"">{complexity}</span>
-              </div>
-              <h1 style=""margin: 12px 0 8px 0; font-size: 21px; line-height: 1.35; font-weight: 700; color: #ffffff;"">New Project Request Received</h1>
-              <div style=""display: inline-block; padding: 5px 12px; border-radius: 8px; background-color: rgba(255,255,255,0.12); color: #e2e8f0; font-size: 12px; font-family: 'Courier New', Courier, monospace; letter-spacing: 0.4px; white-space: nowrap;"">{refNum}</div>
-            </td>
-          </tr>
+        var headerRefHtml =
+            $@"<div style=""margin-top: 12px;"">
+                <span dir=""ltr"" style=""display: inline-block; max-width: 100%; box-sizing: border-box; padding: 5px 12px; border-radius: 8px; background-color: rgba(255,255,255,0.12); border: 1px solid rgba(168,218,220,0.28); color: {Honeydew}; font-size: 12px; font-family: 'Courier New', Courier, monospace; letter-spacing: 0.4px; direction: ltr; unicode-bidi: isolate; word-break: break-all;"">{refNum}</span>
+              </div>";
 
-          <!-- Content Body -->
-          <tr>
-            <td style=""padding: 28px;"">
-              <h2 style=""margin: 0 0 12px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #1e3a63;"">Client Contact Details</h2>
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 24px 0; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px;"">
-                <tr>
-                  <td width=""120"" style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Client Status</td>
-                  <td style=""padding: 11px 16px; border-bottom: 1px solid #e2e8f0;"">
-                    <span style=""display: inline-block; padding: 3px 10px; border-radius: 999px; background-color: {clientPillBg}; color: {clientPillFg}; font-size: 12px; font-weight: 700;"">{clientStatusLabel}</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Full Name</td>
-                  <td style=""padding: 11px 16px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #e2e8f0;"">{fullName}</td>
-                </tr>
-                <tr>
-                  <td style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Company</td>
-                  <td style=""padding: 11px 16px; color: #0f172a; border-bottom: 1px solid #e2e8f0;"">{companyName}</td>
-                </tr>
-                <tr>
-                  <td style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Email</td>
-                  <td style=""padding: 11px 16px; border-bottom: 1px solid #e2e8f0;""><a href=""mailto:{email}"" style=""color: #2563eb; text-decoration: none; font-weight: 600;"">{email}</a></td>
-                </tr>
-                <tr>
-                  <td style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Phone</td>
-                  <td style=""padding: 11px 16px; color: #0f172a; border-bottom: 1px solid #e2e8f0;"">{phone}</td>
-                </tr>
-                <tr>
-                  <td style=""padding: 11px 16px; color: #64748b;"">Submitted At</td>
-                  <td style=""padding: 11px 16px; color: #334155; font-size: 13px;"">{submissionTime}</td>
-                </tr>
+        var bodyHtml = $@"
+              {SectionHeading("Client Contact Details", "left")}
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0; background-color: {SurfaceSoft}; border: 1px solid {BorderSubtle}; border-radius: 10px; border-collapse: separate; overflow: hidden;"">
+                {DetailRow("Full Name", $"<span dir=\"auto\" style=\"unicode-bidi: isolate;\">{fullName}</span>", "left", bold: true, hasBottomBorder: true)}
+                {DetailRow("Company", companyName, "left", hasBottomBorder: true)}
+                {DetailRow("Email", $"<a href=\"mailto:{email}\" dir=\"ltr\" style=\"color: {Cerulean}; text-decoration: none; font-weight: 600; direction: ltr; unicode-bidi: isolate; word-break: break-all;\">{email}</a>", "left", hasBottomBorder: true)}
+                {DetailRow("Phone", Ltr(phone), "left", hasBottomBorder: true)}
+                {DetailRow("Submitted", Ltr(submissionTime), "left", muted: true, hasBottomBorder: false)}
               </table>
 
-              <h2 style=""margin: 0 0 12px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #1e3a63;"">Project Specification</h2>
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 24px 0; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px;"">
-                <tr>
-                  <td width=""120"" style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Project Type</td>
-                  <td style=""padding: 11px 16px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #e2e8f0;"">{projectType}</td>
-                </tr>
-                <tr>
-                  <td style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Scope</td>
-                  <td style=""padding: 11px 16px; color: #0f172a; border-bottom: 1px solid #e2e8f0;"">{projectScope}</td>
-                </tr>
-                <tr>
-                  <td style=""padding: 11px 16px; color: #64748b;"">Complexity</td>
-                  <td style=""padding: 11px 16px; color: #0f172a; font-weight: 600;"">{complexity}</td>
-                </tr>
+              {SectionHeading("Project Specification", "left")}
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0; background-color: {SurfaceSoft}; border: 1px solid {BorderSubtle}; border-radius: 10px; border-collapse: separate; overflow: hidden;"">
+                {DetailRow("Project Type", $"<span dir=\"auto\" style=\"unicode-bidi: isolate;\">{projectType}</span>", "left", bold: true, hasBottomBorder: true)}
+                {DetailRow("Scope", $"<span dir=\"auto\" style=\"unicode-bidi: isolate;\">{projectScope}</span>", "left", hasBottomBorder: true)}
+                {DetailRow("Complexity", complexity, "left", bold: true, hasBottomBorder: false)}
               </table>
 
-              <h2 style=""margin: 0 0 12px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #1e3a63;"">Selected Features</h2>
-              <div style=""background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; margin-bottom: 24px;"">
+              {SectionHeading("Selected Features", "left")}
+              <div style=""background-color: {SurfaceSoft}; border: 1px solid {BorderSubtle}; border-radius: 10px; padding: 14px 16px; margin: 0 0 22px 0; overflow-wrap: anywhere;"">
                 {featuresHtml}
               </div>
 
-              <h2 style=""margin: 0 0 12px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #1e3a63;"">Project Description</h2>
-              <div style=""background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; color: #1e293b; font-size: 14px; line-height: 1.7; white-space: pre-wrap; margin-bottom: 26px;"">{description}</div>
+              {SectionHeading("Project Description", "left")}
+              <div dir=""auto"" style=""background-color: {SurfaceSoft}; border: 1px solid {BorderSubtle}; border-radius: 10px; padding: 14px 16px; color: {TextPrimary}; font-size: 14px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; unicode-bidi: isolate; margin: 0 0 24px 0;"">{description}</div>
 
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"">
-                <tr>
-                  <td align=""center"">
-                    <a href=""{WebUtility.HtmlEncode(_adminBaseUrl)}/admin/project-requests?referenceNumber={refNum}"" style=""display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 700; font-size: 14px;"">Open Request in Admin Dashboard &rarr;</a>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
+              {CtaButton(encodedAdminUrl, "Open Request in Admin Dashboard &rarr;", Coral)}";
 
-          <!-- Footer -->
-          <tr>
-            <td style=""background-color: #f8fafc; padding: 18px 28px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;"">
-              <p style=""margin: 0;"">&copy; {DateTime.UtcNow.Year} INVOX Software Company &mdash; Automated Operational Notification</p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>";
+        var html = BuildEmailShell(
+            isAr: false,
+            title: $"New Project Inquiry - {refNumRaw}",
+            preheader: $"{clientStatusLabel} • {request.ProjectType} • {refNumRaw}",
+            badgeText: "NEW PROJECT INQUIRY",
+            headerBadgeBg: Cerulean,
+            headerBadgeFg: Honeydew,
+            heading: "New Project Request Received",
+            accentBarColor: Coral,
+            bodyHtml: bodyHtml,
+            footerNote: "Automated Operational Notification",
+            includeSupportLine: false,
+            headerExtraBadgeHtml: headerExtraHtml,
+            headerAfterTitleHtml: headerRefHtml,
+            maxWidth: 580);
 
-        var plainText = $@"
-============================================================
-INVOX PLATFORM NOTIFICATION - NEW PROJECT INQUIRY
-============================================================
-Reference: {request.ReferenceNumber}
-Complexity: {request.Complexity}
+        var featuresPlain = request.SelectedFeatures.Count > 0
+            ? string.Join("\n", request.SelectedFeatures.Select(f => "* " + f))
+            : "None selected";
+
+        var plainText = $@"INVOX — NEW PROJECT INQUIRY
+------------------------------------------------------------
+Reference:     {request.ReferenceNumber}
 Client Status: {clientStatusLabel}
-Submitted: {submissionTime}
+Submitted:     {submissionTime}
 
 CLIENT CONTACT DETAILS
 ------------------------------------------------------------
@@ -194,20 +153,17 @@ Complexity:   {request.Complexity}
 
 SELECTED FEATURES
 ------------------------------------------------------------
-{(request.SelectedFeatures.Count > 0 ? string.Join("\n", request.SelectedFeatures.Select(f => "* " + f)) : "None selected")}
+{featuresPlain}
 
 PROJECT DESCRIPTION
 ------------------------------------------------------------
 {request.ProjectDescription}
 
-DIRECT ACTION LINK
+OPEN IN ADMIN DASHBOARD
 ------------------------------------------------------------
-Open Request Details: {_adminBaseUrl}/admin/project-requests?referenceNumber={request.ReferenceNumber}
+{adminUrl}
 
-============================================================
-INVOX Software Company - Automated Customer Inquiry System
-============================================================
-";
+© {DateTime.UtcNow.Year} INVOX Software Company — Automated Operational Notification";
 
         return (html, plainText);
     }
@@ -217,90 +173,46 @@ INVOX Software Company - Automated Customer Inquiry System
         var fullName = WebUtility.HtmlEncode(message.FullName);
         var email = WebUtility.HtmlEncode(message.Email);
         var phone = string.IsNullOrWhiteSpace(message.Phone)
-            ? "<em>Not provided</em>"
-            : WebUtility.HtmlEncode(message.Phone);
+            ? "<em style=\"color: #5F7A8E;\">Not provided</em>"
+            : Ltr(WebUtility.HtmlEncode(message.Phone));
         var subject = WebUtility.HtmlEncode(message.Subject);
         var msgText = WebUtility.HtmlEncode(message.Message);
+        var receivedAt = message.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm:ss") + " UTC";
+        var adminUrl = $"{_adminBaseUrl}/admin/contact-messages";
+        var encodedAdminUrl = WebUtility.HtmlEncode(adminUrl);
 
-        var html = $@"<!DOCTYPE html>
-<html lang=""en"" dir=""ltr"">
-<head>
-  <meta charset=""utf-8"">
-  <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
-  <meta name=""color-scheme"" content=""light"">
-  <meta name=""supported-color-schemes"" content=""light"">
-  <title>New Contact Message - {subject}</title>
-</head>
-<body style=""margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #0f172a; direction: ltr;"">
-  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: #f1f5f9; padding: 28px 14px;"">
-    <tr>
-      <td align=""center"">
-        <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""max-width: 580px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;"">
-          <!-- Clean Brand Header -->
-          <tr>
-            <td style=""background-color: #0f2342; padding: 26px 28px; text-align: left; border-bottom: 4px solid #0d9488;"">
-              <div style=""font-size: 24px; font-weight: 800; letter-spacing: 2px; color: #ffffff; line-height: 1;"">INVOX</div>
-              <div style=""margin-top: 12px;"">
-                <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: #134e4a; color: #99f6e4; font-size: 11px; font-weight: 700; letter-spacing: 0.6px;"">DIRECT CONTACT MESSAGE</span>
-              </div>
-              <h1 style=""margin: 12px 0 0 0; font-size: 21px; line-height: 1.35; font-weight: 700; color: #ffffff;"">New Contact Form Message</h1>
-            </td>
-          </tr>
-
-          <!-- Content Body -->
-          <tr>
-            <td style=""padding: 28px;"">
-              <h2 style=""margin: 0 0 12px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #0f766e;"">Sender Information</h2>
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 24px 0; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px;"">
-                <tr>
-                  <td width=""120"" style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Sender Name</td>
-                  <td style=""padding: 11px 16px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #e2e8f0;"">{fullName}</td>
-                </tr>
-                <tr>
-                  <td style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Email</td>
-                  <td style=""padding: 11px 16px; border-bottom: 1px solid #e2e8f0;""><a href=""mailto:{email}"" style=""color: #0d9488; text-decoration: none; font-weight: 600;"">{email}</a></td>
-                </tr>
-                <tr>
-                  <td style=""padding: 11px 16px; color: #64748b; border-bottom: 1px solid #e2e8f0;"">Phone</td>
-                  <td style=""padding: 11px 16px; color: #0f172a; border-bottom: 1px solid #e2e8f0;"">{phone}</td>
-                </tr>
-                <tr>
-                  <td style=""padding: 11px 16px; color: #64748b;"">Subject</td>
-                  <td style=""padding: 11px 16px; color: #0f172a; font-weight: 700;"">{subject}</td>
-                </tr>
+        var bodyHtml = $@"
+              {SectionHeading("Sender Information", "left")}
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0; background-color: {SurfaceSoft}; border: 1px solid {BorderSubtle}; border-radius: 10px; border-collapse: separate; overflow: hidden;"">
+                {DetailRow("Sender Name", $"<span dir=\"auto\" style=\"unicode-bidi: isolate;\">{fullName}</span>", "left", bold: true, hasBottomBorder: true)}
+                {DetailRow("Email", $"<a href=\"mailto:{email}\" dir=\"ltr\" style=\"color: {Cerulean}; text-decoration: none; font-weight: 600; direction: ltr; unicode-bidi: isolate; word-break: break-all;\">{email}</a>", "left", hasBottomBorder: true)}
+                {DetailRow("Phone", phone, "left", hasBottomBorder: true)}
+                {DetailRow("Subject", $"<span dir=\"auto\" style=\"unicode-bidi: isolate;\">{subject}</span>", "left", bold: true, hasBottomBorder: true)}
+                {DetailRow("Received", Ltr(receivedAt), "left", muted: true, hasBottomBorder: false)}
               </table>
 
-              <h2 style=""margin: 0 0 12px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #0f766e;"">Message Content</h2>
-              <div style=""background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; color: #1e293b; font-size: 14px; line-height: 1.7; white-space: pre-wrap; margin-bottom: 26px;"">{msgText}</div>
+              {SectionHeading("Message Content", "left")}
+              <div dir=""auto"" style=""background-color: {SurfaceSoft}; border: 1px solid {BorderSubtle}; border-radius: 10px; padding: 14px 16px; color: {TextPrimary}; font-size: 14px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; unicode-bidi: isolate; margin: 0 0 24px 0;"">{msgText}</div>
 
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"">
-                <tr>
-                  <td align=""center"">
-                    <a href=""{WebUtility.HtmlEncode(_adminBaseUrl)}/admin/contact-messages"" style=""display: inline-block; background-color: #0d9488; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 700; font-size: 14px;"">Open Contact Messages &rarr;</a>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
+              {CtaButton(encodedAdminUrl, "Open Contact Messages &rarr;", Navy)}";
 
-          <!-- Footer -->
-          <tr>
-            <td style=""background-color: #f8fafc; padding: 18px 28px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;"">
-              <p style=""margin: 0;"">&copy; {DateTime.UtcNow.Year} INVOX Software Company &mdash; Automated Operational Notification</p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>";
+        var html = BuildEmailShell(
+            isAr: false,
+            title: $"New Contact Message - {message.Subject}",
+            preheader: $"From {message.FullName}: {message.Subject}",
+            badgeText: "DIRECT CONTACT MESSAGE",
+            headerBadgeBg: "#2A4A73",
+            headerBadgeFg: Ice,
+            heading: "New Contact Form Message",
+            accentBarColor: Ice,
+            bodyHtml: bodyHtml,
+            footerNote: "Automated Operational Notification",
+            includeSupportLine: false,
+            maxWidth: 580);
 
-        var plainText = $@"
-============================================================
-INVOX PLATFORM NOTIFICATION - NEW CONTACT MESSAGE
-============================================================
-Received: {message.CreatedAtUtc:yyyy-MM-dd HH:mm:ss} UTC
+        var plainText = $@"INVOX — NEW CONTACT MESSAGE
+------------------------------------------------------------
+Received: {receivedAt}
 
 SENDER INFORMATION
 ------------------------------------------------------------
@@ -313,10 +225,11 @@ MESSAGE CONTENT
 ------------------------------------------------------------
 {message.Message}
 
-============================================================
-INVOX Software Company - Automated Customer Inquiry System
-============================================================
-";
+OPEN IN ADMIN DASHBOARD
+------------------------------------------------------------
+{adminUrl}
+
+© {DateTime.UtcNow.Year} INVOX Software Company — Automated Operational Notification";
 
         return (html, plainText);
     }
@@ -329,144 +242,92 @@ INVOX Software Company - Automated Customer Inquiry System
         bool isGoogleOnlyAccount)
     {
         var isAr = string.Equals(language, "ar", StringComparison.OrdinalIgnoreCase);
-        var dir = isAr ? "rtl" : "ltr";
         var align = isAr ? "right" : "left";
+        var oppAlign = isAr ? "left" : "right";
         var displayName = string.IsNullOrWhiteSpace(fullName)
             ? (isAr ? "عميلنا العزيز" : "Valued User")
             : fullName.Trim();
         var safeName = WebUtility.HtmlEncode(displayName);
         var safeOtp = WebUtility.HtmlEncode(otpCode);
-        var resetPageUrl = WebUtility.HtmlEncode($"{_adminBaseUrl}/portal/forgot-password");
-        var siteUrl = WebUtility.HtmlEncode(_adminBaseUrl);
+        var resetPageUrl = $"{_adminBaseUrl}/portal/forgot-password";
+        var encodedResetUrl = WebUtility.HtmlEncode(resetPageUrl);
 
         var subject = isAr
-            ? $"رمز التحقق ({otpCode}) لاستعادة كلمة المرور – INVOX"
-            : $"Your INVOX Verification Code ({otpCode}) – Password Reset";
+            ? $"رمز التحقق لاستعادة كلمة المرور: {otpCode} – INVOX"
+            : $"Your INVOX Verification Code: {otpCode} – Password Reset";
 
         var preheader = isAr
-            ? $"رمز التحقق الخاص بك هو {otpCode} وصالح لمدة {expiryMinutes} دقائق."
+            ? $"رمز التحقق الخاص بك هو {otpCode} وصالح لمدة {ArabicMinutesLabel(expiryMinutes)}."
             : $"Your verification code is {otpCode} and expires in {expiryMinutes} minutes.";
 
         var badgeText = isAr ? "استعادة الحساب" : "ACCOUNT RECOVERY";
         var heading = isAr ? "رمز التحقق لإعادة تعيين كلمة المرور" : "Password Reset Verification Code";
-        var greeting = isAr ? $"مرحباً {safeName}،" : $"Hello {safeName},";
+        var greeting = isAr
+            ? $"مرحباً <span dir=\"auto\" style=\"unicode-bidi: isolate;\">{safeName}</span>،"
+            : $"Hello <span dir=\"auto\" style=\"unicode-bidi: isolate;\">{safeName}</span>,";
         var intro = isAr
-            ? "تلقّينا طلباً لإعادة تعيين كلمة المرور الخاصة بحسابك في منصة <strong>INVOX</strong>. أدخل رمز التحقق التالي لإكمال العملية بأمان:"
+            ? "تلقّينا طلباً لإعادة تعيين كلمة المرور الخاصة بحسابك في منصة <strong dir=\"ltr\" style=\"unicode-bidi: isolate;\">INVOX</strong>. أدخل رمز التحقق التالي لإكمال العملية بأمان:"
             : "We received a request to reset the password for your <strong>INVOX</strong> account. Enter the verification code below to continue securely:";
 
         var codeLabel = isAr ? "رمز التحقق (6 أرقام)" : "VERIFICATION CODE";
         var expiryLabel = isAr ? "صلاحية الرمز" : "Expires in";
-        var expiryValue = isAr ? $"{expiryMinutes} دقائق من وقت الإرسال" : $"{expiryMinutes} minutes";
+        var expiryValue = isAr ? ArabicMinutesLabel(expiryMinutes) : $"{expiryMinutes} minutes";
         var usageLabel = isAr ? "الاستخدام" : "Usage";
         var usageValue = isAr ? "مرة واحدة فقط" : "Single use only";
-        var tipLabel = isAr ? "تأمين الحساب" : "Security tip";
+        var tipLabel = isAr ? "تنبيه أمني" : "Security tip";
         var tipValue = isAr ? "لا تشارك هذا الرمز مع أي شخص" : "Never share this code with anyone";
         var ctaText = isAr ? "العودة لصفحة إدخال الرمز" : "Return to Reset Page";
 
         var googleNoteHtml = isGoogleOnlyAccount
             ? (isAr
-                ? @"<table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 20px 0;""><tr><td style=""padding: 14px 16px; border-radius: 8px; background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 13px; line-height: 1.75;""><strong>ملاحظة لحسابات Google:</strong> هذا الحساب مسجّل عبر Google ولا يحتوي على كلمة مرور محلية بعد. يمكنك الاستمرار بالدخول مباشرة بحساب Google، أو استخدام الرمز أعلاه لإنشاء كلمة مرور محلية إضافية.</td></tr></table>"
-                : @"<table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 20px 0;""><tr><td style=""padding: 14px 16px; border-radius: 8px; background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 13px; line-height: 1.7;""><strong>Note for Google Sign-In accounts:</strong> This account uses Google Sign-In and does not have a local password yet. You can keep signing in directly with Google, or use the code above to set a local password.</td></tr></table>")
+                ? $@"<table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0;""><tr><td style=""padding: 14px 16px; border-radius: 10px; background-color: {Honeydew}; border: 1px solid {Ice}; border-right: 4px solid {Cerulean}; color: {Navy}; font-size: 13px; line-height: 1.75; text-align: right;""><strong>ملاحظة لحسابات <span dir=""ltr"" style=""unicode-bidi: isolate;"">Google</span>:</strong> هذا الحساب مسجّل عبر <span dir=""ltr"" style=""unicode-bidi: isolate;"">Google</span> ولا يحتوي على كلمة مرور محلية بعد. يمكنك الاستمرار بالدخول مباشرة بحساب <span dir=""ltr"" style=""unicode-bidi: isolate;"">Google</span>، أو استخدام الرمز أعلاه لإنشاء كلمة مرور محلية إضافية.</td></tr></table>"
+                : $@"<table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0;""><tr><td style=""padding: 14px 16px; border-radius: 10px; background-color: {Honeydew}; border: 1px solid {Ice}; border-left: 4px solid {Cerulean}; color: {Navy}; font-size: 13px; line-height: 1.7; text-align: left;""><strong>Note for Google Sign-In accounts:</strong> This account uses Google Sign-In and does not have a local password yet. You can keep signing in directly with Google, or use the code above to set a local password.</td></tr></table>")
             : string.Empty;
 
         var safety = isAr
             ? "إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذه الرسالة بأمان ولن يتم تغيير أي بيانات في حسابك."
             : "If you did not request a password reset, you can safely ignore this email—your account remains unchanged.";
 
-        var supportLineHtml = !string.IsNullOrWhiteSpace(_supportEmail)
-            ? (isAr
-                ? $@"<p style=""margin: 6px 0 0 0; font-size: 12px; color: #64748b;"">هل تحتاج مساعدة؟ تواصل معنا على <a href=""mailto:{WebUtility.HtmlEncode(_supportEmail)}"" style=""color: #1e3a63; text-decoration: none; font-weight: 600;"">{WebUtility.HtmlEncode(_supportEmail)}</a></p>"
-                : $@"<p style=""margin: 6px 0 0 0; font-size: 12px; color: #64748b;"">Need help? Contact us at <a href=""mailto:{WebUtility.HtmlEncode(_supportEmail)}"" style=""color: #1e3a63; text-decoration: none; font-weight: 600;"">{WebUtility.HtmlEncode(_supportEmail)}</a></p>")
-            : string.Empty;
+        var bodyHtml = $@"
+              <p style=""margin: 0 0 12px 0; font-size: 16px; color: {TextPrimary}; font-weight: 700; line-height: 1.5;"">{greeting}</p>
+              <p style=""margin: 0 0 24px 0; font-size: 14px; color: {TextSecondary}; line-height: 1.8;"">{intro}</p>
 
-        var footerBrand = isAr
-            ? $@"© {DateTime.UtcNow.Year} <a href=""{siteUrl}"" style=""color: #1e3a63; text-decoration: none; font-weight: 700;"">INVOX Software Company</a> — رسالة أمنية آلية."
-            : $@"© {DateTime.UtcNow.Year} <a href=""{siteUrl}"" style=""color: #1e3a63; text-decoration: none; font-weight: 700;"">INVOX Software Company</a> — Automated security message.";
-
-        var html = $@"<!DOCTYPE html>
-<html lang=""{(isAr ? "ar" : "en")}"" dir=""{dir}"">
-<head>
-  <meta charset=""utf-8"">
-  <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
-  <meta name=""color-scheme"" content=""light"">
-  <meta name=""supported-color-schemes"" content=""light"">
-  <title>{WebUtility.HtmlEncode(subject)}</title>
-</head>
-<body style=""margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #0f172a; direction: {dir};"">
-  <div style=""display: none; max-height: 0; overflow: hidden; opacity: 0; mso-hide: all;"">{WebUtility.HtmlEncode(preheader)}</div>
-  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: #f1f5f9; padding: 32px 16px;"">
-    <tr>
-      <td align=""center"">
-        <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""max-width: 560px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;"">
-          <tr>
-            <td style=""background-color: #0f2342; padding: 28px 32px; text-align: {align}; border-bottom: 4px solid #2563eb;"">
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"">
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0; background-color: {SurfaceSoft}; border: 2px dashed {Cerulean}; border-radius: 12px;"">
                 <tr>
-                  <td style=""text-align: {align};"">
-                    <span style=""display: inline-block; font-size: 24px; font-weight: 800; letter-spacing: 2px; color: #ffffff; direction: ltr;"">INVOX</span>
-                    <div style=""margin-top: 14px;"">
-                      <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: #1e3a63; color: #bfdbfe; font-size: 11px; font-weight: 700; letter-spacing: 0.6px;"">{badgeText}</span>
-                    </div>
-                    <h1 style=""margin: 12px 0 0 0; font-size: 21px; line-height: 1.4; font-weight: 700; color: #ffffff;"">{heading}</h1>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style=""padding: 32px; text-align: {align};"">
-              <p style=""margin: 0 0 12px 0; font-size: 16px; color: #0f172a; font-weight: 700;"">{greeting}</p>
-              <p style=""margin: 0 0 24px 0; font-size: 14px; color: #334155; line-height: 1.8;"">{intro}</p>
-
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 24px 0; background-color: #f8fafc; border: 2px dashed #2563eb; border-radius: 12px;"">
-                <tr>
-                  <td style=""padding: 22px 16px; text-align: center;"">
-                    <div style=""font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #475569; text-transform: uppercase; margin-bottom: 10px;"">{codeLabel}</div>
-                    <div style=""font-family: 'Courier New', Courier, monospace; font-size: 36px; font-weight: 800; letter-spacing: 10px; color: #0f2342; direction: ltr; unicode-bidi: embed; padding-left: 10px;"">{safeOtp}</div>
+                  <td class=""otp-cell"" style=""padding: 20px 14px; text-align: center;"">
+                    <div style=""font-size: 11px; font-weight: 700; letter-spacing: {(isAr ? "0" : "0.8px")}; color: {TextMuted}; text-transform: uppercase; margin-bottom: 10px;"">{codeLabel}</div>
+                    <div class=""otp-code"" dir=""ltr"" style=""font-family: 'Courier New', Courier, monospace; font-size: 34px; font-weight: 800; letter-spacing: 8px; text-indent: 8px; color: {Navy}; direction: ltr; unicode-bidi: isolate; line-height: 1.2;"">{safeOtp}</div>
                   </td>
                 </tr>
               </table>
 
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;"">
-                <tr>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0;"">{expiryLabel}</td>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #0f172a; font-weight: 700; text-align: {(isAr ? "left" : "right")}; border-bottom: 1px solid #e2e8f0;"">{expiryValue}</td>
-                </tr>
-                <tr>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0;"">{usageLabel}</td>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #0f172a; font-weight: 700; text-align: {(isAr ? "left" : "right")}; border-bottom: 1px solid #e2e8f0;"">{usageValue}</td>
-                </tr>
-                <tr>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #475569;"">{tipLabel}</td>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #b45309; font-weight: 700; text-align: {(isAr ? "left" : "right")};"">{tipValue}</td>
-                </tr>
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0; background-color: {SurfaceSoft}; border: 1px solid {BorderSubtle}; border-radius: 10px; border-collapse: separate; overflow: hidden;"">
+                {SummaryPairRow(expiryLabel, expiryValue, align, oppAlign, hasBottomBorder: true)}
+                {SummaryPairRow(usageLabel, usageValue, align, oppAlign, hasBottomBorder: true)}
+                {SummaryPairRow(tipLabel, $"<span style=\"color: #B45309;\">{tipValue}</span>", align, oppAlign, hasBottomBorder: false)}
               </table>
 
               {googleNoteHtml}
 
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0;"">
-                <tr>
-                  <td align=""center"">
-                    <a href=""{resetPageUrl}"" style=""display: inline-block; padding: 12px 28px; background-color: #2563eb; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; border-radius: 8px;"">{ctaText}</a>
-                  </td>
-                </tr>
-              </table>
+              {CtaButton(encodedResetUrl, ctaText, Coral)}
 
-              <p style=""margin: 0; font-size: 13px; color: #64748b; line-height: 1.75;"">{safety}</p>
-            </td>
-          </tr>
-          <tr>
-            <td style=""background-color: #f8fafc; padding: 20px 32px; text-align: center; border-top: 1px solid #e2e8f0;"">
-              <p style=""margin: 0; font-size: 12px; color: #64748b;"">{footerBrand}</p>
-              {supportLineHtml}
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>";
+              <p style=""margin: 22px 0 0 0; font-size: 13px; color: {TextMuted}; line-height: 1.75;"">{safety}</p>";
+
+        var html = BuildEmailShell(
+            isAr: isAr,
+            title: subject,
+            preheader: preheader,
+            badgeText: badgeText,
+            headerBadgeBg: "#2A4A73",
+            headerBadgeFg: Ice,
+            heading: heading,
+            accentBarColor: Coral,
+            bodyHtml: bodyHtml,
+            footerNote: isAr ? "رسالة أمنية آلية" : "Automated security message",
+            includeSupportLine: true,
+            supportPrefixAr: "هل تحتاج مساعدة؟ تواصل معنا على",
+            supportPrefixEn: "Need help? Contact us at",
+            maxWidth: 560);
 
         var googleNotePlain = isGoogleOnlyAccount
             ? (isAr
@@ -475,8 +336,8 @@ INVOX Software Company - Automated Customer Inquiry System
             : string.Empty;
 
         var plainText = isAr
-            ? $"مرحباً {displayName}،\n\nتلقّينا طلباً لإعادة تعيين كلمة المرور لحسابك في INVOX.\nرمز التحقق الخاص بك هو: {otpCode}\n\n- الصلاحية: {expiryMinutes} دقائق\n- الاستخدام: مرة واحدة فقط\n- لا تشارك هذا الرمز مع أي شخص\n{googleNotePlain}\nالعودة لصفحة الاستعادة: {_adminBaseUrl}/portal/forgot-password\n\n{safety}\n\nINVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nالدعم: {_supportEmail}" : string.Empty)
-            : $"Hello {displayName},\n\nWe received a request to reset the password for your INVOX account.\nYour verification code is: {otpCode}\n\n- Expires in: {expiryMinutes} minutes\n- Usage: Single use only\n- Never share this code with anyone\n{googleNotePlain}\nReturn to reset page: {_adminBaseUrl}/portal/forgot-password\n\n{safety}\n\nINVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nSupport: {_supportEmail}" : string.Empty);
+            ? $"مرحباً {displayName}،\n\nتلقّينا طلباً لإعادة تعيين كلمة المرور لحسابك في INVOX.\n\nرمز التحقق: {otpCode}\n- الصلاحية: {expiryValue}\n- الاستخدام: مرة واحدة فقط\n- لا تشارك هذا الرمز مع أي شخص\n{googleNotePlain}\nالعودة لصفحة إدخال الرمز:\n{resetPageUrl}\n\n{safety}\n\n© {DateTime.UtcNow.Year} INVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nالدعم: {_supportEmail}" : string.Empty)
+            : $"Hello {displayName},\n\nWe received a request to reset the password for your INVOX account.\n\nVerification code: {otpCode}\n- Expires in: {expiryValue}\n- Usage: Single use only\n- Never share this code with anyone\n{googleNotePlain}\nReturn to reset page:\n{resetPageUrl}\n\n{safety}\n\n© {DateTime.UtcNow.Year} INVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nSupport: {_supportEmail}" : string.Empty);
 
         return (subject, html, plainText);
     }
@@ -487,117 +348,79 @@ INVOX Software Company - Automated Customer Inquiry System
         string language)
     {
         var isAr = string.Equals(language, "ar", StringComparison.OrdinalIgnoreCase);
-        var dir = isAr ? "rtl" : "ltr";
         var align = isAr ? "right" : "left";
+        var oppAlign = isAr ? "left" : "right";
         var displayName = string.IsNullOrWhiteSpace(fullName)
             ? (isAr ? "عميلنا العزيز" : "Valued User")
             : fullName.Trim();
         var safeName = WebUtility.HtmlEncode(displayName);
         var timestamp = changedAtUtc.ToString("yyyy-MM-dd HH:mm") + " UTC";
-        var loginUrl = WebUtility.HtmlEncode($"{_adminBaseUrl}/portal/login");
-        var siteUrl = WebUtility.HtmlEncode(_adminBaseUrl);
+        var loginUrl = $"{_adminBaseUrl}/portal/login";
+        var encodedLoginUrl = WebUtility.HtmlEncode(loginUrl);
 
         var subject = isAr
             ? "تنبيه أمني: تم تغيير كلمة المرور لحسابك – INVOX"
             : "Security Alert: Your INVOX Password Was Changed";
 
+        var preheader = isAr
+            ? $"تم تغيير كلمة المرور لحسابك في INVOX بتاريخ {timestamp}."
+            : $"Your INVOX account password was changed on {timestamp}.";
+
         var badgeText = isAr ? "تنبيه أمني" : "SECURITY ALERT";
         var heading = isAr ? "تم تحديث كلمة المرور بنجاح" : "Your Account Password Was Changed";
-        var greeting = isAr ? $"مرحباً {safeName}،" : $"Hello {safeName},";
+        var greeting = isAr
+            ? $"مرحباً <span dir=\"auto\" style=\"unicode-bidi: isolate;\">{safeName}</span>،"
+            : $"Hello <span dir=\"auto\" style=\"unicode-bidi: isolate;\">{safeName}</span>,";
         var body = isAr
-            ? "نؤكد لك أنه تم تحديث كلمة المرور الخاصة بحسابك في منصة <strong>INVOX</strong> بنجاح، وتم تسجيل الخروج من جميع الجلسات القديمة تلقائياً لحماية حسابك."
+            ? "نؤكد لك أنه تم تحديث كلمة المرور الخاصة بحسابك في منصة <strong dir=\"ltr\" style=\"unicode-bidi: isolate;\">INVOX</strong> بنجاح، وتم تسجيل الخروج من جميع الجلسات القديمة تلقائياً لحماية حسابك."
             : "This confirms that the password for your <strong>INVOX</strong> account was updated successfully. All previous active sessions have been signed out automatically for your security.";
         var timeLabel = isAr ? "وقت التغيير" : "Changed at";
         var sessionsLabel = isAr ? "الجلسات السابقة" : "Previous sessions";
         var sessionsValue = isAr ? "تم إلغاؤها بالكامل" : "Signed out & revoked";
         var warningTitle = isAr ? "لم تقم بهذا التغيير؟" : "Didn't make this change?";
         var warning = isAr
-            ? "إذا لم تكن أنت من غيّر كلمة المرور، يرجى تغييرها فوراً والتواصل مع فريق الدعم وتأمين بريدك الإلكتروني."
+            ? "إذا لم تكن أنت من غيّر كلمة المرور، يرجى إعادة تعيينها فوراً وتأمين بريدك الإلكتروني والتواصل مع فريق الدعم."
             : "If you did not make this change, please reset your password immediately, secure your email account, and contact our support team.";
         var ctaText = isAr ? "تسجيل الدخول لحسابك" : "Sign In to Your Account";
 
-        var supportLineHtml = !string.IsNullOrWhiteSpace(_supportEmail)
-            ? (isAr
-                ? $@"<p style=""margin: 6px 0 0 0; font-size: 12px; color: #64748b;"">للدعم الفوري: <a href=""mailto:{WebUtility.HtmlEncode(_supportEmail)}"" style=""color: #0f766e; text-decoration: none; font-weight: 600;"">{WebUtility.HtmlEncode(_supportEmail)}</a></p>"
-                : $@"<p style=""margin: 6px 0 0 0; font-size: 12px; color: #64748b;"">Immediate support: <a href=""mailto:{WebUtility.HtmlEncode(_supportEmail)}"" style=""color: #0f766e; text-decoration: none; font-weight: 600;"">{WebUtility.HtmlEncode(_supportEmail)}</a></p>")
-            : string.Empty;
+        var bodyHtml = $@"
+              <p style=""margin: 0 0 12px 0; font-size: 16px; color: {TextPrimary}; font-weight: 700; line-height: 1.5;"">{greeting}</p>
+              <p style=""margin: 0 0 22px 0; font-size: 14px; color: {TextSecondary}; line-height: 1.8;"">{body}</p>
 
-        var footerBrand = isAr
-            ? $@"© {DateTime.UtcNow.Year} <a href=""{siteUrl}"" style=""color: #0f766e; text-decoration: none; font-weight: 700;"">INVOX Software Company</a> — رسالة أمنية آلية."
-            : $@"© {DateTime.UtcNow.Year} <a href=""{siteUrl}"" style=""color: #0f766e; text-decoration: none; font-weight: 700;"">INVOX Software Company</a> — Automated security message.";
-
-        var html = $@"<!DOCTYPE html>
-<html lang=""{(isAr ? "ar" : "en")}"" dir=""{dir}"">
-<head>
-  <meta charset=""utf-8"">
-  <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
-  <meta name=""color-scheme"" content=""light"">
-  <meta name=""supported-color-schemes"" content=""light"">
-  <title>{WebUtility.HtmlEncode(subject)}</title>
-</head>
-<body style=""margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #0f172a; direction: {dir};"">
-  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: #f1f5f9; padding: 32px 16px;"">
-    <tr>
-      <td align=""center"">
-        <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""max-width: 560px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;"">
-          <tr>
-            <td style=""background-color: #0f2342; padding: 28px 32px; text-align: {align}; border-bottom: 4px solid #0d9488;"">
-              <span style=""display: inline-block; font-size: 24px; font-weight: 800; letter-spacing: 2px; color: #ffffff; direction: ltr;"">INVOX</span>
-              <div style=""margin-top: 14px;"">
-                <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: #134e4a; color: #99f6e4; font-size: 11px; font-weight: 700; letter-spacing: 0.6px;"">{badgeText}</span>
-              </div>
-              <h1 style=""margin: 12px 0 0 0; font-size: 21px; line-height: 1.4; font-weight: 700; color: #ffffff;"">{heading}</h1>
-            </td>
-          </tr>
-          <tr>
-            <td style=""padding: 32px; text-align: {align};"">
-              <p style=""margin: 0 0 12px 0; font-size: 16px; color: #0f172a; font-weight: 700;"">{greeting}</p>
-              <p style=""margin: 0 0 22px 0; font-size: 14px; color: #334155; line-height: 1.8;"">{body}</p>
-
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;"">
-                <tr>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0;"">{timeLabel}</td>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #0f172a; font-weight: 700; text-align: {(isAr ? "left" : "right")}; border-bottom: 1px solid #e2e8f0; direction: ltr;"">{timestamp}</td>
-                </tr>
-                <tr>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #475569;"">{sessionsLabel}</td>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #0f766e; font-weight: 700; text-align: {(isAr ? "left" : "right")};"">{sessionsValue}</td>
-                </tr>
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0; background-color: {SurfaceSoft}; border: 1px solid {BorderSubtle}; border-radius: 10px; border-collapse: separate; overflow: hidden;"">
+                {SummaryPairRow(timeLabel, Ltr(timestamp), align, oppAlign, hasBottomBorder: true)}
+                {SummaryPairRow(sessionsLabel, $"<span style=\"color: #047857;\">{sessionsValue}</span>", align, oppAlign, hasBottomBorder: false)}
               </table>
 
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0;"">
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 24px 0;"">
                 <tr>
-                  <td style=""padding: 14px 16px; border-radius: 8px; background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; line-height: 1.75;"">
+                  <td style=""padding: 14px 16px; border-radius: 10px; background-color: #FEF2F2; border: 1px solid #FECACA; border-{align}: 4px solid {Coral}; color: #991B1B; font-size: 13px; line-height: 1.75; text-align: {align};"">
                     <strong>{warningTitle}</strong><br />{warning}
                   </td>
                 </tr>
               </table>
 
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"">
-                <tr>
-                  <td align=""center"">
-                    <a href=""{loginUrl}"" style=""display: inline-block; padding: 12px 28px; background-color: #0d9488; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; border-radius: 8px;"">{ctaText}</a>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style=""background-color: #f8fafc; padding: 20px 32px; text-align: center; border-top: 1px solid #e2e8f0;"">
-              <p style=""margin: 0; font-size: 12px; color: #64748b;"">{footerBrand}</p>
-              {supportLineHtml}
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>";
+              {CtaButton(encodedLoginUrl, ctaText, Navy)}";
+
+        var html = BuildEmailShell(
+            isAr: isAr,
+            title: subject,
+            preheader: preheader,
+            badgeText: badgeText,
+            headerBadgeBg: "#5E2837",
+            headerBadgeFg: "#FFD6DA",
+            heading: heading,
+            accentBarColor: Coral,
+            bodyHtml: bodyHtml,
+            footerNote: isAr ? "رسالة أمنية آلية" : "Automated security message",
+            includeSupportLine: true,
+            supportPrefixAr: "للدعم الفوري:",
+            supportPrefixEn: "Immediate support:",
+            maxWidth: 560);
 
         var plainText = isAr
-            ? $"مرحباً {displayName}،\n\nتم تحديث كلمة المرور الخاصة بحسابك في INVOX بتاريخ {timestamp}.\nتم إلغاء جميع الجلسات السابقة لحماية حسابك.\n\n{warningTitle} {warning}\nتسجيل الدخول: {_adminBaseUrl}/portal/login\n\nINVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nالدعم: {_supportEmail}" : string.Empty)
-            : $"Hello {displayName},\n\nYour INVOX account password was updated on {timestamp}.\nAll previous active sessions have been signed out for your security.\n\n{warningTitle} {warning}\nSign in: {_adminBaseUrl}/portal/login\n\nINVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nSupport: {_supportEmail}" : string.Empty);
+            ? $"مرحباً {displayName}،\n\nتم تحديث كلمة المرور الخاصة بحسابك في INVOX بتاريخ {timestamp}.\nتم إلغاء جميع الجلسات السابقة لحماية حسابك.\n\n{warningTitle}\n{warning}\n\nتسجيل الدخول:\n{loginUrl}\n\n© {DateTime.UtcNow.Year} INVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nالدعم: {_supportEmail}" : string.Empty)
+            : $"Hello {displayName},\n\nYour INVOX account password was updated on {timestamp}.\nAll previous active sessions have been signed out for your security.\n\n{warningTitle}\n{warning}\n\nSign in:\n{loginUrl}\n\n© {DateTime.UtcNow.Year} INVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nSupport: {_supportEmail}" : string.Empty);
 
         return (subject, html, plainText);
     }
@@ -608,52 +431,58 @@ INVOX Software Company - Automated Customer Inquiry System
         string language)
     {
         var isAr = string.Equals(language, "ar", StringComparison.OrdinalIgnoreCase);
-        var dir = isAr ? "rtl" : "ltr";
         var align = isAr ? "right" : "left";
         var oppAlign = isAr ? "left" : "right";
         var displayName = string.IsNullOrWhiteSpace(request.FullName)
             ? (isAr ? "عميلنا العزيز" : "Valued Client")
             : request.FullName.Trim();
+        var scopeRaw = string.IsNullOrWhiteSpace(request.ProjectScope) ? request.ProjectType : request.ProjectScope;
         var safeName = WebUtility.HtmlEncode(displayName);
         var safeRef = WebUtility.HtmlEncode(request.ReferenceNumber);
-        var safeScope = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(request.ProjectScope) ? request.ProjectType : request.ProjectScope);
+        var safeScope = WebUtility.HtmlEncode(scopeRaw);
         var trimmedNote = note?.Trim();
         var safeNote = string.IsNullOrWhiteSpace(trimmedNote) ? string.Empty : WebUtility.HtmlEncode(trimmedNote);
-        var portalUrl = WebUtility.HtmlEncode($"{_adminBaseUrl}/portal?tab=projects");
-        var siteUrl = WebUtility.HtmlEncode(_adminBaseUrl);
+        var portalUrl = $"{_adminBaseUrl}/portal?tab=projects";
+        var encodedPortalUrl = WebUtility.HtmlEncode(portalUrl);
 
         var (statusLabel, accentColor, badgeBg, badgeFg, statusSummary) = request.Status switch
         {
-            Invox.Domain.Enums.ProjectRequestStatus.New => isAr
-                ? ("تم الاستلام (جديد)", "#2563eb", "#dbeafe", "#1e40af", "استلمنا طلب مشروعك بنجاح وسيبدأ فريقنا الهندسي في مراجعته خلال أقرب وقت.")
-                : ("Received (New)", "#2563eb", "#dbeafe", "#1e40af", "We have received your project request and our engineering team will begin reviewing it shortly."),
-            Invox.Domain.Enums.ProjectRequestStatus.InReview => isAr
-                ? ("قيد المراجعة والدراسة", "#d97706", "#fef3c7", "#92400e", "فريقنا الهندسي يقوم حالياً بدراسة متطلبات مشروعك ونطاق التنفيذ تمهيداً للرد عليك بالتفاصيل.")
-                : ("In Review", "#d97706", "#fef3c7", "#92400e", "Our engineering team is currently reviewing your project scope and technical requirements."),
-            Invox.Domain.Enums.ProjectRequestStatus.Contacted => isAr
-                ? ("تم التواصل", "#0891b2", "#cffafe", "#155e75", "تم التواصل معك بخصوص طلب مشروعك، ونحن جاهزون لاستكمال أي تفاصيل أو مناقشة الخطوات القادمة.")
-                : ("Contacted", "#0891b2", "#cffafe", "#155e75", "We have reached out regarding your project request and are ready to discuss the next steps."),
-            Invox.Domain.Enums.ProjectRequestStatus.InProgress => isAr
-                ? ("قيد التنفيذ والتطوير", "#4f46e5", "#e0e7ff", "#3730a3", "بدأ فريقنا فعلياً في تنفيذ وتطوير مشروعك وفق الخطة المتفق عليها.")
-                : ("In Progress", "#4f46e5", "#e0e7ff", "#3730a3", "Our team is actively developing your project according to the agreed plan."),
-            Invox.Domain.Enums.ProjectRequestStatus.Completed => isAr
-                ? ("مكتمل", "#059669", "#d1fae5", "#065f46", "يسعدنا إبلاغك بأن مشروعك قد اكتمل بنجاح. شكراً لثقتك في فريق INVOX.")
-                : ("Completed", "#059669", "#d1fae5", "#065f46", "We are pleased to let you know that your project has been completed. Thank you for partnering with INVOX."),
-            Invox.Domain.Enums.ProjectRequestStatus.Archived => isAr
-                ? ("مؤرشف", "#64748b", "#f1f5f9", "#334155", "تم تحديث حالة طلب مشروعك إلى مؤرشف. يمكنك التواصل معنا في أي وقت لإعادة فتحه أو بدء طلب جديد.")
-                : ("Archived", "#64748b", "#f1f5f9", "#334155", "Your project request has been archived. Feel free to reach out anytime to reopen it or start a new request."),
+            ProjectRequestStatus.New => isAr
+                ? ("تم الاستلام (جديد)", Cerulean, "#E4F3F1", Navy, "استلمنا طلب مشروعك بنجاح وسيبدأ فريقنا الهندسي في مراجعته خلال أقرب وقت.")
+                : ("Received (New)", Cerulean, "#E4F3F1", Navy, "We have received your project request and our engineering team will begin reviewing it shortly."),
+            ProjectRequestStatus.InReview => isAr
+                ? ("قيد المراجعة والدراسة", "#D97706", "#FEF3C7", "#92400E", "فريقنا الهندسي يقوم حالياً بدراسة متطلبات مشروعك ونطاق التنفيذ تمهيداً للرد عليك بالتفاصيل.")
+                : ("In Review", "#D97706", "#FEF3C7", "#92400E", "Our engineering team is currently reviewing your project scope and technical requirements."),
+            ProjectRequestStatus.Contacted => isAr
+                ? ("تم التواصل", "#0891B2", "#CFFAFE", "#155E75", "تم التواصل معك بخصوص طلب مشروعك، ونحن جاهزون لاستكمال أي تفاصيل أو مناقشة الخطوات القادمة.")
+                : ("Contacted", "#0891B2", "#CFFAFE", "#155E75", "We have reached out regarding your project request and are ready to discuss the next steps."),
+            ProjectRequestStatus.InProgress => isAr
+                ? ("قيد التنفيذ والتطوير", Navy, "#E0ECF9", Navy, "بدأ فريقنا فعلياً في تنفيذ وتطوير مشروعك وفق الخطة المتفق عليها.")
+                : ("In Progress", Navy, "#E0ECF9", Navy, "Our team is actively developing your project according to the agreed plan."),
+            ProjectRequestStatus.Completed => isAr
+                ? ("مكتمل", "#059669", "#D1FAE5", "#065F46", "يسعدنا إبلاغك بأن مشروعك قد اكتمل بنجاح. شكراً لثقتك في فريق INVOX.")
+                : ("Completed", "#059669", "#D1FAE5", "#065F46", "We are pleased to let you know that your project has been completed. Thank you for partnering with INVOX."),
+            ProjectRequestStatus.Archived => isAr
+                ? ("مؤرشف", "#64748B", "#F1F5F9", "#334155", "تم تحديث حالة طلب مشروعك إلى مؤرشف. يمكنك التواصل معنا في أي وقت لإعادة فتحه أو بدء طلب جديد.")
+                : ("Archived", "#64748B", "#F1F5F9", "#334155", "Your project request has been archived. Feel free to reach out anytime to reopen it or start a new request."),
             _ => isAr
-                ? (request.Status.ToString(), "#2563eb", "#dbeafe", "#1e40af", "تم تحديث حالة طلب مشروعك لدى فريق INVOX.")
-                : (request.Status.ToString(), "#2563eb", "#dbeafe", "#1e40af", "Your project request status has been updated by the INVOX team.")
+                ? (request.Status.ToString(), Cerulean, "#E4F3F1", Navy, "تم تحديث حالة طلب مشروعك لدى فريق INVOX.")
+                : (request.Status.ToString(), Cerulean, "#E4F3F1", Navy, "Your project request status has been updated by the INVOX team.")
         };
 
         var subject = isAr
             ? $"تحديث حالة مشروعك ({request.ReferenceNumber}): {statusLabel} – INVOX"
             : $"Project Update ({request.ReferenceNumber}): {statusLabel} – INVOX";
 
+        var preheader = isAr
+            ? $"حالة طلبك {request.ReferenceNumber}: {statusLabel}."
+            : $"Request {request.ReferenceNumber} status: {statusLabel}.";
+
         var badgeText = isAr ? "تحديث حالة المشروع" : "PROJECT STATUS UPDATE";
         var heading = isAr ? "متابعة جديدة لطلب مشروعك" : "Update on Your Project Request";
-        var greeting = isAr ? $"مرحباً {safeName}،" : $"Hello {safeName},";
+        var greeting = isAr
+            ? $"مرحباً <span dir=\"auto\" style=\"unicode-bidi: isolate;\">{safeName}</span>،"
+            : $"Hello <span dir=\"auto\" style=\"unicode-bidi: isolate;\">{safeName}</span>,";
         var refLabel = isAr ? "رقم المرجع" : "Reference";
         var scopeLabel = isAr ? "الخدمة / النطاق" : "Project Scope";
         var statusRowLabel = isAr ? "الحالة الحالية" : "Current Status";
@@ -661,102 +490,56 @@ INVOX Software Company - Automated Customer Inquiry System
         var ctaText = isAr ? "متابعة طلباتك في البوابة" : "Track in Client Portal";
 
         var noteHtml = !string.IsNullOrEmpty(safeNote)
-            ? $@"<table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0;"">
+            ? $@"<table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 24px 0;"">
                 <tr>
-                  <td style=""padding: 14px 16px; border-radius: 8px; background-color: #f8fafc; border-{align}: 4px solid {accentColor}; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; border-{oppAlign}: 1px solid #e2e8f0; color: #1e293b; font-size: 14px; line-height: 1.75;"">
-                    <div style=""font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px;"">{noteTitle}</div>
-                    <div style=""white-space: pre-wrap;"">{safeNote}</div>
+                  <td style=""padding: 14px 16px; border-radius: 10px; background-color: {SurfaceSoft}; border-{align}: 4px solid {accentColor}; border-top: 1px solid {BorderSubtle}; border-bottom: 1px solid {BorderSubtle}; border-{oppAlign}: 1px solid {BorderSubtle}; color: {TextPrimary}; font-size: 14px; line-height: 1.75; text-align: {align};"">
+                    <div style=""font-size: 12px; font-weight: 700; color: {TextSecondary}; margin-bottom: 6px;"">{noteTitle}</div>
+                    <div dir=""auto"" style=""white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; unicode-bidi: isolate;"">{safeNote}</div>
                   </td>
                 </tr>
               </table>"
             : string.Empty;
 
-        var supportLineHtml = !string.IsNullOrWhiteSpace(_supportEmail)
-            ? (isAr
-                ? $@"<p style=""margin: 6px 0 0 0; font-size: 12px; color: #64748b;"">هل لديك أي استفسار؟ راسلنا على <a href=""mailto:{WebUtility.HtmlEncode(_supportEmail)}"" style=""color: #1e3a63; text-decoration: none; font-weight: 600;"">{WebUtility.HtmlEncode(_supportEmail)}</a></p>"
-                : $@"<p style=""margin: 6px 0 0 0; font-size: 12px; color: #64748b;"">Have questions? Reply or contact <a href=""mailto:{WebUtility.HtmlEncode(_supportEmail)}"" style=""color: #1e3a63; text-decoration: none; font-weight: 600;"">{WebUtility.HtmlEncode(_supportEmail)}</a></p>")
-            : string.Empty;
+        var statusPillHtml =
+            $@"<span style=""display: inline-block; padding: 4px 12px; border-radius: 999px; background-color: {badgeBg}; color: {badgeFg}; font-size: 12px; font-weight: 700;"">{WebUtility.HtmlEncode(statusLabel)}</span>";
 
-        var footerBrand = isAr
-            ? $@"© {DateTime.UtcNow.Year} <a href=""{siteUrl}"" style=""color: #1e3a63; text-decoration: none; font-weight: 700;"">INVOX Software Company</a>"
-            : $@"© {DateTime.UtcNow.Year} <a href=""{siteUrl}"" style=""color: #1e3a63; text-decoration: none; font-weight: 700;"">INVOX Software Company</a>";
+        var bodyHtml = $@"
+              <p style=""margin: 0 0 12px 0; font-size: 16px; color: {TextPrimary}; font-weight: 700; line-height: 1.5;"">{greeting}</p>
+              <p style=""margin: 0 0 22px 0; font-size: 14px; color: {TextSecondary}; line-height: 1.8;"">{WebUtility.HtmlEncode(statusSummary)}</p>
 
-        var html = $@"<!DOCTYPE html>
-<html lang=""{(isAr ? "ar" : "en")}"" dir=""{dir}"">
-<head>
-  <meta charset=""utf-8"">
-  <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
-  <meta name=""color-scheme"" content=""light"">
-  <meta name=""supported-color-schemes"" content=""light"">
-  <title>{WebUtility.HtmlEncode(subject)}</title>
-</head>
-<body style=""margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #0f172a; direction: {dir};"">
-  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: #f1f5f9; padding: 32px 16px;"">
-    <tr>
-      <td align=""center"">
-        <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""max-width: 560px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;"">
-          <tr>
-            <td style=""background-color: #0f2342; padding: 28px 32px; text-align: {align}; border-bottom: 4px solid {accentColor};"">
-              <span style=""display: inline-block; font-size: 24px; font-weight: 800; letter-spacing: 2px; color: #ffffff; direction: ltr;"">INVOX</span>
-              <div style=""margin-top: 14px;"">
-                <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: #1e3a63; color: #bfdbfe; font-size: 11px; font-weight: 700; letter-spacing: 0.6px;"">{badgeText}</span>
-              </div>
-              <h1 style=""margin: 12px 0 0 0; font-size: 21px; line-height: 1.4; font-weight: 700; color: #ffffff;"">{heading}</h1>
-            </td>
-          </tr>
-          <tr>
-            <td style=""padding: 32px; text-align: {align};"">
-              <p style=""margin: 0 0 12px 0; font-size: 16px; color: #0f172a; font-weight: 700;"">{greeting}</p>
-              <p style=""margin: 0 0 22px 0; font-size: 14px; color: #334155; line-height: 1.8;"">{WebUtility.HtmlEncode(statusSummary)}</p>
-
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;"">
-                <tr>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0;"">{refLabel}</td>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #0f172a; font-weight: 700; text-align: {oppAlign}; border-bottom: 1px solid #e2e8f0; font-family: 'Courier New', monospace; direction: ltr;"">{safeRef}</td>
-                </tr>
-                <tr>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0;"">{scopeLabel}</td>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #0f172a; font-weight: 600; text-align: {oppAlign}; border-bottom: 1px solid #e2e8f0;"">{safeScope}</td>
-                </tr>
-                <tr>
-                  <td style=""padding: 12px 16px; font-size: 13px; color: #475569;"">{statusRowLabel}</td>
-                  <td style=""padding: 12px 16px; text-align: {oppAlign};"">
-                    <span style=""display: inline-block; padding: 4px 12px; border-radius: 999px; background-color: {badgeBg}; color: {badgeFg}; font-size: 12px; font-weight: 700;"">{WebUtility.HtmlEncode(statusLabel)}</span>
-                  </td>
-                </tr>
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""margin: 0 0 22px 0; background-color: {SurfaceSoft}; border: 1px solid {BorderSubtle}; border-radius: 10px; border-collapse: separate; overflow: hidden;"">
+                {SummaryPairRow(refLabel, $"<span dir=\"ltr\" style=\"font-family: 'Courier New', Courier, monospace; direction: ltr; unicode-bidi: isolate; word-break: break-all;\">{safeRef}</span>", align, oppAlign, hasBottomBorder: true)}
+                {SummaryPairRow(scopeLabel, $"<span dir=\"auto\" style=\"unicode-bidi: isolate;\">{safeScope}</span>", align, oppAlign, hasBottomBorder: true)}
+                {SummaryPairRow(statusRowLabel, statusPillHtml, align, oppAlign, hasBottomBorder: false)}
               </table>
 
               {noteHtml}
 
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"">
-                <tr>
-                  <td align=""center"">
-                    <a href=""{portalUrl}"" style=""display: inline-block; padding: 12px 28px; background-color: {accentColor}; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; border-radius: 8px;"">{ctaText}</a>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style=""background-color: #f8fafc; padding: 20px 32px; text-align: center; border-top: 1px solid #e2e8f0;"">
-              <p style=""margin: 0; font-size: 12px; color: #64748b;"">{footerBrand}</p>
-              {supportLineHtml}
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>";
+              {CtaButton(encodedPortalUrl, ctaText, accentColor)}";
+
+        var html = BuildEmailShell(
+            isAr: isAr,
+            title: subject,
+            preheader: preheader,
+            badgeText: badgeText,
+            headerBadgeBg: "#2A4A73",
+            headerBadgeFg: Ice,
+            heading: heading,
+            accentBarColor: accentColor,
+            bodyHtml: bodyHtml,
+            footerNote: null,
+            includeSupportLine: true,
+            supportPrefixAr: "هل لديك أي استفسار؟ راسلنا على",
+            supportPrefixEn: "Have questions? Reply or contact",
+            maxWidth: 560);
 
         var notePlain = !string.IsNullOrEmpty(trimmedNote)
             ? (isAr ? $"\nملاحظة من الفريق:\n{trimmedNote}\n" : $"\nNote from our team:\n{trimmedNote}\n")
             : string.Empty;
 
         var plainText = isAr
-            ? $"مرحباً {displayName}،\n\n{statusSummary}\n\n- رقم المرجع: {request.ReferenceNumber}\n- الخدمة / النطاق: {(string.IsNullOrWhiteSpace(request.ProjectScope) ? request.ProjectType : request.ProjectScope)}\n- الحالة الحالية: {statusLabel}\n{notePlain}\nمتابعة الطلب: {_adminBaseUrl}/portal?tab=projects\n\nINVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nالدعم: {_supportEmail}" : string.Empty)
-            : $"Hello {displayName},\n\n{statusSummary}\n\n- Reference: {request.ReferenceNumber}\n- Project Scope: {(string.IsNullOrWhiteSpace(request.ProjectScope) ? request.ProjectType : request.ProjectScope)}\n- Current Status: {statusLabel}\n{notePlain}\nTrack in Client Portal: {_adminBaseUrl}/portal?tab=projects\n\nINVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nSupport: {_supportEmail}" : string.Empty);
+            ? $"مرحباً {displayName}،\n\n{statusSummary}\n\n- رقم المرجع: {request.ReferenceNumber}\n- الخدمة / النطاق: {scopeRaw}\n- الحالة الحالية: {statusLabel}\n{notePlain}\nمتابعة الطلب:\n{portalUrl}\n\n© {DateTime.UtcNow.Year} INVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nالدعم: {_supportEmail}" : string.Empty)
+            : $"Hello {displayName},\n\n{statusSummary}\n\n- Reference: {request.ReferenceNumber}\n- Project Scope: {scopeRaw}\n- Current Status: {statusLabel}\n{notePlain}\nTrack in Client Portal:\n{portalUrl}\n\n© {DateTime.UtcNow.Year} INVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nSupport: {_supportEmail}" : string.Empty);
 
         return (subject, html, plainText);
     }
@@ -768,7 +551,6 @@ INVOX Software Company - Automated Customer Inquiry System
         string language)
     {
         var isAr = string.Equals(language, "ar", StringComparison.OrdinalIgnoreCase);
-        var dir = isAr ? "rtl" : "ltr";
         var align = isAr ? "right" : "left";
         var displayName = string.IsNullOrWhiteSpace(fullName)
             ? (isAr ? "عميلنا العزيز" : "Valued Client")
@@ -778,63 +560,127 @@ INVOX Software Company - Automated Customer Inquiry System
         var safeName = WebUtility.HtmlEncode(displayName);
         var safeSubject = WebUtility.HtmlEncode(cleanSubject);
         var safeBody = WebUtility.HtmlEncode(cleanBody);
-        var portalUrl = WebUtility.HtmlEncode($"{_adminBaseUrl}/portal?tab=messages");
-        var siteUrl = WebUtility.HtmlEncode(_adminBaseUrl);
+        var portalUrl = $"{_adminBaseUrl}/portal?tab=messages";
+        var encodedPortalUrl = WebUtility.HtmlEncode(portalUrl);
 
         var badgeText = isAr ? "رسالة من فريق INVOX" : "MESSAGE FROM INVOX";
-        var greeting = isAr ? $"مرحباً {safeName}،" : $"Hello {safeName},";
+        var greeting = isAr
+            ? $"مرحباً <span dir=\"auto\" style=\"unicode-bidi: isolate;\">{safeName}</span>،"
+            : $"Hello <span dir=\"auto\" style=\"unicode-bidi: isolate;\">{safeName}</span>,";
         var ctaText = isAr ? "عرض المحادثة والرد من البوابة" : "View & Reply in Client Portal";
 
-        var supportLineHtml = !string.IsNullOrWhiteSpace(_supportEmail)
-            ? (isAr
-                ? $@"<p style=""margin: 6px 0 0 0; font-size: 12px; color: #64748b;"">تواصل معنا: <a href=""mailto:{WebUtility.HtmlEncode(_supportEmail)}"" style=""color: #1e3a63; text-decoration: none; font-weight: 600;"">{WebUtility.HtmlEncode(_supportEmail)}</a></p>"
-                : $@"<p style=""margin: 6px 0 0 0; font-size: 12px; color: #64748b;"">Contact us: <a href=""mailto:{WebUtility.HtmlEncode(_supportEmail)}"" style=""color: #1e3a63; text-decoration: none; font-weight: 600;"">{WebUtility.HtmlEncode(_supportEmail)}</a></p>")
+        var preheader = cleanBody.Length > 120 ? cleanBody[..120] + "…" : cleanBody;
+
+        var bodyHtml = $@"
+              <p style=""margin: 0 0 16px 0; font-size: 16px; color: {TextPrimary}; font-weight: 700; line-height: 1.5;"">{greeting}</p>
+              <div dir=""auto"" style=""margin: 0 0 26px 0; padding: 18px 20px; background-color: {SurfaceSoft}; border: 1px solid {BorderSubtle}; border-{align}: 4px solid {Cerulean}; border-radius: 10px; font-size: 14px; color: {TextPrimary}; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; unicode-bidi: isolate; text-align: {align};"">{safeBody}</div>
+
+              {CtaButton(encodedPortalUrl, ctaText, Coral)}";
+
+        var html = BuildEmailShell(
+            isAr: isAr,
+            title: cleanSubject,
+            preheader: preheader,
+            badgeText: badgeText,
+            headerBadgeBg: "#2A4A73",
+            headerBadgeFg: Ice,
+            heading: safeSubject,
+            headingAlreadyEncoded: true,
+            accentBarColor: Cerulean,
+            bodyHtml: bodyHtml,
+            footerNote: null,
+            includeSupportLine: true,
+            supportPrefixAr: "تواصل معنا:",
+            supportPrefixEn: "Contact us:",
+            maxWidth: 560);
+
+        var plainText = isAr
+            ? $"مرحباً {displayName}،\n\n{cleanBody}\n\nعرض المحادثة والرد:\n{portalUrl}\n\n© {DateTime.UtcNow.Year} INVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nالتواصل: {_supportEmail}" : string.Empty)
+            : $"Hello {displayName},\n\n{cleanBody}\n\nView & reply in Client Portal:\n{portalUrl}\n\n© {DateTime.UtcNow.Year} INVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nContact: {_supportEmail}" : string.Empty);
+
+        return (cleanSubject, html, plainText);
+    }
+
+    private string BuildEmailShell(
+        bool isAr,
+        string title,
+        string preheader,
+        string badgeText,
+        string headerBadgeBg,
+        string headerBadgeFg,
+        string heading,
+        string accentBarColor,
+        string bodyHtml,
+        string? footerNote,
+        bool includeSupportLine,
+        string supportPrefixAr = "",
+        string supportPrefixEn = "",
+        string headerExtraBadgeHtml = "",
+        string headerAfterTitleHtml = "",
+        bool headingAlreadyEncoded = false,
+        int maxWidth = 560)
+    {
+        var lang = isAr ? "ar" : "en";
+        var dir = isAr ? "rtl" : "ltr";
+        var align = isAr ? "right" : "left";
+        var safeTitle = WebUtility.HtmlEncode(title);
+        var safePreheader = WebUtility.HtmlEncode(preheader);
+        var safeHeading = headingAlreadyEncoded ? heading : WebUtility.HtmlEncode(heading);
+        var siteUrl = WebUtility.HtmlEncode(_adminBaseUrl);
+
+        var footerBrand = string.IsNullOrWhiteSpace(footerNote)
+            ? $@"&copy; {DateTime.UtcNow.Year} <a href=""{siteUrl}"" dir=""ltr"" style=""color: {Navy}; text-decoration: none; font-weight: 700; unicode-bidi: isolate;"">INVOX Software Company</a>"
+            : $@"&copy; {DateTime.UtcNow.Year} <a href=""{siteUrl}"" dir=""ltr"" style=""color: {Navy}; text-decoration: none; font-weight: 700; unicode-bidi: isolate;"">INVOX Software Company</a> &mdash; {WebUtility.HtmlEncode(footerNote)}";
+
+        var supportLineHtml = includeSupportLine && !string.IsNullOrWhiteSpace(_supportEmail)
+            ? $@"<p style=""margin: 6px 0 0 0; font-size: 12px; color: {TextMuted}; line-height: 1.6;"">{(isAr ? supportPrefixAr : supportPrefixEn)} <a href=""mailto:{WebUtility.HtmlEncode(_supportEmail)}"" dir=""ltr"" style=""color: {Cerulean}; text-decoration: none; font-weight: 600; direction: ltr; unicode-bidi: isolate; word-break: break-all;"">{WebUtility.HtmlEncode(_supportEmail)}</a></p>"
             : string.Empty;
 
-        var footerBrand = isAr
-            ? $@"© {DateTime.UtcNow.Year} <a href=""{siteUrl}"" style=""color: #1e3a63; text-decoration: none; font-weight: 700;"">INVOX Software Company</a>"
-            : $@"© {DateTime.UtcNow.Year} <a href=""{siteUrl}"" style=""color: #1e3a63; text-decoration: none; font-weight: 700;"">INVOX Software Company</a>";
-
-        var html = $@"<!DOCTYPE html>
-<html lang=""{(isAr ? "ar" : "en")}"" dir=""{dir}"">
+        return $@"<!DOCTYPE html>
+<html lang=""{lang}"" dir=""{dir}"">
 <head>
   <meta charset=""utf-8"">
   <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
   <meta name=""color-scheme"" content=""light"">
   <meta name=""supported-color-schemes"" content=""light"">
-  <title>{safeSubject}</title>
+  <title>{safeTitle}</title>
+  <style>
+    @media only screen and (max-width: 480px) {{
+      .outer-pad {{ padding: 14px 10px !important; }}
+      .header-pad {{ padding: 22px 18px !important; }}
+      .body-pad {{ padding: 22px 18px !important; }}
+      .footer-pad {{ padding: 16px 18px !important; }}
+      .cta-btn {{ display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 16px !important; }}
+      .otp-code {{ font-size: 28px !important; letter-spacing: 6px !important; text-indent: 6px !important; }}
+      .pair-label {{ padding: 10px 12px !important; font-size: 12px !important; }}
+      .pair-value {{ padding: 10px 12px !important; font-size: 12.5px !important; }}
+    }}
+  </style>
 </head>
-<body style=""margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #0f172a; direction: {dir};"">
-  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: #f1f5f9; padding: 32px 16px;"">
+<body style=""margin: 0; padding: 0; background-color: {Honeydew}; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: {TextPrimary}; direction: {dir}; -webkit-text-size-adjust: 100%;"">
+  <div style=""display: none; max-height: 0; overflow: hidden; opacity: 0; mso-hide: all; font-size: 1px; line-height: 1px;"">{safePreheader}</div>
+  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color: {Honeydew};"">
     <tr>
-      <td align=""center"">
-        <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""max-width: 560px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;"">
+      <td align=""center"" class=""outer-pad"" style=""padding: 28px 14px;"">
+        <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""max-width: {maxWidth}px; background-color: #FFFFFF; border: 1px solid {BorderSubtle}; border-radius: 16px; overflow: hidden;"">
           <tr>
-            <td style=""background-color: #0f2342; padding: 28px 32px; text-align: {align}; border-bottom: 4px solid #2563eb;"">
-              <span style=""display: inline-block; font-size: 24px; font-weight: 800; letter-spacing: 2px; color: #ffffff; direction: ltr;"">INVOX</span>
-              <div style=""margin-top: 14px;"">
-                <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: #1e3a63; color: #bfdbfe; font-size: 11px; font-weight: 700; letter-spacing: 0.6px;"">{badgeText}</span>
+            <td class=""header-pad"" style=""background-color: {Navy}; padding: 26px 28px; text-align: {align}; border-bottom: 4px solid {accentBarColor};"">
+              <div style=""font-size: 22px; font-weight: 800; letter-spacing: 2px; color: #FFFFFF; line-height: 1; direction: ltr; text-align: {align};"">INVOX</div>
+              <div style=""margin-top: 12px;"">
+                <span style=""display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: {headerBadgeBg}; color: {headerBadgeFg}; font-size: 11px; font-weight: 700; letter-spacing: {(isAr ? "0" : "0.5px")}; margin-bottom: 4px;"">{badgeText}</span>{headerExtraBadgeHtml}
               </div>
-              <h1 style=""margin: 12px 0 0 0; font-size: 20px; line-height: 1.4; font-weight: 700; color: #ffffff;"">{safeSubject}</h1>
+              <h1 style=""margin: 10px 0 0 0; font-size: 20px; line-height: 1.4; font-weight: 700; color: #FFFFFF; overflow-wrap: anywhere;"">{safeHeading}</h1>
+              {headerAfterTitleHtml}
             </td>
           </tr>
           <tr>
-            <td style=""padding: 32px; text-align: {align};"">
-              <p style=""margin: 0 0 16px 0; font-size: 16px; color: #0f172a; font-weight: 700;"">{greeting}</p>
-              <div style=""margin: 0 0 26px 0; padding: 18px 20px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px; color: #1e293b; line-height: 1.85; white-space: pre-wrap;"">{safeBody}</div>
-
-              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"">
-                <tr>
-                  <td align=""center"">
-                    <a href=""{portalUrl}"" style=""display: inline-block; padding: 12px 28px; background-color: #2563eb; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; border-radius: 8px;"">{ctaText}</a>
-                  </td>
-                </tr>
-              </table>
+            <td class=""body-pad"" style=""padding: 28px; text-align: {align};"">
+              {bodyHtml}
             </td>
           </tr>
           <tr>
-            <td style=""background-color: #f8fafc; padding: 20px 32px; text-align: center; border-top: 1px solid #e2e8f0;"">
-              <p style=""margin: 0; font-size: 12px; color: #64748b;"">{footerBrand}</p>
+            <td class=""footer-pad"" style=""background-color: {SurfaceSoft}; padding: 18px 24px; text-align: center; border-top: 1px solid {BorderSubtle};"">
+              <p style=""margin: 0; font-size: 12px; color: {TextMuted}; line-height: 1.6;"">{footerBrand}</p>
               {supportLineHtml}
             </td>
           </tr>
@@ -844,11 +690,59 @@ INVOX Software Company - Automated Customer Inquiry System
   </table>
 </body>
 </html>";
-
-        var plainText = isAr
-            ? $"مرحباً {displayName}،\n\n{cleanBody}\n\nعرض المحادثة والرد: {_adminBaseUrl}/portal?tab=messages\n\nINVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nالتواصل: {_supportEmail}" : string.Empty)
-            : $"Hello {displayName},\n\n{cleanBody}\n\nView & reply in Client Portal: {_adminBaseUrl}/portal?tab=messages\n\nINVOX Software Company" + (!string.IsNullOrWhiteSpace(_supportEmail) ? $"\nContact: {_supportEmail}" : string.Empty);
-
-        return (cleanSubject, html, plainText);
     }
+
+    private static string SectionHeading(string text, string align) =>
+        $@"<h2 style=""margin: 0 0 10px 0; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: {Cerulean}; text-align: {align};"">{text}</h2>";
+
+    private static string DetailRow(
+        string label,
+        string valueHtml,
+        string align,
+        bool bold = false,
+        bool muted = false,
+        bool hasBottomBorder = true)
+    {
+        var border = hasBottomBorder ? $"border-bottom: 1px solid {BorderSubtle};" : string.Empty;
+        var color = muted ? TextSecondary : TextPrimary;
+        var weight = bold ? "700" : "500";
+        return $@"<tr>
+                  <td class=""pair-label"" width=""34%"" style=""padding: 11px 14px; font-size: 13px; color: {TextMuted}; vertical-align: top; text-align: {align}; {border}"">{label}</td>
+                  <td class=""pair-value"" style=""padding: 11px 14px; font-size: 13.5px; color: {color}; font-weight: {weight}; vertical-align: top; text-align: {align}; overflow-wrap: anywhere; word-break: break-word; {border}"">{valueHtml}</td>
+                </tr>";
+    }
+
+    private static string SummaryPairRow(
+        string label,
+        string valueHtml,
+        string align,
+        string oppAlign,
+        bool hasBottomBorder)
+    {
+        var border = hasBottomBorder ? $"border-bottom: 1px solid {BorderSubtle};" : string.Empty;
+        return $@"<tr>
+                  <td class=""pair-label"" style=""padding: 11px 14px; font-size: 13px; color: {TextSecondary}; vertical-align: middle; text-align: {align}; {border}"">{label}</td>
+                  <td class=""pair-value"" style=""padding: 11px 14px; font-size: 13px; color: {TextPrimary}; font-weight: 700; vertical-align: middle; text-align: {oppAlign}; overflow-wrap: anywhere; word-break: break-word; {border}"">{valueHtml}</td>
+                </tr>";
+    }
+
+    private static string CtaButton(string hrefEncoded, string labelHtml, string bgColor) =>
+        $@"<table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"">
+                <tr>
+                  <td align=""center"">
+                    <a href=""{hrefEncoded}"" class=""cta-btn"" style=""display: inline-block; padding: 12px 28px; background-color: {bgColor}; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 700; border-radius: 8px; mso-padding-alt: 12px 28px;"">{labelHtml}</a>
+                  </td>
+                </tr>
+              </table>";
+
+    private static string Ltr(string encodedValue) =>
+        $@"<span dir=""ltr"" style=""direction: ltr; unicode-bidi: isolate; display: inline-block;"">{encodedValue}</span>";
+
+    private static string ArabicMinutesLabel(int minutes) => minutes switch
+    {
+        1 => "دقيقة واحدة من وقت الإرسال",
+        2 => "دقيقتين من وقت الإرسال",
+        >= 3 and <= 10 => $"{minutes} دقائق من وقت الإرسال",
+        _ => $"{minutes} دقيقة من وقت الإرسال"
+    };
 }

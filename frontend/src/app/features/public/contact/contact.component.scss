@@ -59,6 +59,10 @@
   flex-direction: column;
   gap: $space-5;
 
+  @media (max-width: $bp-mobile) {
+    padding: $space-4;
+  }
+
   @include tablet-up {
     padding: $space-8;
   }
@@ -90,6 +94,10 @@
     border: 1px solid rgba($color-accent-blue, 0.22);
     border-radius: $radius-lg;
     padding: $space-5;
+
+    @media (max-width: $bp-mobile) {
+      padding: $space-4;
+    }
 
     .consultation-badge {
       display: inline-block;
@@ -311,6 +319,10 @@
   box-sizing: border-box;
   overflow-wrap: anywhere;
   word-break: break-word;
+
+  @media (max-width: $bp-mobile) {
+    padding: $space-4;
+  }
 
   @include tablet-up {
     padding: $space-8;

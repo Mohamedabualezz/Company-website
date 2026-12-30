@@ -47,7 +47,12 @@
 
   @include mobile {
     height: 58px;
-    padding: 0 16px;
+    padding: 0 14px;
+  }
+
+  @media (max-width: 390px) {
+    height: 56px;
+    padding: 0 10px;
   }
 
   @include desktop-up {
@@ -78,6 +83,10 @@
 
   @media (min-width: 1200px) {
     gap: $space-3;
+  }
+
+  @media (max-width: 390px) {
+    gap: 5px;
   }
 }
 
@@ -227,6 +236,18 @@
     @include focus-ring;
   }
 
+  @media (max-width: 390px) {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+
+    .theme-icon {
+      width: 17px;
+      height: 17px;
+    }
+  }
+
   .theme-icon {
     width: 20px;
     height: 20px;
@@ -274,6 +295,12 @@
   }
   transition: all $duration-fast ease;
   min-height: 38px;
+
+  @media (max-width: 390px) {
+    padding: 5px 8px;
+    min-height: 34px;
+    font-size: 11px;
+  }
 
   &:hover {
     background-color: var(--border-hover, #CFE3E5);
@@ -469,6 +496,18 @@
 
   @include desktop-up {
     display: none;
+  }
+
+  @media (max-width: 390px) {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 8px;
+
+    .bar {
+      width: 18px;
+    }
   }
 
   .bar {

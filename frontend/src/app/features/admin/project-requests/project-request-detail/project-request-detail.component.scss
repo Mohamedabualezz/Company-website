@@ -85,6 +85,10 @@
   }
 
   .header-actions {
+    @media (max-width: $bp-mobile) {
+      width: 100%;
+    }
+
     .btn-client-profile {
       background-color: var(--admin-accent-soft);
       border: 1px solid var(--admin-accent-border);
@@ -96,8 +100,13 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: $space-2;
       transition: all 0.2s ease;
+
+      @media (max-width: $bp-mobile) {
+        width: 100%;
+      }
 
       &:hover {
         background-color: var(--admin-accent);
@@ -496,6 +505,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: $space-3;
 
   .btn-retry {
@@ -689,6 +699,14 @@
     flex-wrap: wrap;
     padding-top: $space-2;
 
+    @media (max-width: $bp-mobile) {
+      flex-direction: column-reverse;
+
+      button {
+        width: 100%;
+      }
+    }
+
     .btn-modal-cancel {
       padding: 9px 16px;
       border-radius: $radius-sm;
@@ -719,5 +737,22 @@
         cursor: not-allowed;
       }
     }
+  }
+}
+
+@media (max-width: $bp-mobile) {
+  .header-card,
+  .content-card,
+  .modal-card {
+    padding: $space-4;
+  }
+
+  .header-card .header-titles .ref-row .req-header-title {
+    font-size: 18px;
+  }
+
+  .client-link-box .btn-link-action {
+    width: 100%;
+    text-align: center;
   }
 }

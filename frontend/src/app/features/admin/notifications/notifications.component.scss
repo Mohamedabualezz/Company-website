@@ -79,7 +79,7 @@
     align-items: flex-start;
     gap: $space-3;
     flex: 1;
-    min-width: 240px;
+    min-width: 0;
   }
 
   .push-icon {
@@ -538,8 +538,40 @@
 }
 
 @media (max-width: $bp-mobile) {
-  .notification-card {
+  .push-banner-card {
+    padding: $space-4;
+
+    .push-actions {
+      width: 100%;
+
+      button {
+        flex: 1 1 auto;
+      }
+    }
+  }
+
+  .notifications-list .notification-card {
     padding: $space-3;
     gap: $space-3;
+
+    .card-icon-wrap {
+      width: 36px;
+      height: 36px;
+    }
+  }
+
+  .pagination-footer {
+    padding: $space-3 $space-4;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+
+    .pagination-buttons {
+      justify-content: space-between;
+
+      .page-btn {
+        flex: 1;
+      }
+    }
   }
 }

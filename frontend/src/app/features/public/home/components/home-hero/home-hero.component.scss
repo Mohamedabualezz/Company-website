@@ -159,7 +159,7 @@
   position: relative;
   display: inline-grid;
   place-items: center;
-  font-size: clamp(2.4rem, 5.2vw, 4.4rem);
+  font-size: clamp(1.95rem, 6.2vw, 4.4rem);
   font-weight: 800;
   line-height: 1.16;
   letter-spacing: -0.025em;
@@ -229,6 +229,10 @@
   margin: 0 auto 44px auto;
   animation: heroFadeUp 520ms $ease-out-expo 80ms both;
 
+  @include mobile {
+    margin-bottom: 28px;
+  }
+
   @include reduced-motion {
     animation: none;
   }
@@ -273,7 +277,7 @@
       box-shadow: 0 12px 30px -6px rgba(230, 57, 70, 0.75);
     }
 
-    @include mobile-small {
+    @include mobile-standard {
       width: 100%;
     }
   }
@@ -293,7 +297,7 @@
       color: #FFFFFF;
     }
 
-    @include mobile-small {
+    @include mobile-standard {
       width: 100%;
     }
   }
