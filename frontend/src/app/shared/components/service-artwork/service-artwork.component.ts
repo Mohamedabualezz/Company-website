@@ -72,13 +72,13 @@ import { Component, input } from '@angular/core';
     }
 
     .artwork-wrap {
-      --art-soft: rgba(69, 123, 157, 0.08);
-      --art-mid: rgba(69, 123, 157, 0.16);
-      --art-tile: #F1FAEE;
-      --art-stroke: rgba(69, 123, 157, 0.48);
-      --art-strong: #457B9D;
-      --art-muted: rgba(69, 123, 157, 0.25);
-      --art-glow: #1D3557;
+      --art-soft: var(--srv-art-soft, rgba(69, 123, 157, 0.08));
+      --art-mid: var(--srv-art-mid, rgba(69, 123, 157, 0.16));
+      --art-tile: var(--srv-art-tile, #F1FAEE);
+      --art-stroke: var(--srv-art-stroke, rgba(69, 123, 157, 0.48));
+      --art-strong: var(--srv-art-strong, #457B9D);
+      --art-muted: var(--srv-art-muted, rgba(69, 123, 157, 0.25));
+      --art-glow: var(--srv-art-glow, #1D3557);
 
       display: flex;
       align-items: center;

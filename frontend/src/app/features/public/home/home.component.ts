@@ -25,6 +25,48 @@ import { StartProjectModalService } from '../../../core/services/start-project-m
 export type { ServiceCard } from './components/home-services/home-services.component';
 export type { MethodologyStage } from './components/home-methodology/home-methodology.component';
 
+interface ProjectBgSymbol {
+  icon: 'browser' | 'mobile' | 'cube' | 'rocket' | 'folder' | 'chart' | 'cloud' | 'database' | 'shield' | 'layers' | 'branch' | 'grid';
+  top: string;
+  left: string;
+  size: number;
+  rotate: string;
+  opacity: number;
+}
+
+const PROJECT_BG_SYMBOLS: ProjectBgSymbol[] = [
+  { icon: 'browser', top: '4%', left: '3%', size: 32, rotate: '-10deg', opacity: 0.22 },
+  { icon: 'cube', top: '7%', left: '16%', size: 28, rotate: '8deg', opacity: 0.19 },
+  { icon: 'rocket', top: '5%', left: '31%', size: 30, rotate: '-6deg', opacity: 0.2 },
+  { icon: 'layers', top: '8%', left: '46%', size: 29, rotate: '5deg', opacity: 0.19 },
+  { icon: 'cloud', top: '5%', left: '61%', size: 32, rotate: '-7deg', opacity: 0.2 },
+  { icon: 'branch', top: '8%', left: '76%', size: 28, rotate: '9deg', opacity: 0.19 },
+  { icon: 'chart', top: '4%', left: '90%', size: 30, rotate: '-8deg', opacity: 0.22 },
+
+  { icon: 'mobile', top: '24%', left: '4%', size: 29, rotate: '12deg', opacity: 0.2 },
+  { icon: 'database', top: '22%', left: '22%', size: 27, rotate: '-5deg', opacity: 0.17 },
+  { icon: 'folder', top: '26%', left: '54%', size: 28, rotate: '6deg', opacity: 0.17 },
+  { icon: 'shield', top: '23%', left: '84%', size: 30, rotate: '-9deg', opacity: 0.19 },
+  { icon: 'grid', top: '28%', left: '95%', size: 28, rotate: '7deg', opacity: 0.22 },
+
+  { icon: 'chart', top: '47%', left: '2%', size: 30, rotate: '-7deg', opacity: 0.22 },
+  { icon: 'cube', top: '50%', left: '38%', size: 27, rotate: '10deg', opacity: 0.16 },
+  { icon: 'browser', top: '46%', left: '70%', size: 28, rotate: '-6deg', opacity: 0.16 },
+  { icon: 'rocket', top: '51%', left: '93%', size: 32, rotate: '11deg', opacity: 0.22 },
+
+  { icon: 'layers', top: '71%', left: '4%', size: 30, rotate: '8deg', opacity: 0.2 },
+  { icon: 'shield', top: '74%', left: '20%', size: 28, rotate: '-10deg', opacity: 0.18 },
+  { icon: 'mobile', top: '70%', left: '48%', size: 27, rotate: '6deg', opacity: 0.17 },
+  { icon: 'cloud', top: '74%', left: '79%', size: 29, rotate: '-5deg', opacity: 0.18 },
+  { icon: 'folder', top: '71%', left: '92%', size: 30, rotate: '9deg', opacity: 0.22 },
+
+  { icon: 'branch', top: '90%', left: '7%', size: 29, rotate: '-8deg', opacity: 0.22 },
+  { icon: 'grid', top: '92%', left: '27%', size: 28, rotate: '7deg', opacity: 0.19 },
+  { icon: 'database', top: '89%', left: '43%', size: 29, rotate: '-6deg', opacity: 0.19 },
+  { icon: 'browser', top: '93%', left: '63%', size: 30, rotate: '5deg', opacity: 0.19 },
+  { icon: 'cube', top: '90%', left: '85%', size: 30, rotate: '-9deg', opacity: 0.22 }
+];
+
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -57,6 +99,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
   readonly brokenImages = signal<Record<string, boolean>>({});
   readonly aboutRevealed = signal<boolean>(false);
   readonly skeletonItems = [1, 2, 3];
+  readonly projectBgSymbols = PROJECT_BG_SYMBOLS;
 
   readonly projectCategories = computed(() => {
     const unique = new Set<string>();

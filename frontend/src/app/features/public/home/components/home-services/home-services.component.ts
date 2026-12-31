@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LocalizationService } from '../../../../../core/services/localization.service';
@@ -29,6 +29,8 @@ export class HomeServicesComponent implements OnInit {
   readonly siteHero = inject(SiteHeroService);
   readonly startModal = inject(StartProjectModalService);
 
+  readonly expandedServiceId = signal<string | null>(null);
+
   ngOnInit(): void {
     this.siteHero.ensureLoaded();
   }
@@ -42,4 +44,15 @@ export class HomeServicesComponent implements OnInit {
     );
     return hs.servicesCards.filter(card => card.isVisible !== false && !hiddenPageIds.has(card.id));
   });
+
+  readonly primaryServices = computed(() => this.services().slice(0, 3));
+  readonly secondaryServices = computed(() => this.services().slice(3));
+
+  toggleMobileService(id: string): void {
+    this.expandedServiceId.update(current => (current === id ? null : id));
+  }
+
+  isExpanded(id: string): boolean {
+    return this.expandedServiceId() === id;
+  }
 }

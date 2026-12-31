@@ -7,36 +7,29 @@ import { LocalizationService } from '../../../core/services/localization.service
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div
-      class="scroll-nav-pill"
-      role="group"
-      [attr.aria-label]="loc.isRtl() ? 'التنقل السريع في الصفحة' : 'Quick page scroll'">
-      <button
-        type="button"
-        class="scroll-nav-btn"
-        [class.is-dim]="isAtTop()"
-        [attr.aria-label]="loc.isRtl() ? 'الانتقال إلى أعلى الصفحة' : 'Scroll to top'"
-        [title]="loc.isRtl() ? 'أعلى الصفحة' : 'Scroll to top'"
-        (click)="scrollToTop()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="18 15 12 9 6 15"></polyline>
-        </svg>
-      </button>
-
-      <span class="scroll-nav-divider" aria-hidden="true"></span>
-
-      <button
-        type="button"
-        class="scroll-nav-btn"
-        [class.is-dim]="isAtBottom()"
-        [attr.aria-label]="loc.isRtl() ? 'الانتقال إلى أسفل الصفحة' : 'Scroll to bottom'"
-        [title]="loc.isRtl() ? 'أسفل الصفحة' : 'Scroll to bottom'"
-        (click)="scrollToBottom()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
-      </button>
-    </div>
+    <button
+      type="button"
+      class="scroll-nav-circle"
+      [class.is-up]="showUpArrow()"
+      [attr.aria-label]="showUpArrow()
+        ? (loc.isRtl() ? 'الانتقال إلى أعلى الصفحة' : 'Scroll to top')
+        : (loc.isRtl() ? 'الانتقال إلى أسفل الصفحة' : 'Scroll to bottom')"
+      [title]="showUpArrow()
+        ? (loc.isRtl() ? 'أعلى الصفحة' : 'Scroll to top')
+        : (loc.isRtl() ? 'أسفل الصفحة' : 'Scroll to bottom')"
+      (click)="handleClick()">
+      <svg
+        class="scroll-arrow-svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </button>
   `,
   styles: [`
     :host {
@@ -51,67 +44,55 @@ import { LocalizationService } from '../../../core/services/localization.service
       inset-inline-end: max(22px, env(safe-area-inset-left));
     }
 
-    .scroll-nav-pill {
+    .scroll-nav-circle {
       pointer-events: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
       background-color: #E63946;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      border-radius: 9999px;
-      padding: 4px;
-      box-shadow: 0 12px 28px -6px rgba(230, 57, 70, 0.55), 0 4px 12px rgba(15, 31, 53, 0.22);
-      transition: transform 180ms ease, box-shadow 180ms ease;
-    }
-
-    .scroll-nav-pill:hover {
-      box-shadow: 0 14px 32px -6px rgba(230, 57, 70, 0.72), 0 6px 16px rgba(15, 31, 53, 0.28);
-    }
-
-    .scroll-nav-btn {
-      width: 38px;
-      height: 36px;
-      border-radius: 9999px;
-      border: none;
-      background: transparent;
       color: #FFFFFF;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       padding: 0;
-      transition: background-color 160ms ease, opacity 160ms ease, transform 160ms ease;
+      box-shadow: 0 12px 26px -6px rgba(230, 57, 70, 0.58), 0 4px 12px rgba(15, 31, 53, 0.24);
+      transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
     }
 
-    .scroll-nav-btn svg {
-      width: 19px;
-      height: 19px;
+    .scroll-nav-circle:hover {
+      background-color: #D62839;
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px -6px rgba(230, 57, 70, 0.72), 0 6px 16px rgba(15, 31, 53, 0.28);
     }
 
-    .scroll-nav-btn:hover {
-      background-color: rgba(255, 255, 255, 0.2);
-      opacity: 1;
-    }
-
-    .scroll-nav-btn:active {
+    .scroll-nav-circle:active {
       background-color: #C92A37;
-      transform: scale(0.92);
+      transform: scale(0.93);
     }
 
-    .scroll-nav-btn:focus-visible {
+    .scroll-nav-circle:focus-visible {
       outline: 2px solid #FFFFFF;
-      outline-offset: -2px;
+      outline-offset: 2px;
     }
 
-    .scroll-nav-btn.is-dim {
-      opacity: 0.45;
+    .scroll-arrow-svg {
+      width: 22px;
+      height: 22px;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(0deg);
     }
 
-    .scroll-nav-divider {
-      width: 20px;
-      height: 1px;
-      background-color: rgba(255, 255, 255, 0.3);
-      margin: 2px 0;
+    .scroll-nav-circle.is-up .scroll-arrow-svg {
+      transform: rotate(180deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-nav-circle,
+      .scroll-arrow-svg {
+        transition: none;
+      }
     }
 
     @media (max-width: 767px) {
@@ -124,30 +105,21 @@ import { LocalizationService } from '../../../core/services/localization.service
         inset-inline-end: max(12px, env(safe-area-inset-left));
       }
 
-      .scroll-nav-pill {
-        padding: 3px;
+      .scroll-nav-circle {
+        width: 42px;
+        height: 42px;
       }
 
-      .scroll-nav-btn {
-        width: 34px;
-        height: 34px;
-      }
-
-      .scroll-nav-btn svg {
-        width: 17px;
-        height: 17px;
-      }
-
-      .scroll-nav-divider {
-        width: 16px;
+      .scroll-arrow-svg {
+        width: 20px;
+        height: 20px;
       }
     }
   `]
 })
 export class ScrollNavButtonComponent implements OnInit {
   readonly loc = inject(LocalizationService);
-  readonly isAtTop = signal<boolean>(true);
-  readonly isAtBottom = signal<boolean>(false);
+  readonly showUpArrow = signal<boolean>(false);
 
   ngOnInit(): void {
     this.updateScrollState();
@@ -159,30 +131,22 @@ export class ScrollNavButtonComponent implements OnInit {
     this.updateScrollState();
   }
 
-  scrollToTop(): void {
+  handleClick(): void {
     if (typeof window === 'undefined') return;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  scrollToBottom(): void {
-    if (typeof window === 'undefined') return;
-    const maxScroll = Math.max(
-      document.documentElement.scrollHeight,
-      document.body.scrollHeight
-    );
-    window.scrollTo({ top: maxScroll, behavior: 'smooth' });
+    if (this.showUpArrow()) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      const maxScroll = Math.max(
+        document.documentElement.scrollHeight,
+        document.body.scrollHeight
+      );
+      window.scrollTo({ top: maxScroll, behavior: 'smooth' });
+    }
   }
 
   private updateScrollState(): void {
     if (typeof window === 'undefined') return;
     const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-    const scrollHeight = Math.max(
-      document.documentElement.scrollHeight,
-      document.body.scrollHeight
-    );
-    const clientHeight = window.innerHeight || document.documentElement.clientHeight || 0;
-
-    this.isAtTop.set(scrollTop <= 80);
-    this.isAtBottom.set(scrollTop + clientHeight >= scrollHeight - 80);
+    this.showUpArrow.set(scrollTop > 120);
   }
 }

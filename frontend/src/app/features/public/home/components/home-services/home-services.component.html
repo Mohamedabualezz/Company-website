@@ -1,5 +1,5 @@
 <!-- ========================================================================= -->
-<!-- 3. SERVICES OVERVIEW (3+2 Bento Capabilities Showcase)                    -->
+<!-- 4. SERVICES OVERVIEW (3 Primary Cards + Compact Row / Mobile Accordion)   -->
 <!-- ========================================================================= -->
 <section class="services-section section-padding" id="services">
   <div class="services-wave-bg" aria-hidden="true"></div>
@@ -36,83 +36,173 @@
       </div>
     </div>
 
-    <!-- 3 Top + 2 Bottom Bento Cards Grid -->
-    <div class="services-grid">
-      @for (service of services(); track service.id; let idx = $index) {
-        <a
-          [routerLink]="['/services']"
-          [queryParams]="{ service: service.id }"
-          class="service-card"
-          [class.card-wide]="idx >= 3"
-          [attr.aria-label]="loc.isRtl() ? 'استكشف خدمة ' + service.titleAr : 'Explore ' + service.titleEn">
+    <!-- Reusable Service Icon Template -->
+    <ng-template #serviceIcon let-id="id">
+      @switch (id) {
+        @case ('web') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+        }
+        @case ('mobile') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
+            <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+        }
+        @case ('ai') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+          </svg>
+        }
+        @case ('saas') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        }
+        @case ('erp') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+        }
+      }
+    </ng-template>
 
-          <div class="card-top">
-            <div class="service-icon-box" aria-hidden="true">
-              @switch (service.id) {
-                @case ('web') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
-                    <polyline points="16 18 22 12 16 6"></polyline>
-                    <polyline points="8 6 2 12 8 18"></polyline>
-                  </svg>
-                }
-                @case ('mobile') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
-                    <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
-                    <line x1="12" y1="18" x2="12.01" y2="18"></line>
-                  </svg>
-                }
-                @case ('ai') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
-                    <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-                    <rect x="9" y="9" width="6" height="6"></rect>
-                    <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
-                  </svg>
-                }
-                @case ('saas') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
-                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                    <polyline points="2 17 12 22 22 17"></polyline>
-                    <polyline points="2 12 12 17 22 12"></polyline>
-                  </svg>
-                }
-                @case ('erp') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
-                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                  </svg>
-                }
-              }
+    <!-- Desktop & Tablet Layout: 3 Primary Cards + Compact Secondary Row -->
+    <div class="services-desktop-layout">
+      <div class="services-grid">
+        @for (service of primaryServices(); track service.id) {
+          <a
+            [routerLink]="['/services']"
+            [queryParams]="{ service: service.id }"
+            class="service-card"
+            [attr.aria-label]="loc.isRtl() ? 'استكشف خدمة ' + service.titleAr : 'Explore ' + service.titleEn">
+
+            <div class="card-top">
+              <div class="service-icon-box" aria-hidden="true">
+                <ng-container *ngTemplateOutlet="serviceIcon; context: { id: service.id }"></ng-container>
+              </div>
+              <span class="card-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="corner-arrow-svg">
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </span>
             </div>
-            <span class="card-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="corner-arrow-svg">
-                <line x1="7" y1="17" x2="17" y2="7"></line>
-                <polyline points="7 7 17 7 17 17"></polyline>
+
+            <div class="card-split-content">
+              <div class="card-body">
+                <span class="card-tag">{{ loc.isRtl() ? service.tagAr : service.tagEn }}</span>
+                <h3 class="card-title">{{ loc.isRtl() ? service.titleAr : service.titleEn }}</h3>
+                <p class="card-desc">{{ loc.isRtl() ? service.descriptionAr : service.descriptionEn }}</p>
+                <div class="card-action-hint">
+                  <span>{{ loc.isRtl() ? service.actionLabelAr : service.actionLabelEn }}</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="action-arrow-svg" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="13 6 19 12 13 18"></polyline>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Custom Isometric Line Art Visual -->
+              <div class="card-visual-art" aria-hidden="true">
+                <app-service-artwork [serviceId]="service.id" size="compact"></app-service-artwork>
+              </div>
+            </div>
+          </a>
+        }
+      </div>
+
+      <!-- Secondary Services: Compact Row Underneath -->
+      @if (secondaryServices().length > 0) {
+        <div class="services-secondary-row">
+          @for (service of secondaryServices(); track service.id) {
+            <a
+              [routerLink]="['/services']"
+              [queryParams]="{ service: service.id }"
+              class="service-compact-item"
+              [attr.aria-label]="loc.isRtl() ? 'استكشف خدمة ' + service.titleAr : 'Explore ' + service.titleEn">
+              <div class="compact-icon-box" aria-hidden="true">
+                <ng-container *ngTemplateOutlet="serviceIcon; context: { id: service.id }"></ng-container>
+              </div>
+              <div class="compact-copy">
+                <div class="compact-title-line">
+                  <h3 class="compact-title">{{ loc.isRtl() ? service.titleAr : service.titleEn }}</h3>
+                  <span class="compact-tag">{{ loc.isRtl() ? service.tagAr : service.tagEn }}</span>
+                </div>
+                <p class="compact-desc">{{ loc.isRtl() ? service.descriptionAr : service.descriptionEn }}</p>
+              </div>
+              <span class="compact-action" aria-hidden="true">
+                <span class="compact-action-label">{{ loc.isRtl() ? service.actionLabelAr : service.actionLabelEn }}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="action-arrow-svg">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="13 6 19 12 13 18"></polyline>
+                </svg>
+              </span>
+            </a>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Mobile Layout: Compact Expandable Accordion List -->
+    <div class="services-mobile-accordion" role="list">
+      @for (service of services(); track service.id) {
+        <div
+          class="accordion-item"
+          [class.is-open]="isExpanded(service.id)"
+          role="listitem">
+          <button
+            type="button"
+            class="accordion-trigger"
+            [attr.aria-expanded]="isExpanded(service.id)"
+            [attr.aria-controls]="'service-panel-' + service.id"
+            [id]="'service-trigger-' + service.id"
+            (click)="toggleMobileService(service.id)">
+            <span class="accordion-icon-box" aria-hidden="true">
+              <ng-container *ngTemplateOutlet="serviceIcon; context: { id: service.id }"></ng-container>
+            </span>
+            <span class="accordion-heading">
+              <span class="accordion-title">{{ loc.isRtl() ? service.titleAr : service.titleEn }}</span>
+              <span class="accordion-tag">{{ loc.isRtl() ? service.tagAr : service.tagEn }}</span>
+            </span>
+            <span class="accordion-chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </span>
-          </div>
+          </button>
 
-          <div class="card-split-content">
-            <div class="card-body">
-              <span class="card-tag">{{ loc.isRtl() ? service.tagAr : service.tagEn }}</span>
-              <h3 class="card-title">{{ loc.isRtl() ? service.titleAr : service.titleEn }}</h3>
-              <p class="card-desc">{{ loc.isRtl() ? service.descriptionAr : service.descriptionEn }}</p>
-              <div class="card-action-hint">
+          <div
+            class="accordion-panel"
+            [id]="'service-panel-' + service.id"
+            role="region"
+            [attr.aria-labelledby]="'service-trigger-' + service.id"
+            [attr.aria-hidden]="!isExpanded(service.id)">
+            <div class="accordion-panel-inner">
+              <p class="accordion-desc">{{ loc.isRtl() ? service.descriptionAr : service.descriptionEn }}</p>
+              <a
+                [routerLink]="['/services']"
+                [queryParams]="{ service: service.id }"
+                class="accordion-link"
+                [attr.tabindex]="isExpanded(service.id) ? 0 : -1">
                 <span>{{ loc.isRtl() ? service.actionLabelAr : service.actionLabelEn }}</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="action-arrow-svg" aria-hidden="true">
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                   <polyline points="13 6 19 12 13 18"></polyline>
                 </svg>
-              </div>
-            </div>
-
-            <!-- Custom Isometric Line Art Visual -->
-            <div class="card-visual-art" aria-hidden="true">
-              <app-service-artwork [serviceId]="service.id" size="compact"></app-service-artwork>
+              </a>
             </div>
           </div>
-        </a>
+        </div>
       }
     </div>
 

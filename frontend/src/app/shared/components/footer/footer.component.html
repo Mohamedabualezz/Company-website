@@ -27,23 +27,9 @@
       </div>
     </div>
 
-    <!-- Services Column -->
+    <!-- Navigation & Services Column (Combined to keep footer at 3 columns) -->
     @let footVis = siteHero.heroSettings();
-    @if (footVis.showServices) {
-      <div class="footer-col">
-        <h3 class="col-title">{{ loc.t('footer_our_services') }}</h3>
-        <ul class="col-links">
-          <li><a routerLink="/services" [queryParams]="{ service: 'web' }">{{ loc.isRtl() ? 'تطوير تطبيقات الويب' : 'Web Development' }}</a></li>
-          <li><a routerLink="/services" [queryParams]="{ service: 'mobile' }">{{ loc.isRtl() ? 'تطوير تطبيقات الهواتف' : 'Mobile App Development' }}</a></li>
-          <li><a routerLink="/services" [queryParams]="{ service: 'ai' }">{{ loc.isRtl() ? 'حلول الذكاء الاصطناعي' : 'AI Solutions' }}</a></li>
-          <li><a routerLink="/services" [queryParams]="{ service: 'saas' }">{{ loc.isRtl() ? 'تطوير منصات SaaS' : 'SaaS Development' }}</a></li>
-          <li><a routerLink="/services" [queryParams]="{ service: 'erp' }">{{ loc.isRtl() ? 'أنظمة إدارة الأعمال (ERP)' : 'ERP & Business Systems' }}</a></li>
-        </ul>
-      </div>
-    }
-
-    <!-- Navigation Column -->
-    <div class="footer-col">
+    <div class="footer-col links-col">
       <h3 class="col-title">{{ loc.t('footer_navigation') }}</h3>
       <ul class="col-links">
         <li><a routerLink="/">{{ loc.t('nav_home') }}</a></li>
@@ -68,6 +54,16 @@
           </a>
         </li>
       </ul>
+
+      @if (footVis.showServices) {
+        <div class="footer-services-chips" [attr.aria-label]="loc.t('footer_our_services')">
+          <a routerLink="/services" [queryParams]="{ service: 'web' }" class="service-chip">{{ loc.isRtl() ? 'ويب' : 'Web' }}</a>
+          <a routerLink="/services" [queryParams]="{ service: 'mobile' }" class="service-chip">{{ loc.isRtl() ? 'موبايل' : 'Mobile' }}</a>
+          <a routerLink="/services" [queryParams]="{ service: 'ai' }" class="service-chip">{{ loc.isRtl() ? 'ذكاء اصطناعي' : 'AI' }}</a>
+          <a routerLink="/services" [queryParams]="{ service: 'saas' }" class="service-chip">SaaS</a>
+          <a routerLink="/services" [queryParams]="{ service: 'erp' }" class="service-chip">ERP</a>
+        </div>
+      }
     </div>
 
     <!-- Direct Reach Column (Email lives here + WhatsApp/Facebook/Instagram) -->

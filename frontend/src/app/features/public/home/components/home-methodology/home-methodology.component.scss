@@ -100,33 +100,33 @@
 // SECTION SHELL (Crisp Solid Cards + Static Code Symbols BG)
 // ==============================================================================
 .methodology-section {
-  --mth-bg: #A8DADC;
+  --mth-bg: #EBF3F7;
   --mth-card-bg: #FFFFFF;
   --mth-card-bg-strong: #FFFFFF;
-  --mth-sub-bg: #F1FAEE;
-  --mth-card-border: rgba(29, 53, 87, 0.16);
+  --mth-sub-bg: #F4F9FB;
+  --mth-card-border: rgba(29, 53, 87, 0.14);
   --mth-accent: #1D3557;
   --mth-accent-mid: #457B9D;
   --mth-pill-bg: #FFFFFF;
-  --mth-pill-border: rgba(29, 53, 87, 0.2);
+  --mth-pill-border: rgba(69, 123, 157, 0.28);
   --mth-title: #1D3557;
-  --mth-desc: #1D3557;
-  --mth-glyph-color: #1D3557;
+  --mth-desc: #3F5B72;
+  --mth-glyph-color: #457B9D;
   --mth-art-surface: #FFFFFF;
   --mth-art-soft: #F1FAEE;
   --mth-art-mid: rgba(69, 123, 157, 0.18);
   --mth-art-stroke: rgba(29, 53, 87, 0.5);
   --mth-art-strong: #1D3557;
   --mth-art-accent: #457B9D;
-  --mth-shadow: 0 24px 48px -20px rgba(29, 53, 87, 0.26);
+  --mth-shadow: 0 22px 44px -20px rgba(29, 53, 87, 0.18);
 
   position: relative;
   overflow: hidden;
   background-color: var(--mth-bg);
-  border-top: 1px solid rgba(29, 53, 87, 0.12);
+  border-top: 1px solid rgba(29, 53, 87, 0.1);
 
   :host-context([data-theme="dark"]) & {
-    --mth-bg: #1B3B56;
+    --mth-bg: #132A45;
     --mth-card-bg: #0F1F35;
     --mth-card-bg-strong: #1D3557;
     --mth-sub-bg: #162B47;

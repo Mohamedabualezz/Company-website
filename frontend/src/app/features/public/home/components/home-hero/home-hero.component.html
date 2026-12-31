@@ -27,7 +27,7 @@
   }
   <div class="container invox-hero-shell">
     
-    <!-- Hero Pitch: Headlines, Description, CTAs & Trust Indicators -->
+    <!-- Hero Pitch: Headlines & Description centered in stage -->
     <div class="invox-hero-pitch">
       
       <!-- Main Heading with Typewriter Animation -->
@@ -41,7 +41,10 @@
         {{ subtitle() }}
       </p>
 
-      <!-- Primary & Secondary CTA Buttons -->
+    </div>
+
+    <!-- Bottom-Anchored Primary & Secondary CTA Buttons + Micro-copy -->
+    <div class="invox-hero-bottom-actions">
       <div class="invox-hero-cta-group">
         <button type="button" (click)="startModal.open()" class="btn btn-primary invox-hero-btn-primary">
           <span>{{ primaryCta() }}</span>
@@ -51,14 +54,12 @@
         </a>
       </div>
 
-      <!-- Reassuring Micro-copy -->
       <p class="invox-hero-microcopy">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="microcopy-icon" aria-hidden="true">
           <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
         <span>{{ microCopy() }}</span>
       </p>
-
     </div>
 
   </div>
