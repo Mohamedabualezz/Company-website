@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Meta, Title } from '@angular/platform-browser';
 import { PortfolioService } from '../../../../core/services/portfolio.service';
 import { PortfolioProject } from '../../../../core/models/portfolio.model';
 import { LocalizationService } from '../../../../core/services/localization.service';
@@ -16,6 +17,8 @@ import { LocalizationService } from '../../../../core/services/localization.serv
 })
 export class ProjectDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly titleService = inject(Title);
+  private readonly metaService = inject(Meta);
   private readonly portfolioService = inject(PortfolioService);
   readonly loc = inject(LocalizationService);
 
@@ -147,6 +150,7 @@ export class ProjectDetailComponent implements OnInit {
         next: (data) => {
           if (data === null) return;
           this.project.set(data);
+          this.applySeoMeta(data);
           this.activeGalleryIndex.set(0);
           this.imageLoadError.set(false);
           this.isLoading.set(false);
@@ -168,14 +172,29 @@ export class ProjectDetailComponent implements OnInit {
     this.portfolioService.getProjectBySlug(slug).subscribe({
       next: (data) => {
         this.project.set(data);
+        this.applySeoMeta(data);
         this.activeGalleryIndex.set(0);
         this.imageLoadError.set(false);
         this.isLoading.set(false);
       },
       error: (err) => {
-        this.error.set(err.message || 'Project not found or is no longer published.');
+        this.error.set(err.message || (this.loc.isRtl() ? 'المشروع ده مش موجود أو اتشال من العرض.' : 'Project not found or is no longer published.'));
         this.isLoading.set(false);
       }
     });
+  }
+
+  private applySeoMeta(project: PortfolioProject): void {
+    const title = `${project.title} – INVOX`;
+    const desc = (project.shortDescription || project.description || '').slice(0, 160);
+    this.titleService.setTitle(title);
+    if (desc) {
+      this.metaService.updateTag({ name: 'description', content: desc });
+      this.metaService.updateTag({ property: 'og:description', content: desc });
+    }
+    this.metaService.updateTag({ property: 'og:title', content: title });
+    if (project.thumbnailUrl) {
+      this.metaService.updateTag({ property: 'og:image', content: project.thumbnailUrl });
+    }
   }
 }

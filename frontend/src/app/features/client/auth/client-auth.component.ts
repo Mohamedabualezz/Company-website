@@ -34,7 +34,6 @@ export class ClientAuthComponent implements OnInit {
   readonly isGoogleRedirecting = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly showPassword = signal<boolean>(false);
-  readonly regUnlocked = signal<boolean>(false);
   readonly googleEnabled = signal<boolean>(false);
 
   loginForm!: FormGroup;
@@ -73,7 +72,6 @@ export class ClientAuthComponent implements OnInit {
     this.showPassword.set(false);
 
     if (newMode === 'register') {
-      this.regUnlocked.set(false);
       this.registerForm.reset({
         fullName: '',
         email: '',
@@ -84,12 +82,6 @@ export class ClientAuthComponent implements OnInit {
     } else {
       this.loginForm.markAsUntouched();
       this.loginForm.markAsPristine();
-    }
-  }
-
-  unlockRegisterFields(): void {
-    if (!this.regUnlocked()) {
-      this.regUnlocked.set(true);
     }
   }
 

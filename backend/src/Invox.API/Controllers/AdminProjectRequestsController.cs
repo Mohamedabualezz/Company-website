@@ -237,4 +237,58 @@ public class AdminProjectRequestsController : ApiControllerBase
 
         return Ok(result);
     }
+
+    /// <summary>
+    /// Exports project requests as a UTF-8 BOM CSV file safe for Excel (neutralizes formula injection).
+    /// </summary>
+    [HttpGet("export")]
+    public async Task<IActionResult> ExportCsv(CancellationToken cancellationToken)
+    {
+        var rows = await _context.ProjectRequests
+            .AsNoTracking()
+            .OrderByDescending(r => r.CreatedAtUtc)
+            .Select(r => new
+            {
+                r.ReferenceNumber,
+                r.FullName,
+                r.Email,
+                r.Phone,
+                r.CompanyName,
+                r.ProjectType,
+                r.ProjectScope,
+                Status = r.Status.ToString(),
+                r.CreatedAtUtc
+            })
+            .ToListAsync(cancellationToken);
+
+        static string Csv(string? value)
+        {
+            var s = value ?? string.Empty;
+            if (s.Length > 0 && (s[0] == '=' || s[0] == '+' || s[0] == '-' || s[0] == '@' || s[0] == '\t' || s[0] == '\r'))
+            {
+                s = "'" + s;
+            }
+            return "\"" + s.Replace("\"", "\"\"") + "\"";
+        }
+
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("ReferenceNumber,FullName,Email,Phone,CompanyName,ProjectType,ProjectScope,Status,CreatedAtUtc");
+        foreach (var r in rows)
+        {
+            sb.AppendLine(string.Join(",",
+                Csv(r.ReferenceNumber),
+                Csv(r.FullName),
+                Csv(r.Email),
+                Csv(r.Phone),
+                Csv(r.CompanyName),
+                Csv(r.ProjectType),
+                Csv(r.ProjectScope),
+                Csv(r.Status),
+                Csv(r.CreatedAtUtc.ToString("O"))));
+        }
+
+        var utf8Bom = System.Text.Encoding.UTF8.GetPreamble();
+        var bytes = utf8Bom.Concat(System.Text.Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+        return File(bytes, "text/csv; charset=utf-8", $"invox-project-requests-{DateTime.UtcNow:yyyyMMdd}.csv");
+    }
 }

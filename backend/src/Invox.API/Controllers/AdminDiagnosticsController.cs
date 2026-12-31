@@ -3,9 +3,12 @@ using System.Security.Claims;
 using Invox.API.Localization;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
+using Invox.Domain.Enums;
+using Invox.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace Invox.API.Controllers;
@@ -41,15 +44,18 @@ public sealed class TestEmailResultDto
 public class AdminDiagnosticsController : ApiControllerBase
 {
     private readonly IEmailSender _emailSender;
+    private readonly ApplicationDbContext _dbContext;
     private readonly EmailOptions _emailOptions;
     private readonly ILogger<AdminDiagnosticsController> _logger;
 
     public AdminDiagnosticsController(
         IEmailSender emailSender,
+        ApplicationDbContext dbContext,
         IOptions<EmailOptions> emailOptions,
         ILogger<AdminDiagnosticsController> logger)
     {
         _emailSender = emailSender;
+        _dbContext = dbContext;
         _emailOptions = emailOptions.Value;
         _logger = logger;
     }
@@ -152,6 +158,62 @@ public class AdminDiagnosticsController : ApiControllerBase
         }
 
         return Ok(result);
+    }
+
+    /// <summary>
+    /// Lists recent failed or pending OutboxEmail entries for founder monitoring (never exposes email bodies).
+    /// </summary>
+    [HttpGet("outbox")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ListOutboxEmails(
+        [FromQuery] string? status,
+        CancellationToken cancellationToken)
+    {
+        var query = _dbContext.OutboxEmails.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(status) && Enum.TryParse<OutboxEmailStatus>(status, true, out var parsedStatus))
+        {
+            query = query.Where(e => e.Status == parsedStatus);
+        }
+
+        var items = await query
+            .OrderByDescending(e => e.CreatedAtUtc)
+            .Take(100)
+            .Select(e => new
+            {
+                e.Id,
+                e.Recipient,
+                e.Subject,
+                Status = e.Status.ToString(),
+                e.RetryCount,
+                e.NextRetryAtUtc,
+                e.SentAtUtc,
+                e.ErrorMessage,
+                e.CreatedAtUtc
+            })
+            .ToListAsync(cancellationToken);
+
+        return Ok(items);
+    }
+
+    /// <summary>
+    /// Re-queues a failed OutboxEmail entry for immediate background retry.
+    /// </summary>
+    [HttpPost("outbox/{id:guid}/retry")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RetryOutboxEmail(Guid id, CancellationToken cancellationToken)
+    {
+        var email = await _dbContext.OutboxEmails.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        if (email == null)
+        {
+            return NotFound(new { message = "Outbox email not found." });
+        }
+
+        email.ResetForManualRetry();
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation("Founder manually re-queued OutboxEmail {Id} for retry.", id);
+        return Ok(new { id = email.Id, status = email.Status.ToString() });
     }
 
     internal static string SanitizeError(string message, string? password)

@@ -72,6 +72,15 @@ public class OutboxEmail : BaseEntity, IAggregateRoot
         UpdatedAtUtc = DateTime.UtcNow;
     }
 
+    public void ResetForManualRetry()
+    {
+        Status = OutboxEmailStatus.Pending;
+        RetryCount = 0;
+        NextRetryAtUtc = null;
+        ErrorMessage = null;
+        UpdatedAtUtc = DateTime.UtcNow;
+    }
+
     // Deprecated backward-compatible method
     public void MarkAsFailed(string errorMessage, DateTime? nextRetryAtUtc)
     {

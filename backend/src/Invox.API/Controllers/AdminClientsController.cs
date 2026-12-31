@@ -9,6 +9,7 @@ using Invox.Application.Features.ClientPortal.Dtos;
 using Invox.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace Invox.API.Controllers;
@@ -198,6 +199,14 @@ public class AdminClientsController : ApiControllerBase
             return NotFound(new { message = $"Client with ID '{id}' was not found." });
         }
 
+        _context.AuditLogs.Add(new AuditLog(
+            actorUserId: User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "unknown",
+            actorEmail: User.FindFirstValue(ClaimTypes.Email) ?? "unknown",
+            action: "ClientDeleted",
+            entityType: "Client",
+            entityId: id.ToString()));
+        await _context.SaveChangesAsync(cancellationToken);
+
         return NoContent();
     }
 
@@ -227,6 +236,15 @@ public class AdminClientsController : ApiControllerBase
             {
                 return NotFound(new { message = "One or both client profiles were not found." });
             }
+
+            _context.AuditLogs.Add(new AuditLog(
+                actorUserId: User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "unknown",
+                actorEmail: User.FindFirstValue(ClaimTypes.Email) ?? "unknown",
+                action: "ClientsMerged",
+                entityType: "Client",
+                entityId: targetId.ToString(),
+                summary: $"Merged source={sourceId} into target={targetId}"));
+            await _context.SaveChangesAsync(cancellationToken);
 
             return Ok(result);
         }
@@ -360,5 +378,53 @@ public class AdminClientsController : ApiControllerBase
             outboxEmail.Id, id, clientSummary.Email);
 
         return Ok(response);
+    }
+
+    /// <summary>
+    /// Exports clients as a UTF-8 BOM CSV file safe for Excel (neutralizes formula injection).
+    /// </summary>
+    [HttpGet("export")]
+    public async Task<IActionResult> ExportCsv(CancellationToken cancellationToken)
+    {
+        var rows = await _context.Clients
+            .AsNoTracking()
+            .OrderByDescending(c => c.CreatedAtUtc)
+            .Select(c => new
+            {
+                c.FullName,
+                c.Email,
+                c.Phone,
+                c.CompanyName,
+                TotalRequests = c.ProjectRequests.Count(),
+                c.CreatedAtUtc
+            })
+            .ToListAsync(cancellationToken);
+
+        static string Csv(string? value)
+        {
+            var s = value ?? string.Empty;
+            if (s.Length > 0 && (s[0] == '=' || s[0] == '+' || s[0] == '-' || s[0] == '@' || s[0] == '\t' || s[0] == '\r'))
+            {
+                s = "'" + s;
+            }
+            return "\"" + s.Replace("\"", "\"\"") + "\"";
+        }
+
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("FullName,Email,Phone,CompanyName,TotalRequests,CreatedAtUtc");
+        foreach (var c in rows)
+        {
+            sb.AppendLine(string.Join(",",
+                Csv(c.FullName),
+                Csv(c.Email),
+                Csv(c.Phone),
+                Csv(c.CompanyName),
+                c.TotalRequests.ToString(),
+                Csv(c.CreatedAtUtc.ToString("O"))));
+        }
+
+        var utf8Bom = System.Text.Encoding.UTF8.GetPreamble();
+        var bytes = utf8Bom.Concat(System.Text.Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+        return File(bytes, "text/csv; charset=utf-8", $"invox-clients-{DateTime.UtcNow:yyyyMMdd}.csv");
     }
 }

@@ -127,10 +127,7 @@
                   id="regName"
                   name="register_full_name"
                   type="text"
-                  autocomplete="off"
-                  [readonly]="!regUnlocked()"
-                  (focus)="unlockRegisterFields()"
-                  (pointerdown)="unlockRegisterFields()"
+                  autocomplete="name"
                   formControlName="fullName"
                 />
                 @if (registerForm.get('fullName')?.invalid && registerForm.get('fullName')?.touched) {
@@ -145,10 +142,7 @@
                   name="register_phone_number"
                   type="tel"
                   dir="ltr"
-                  autocomplete="off"
-                  [readonly]="!regUnlocked()"
-                  (focus)="unlockRegisterFields()"
-                  (pointerdown)="unlockRegisterFields()"
+                  autocomplete="tel"
                   formControlName="phone"
                 />
                 @if (registerForm.get('phone')?.invalid && registerForm.get('phone')?.touched) {
@@ -165,10 +159,7 @@
                   name="register_email_address"
                   type="email"
                   dir="ltr"
-                  autocomplete="off"
-                  [readonly]="!regUnlocked()"
-                  (focus)="unlockRegisterFields()"
-                  (pointerdown)="unlockRegisterFields()"
+                  autocomplete="email"
                   formControlName="email"
                 />
                 @if (registerForm.get('email')?.invalid && registerForm.get('email')?.touched) {
@@ -182,10 +173,7 @@
                   id="regCompany"
                   name="register_company_name"
                   type="text"
-                  autocomplete="off"
-                  [readonly]="!regUnlocked()"
-                  (focus)="unlockRegisterFields()"
-                  (pointerdown)="unlockRegisterFields()"
+                  autocomplete="organization"
                   formControlName="companyName"
                 />
               </div>
@@ -200,9 +188,6 @@
                   [type]="showPassword() ? 'text' : 'password'"
                   dir="ltr"
                   autocomplete="new-password"
-                  [readonly]="!regUnlocked()"
-                  (focus)="unlockRegisterFields()"
-                  (pointerdown)="unlockRegisterFields()"
                   formControlName="password"
                 />
                 <button

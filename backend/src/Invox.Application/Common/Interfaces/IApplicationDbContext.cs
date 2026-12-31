@@ -26,6 +26,7 @@ public interface IApplicationDbContext
     DbSet<OAuthExchangeCode> OAuthExchangeCodes { get; }
     DbSet<PasswordResetOtp> PasswordResetOtps { get; }
     DbSet<OutboxEmail> OutboxEmails { get; }
+    DbSet<AuditLog> AuditLogs { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

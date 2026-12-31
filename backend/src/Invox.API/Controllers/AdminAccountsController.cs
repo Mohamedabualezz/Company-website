@@ -1,6 +1,7 @@
 using Invox.API.Localization;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
+using Invox.Domain.Entities;
 using Invox.Infrastructure.Hubs;
 using Invox.Infrastructure.Identity;
 using Invox.Infrastructure.Persistence;
@@ -245,6 +246,15 @@ public class AdminAccountsController : ApiControllerBase
         _logger.LogInformation("Founder {ActorId} set IsActive={IsActive} for admin account {TargetId} ({Email}).",
             currentFounderId, user.IsActive, user.Id, user.Email);
 
+        _dbContext.AuditLogs.Add(new AuditLog(
+            actorUserId: currentFounderId?.ToString() ?? "unknown",
+            actorEmail: User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "unknown",
+            action: user.IsActive ? "AdminAccountActivated" : "AdminAccountDeactivated",
+            entityType: "ApplicationUser",
+            entityId: user.Id.ToString(),
+            summary: $"Email={user.Email}"));
+        await _dbContext.SaveChangesAsync();
+
         return Ok(MapToDto(user, primaryEmails));
     }
 
@@ -311,6 +321,15 @@ public class AdminAccountsController : ApiControllerBase
 
         _logger.LogInformation("Founder {ActorId} deleted admin account {TargetId} ({Email}).",
             currentFounderId, user.Id, user.Email);
+
+        _dbContext.AuditLogs.Add(new AuditLog(
+            actorUserId: currentFounderId?.ToString() ?? "unknown",
+            actorEmail: User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "unknown",
+            action: "AdminAccountDeleted",
+            entityType: "ApplicationUser",
+            entityId: user.Id.ToString(),
+            summary: $"Email={user.Email}"));
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
         return NoContent();
     }

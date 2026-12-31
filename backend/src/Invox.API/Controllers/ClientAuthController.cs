@@ -256,6 +256,27 @@ public class ClientAuthController : ApiControllerBase
         return Ok(response);
     }
 
+    /// <summary>
+    /// Formal client logout endpoint that removes registered Web Push subscriptions for the user
+    /// so signed-out devices stop receiving private portal notifications.
+    /// </summary>
+    [HttpPost("logout")]
+    [Authorize(Policy = "ClientPolicy")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Logout(CancellationToken cancellationToken)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        if (Guid.TryParse(userIdStr, out var userId))
+        {
+            await _dbContext.PushSubscriptions
+                .Where(s => s.UserId == userId)
+                .ExecuteDeleteAsync(cancellationToken);
+        }
+
+        return NoContent();
+    }
+
     [HttpPost("unified-login")]
     [AllowAnonymous]
     [EnableRateLimiting("auth-login")]

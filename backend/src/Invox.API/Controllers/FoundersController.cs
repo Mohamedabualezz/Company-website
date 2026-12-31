@@ -20,6 +20,7 @@ public class FoundersController : ApiControllerBase
     }
 
     [HttpGet]
+    [ResponseCache(Duration = 60)]
     [ProducesResponseType(typeof(IReadOnlyList<FounderProfileDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPublished(CancellationToken cancellationToken)
     {

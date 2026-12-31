@@ -31,6 +31,7 @@ public class ProjectsController : ApiControllerBase
         [FromQuery] string? category,
         CancellationToken cancellationToken)
     {
+        Response.Headers.CacheControl = "public, max-age=60";
         var projects = await _portfolioService.GetPublishedProjectsAsync(category, cancellationToken);
         return Ok(projects);
     }
@@ -49,6 +50,7 @@ public class ProjectsController : ApiControllerBase
         string slug,
         CancellationToken cancellationToken)
     {
+        Response.Headers.CacheControl = "public, max-age=60";
         var project = await _portfolioService.GetPublishedProjectBySlugAsync(slug, cancellationToken);
 
         if (project == null)
