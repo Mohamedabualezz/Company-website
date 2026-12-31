@@ -86,6 +86,19 @@ export class HomeHeroComponent implements OnInit {
     return this.loc.isRtl() ? s.subtitleAr : s.subtitleEn;
   });
 
+  readonly subtitleParts = computed(() => {
+    const raw = this.subtitle() || '';
+    const words = raw.trim().split(/\s+/).filter(Boolean);
+    if (words.length < 4) {
+      return { before: '', highlight: '', after: raw };
+    }
+    return {
+      before: words.slice(0, 2).join(' '),
+      highlight: words.slice(2, 4).join(' '),
+      after: words.slice(4).join(' ')
+    };
+  });
+
   readonly primaryCta = computed(() => {
     const s = this.siteHero.heroSettings();
     return this.loc.isRtl() ? s.primaryCtaAr : s.primaryCtaEn;

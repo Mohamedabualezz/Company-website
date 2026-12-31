@@ -38,7 +38,33 @@
 
       <!-- Professional Supporting Paragraph -->
       <p class="invox-hero-lead">
-        {{ subtitle() }}
+        <span class="invox-hero-lead-text">
+          @let sp = subtitleParts();
+          @if (sp.highlight) {
+            <span>{{ sp.before }} </span><span class="invox-lead-highlight">{{ sp.highlight }}</span>@if (sp.after) {<span> {{ sp.after }}</span>}
+          } @else {
+            {{ sp.after }}
+          }
+        </span>
+        <svg
+          class="invox-lead-sketch"
+          viewBox="0 0 360 24"
+          fill="none"
+          preserveAspectRatio="none"
+          aria-hidden="true">
+          <path
+            d="M4 15.5C68 8.5 142 6.5 218 10.5C272 13.5 316 14.5 356 8"
+            stroke="#E63946"
+            stroke-width="4.2"
+            stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path
+            d="M48 20C118 15.5 204 13.5 292 16.5C315 17.3 332 16.8 346 14.5"
+            stroke="#E63946"
+            stroke-width="2"
+            stroke-linecap="round"
+            opacity="0.72" />
+        </svg>
       </p>
 
     </div>

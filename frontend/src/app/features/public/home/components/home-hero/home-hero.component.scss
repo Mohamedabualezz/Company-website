@@ -237,18 +237,49 @@
 
 // --- Professional Supporting Paragraph ---
 .invox-hero-lead {
-  max-width: 680px;
-  font-size: clamp(1rem, 1.35vw, 1.1875rem);
-  font-weight: 500;
-  line-height: 1.78;
-  color: #CFE3E5;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 780px;
+  font-size: clamp(1.125rem, 1.6vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.75;
+  color: #FFFFFF;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.8), 0 1px 4px rgba(0, 0, 0, 0.65);
   margin: clamp(32px, 6vh, 52px) auto 0;
   animation: heroFadeUp 520ms $ease-out-expo 80ms both;
 
+  .invox-hero-lead-text {
+    display: block;
+  }
+
+  .invox-lead-highlight {
+    color: #E63946;
+    font-size: 1.24em;
+    font-weight: 900;
+    text-shadow: 0 3px 18px rgba(0, 0, 0, 0.78), 0 0 18px rgba(230, 57, 70, 0.35);
+    display: inline;
+  }
+
+  .invox-lead-sketch {
+    display: block;
+    width: clamp(190px, 52%, 340px);
+    height: 18px;
+    margin-top: 8px;
+    overflow: visible;
+    filter: drop-shadow(0 2px 10px rgba(230, 57, 70, 0.65));
+  }
+
   @include mobile {
-    font-size: 0.96875rem;
-    margin-top: 36px;
+    font-size: 1.05rem;
+    margin-top: 32px;
+
+    .invox-lead-sketch {
+      width: clamp(160px, 64%, 250px);
+      height: 15px;
+      margin-top: 6px;
+    }
   }
 
   @include reduced-motion {
@@ -256,7 +287,7 @@
   }
 
   :host-context([dir="rtl"]) & {
-    line-height: 1.88;
+    line-height: 1.82;
   }
 }
 
