@@ -38,7 +38,8 @@ export interface ClientRegisterRequest {
 }
 
 export interface ClientLoginRequest {
-  email: string;
+  identifier?: string;
+  email?: string;
   password: string;
 }
 

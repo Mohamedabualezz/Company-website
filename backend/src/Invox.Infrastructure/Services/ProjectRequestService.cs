@@ -53,31 +53,12 @@ public class ProjectRequestService : IProjectRequestService
         var companyName = string.IsNullOrWhiteSpace(dto.CompanyName) ? null : dto.CompanyName.Trim();
 
         // 1. Client Identification & Request Linking:
-        // Match primarily by normalized email
+        // Match strictly by normalized email so every email owns its own Client profile
+        // and requests submitted with one email are never hijacked onto a different email's account
+        // just because a phone number happened to be reused.
         var client = await _context.Clients
             .Include(c => c.ProjectRequests)
             .FirstOrDefaultAsync(c => c.Email == normalizedEmail, cancellationToken);
-
-        // If email not found, match by canonical normalized phone so the same phone number
-        // never creates duplicate client profiles (e.g. +201000913380 vs 01000913380).
-        if (client == null && canonicalPhone.Length >= 7)
-        {
-            var candidates = await _context.Clients
-                .AsNoTracking()
-                .Where(c => c.Phone != null && c.Phone != "")
-                .Select(c => new { c.Id, c.Phone })
-                .ToListAsync(cancellationToken);
-
-            var matchedId = candidates
-                .FirstOrDefault(c => NormalizePhoneDigits(c.Phone) == canonicalPhone)?.Id;
-
-            if (matchedId.HasValue)
-            {
-                client = await _context.Clients
-                    .Include(c => c.ProjectRequests)
-                    .FirstOrDefaultAsync(c => c.Id == matchedId.Value, cancellationToken);
-            }
-        }
 
         bool isReturningClient;
 
@@ -179,5 +160,46 @@ public class ProjectRequestService : IProjectRequestService
         }
 
         return digits;
+    }
+
+    /// <summary>
+    /// Ensures any project requests whose Email matches the client's normalized email
+    /// are linked to that client's ID (repairs orphaned requests or legacy phone-match mislinks).
+    /// </summary>
+    public static async Task<int> RepairEmailLinkedRequestsAsync(
+        IApplicationDbContext context,
+        Guid clientId,
+        string? email,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedEmail = string.IsNullOrWhiteSpace(email) ? string.Empty : email.Trim().ToLowerInvariant();
+        if (string.IsNullOrEmpty(normalizedEmail))
+        {
+            return 0;
+        }
+
+        var mislinkedRequests = await context.ProjectRequests
+            .Include(r => r.Client)
+            .Where(r => r.Email.ToLower() == normalizedEmail
+                && r.ClientId != clientId
+                && (r.ClientId == null || (r.Client != null && r.Client.Email.ToLower() != normalizedEmail)))
+            .ToListAsync(cancellationToken);
+
+        if (mislinkedRequests.Count == 0)
+        {
+            return 0;
+        }
+
+        var hasExistingRequests = await context.ProjectRequests
+            .AnyAsync(r => r.ClientId == clientId, cancellationToken);
+
+        foreach (var req in mislinkedRequests.OrderBy(r => r.CreatedAtUtc))
+        {
+            req.LinkToClient(clientId, hasExistingRequests);
+            hasExistingRequests = true;
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+        return mislinkedRequests.Count;
     }
 }

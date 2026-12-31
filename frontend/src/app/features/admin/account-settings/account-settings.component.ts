@@ -47,6 +47,20 @@ export function requireLetterValidator(control: AbstractControl): ValidationErro
   return /\p{L}/u.test(value) ? null : { requiresLetter: true };
 }
 
+export function optionalPhoneValidator(control: AbstractControl): ValidationErrors | null {
+  const raw = (control.value ?? '').toString().trim();
+  if (!raw) {
+    return null;
+  }
+  if (raw.length <= 32 && /^[+0-9\s\-()]+$/.test(raw)) {
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length >= 7 && digits.length <= 20) {
+      return null;
+    }
+  }
+  return { invalidPhone: true };
+}
+
 @Component({
   selector: 'app-account-settings',
   standalone: true,
@@ -106,7 +120,8 @@ export class AccountSettingsComponent implements OnInit {
   readonly confirmDeleteAccountId = signal<string | null>(null);
 
   readonly profileForm = this.fb.group({
-    fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]]
+    fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+    phoneNumber: ['', [optionalPhoneValidator]]
   });
 
   readonly passwordForm = this.fb.group({
@@ -127,6 +142,7 @@ export class AccountSettingsComponent implements OnInit {
   readonly createAccountForm = this.fb.group({
     fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
     email: ['', [Validators.required, Validators.email]],
+    phoneNumber: ['', [optionalPhoneValidator]],
     password: ['', [Validators.required, Validators.minLength(6), requireLetterValidator]],
     confirmPassword: ['', [Validators.required]]
   }, { validators: createAccountPasswordsMatchValidator });
@@ -141,7 +157,7 @@ export class AccountSettingsComponent implements OnInit {
 
     const user = this.currentUser();
     if (user) {
-      this.profileForm.patchValue({ fullName: user.fullName });
+      this.profileForm.patchValue({ fullName: user.fullName, phoneNumber: user.phoneNumber ?? '' });
       this.testEmailForm.patchValue({ recipient: user.email });
     }
 
@@ -215,11 +231,12 @@ export class AccountSettingsComponent implements OnInit {
     this.createAccountError.set(null);
     this.accountsSuccess.set(null);
 
-    const { fullName, email, password, confirmPassword } = this.createAccountForm.getRawValue();
+    const { fullName, email, phoneNumber, password, confirmPassword } = this.createAccountForm.getRawValue();
 
     this.authService.createAdminAccount({
       fullName: (fullName || '').trim(),
       email: (email || '').trim(),
+      phoneNumber: (phoneNumber || '').trim() || null,
       password: password || '',
       confirmPassword: confirmPassword || ''
     }).subscribe({
@@ -338,20 +355,27 @@ export class AccountSettingsComponent implements OnInit {
     this.profileSuccess.set(null);
     this.profileError.set(null);
 
-    const { fullName } = this.profileForm.getRawValue();
+    const { fullName, phoneNumber } = this.profileForm.getRawValue();
+    const trimmedName = fullName!.trim();
+    const trimmedPhone = (phoneNumber ?? '').trim();
 
-    this.authService.updateProfile({ fullName: fullName!.trim() }).subscribe({
+    this.authService.updateProfile({ fullName: trimmedName, phoneNumber: trimmedPhone }).subscribe({
       next: () => {
         this.isSavingProfile.set(false);
         this.profileSubmitAttempted.set(false);
-        this.profileForm.patchValue({ fullName: fullName!.trim() });
+        this.profileForm.patchValue({ fullName: trimmedName, phoneNumber: trimmedPhone });
         this.profileForm.markAsPristine();
-        this.profileSuccess.set('Profile name successfully updated.');
+        this.profileSuccess.set(
+          this.i18n.isRtl() ? 'تم تحديث بيانات الحساب بنجاح.' : 'Profile details successfully updated.'
+        );
         this.scheduleBannerClear((v) => this.profileSuccess.set(v), 5000);
       },
       error: (err) => {
         this.isSavingProfile.set(false);
-        this.profileError.set(err.error?.message || 'Unable to update profile name. Please try again.');
+        this.profileError.set(
+          err.error?.message ||
+          (this.i18n.isRtl() ? 'تعذر تحديث بيانات الحساب. حاول مرة أخرى.' : 'Unable to update profile details. Please try again.')
+        );
       }
     });
   }

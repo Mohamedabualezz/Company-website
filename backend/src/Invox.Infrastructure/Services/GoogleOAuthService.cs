@@ -591,6 +591,7 @@ public class GoogleOAuthService : IGoogleOAuthService
                 existing.UpdateAvatar(avatarUrl);
                 await _dbContext.SaveChangesAsync(cancellationToken);
             }
+            await ProjectRequestService.RepairEmailLinkedRequestsAsync(_dbContext, existing.Id, email, cancellationToken);
             return existing;
         }
 
@@ -601,6 +602,7 @@ public class GoogleOAuthService : IGoogleOAuthService
         }
         _dbContext.Clients.Add(client);
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await ProjectRequestService.RepairEmailLinkedRequestsAsync(_dbContext, client.Id, email, cancellationToken);
         return client;
     }
 
@@ -615,6 +617,7 @@ public class GoogleOAuthService : IGoogleOAuthService
                 .FirstOrDefaultAsync(c => c.Id == user.ClientId.Value, cancellationToken);
             if (existing != null)
             {
+                await ProjectRequestService.RepairEmailLinkedRequestsAsync(_dbContext, existing.Id, existing.Email, cancellationToken);
                 return existing;
             }
         }

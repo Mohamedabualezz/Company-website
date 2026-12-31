@@ -258,11 +258,13 @@ public class ClientManagementAndRequestLinkingTests : AdminTestBase
     }
 
     [Fact]
-    public async Task SamePhoneNumber_EgyptianLocalAndInternationalFormats_ShouldReuseSingleClient()
+    public async Task DifferentEmailsWithSamePhone_ShouldKeepSeparateClients_AndRepairLegacyMislinkedRequests()
     {
         var suffix = Random.Shared.Next(10000000, 99999999).ToString();
         var internationalPhone = $"+2010{suffix}";
         var localPhone = $"010{suffix}";
+        var email1 = $"ahmed1.{suffix}@example.local";
+        var email2 = $"ahmed2.{suffix}@example.local";
 
         var dto1 = new CreateProjectRequestDto
         {
@@ -273,12 +275,14 @@ public class ClientManagementAndRequestLinkingTests : AdminTestBase
             SelectedFeatures = [],
             FullName = "Ahmed Test One",
             CompanyName = "Cairo Tech",
-            Email = $"ahmed1.{suffix}@example.local",
+            Email = email1,
             Phone = internationalPhone
         };
 
         var res1 = await Client.PostAsJsonAsync("/api/project-requests", dto1);
         Assert.Equal(HttpStatusCode.Created, res1.StatusCode);
+        var created1 = await res1.Content.ReadFromJsonAsync<ProjectRequestResponseDto>(JsonOptions);
+        Assert.NotNull(created1);
 
         var dto2 = new CreateProjectRequestDto
         {
@@ -287,26 +291,79 @@ public class ClientManagementAndRequestLinkingTests : AdminTestBase
             Complexity = "Intermediate",
             ProjectDescription = "Second inquiry submitted with local Egyptian 010 format and different email.",
             SelectedFeatures = [],
-            FullName = "Ahmed Test Updated",
+            FullName = "Ahmed Test Two",
             CompanyName = "Cairo Tech",
-            Email = $"ahmed2.{suffix}@example.local",
+            Email = email2,
             Phone = localPhone
         };
 
         var res2 = await Client.PostAsJsonAsync("/api/project-requests", dto2);
         Assert.Equal(HttpStatusCode.Created, res2.StatusCode);
-
         var created2 = await res2.Content.ReadFromJsonAsync<ProjectRequestResponseDto>(JsonOptions);
         Assert.NotNull(created2);
 
-        using var db = GetDbContext();
-        var matchingClients = await db.Clients
-            .Include(c => c.ProjectRequests)
-            .Where(c => c.Email == dto1.Email || c.Email == dto2.Email)
-            .ToListAsync();
+        // 1. Each email must own its own Client record and request (never hijacked by matching phone)
+        Guid client1Id;
+        using (var db = GetDbContext())
+        {
+            var client1 = await db.Clients.Include(c => c.ProjectRequests).FirstOrDefaultAsync(c => c.Email == email1);
+            var client2 = await db.Clients.Include(c => c.ProjectRequests).FirstOrDefaultAsync(c => c.Email == email2);
 
-        var singleClient = Assert.Single(matchingClients);
-        Assert.Equal(2, singleClient.ProjectRequests.Count);
-        Assert.Contains(singleClient.ProjectRequests, r => r.ReferenceNumber == created2.ReferenceNumber && r.IsReturningClient);
+            Assert.NotNull(client1);
+            Assert.NotNull(client2);
+            Assert.NotEqual(client1.Id, client2.Id);
+            client1Id = client1.Id;
+
+            Assert.Single(client1.ProjectRequests);
+            Assert.Equal(created1.ReferenceNumber, client1.ProjectRequests.First().ReferenceNumber);
+
+            Assert.Single(client2.ProjectRequests);
+            Assert.Equal(created2.ReferenceNumber, client2.ProjectRequests.First().ReferenceNumber);
+
+            // Simulate the legacy phone-match bug: mislink request 2 onto client 1
+            var req2 = await db.ProjectRequests.FirstAsync(r => r.ReferenceNumber == created2.ReferenceNumber);
+            req2.LinkToClient(client1Id, isReturningClient: true);
+            await db.SaveChangesAsync();
+        }
+
+        // 2. When email2 registers and opens their portal, the mislinked request is repaired and shown ONLY to email2
+        var reg2Resp = await Client.PostAsJsonAsync("/api/client-auth/register", new Invox.Application.Features.ClientPortal.Dtos.ClientRegisterRequest
+        {
+            FullName = "Ahmed Test Two",
+            Email = email2,
+            Phone = localPhone,
+            Password = "Password123!"
+        });
+        Assert.Equal(HttpStatusCode.Created, reg2Resp.StatusCode);
+        var auth2 = await reg2Resp.Content.ReadFromJsonAsync<Invox.Application.Features.ClientPortal.Dtos.ClientAuthResponse>(JsonOptions);
+        Assert.NotNull(auth2);
+
+        using var client2Http = Factory.CreateClient();
+        client2Http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", auth2.AccessToken);
+        var projects2 = await client2Http.GetFromJsonAsync<List<Invox.Application.Features.ClientPortal.Dtos.ClientProjectSummaryDto>>(
+            "/api/client-portal/projects", JsonOptions);
+        Assert.NotNull(projects2);
+        Assert.Single(projects2);
+        Assert.Equal(created2.ReferenceNumber, projects2[0].ReferenceNumber);
+
+        // 3. Registering email1 (with a different phone so uniqueness allows both accounts) sees ONLY request 1
+        var reg1Resp = await Client.PostAsJsonAsync("/api/client-auth/register", new Invox.Application.Features.ClientPortal.Dtos.ClientRegisterRequest
+        {
+            FullName = "Ahmed Test One",
+            Email = email1,
+            Phone = $"+2011{suffix}",
+            Password = "Password123!"
+        });
+        Assert.Equal(HttpStatusCode.Created, reg1Resp.StatusCode);
+        var auth1 = await reg1Resp.Content.ReadFromJsonAsync<Invox.Application.Features.ClientPortal.Dtos.ClientAuthResponse>(JsonOptions);
+        Assert.NotNull(auth1);
+
+        using var client1Http = Factory.CreateClient();
+        client1Http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", auth1.AccessToken);
+        var projects1 = await client1Http.GetFromJsonAsync<List<Invox.Application.Features.ClientPortal.Dtos.ClientProjectSummaryDto>>(
+            "/api/client-portal/projects", JsonOptions);
+        Assert.NotNull(projects1);
+        Assert.Single(projects1);
+        Assert.Equal(created1.ReferenceNumber, projects1[0].ReferenceNumber);
     }
 }

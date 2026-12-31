@@ -107,9 +107,22 @@ public class ClientPortalService : IClientPortalService
         Guid clientId,
         CancellationToken cancellationToken = default)
     {
+        var client = await _context.Clients
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == clientId, cancellationToken);
+
+        if (client != null)
+        {
+            await ProjectRequestService.RepairEmailLinkedRequestsAsync(
+                _context, clientId, client.Email, cancellationToken);
+        }
+
+        var normalizedEmail = client?.Email?.Trim().ToLowerInvariant() ?? string.Empty;
+
         return await _context.ProjectRequests
             .AsNoTracking()
-            .Where(r => r.ClientId == clientId)
+            .Where(r => r.ClientId == clientId
+                || (!string.IsNullOrEmpty(normalizedEmail) && r.Email.ToLower() == normalizedEmail))
             .OrderByDescending(r => r.CreatedAtUtc)
             .Select(r => new ClientProjectSummaryDto
             {

@@ -3,7 +3,6 @@
     <div class="auth-layout-grid">
       <!-- Left Architectural Info Panel -->
       <aside class="auth-info-panel">
-        <span class="section-tag">{{ loc.isRtl() ? 'بوابة عملاء INVOX' : 'INVOX Client Portal' }}</span>
         <h1 class="auth-heading">
           {{ loc.isRtl() ? 'تابع مشاريعك وتواصل معنا من مكان واحد' : 'Track Your Projects & Direct Team Updates' }}
         </h1>
@@ -66,17 +65,17 @@
         @if (mode() === 'login') {
           <form id="clientLoginForm" [formGroup]="loginForm" (ngSubmit)="submitLogin()" class="auth-form" autocomplete="on" novalidate>
             <div class="form-field">
-              <label for="loginEmail">{{ loc.isRtl() ? 'البريد الإلكتروني' : 'Email Address' }}</label>
+              <label for="loginIdentifier">{{ loc.isRtl() ? 'البريد الإلكتروني أو رقم الهاتف' : 'Email or Phone Number' }}</label>
               <input
-                id="loginEmail"
+                id="loginIdentifier"
                 name="username"
-                type="email"
+                type="text"
                 dir="ltr"
                 autocomplete="username"
-                formControlName="email"
+                formControlName="identifier"
               />
-              @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
-                <span class="field-error">{{ loc.isRtl() ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email.' }}</span>
+              @if (loginForm.get('identifier')?.invalid && loginForm.get('identifier')?.touched) {
+                <span class="field-error">{{ loc.isRtl() ? 'يرجى إدخال بريد إلكتروني أو رقم هاتف صحيح.' : 'Please enter a valid email address or phone number.' }}</span>
               }
             </div>
 

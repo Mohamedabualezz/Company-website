@@ -1,10 +1,6 @@
 import {
   Component,
-  AfterViewInit,
-  DestroyRef,
-  ElementRef,
   OnInit,
-  ViewChild,
   computed,
   inject,
   signal
@@ -29,9 +25,71 @@ export interface MethodologyStage {
   calloutIcon: 'target' | 'pen' | 'code' | 'flask' | 'trending';
 }
 
-const AUTO_ADVANCE_MS = 3200;
-const CURSOR_GLIDE_MS = 560;
-const CLICK_PULSE_MS = 380;
+interface CodeGlyph {
+  text: string;
+  top: string;
+  left: string;
+  size: string;
+  rotate: string;
+  opacity: number;
+}
+
+const CODE_GLYPHS: CodeGlyph[] = [
+  { text: '</>', top: '4%', left: '3%', size: '1.65rem', rotate: '-10deg', opacity: 0.2 },
+  { text: 'const', top: '7%', left: '14%', size: '0.95rem', rotate: '4deg', opacity: 0.16 },
+  { text: '{ }', top: '5%', left: '26%', size: '1.5rem', rotate: '8deg', opacity: 0.18 },
+  { text: '=>', top: '9%', left: '38%', size: '1.35rem', rotate: '-6deg', opacity: 0.17 },
+  { text: 'async', top: '4%', left: '51%', size: '0.95rem', rotate: '3deg', opacity: 0.15 },
+  { text: 'API', top: '8%', left: '63%', size: '1.1rem', rotate: '-8deg', opacity: 0.16 },
+  { text: '[ ]', top: '5%', left: '75%', size: '1.45rem', rotate: '10deg', opacity: 0.18 },
+  { text: '0101', top: '7%', left: '86%', size: '1rem', rotate: '-5deg', opacity: 0.17 },
+  { text: 'import', top: '14%', left: '92%', size: '0.9rem', rotate: '7deg', opacity: 0.15 },
+
+  { text: 'fn()', top: '20%', left: '4%', size: '1.15rem', rotate: '6deg', opacity: 0.17 },
+  { text: '&&', top: '23%', left: '18%', size: '1.25rem', rotate: '-12deg', opacity: 0.16 },
+  { text: 'await', top: '18%', left: '31%', size: '0.92rem', rotate: '5deg', opacity: 0.15 },
+  { text: '<T>', top: '21%', left: '44%', size: '1.25rem', rotate: '-4deg', opacity: 0.18 },
+  { text: '===', top: '19%', left: '58%', size: '1.15rem', rotate: '9deg', opacity: 0.16 },
+  { text: 'JSON', top: '24%', left: '71%', size: '0.95rem', rotate: '-7deg', opacity: 0.16 },
+  { text: '||', top: '20%', left: '84%', size: '1.4rem', rotate: '12deg', opacity: 0.17 },
+  { text: '//', top: '28%', left: '95%', size: '1.4rem', rotate: '-8deg', opacity: 0.19 },
+
+  { text: 'class', top: '34%', left: '2%', size: '0.95rem', rotate: '-5deg', opacity: 0.16 },
+  { text: '()', top: '38%', left: '11%', size: '1.5rem', rotate: '11deg', opacity: 0.18 },
+  { text: 'return', top: '35%', left: '24%', size: '0.9rem', rotate: '-3deg', opacity: 0.14 },
+  { text: 'git', top: '41%', left: '36%', size: '1.05rem', rotate: '8deg', opacity: 0.15 },
+  { text: '++', top: '37%', left: '48%', size: '1.35rem', rotate: '-9deg', opacity: 0.17 },
+  { text: 'SQL', top: '39%', left: '61%', size: '1.05rem', rotate: '5deg', opacity: 0.16 },
+  { text: '::', top: '36%', left: '74%', size: '1.45rem', rotate: '-6deg', opacity: 0.18 },
+  { text: 'HTTP', top: '42%', left: '87%', size: '0.95rem', rotate: '4deg', opacity: 0.16 },
+
+  { text: '!=', top: '50%', left: '4%', size: '1.35rem', rotate: '7deg', opacity: 0.18 },
+  { text: 'type', top: '55%', left: '15%', size: '0.92rem', rotate: '-8deg', opacity: 0.16 },
+  { text: 'try{}', top: '52%', left: '28%', size: '1.1rem', rotate: '6deg', opacity: 0.17 },
+  { text: '0x1F', top: '56%', left: '41%', size: '0.95rem', rotate: '-4deg', opacity: 0.15 },
+  { text: 'export', top: '51%', left: '54%', size: '0.9rem', rotate: '8deg', opacity: 0.15 },
+  { text: '< />', top: '57%', left: '67%', size: '1.35rem', rotate: '-10deg', opacity: 0.19 },
+  { text: 'REST', top: '53%', left: '80%', size: '0.95rem', rotate: '6deg', opacity: 0.16 },
+  { text: ';', top: '59%', left: '92%', size: '1.75rem', rotate: '-7deg', opacity: 0.19 },
+
+  { text: 'let', top: '67%', left: '3%', size: '1rem', rotate: '-6deg', opacity: 0.16 },
+  { text: '=> {}', top: '71%', left: '14%', size: '1.15rem', rotate: '5deg', opacity: 0.17 },
+  { text: '/**/', top: '68%', left: '26%', size: '1.15rem', rotate: '-9deg', opacity: 0.16 },
+  { text: 'new', top: '73%', left: '38%', size: '0.95rem', rotate: '7deg', opacity: 0.15 },
+  { text: '1011', top: '69%', left: '50%', size: '0.95rem', rotate: '-5deg', opacity: 0.16 },
+  { text: 'var', top: '74%', left: '62%', size: '0.95rem', rotate: '9deg', opacity: 0.15 },
+  { text: 'MAP', top: '68%', left: '75%', size: '1rem', rotate: '-8deg', opacity: 0.15 },
+  { text: '[]', top: '73%', left: '87%', size: '1.4rem', rotate: '6deg', opacity: 0.18 },
+
+  { text: 'func', top: '83%', left: '5%', size: '1rem', rotate: '8deg', opacity: 0.16 },
+  { text: '&&', top: '87%', left: '17%', size: '1.25rem', rotate: '-7deg', opacity: 0.17 },
+  { text: 'null', top: '82%', left: '30%', size: '0.95rem', rotate: '4deg', opacity: 0.15 },
+  { text: '{}', top: '88%', left: '43%', size: '1.5rem', rotate: '-11deg', opacity: 0.19 },
+  { text: 'void', top: '84%', left: '56%', size: '0.95rem', rotate: '6deg', opacity: 0.15 },
+  { text: 'enum', top: '89%', left: '69%', size: '0.95rem', rotate: '-5deg', opacity: 0.15 },
+  { text: 'CLI', top: '83%', left: '82%', size: '1.05rem', rotate: '9deg', opacity: 0.16 },
+  { text: '</>', top: '88%', left: '91%', size: '1.5rem', rotate: '-6deg', opacity: 0.2 }
+];
 
 @Component({
   selector: 'app-home-methodology',
@@ -40,22 +98,14 @@ const CLICK_PULSE_MS = 380;
   templateUrl: './home-methodology.component.html',
   styleUrl: './home-methodology.component.scss'
 })
-export class HomeMethodologyComponent implements OnInit, AfterViewInit {
+export class HomeMethodologyComponent implements OnInit {
   readonly loc = inject(LocalizationService);
   readonly siteHero = inject(SiteHeroService);
-  private readonly destroyRef = inject(DestroyRef);
-
-  @ViewChild('sectionEl') sectionEl?: ElementRef<HTMLElement>;
 
   readonly activeIndex = signal<number>(0);
-  readonly cursorIndex = signal<number>(0);
-  readonly isCursorClicking = signal<boolean>(false);
   readonly flipToggle = signal<number>(0);
   readonly transitionDir = signal<'next' | 'prev'>('next');
-  readonly isRevealed = signal<boolean>(false);
-  readonly isAutoPlaying = signal<boolean>(true);
-  readonly isHovered = signal<boolean>(false);
-  readonly autoCycleKey = signal<number>(0);
+  readonly codeGlyphs = CODE_GLYPHS;
 
   readonly stages = computed(() => this.siteHero.homeSections().methodologyStages);
   readonly activeStage = computed(() => this.stages()[this.activeIndex()] ?? this.stages()[0]);
@@ -65,107 +115,17 @@ export class HomeMethodologyComponent implements OnInit, AfterViewInit {
     return Math.round((this.activeIndex() / (count - 1)) * 100);
   });
 
-  // Center position (percentage) of each step column inside a 5-column grid (10%, 30%, 50%, 70%, 90%)
-  readonly cursorOffsetPercent = computed(() => 10 + this.cursorIndex() * 20);
-  readonly isTimerRunning = computed(() => this.isAutoPlaying() && !this.isHovered() && this.isRevealed());
-  readonly showVirtualCursor = computed(() => this.isAutoPlaying() && !this.isHovered() && this.isRevealed() && !this.reducedMotion);
-
-  private observer: IntersectionObserver | null = null;
-  private autoTimer: ReturnType<typeof setInterval> | null = null;
-  private glideTimeout: ReturnType<typeof setTimeout> | null = null;
-  private clickTimeout: ReturnType<typeof setTimeout> | null = null;
-  private reducedMotion = false;
-
-  constructor() {
-    this.destroyRef.onDestroy(() => {
-      this.observer?.disconnect();
-      this.observer = null;
-      this.stopAllTimers();
-    });
-  }
-
   ngOnInit(): void {
     this.siteHero.ensureLoaded();
-    this.reducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (this.reducedMotion) {
-      this.isAutoPlaying.set(false);
-    }
   }
 
-  ngAfterViewInit(): void {
-    if (
-      typeof window === 'undefined' ||
-      this.reducedMotion ||
-      typeof IntersectionObserver === 'undefined' ||
-      !this.sectionEl?.nativeElement
-    ) {
-      this.isRevealed.set(true);
-      if (!this.reducedMotion && typeof window !== 'undefined') {
-        this.startTimer();
-      }
-      return;
-    }
-
-    this.observer = new IntersectionObserver(
-      entries => {
-        if (entries.some(e => e.isIntersecting)) {
-          this.isRevealed.set(true);
-          this.startTimer();
-          this.observer?.disconnect();
-          this.observer = null;
-        }
-      },
-      { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
-    );
-    this.observer.observe(this.sectionEl.nativeElement);
-  }
-
-  selectStage(index: number, fromUser: boolean = true): void {
+  selectStage(index: number): void {
     if (index < 0 || index >= this.stages().length) return;
     const prev = this.activeIndex();
-    if (index === prev && fromUser) return;
-
-    this.clearSequenceTimers();
-    this.cursorIndex.set(index);
+    if (index === prev) return;
     this.transitionDir.set(index >= prev ? 'next' : 'prev');
     this.activeIndex.set(index);
     this.flipToggle.update(v => v + 1);
-    this.autoCycleKey.update(k => k + 1);
-
-    if (fromUser && this.isAutoPlaying()) {
-      this.startTimer();
-    }
-  }
-
-  toggleAutoPlay(): void {
-    const next = !this.isAutoPlaying();
-    this.isAutoPlaying.set(next);
-    this.autoCycleKey.update(k => k + 1);
-    if (next) {
-      this.startTimer();
-    } else {
-      this.stopAllTimers();
-      this.isCursorClicking.set(false);
-    }
-  }
-
-  onPointerEnter(): void {
-    this.isHovered.set(true);
-    this.clearSequenceTimers();
-    this.isCursorClicking.set(false);
-  }
-
-  onPointerLeave(): void {
-    this.isHovered.set(false);
-    this.cursorIndex.set(this.activeIndex());
-    this.autoCycleKey.update(k => k + 1);
-    if (this.isAutoPlaying() && this.isRevealed()) {
-      this.startTimer();
-    }
   }
 
   onTabKeydown(event: KeyboardEvent, currentIndex: number): void {
@@ -191,59 +151,6 @@ export class HomeMethodologyComponent implements OnInit, AfterViewInit {
 
     if (typeof document !== 'undefined') {
       document.getElementById(`methodology-tab-${nextIndex}`)?.focus();
-    }
-  }
-
-  private runAutoStep(targetIndex: number): void {
-    this.clearSequenceTimers();
-    // 1. Virtual cursor glides smoothly over to the target step card
-    this.cursorIndex.set(targetIndex);
-
-    // 2. Upon arrival, cursor clicks -> ripple -> 3D card flip reveals info
-    this.glideTimeout = setTimeout(() => {
-      if (this.isHovered() || !this.isAutoPlaying() || !this.isRevealed()) return;
-      this.isCursorClicking.set(true);
-
-      const prev = this.activeIndex();
-      this.transitionDir.set(targetIndex >= prev ? 'next' : 'prev');
-      this.activeIndex.set(targetIndex);
-      this.flipToggle.update(v => v + 1);
-      this.autoCycleKey.update(k => k + 1);
-
-      this.clickTimeout = setTimeout(() => {
-        this.isCursorClicking.set(false);
-      }, CLICK_PULSE_MS);
-    }, CURSOR_GLIDE_MS);
-  }
-
-  private startTimer(): void {
-    this.stopAllTimers();
-    if (this.reducedMotion || !this.isAutoPlaying() || typeof window === 'undefined') {
-      return;
-    }
-    this.autoTimer = setInterval(() => {
-      if (this.isHovered() || !this.isAutoPlaying() || !this.isRevealed()) return;
-      const next = (this.activeIndex() + 1) % this.stages().length;
-      this.runAutoStep(next);
-    }, AUTO_ADVANCE_MS);
-  }
-
-  private clearSequenceTimers(): void {
-    if (this.glideTimeout) {
-      clearTimeout(this.glideTimeout);
-      this.glideTimeout = null;
-    }
-    if (this.clickTimeout) {
-      clearTimeout(this.clickTimeout);
-      this.clickTimeout = null;
-    }
-  }
-
-  private stopAllTimers(): void {
-    this.clearSequenceTimers();
-    if (this.autoTimer) {
-      clearInterval(this.autoTimer);
-      this.autoTimer = null;
     }
   }
 }

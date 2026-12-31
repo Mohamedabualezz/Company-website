@@ -542,6 +542,57 @@ using (var scope = app.Services.CreateScope())
     {
         logger.LogError(ex, "An error occurred during founder auto-provisioning.");
     }
+
+    // Backfill AspNetUsers.PhoneNumber from Clients.Phone for existing linked client accounts (idempotent)
+    try
+    {
+        var dbContext = services.GetRequiredService<ApplicationDbContext>();
+        var existingPhones = await dbContext.Users
+            .Where(u => u.PhoneNumber != null && u.PhoneNumber != "")
+            .Select(u => u.PhoneNumber!)
+            .ToListAsync();
+
+        var claimedDigits = existingPhones
+            .Select(PhoneIdentifierHelper.NormalizeDigits)
+            .Where(d => d.Length >= 7)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var usersToBackfill = await dbContext.Users
+            .Where(u => u.ClientId.HasValue && (u.PhoneNumber == null || u.PhoneNumber == ""))
+            .ToListAsync();
+
+        if (usersToBackfill.Count > 0)
+        {
+            var clientIds = usersToBackfill.Select(u => u.ClientId!.Value).Distinct().ToList();
+            var clientPhoneMap = await dbContext.Clients
+                .Where(c => clientIds.Contains(c.Id) && c.Phone != null && c.Phone != "")
+                .ToDictionaryAsync(c => c.Id, c => c.Phone.Trim());
+
+            var backfilledCount = 0;
+            foreach (var user in usersToBackfill)
+            {
+                if (user.ClientId.HasValue && clientPhoneMap.TryGetValue(user.ClientId.Value, out var phone))
+                {
+                    var digits = PhoneIdentifierHelper.NormalizeDigits(phone);
+                    if (digits.Length >= 7 && claimedDigits.Add(digits))
+                    {
+                        user.PhoneNumber = phone;
+                        backfilledCount++;
+                    }
+                }
+            }
+
+            if (backfilledCount > 0)
+            {
+                await dbContext.SaveChangesAsync();
+                logger.LogInformation("Backfilled PhoneNumber for {Count} existing client user account(s).", backfilledCount);
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        logger.LogWarning(ex, "Skipped PhoneNumber backfill during startup.");
+    }
 }
 
 app.Run();

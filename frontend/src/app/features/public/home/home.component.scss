@@ -114,25 +114,27 @@
   }
 }
 
-.projects-tag-row {
+.projects-header-actions {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: $space-3;
 }
 
 .projects-count-badge {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 16px;
   border-radius: $radius-full;
-  background-color: rgba(168, 218, 220, 0.14);
-  border: 1px solid rgba(168, 218, 220, 0.28);
-  color: #F1FAEE;
-  font-size: 0.72rem;
+  background-color: rgba(168, 218, 220, 0.12);
+  border: 1px solid rgba(168, 218, 220, 0.3);
+  color: #DCEEEF;
+  font-size: 0.84rem;
   font-weight: 700;
   font-family: $font-mono;
+  white-space: nowrap;
 }
 
 .projects-header {

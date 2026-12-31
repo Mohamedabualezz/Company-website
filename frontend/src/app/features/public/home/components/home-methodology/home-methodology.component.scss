@@ -2,7 +2,7 @@
 @use '../../../../../../styles/mixins' as *;
 
 // ==============================================================================
-// KEYFRAMES (Virtual Pointer, Click Ripple & 3D Flip Reveal)
+// KEYFRAMES (Manual 3D Card Switch + Subtle Artwork Motion)
 // ==============================================================================
 @keyframes nodeHaloPulse {
   0% { box-shadow: 0 0 0 0 rgba(69, 123, 157, 0.45); }
@@ -10,24 +10,9 @@
   100% { box-shadow: 0 0 0 0 rgba(69, 123, 157, 0); }
 }
 
-@keyframes cursorRipple {
-  0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.9; }
-  100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
-}
-
 @keyframes orbitSpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
-}
-
-@keyframes autoProgressFillA {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-@keyframes autoProgressFillB {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
 }
 
 @keyframes cardFlipNextA {
@@ -112,11 +97,12 @@
 }
 
 // ==============================================================================
-// SECTION SHELL
+// SECTION SHELL (Crisp Solid Cards + Static Code Symbols BG)
 // ==============================================================================
 .methodology-section {
   --mth-bg: #A8DADC;
   --mth-card-bg: #FFFFFF;
+  --mth-card-bg-strong: #FFFFFF;
   --mth-sub-bg: #F1FAEE;
   --mth-card-border: rgba(29, 53, 87, 0.16);
   --mth-accent: #1D3557;
@@ -125,6 +111,7 @@
   --mth-pill-border: rgba(29, 53, 87, 0.2);
   --mth-title: #1D3557;
   --mth-desc: #1D3557;
+  --mth-glyph-color: #1D3557;
   --mth-art-surface: #FFFFFF;
   --mth-art-soft: #F1FAEE;
   --mth-art-mid: rgba(69, 123, 157, 0.18);
@@ -141,6 +128,7 @@
   :host-context([data-theme="dark"]) & {
     --mth-bg: #1B3B56;
     --mth-card-bg: #0F1F35;
+    --mth-card-bg-strong: #1D3557;
     --mth-sub-bg: #162B47;
     --mth-card-border: rgba(168, 218, 220, 0.22);
     --mth-accent: #A8DADC;
@@ -149,6 +137,7 @@
     --mth-pill-border: rgba(168, 218, 220, 0.34);
     --mth-title: #F1FAEE;
     --mth-desc: #DCEEEF;
+    --mth-glyph-color: #A8DADC;
     --mth-art-surface: #1D3557;
     --mth-art-soft: rgba(168, 218, 220, 0.14);
     --mth-art-mid: rgba(168, 218, 220, 0.24);
@@ -163,15 +152,42 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.38;
+  opacity: 0.3;
   background-image: radial-gradient(rgba(29, 53, 87, 0.22) 1px, transparent 1px);
   background-size: 28px 28px;
   mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
 
   :host-context([data-theme="dark"]) & {
-    opacity: 0.32;
+    opacity: 0.26;
     background-image: radial-gradient(rgba(168, 218, 220, 0.22) 1px, transparent 1px);
+  }
+}
+
+// --- Static Rich Programming Symbols Background Layer ---
+.methodology-code-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  direction: ltr;
+
+  .code-glyph {
+    position: absolute;
+    font-family: $font-mono;
+    font-weight: 700;
+    color: var(--mth-glyph-color);
+    line-height: 1;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+
+  @include mobile {
+    .code-glyph:nth-child(even) {
+      display: none;
+    }
   }
 }
 
@@ -184,19 +200,9 @@
   text-align: center;
   max-width: 720px;
   margin: 0 auto $space-12;
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 520ms $ease-out-expo, transform 520ms $ease-out-expo;
 
-  .methodology-section.is-revealed & {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  @include reduced-motion {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  @include mobile {
+    margin-bottom: $space-8;
   }
 }
 
@@ -207,6 +213,8 @@
   padding: 6px 16px;
   border-radius: $radius-full;
   background-color: var(--mth-pill-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--mth-pill-border);
   color: var(--mth-accent);
   font-size: 0.78rem;
@@ -246,24 +254,10 @@
 }
 
 // ==============================================================================
-// DESKTOP / TABLET CONNECTED STEPPER + VIRTUAL POINTER
+// DESKTOP / TABLET MANUAL STEPPER
 // ==============================================================================
 .stepper-desktop {
   display: none;
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 600ms $ease-out-expo 100ms, transform 600ms $ease-out-expo 100ms;
-
-  .methodology-section.is-revealed & {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  @include reduced-motion {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
 
   @include tablet-up {
     display: flex;
@@ -277,10 +271,9 @@
   padding-top: 8px;
 }
 
-// Connecting line centered straight through the 5 circular nodes
 .stepper-rail-bg {
   position: absolute;
-  top: 47px; // 8px wrapper pad + 14px tab pad + 25px half node shell
+  top: 47px;
   left: 10%;
   right: 10%;
   height: 3px;
@@ -299,82 +292,12 @@
   width: 0%;
   border-radius: $radius-full;
   background: linear-gradient(90deg, var(--mth-accent-mid), var(--mth-accent));
-  transition: width 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 260ms ease;
 
   :host-context([dir="rtl"]) & {
     margin-inline-start: 0;
     margin-inline-end: auto;
     background: linear-gradient(270deg, var(--mth-accent-mid), var(--mth-accent));
-  }
-}
-
-// --- Animated Virtual Pointer Cursor ---
-.virtual-cursor {
-  position: absolute;
-  top: 42px;
-  left: var(--cursor-pos, 10%);
-  width: 28px;
-  height: 28px;
-  z-index: 5;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(0, 0) scale(0.9);
-  transition:
-    left 540ms cubic-bezier(0.22, 1, 0.36, 1),
-    right 540ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 260ms ease,
-    transform 180ms ease;
-
-  :host-context([dir="rtl"]) & {
-    left: auto;
-    right: var(--cursor-pos, 10%);
-    transform: translate(0, 0) scale(0.9);
-  }
-
-  &.visible {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-
-  &.clicking {
-    transform: translate(0, 2px) scale(0.8);
-
-    .cursor-ripple {
-      animation: cursorRipple 420ms ease-out forwards;
-    }
-  }
-
-  .cursor-ripple {
-    position: absolute;
-    top: 4px;
-    left: 6px;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 2px solid #E63946;
-    background-color: rgba(230, 57, 70, 0.24);
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .cursor-svg {
-    width: 28px;
-    height: 28px;
-    filter: drop-shadow(0 6px 12px rgba(15, 31, 53, 0.34));
-
-    .cursor-body {
-      fill: #0F1F35;
-      stroke: #F1FAEE;
-
-      :host-context([data-theme="dark"]) & {
-        fill: #F1FAEE;
-        stroke: #0F1F35;
-      }
-    }
-  }
-
-  @include reduced-motion {
-    display: none;
   }
 }
 
@@ -404,8 +327,7 @@
     border-color 220ms ease,
     box-shadow 220ms ease;
 
-  &:hover,
-  &.cursor-target {
+  &:hover {
     background-color: var(--mth-pill-bg);
     border-color: var(--mth-pill-border);
     transform: translateY(-3px);
@@ -418,11 +340,6 @@
     .tab-step-title {
       color: var(--mth-title);
     }
-  }
-
-  &.cursor-press {
-    transform: translateY(0) scale(0.95) !important;
-    box-shadow: 0 0 0 4px rgba(168, 218, 220, 0.32);
   }
 
   &:focus-visible {
@@ -450,15 +367,10 @@
   }
 
   &.active {
-    background-color: var(--mth-card-bg);
+    background-color: var(--mth-card-bg-strong);
     border-color: var(--mth-accent);
     box-shadow: 0 14px 28px -14px rgba(29, 53, 87, 0.3);
     transform: translateY(-3px);
-
-    :host-context([data-theme="dark"]) & {
-      background-color: #1D3557;
-      box-shadow: 0 14px 30px -12px rgba(15, 31, 53, 0.72);
-    }
 
     .tab-node-shell {
       border-radius: 50%;
@@ -507,7 +419,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background-color: var(--mth-card-bg);
+  background-color: var(--mth-card-bg-strong);
   border: 2px solid var(--mth-card-border);
   color: var(--mth-desc);
   font-size: 0.875rem;
@@ -516,7 +428,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform $duration-normal $ease-out-expo, background-color $duration-fast ease, border-color $duration-fast ease, color $duration-fast ease, box-shadow $duration-normal ease;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 
   .node-check-svg {
     width: 18px;
@@ -535,7 +447,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--mth-desc);
-  opacity: 0.88;
+  opacity: 0.9;
 }
 
 .tab-step-title {
@@ -544,11 +456,11 @@
   line-height: 1.35;
   color: var(--mth-desc);
   max-width: 180px;
-  transition: color $duration-fast ease;
+  transition: color 180ms ease;
 }
 
 // ==============================================================================
-// 3D FLIP SHOWCASE CARD
+// 3D FLIP SHOWCASE CARD (Solid Surface, Manual Switch Animation)
 // ==============================================================================
 .stepper-panel-perspective {
   perspective: 1400px;
@@ -621,41 +533,6 @@
   }
 }
 
-.panel-progress-track {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3.5px;
-  background-color: var(--mth-pill-bg);
-  z-index: 4;
-}
-
-.panel-progress-bar {
-  height: 100%;
-  width: 100%;
-  transform: scaleX(0);
-  transform-origin: left center;
-  background: linear-gradient(90deg, #457B9D, #A8DADC, #E63946);
-
-  :host-context([dir="rtl"]) & {
-    transform-origin: right center;
-  }
-
-  &.running {
-    animation: autoProgressFillA 3.2s linear forwards;
-
-    &.alt {
-      animation-name: autoProgressFillB;
-    }
-  }
-
-  @include reduced-motion {
-    animation: none !important;
-    transform: scaleX(0);
-  }
-}
-
 .stepper-panel {
   position: relative;
   z-index: 1;
@@ -692,14 +569,14 @@
   }
 }
 
-// --- Framed Visual Pedestal + Per-Stage SVG Motion ---
+// --- Framed Visual Pedestal ---
 .panel-visual-stage {
   position: relative;
   width: 176px;
   height: 176px;
   margin: 0 auto;
   border-radius: 24px;
-  background-color: var(--mth-pill-bg);
+  background-color: var(--mth-sub-bg);
   border: 1px solid var(--mth-pill-border);
   display: flex;
   align-items: center;
@@ -728,10 +605,10 @@
     width: 110px;
     height: 110px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(69, 123, 157, 0.22) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(69, 123, 157, 0.2) 0%, transparent 70%);
 
     :host-context([data-theme="dark"]) & {
-      background: radial-gradient(circle, rgba(168, 218, 220, 0.26) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(168, 218, 220, 0.22) 0%, transparent 70%);
     }
   }
 }
@@ -830,34 +707,6 @@
   font-weight: 800;
 }
 
-.autoplay-toggle {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1px solid var(--mth-card-border);
-  background-color: var(--mth-sub-bg);
-  color: var(--mth-accent);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color $duration-fast ease, border-color $duration-fast ease, transform $duration-fast ease;
-
-  svg {
-    width: 13px;
-    height: 13px;
-  }
-
-  &:hover {
-    border-color: var(--mth-accent);
-    transform: scale(1.06);
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-}
-
 .stage-title {
   font-size: clamp(1.35rem, 2.2vw, 1.7rem);
   font-weight: 800;
@@ -929,7 +778,7 @@
   gap: 6px;
   padding: 3px 9px;
   border-radius: $radius-full;
-  background-color: rgba(16, 185, 129, 0.14);
+  background-color: rgba(16, 185, 129, 0.16);
   color: #047857;
   font-size: 0.72rem;
   font-weight: 700;
@@ -959,14 +808,14 @@
     width: 42px;
     height: 42px;
     border-radius: 12px;
-    background-color: var(--mth-card-bg);
+    background-color: var(--mth-card-bg-strong);
     border: 1px solid var(--mth-pill-border);
     color: var(--mth-accent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 6px 14px -6px rgba(29, 53, 87, 0.25);
+    box-shadow: 0 6px 14px -6px rgba(29, 53, 87, 0.2);
   }
 }
 
@@ -983,15 +832,16 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-height: 42px;
   padding: 10px 14px;
   border-radius: $radius-full;
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-weight: 700;
   border: 1px solid var(--mth-card-border);
-  background-color: var(--mth-card-bg);
+  background-color: var(--mth-card-bg-strong);
   color: var(--mth-title);
   cursor: pointer;
-  transition: transform $duration-fast ease, border-color $duration-fast ease, background-color $duration-fast ease, opacity $duration-fast ease;
+  transition: border-color 180ms ease, background-color 180ms ease, opacity 180ms ease;
 
   .nav-btn-arrow {
     width: 15px;
@@ -1005,7 +855,6 @@
 
   &:hover:not(:disabled) {
     border-color: var(--mth-accent);
-    transform: translateY(-1px);
   }
 
   &.primary {
@@ -1033,7 +882,7 @@
 }
 
 // ==============================================================================
-// MOBILE CONNECTED TIMELINE ACCORDION
+// MOBILE CONNECTED TIMELINE ACCORDION (Translucent Glass)
 // ==============================================================================
 .stepper-mobile {
   position: relative;
@@ -1061,38 +910,21 @@
   z-index: 1;
   background-color: var(--mth-card-bg);
   border: 1px solid var(--mth-card-border);
-  border-radius: $radius-lg;
+  border-radius: 18px;
   overflow: hidden;
-  transition: border-color $duration-fast ease, box-shadow $duration-normal ease;
-
-  &.completed {
-    .tab-step-circle {
-      background-color: var(--mth-accent);
-      border-color: var(--mth-accent);
-      color: #FFFFFF;
-
-      :host-context([data-theme="dark"]) & {
-        color: #0F1F35;
-      }
-    }
-  }
+  transition: border-color 200ms ease, box-shadow 200ms ease;
 
   &.open {
     border-color: var(--mth-accent);
-    box-shadow: var(--shadow-card);
+    box-shadow: 0 12px 28px -16px rgba(29, 53, 87, 0.35);
 
     .tab-step-circle {
       background-color: var(--mth-accent);
-      color: #FFFFFF;
       border-color: var(--mth-accent);
-      animation: nodeHaloPulse 2s infinite;
+      color: #FFFFFF;
 
       :host-context([data-theme="dark"]) & {
         color: #0F1F35;
-      }
-
-      @include reduced-motion {
-        animation: none;
       }
     }
 
@@ -1102,10 +934,14 @@
     }
   }
 
-  .tab-step-circle {
-    width: 38px;
-    height: 38px;
-    font-size: 0.8125rem;
+  &.completed .tab-step-circle {
+    background-color: var(--mth-accent);
+    border-color: var(--mth-accent);
+    color: #FFFFFF;
+
+    :host-context([data-theme="dark"]) & {
+      color: #0F1F35;
+    }
   }
 }
 
@@ -1115,11 +951,20 @@
   align-items: center;
   gap: $space-3;
   padding: $space-4;
-  text-align: start;
+  background: transparent;
+  border: none;
   cursor: pointer;
+  text-align: start;
 
   &:focus-visible {
     @include focus-ring;
+  }
+
+  .tab-step-circle {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    font-size: 0.82rem;
   }
 }
 
@@ -1132,28 +977,32 @@
 }
 
 .accordion-phase {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--mth-accent);
 }
 
 .accordion-title {
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: 0.96rem;
+  font-weight: 800;
   color: var(--mth-title);
+  line-height: 1.3;
 }
 
 .accordion-chevron {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   color: var(--mth-desc);
-  transition: transform $duration-fast ease, color $duration-fast ease;
   flex-shrink: 0;
+  transition: transform 180ms ease, color 180ms ease;
 }
 
 .accordion-body {
-  padding: $space-3 $space-4 $space-4;
+  padding: 0 $space-4 $space-4;
   border-top: 1px solid var(--mth-card-border);
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
   animation: accExpand 260ms $ease-out-expo;
 
   @include reduced-motion {
@@ -1161,29 +1010,32 @@
   }
 
   .stage-desc {
-    font-size: 0.875rem;
-    margin-bottom: $space-2;
+    padding-top: $space-3;
+    font-size: 0.92rem;
   }
 
   .stage-callout {
-    font-size: 0.8125rem;
-    margin-bottom: $space-3;
+    padding: $space-3;
+    border-radius: $radius-md;
+    background-color: var(--mth-sub-bg);
+    border-inline-start: 3px solid var(--mth-accent);
+    font-size: 0.85rem;
   }
 }
 
 .accordion-deliverable {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  font-size: 0.8125rem;
-  background-color: var(--mth-sub-bg);
-  padding: $space-2 $space-3;
+  flex-wrap: wrap;
+  gap: $space-2;
+  padding: $space-3;
   border-radius: $radius-md;
+  background-color: var(--mth-sub-bg);
   border: 1px solid var(--mth-card-border);
 
   .deliverable-text {
-    font-weight: 700;
+    font-size: 0.9rem;
+    font-weight: 800;
     color: var(--mth-title);
   }
 }

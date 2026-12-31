@@ -52,6 +52,11 @@
           </div>
 
           <div class="detail-item">
+            <span class="detail-label">{{ i18n.isRtl() ? 'رقم الهاتف (لتسجيل الدخول)' : 'Phone Number (Sign-In)' }}</span>
+            <div class="detail-value bidi-ltr-inline" dir="ltr">{{ user.phoneNumber || (i18n.isRtl() ? 'غير مضاف' : 'Not set') }}</div>
+          </div>
+
+          <div class="detail-item">
             <span class="detail-label">{{ i18n.t('status') }}</span>
             <div class="detail-value status-active">
               <span class="status-dot"></span>
@@ -75,6 +80,22 @@
             }
           </div>
 
+          <div class="form-group">
+            <label for="profile-phone" class="form-label">{{ i18n.isRtl() ? 'رقم الهاتف (اختياري - لتسجيل الدخول)' : 'Phone Number (Optional - for sign-in)' }}</label>
+            <input
+              id="profile-phone"
+              type="tel"
+              dir="ltr"
+              formControlName="phoneNumber"
+              class="form-input"
+              placeholder="+2010XXXXXXXX"
+              [class.is-invalid]="profileSubmitAttempted() && profileForm.get('phoneNumber')?.invalid"
+            />
+            @if (profileSubmitAttempted() && profileForm.get('phoneNumber')?.invalid) {
+              <span class="field-error">{{ i18n.isRtl() ? 'يرجى إدخال رقم هاتف صحيح.' : 'Please enter a valid phone number.' }}</span>
+            }
+          </div>
+
           <button
             type="submit"
             class="btn-admin-primary"
@@ -83,7 +104,7 @@
               <span class="spinner-sm" aria-hidden="true"></span>
               <span>{{ i18n.t('saving') }}</span>
             } @else {
-              <span>{{ i18n.t('settingsSaveName') }}</span>
+              <span>{{ i18n.isRtl() ? 'حفظ البيانات' : 'Save Details' }}</span>
             }
           </button>
         </form>
@@ -444,6 +465,23 @@
               </div>
             </div>
 
+            <div class="form-group">
+              <label for="new-admin-phone" class="form-label">{{ i18n.isRtl() ? 'رقم الهاتف (اختياري - لتسجيل الدخول)' : 'Phone Number (Optional - for sign-in)' }}</label>
+              <input
+                id="new-admin-phone"
+                type="tel"
+                dir="ltr"
+                formControlName="phoneNumber"
+                class="form-input"
+                placeholder="+2010XXXXXXXX"
+                [class.is-invalid]="createAccountSubmitAttempted() && createAccountForm.get('phoneNumber')?.invalid"
+                autocomplete="off"
+              />
+              @if (createAccountSubmitAttempted() && createAccountForm.get('phoneNumber')?.invalid) {
+                <span class="field-error">{{ i18n.isRtl() ? 'يرجى إدخال رقم هاتف صحيح.' : 'Please enter a valid phone number.' }}</span>
+              }
+            </div>
+
             <div class="form-row-two">
               <div class="form-group">
                 <label for="new-admin-password" class="form-label">{{ i18n.isRtl() ? 'كلمة المرور' : 'Password' }}</label>
@@ -541,6 +579,9 @@
                     }
                   </div>
                   <div class="account-email" dir="ltr">{{ acc.email }}</div>
+                  @if (acc.phoneNumber) {
+                    <div class="account-email" dir="ltr">{{ acc.phoneNumber }}</div>
+                  }
                 </div>
               </div>
 

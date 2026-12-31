@@ -91,12 +91,36 @@ public class ClientAuthController : ApiControllerBase
             });
         }
 
+        var rawPhone = request.Phone.Trim();
+        if (!PhoneIdentifierHelper.IsValidPhoneInput(rawPhone))
+        {
+            return BadRequest(new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "Please enter a valid phone number.",
+                    "يرجى إدخال رقم هاتف صحيح.")
+            });
+        }
+
+        if (await PhoneIdentifierHelper.IsPhoneInUseByAnotherUserAsync(
+            _userManager, _dbContext, rawPhone, cancellationToken: cancellationToken))
+        {
+            return Conflict(new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "An account with this phone number already exists. Please sign in instead.",
+                    "يوجد حساب مسجل برقم الهاتف هذا بالفعل. يرجى تسجيل الدخول بدلاً من ذلك.")
+            });
+        }
+
         await EnsureClientRoleExistsAsync();
 
         var (client, createdNewClient) = await FindOrCreateClientAsync(
             fullName: request.FullName,
             email: email,
-            phone: request.Phone,
+            phone: rawPhone,
             companyName: request.CompanyName,
             allowPhoneMatch: false,
             overwriteExistingDetails: false,
@@ -107,6 +131,7 @@ public class ClientAuthController : ApiControllerBase
             Id = Guid.NewGuid(),
             UserName = email,
             Email = email,
+            PhoneNumber = rawPhone,
             FullName = request.FullName.Trim(),
             ClientId = client.Id,
             EmailConfirmed = false,
@@ -147,10 +172,25 @@ public class ClientAuthController : ApiControllerBase
             return BadRequest(ModelState);
         }
 
-        var genericError = ApiLocalizer.Pick(HttpContext, "Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
-        var email = NormalizeEmail(request.Email);
+        var identifier = request.ResolveIdentifier();
+        if (string.IsNullOrWhiteSpace(identifier))
+        {
+            return BadRequest(new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "Email address or phone number is required.",
+                    "يرجى إدخال البريد الإلكتروني أو رقم الهاتف.")
+            });
+        }
 
-        var user = await _userManager.FindByEmailAsync(email);
+        var genericError = ApiLocalizer.Pick(
+            HttpContext,
+            "Invalid email, phone number, or password.",
+            "البريد الإلكتروني أو رقم الهاتف أو كلمة المرور غير صحيحة.");
+
+        var user = await PhoneIdentifierHelper.FindUserByIdentifierAsync(
+            _userManager, _dbContext, identifier, cancellationToken);
         if (user == null || !user.IsActive)
         {
             return Unauthorized(new { message = genericError });
@@ -196,10 +236,25 @@ public class ClientAuthController : ApiControllerBase
             return BadRequest(ModelState);
         }
 
-        var genericError = ApiLocalizer.Pick(HttpContext, "Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
-        var email = NormalizeEmail(request.Email);
+        var identifier = request.ResolveIdentifier();
+        if (string.IsNullOrWhiteSpace(identifier))
+        {
+            return BadRequest(new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "Email address or phone number is required.",
+                    "يرجى إدخال البريد الإلكتروني أو رقم الهاتف.")
+            });
+        }
 
-        var user = await _userManager.FindByEmailAsync(email);
+        var genericError = ApiLocalizer.Pick(
+            HttpContext,
+            "Invalid email, phone number, or password.",
+            "البريد الإلكتروني أو رقم الهاتف أو كلمة المرور غير صحيحة.");
+
+        var user = await PhoneIdentifierHelper.FindUserByIdentifierAsync(
+            _userManager, _dbContext, identifier, cancellationToken);
         if (user == null || !user.IsActive)
         {
             return Unauthorized(new { message = genericError });
@@ -247,6 +302,7 @@ public class ClientAuthController : ApiControllerBase
                     {
                         Id = user.Id,
                         Email = user.Email!,
+                        PhoneNumber = user.PhoneNumber,
                         FullName = user.FullName,
                         Role = FounderProvisioningService.FounderRoleName,
                         MustChangePassword = false,
@@ -670,6 +726,7 @@ public class ClientAuthController : ApiControllerBase
             }
             _dbContext.Clients.Add(client);
             await _dbContext.SaveChangesAsync(cancellationToken);
+            await ProjectRequestService.RepairEmailLinkedRequestsAsync(_dbContext, client.Id, normalizedEmail, cancellationToken);
             return (client, true);
         }
 
@@ -697,6 +754,7 @@ public class ClientAuthController : ApiControllerBase
             client.UpdateAvatar(avatarUrl);
         }
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await ProjectRequestService.RepairEmailLinkedRequestsAsync(_dbContext, client.Id, normalizedEmail, cancellationToken);
         return (client, false);
     }
 
@@ -707,6 +765,7 @@ public class ClientAuthController : ApiControllerBase
             var existing = await _dbContext.Clients.FirstOrDefaultAsync(c => c.Id == user.ClientId.Value, cancellationToken);
             if (existing != null)
             {
+                await ProjectRequestService.RepairEmailLinkedRequestsAsync(_dbContext, existing.Id, existing.Email, cancellationToken);
                 return existing;
             }
         }

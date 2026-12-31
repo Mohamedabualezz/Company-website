@@ -150,13 +150,26 @@ public class AdminClientsController : ApiControllerBase
             return BadRequest(ModelState);
         }
 
-        var result = await _clientService.UpdateClientAsync(id, dto, cancellationToken);
-        if (result == null)
+        try
         {
-            return NotFound(new { message = $"Client with ID '{id}' was not found." });
-        }
+            var result = await _clientService.UpdateClientAsync(id, dto, cancellationToken);
+            if (result == null)
+            {
+                return NotFound(new { message = $"Client with ID '{id}' was not found." });
+            }
 
-        return Ok(result);
+            return Ok(result);
+        }
+        catch (InvalidOperationException)
+        {
+            return Conflict(new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "This phone number is already associated with another account.",
+                    "رقم الهاتف هذا مرتبط بحساب آخر بالفعل.")
+            });
+        }
     }
 
     /// <summary>

@@ -18,8 +18,8 @@
   background-size: cover;
   background-position: center 45%;
   background-repeat: no-repeat;
-  padding-top: 112px;
-  padding-bottom: 28px;
+  padding-top: 108px;
+  padding-bottom: 52px;
   overflow-x: clip;
   overflow-y: hidden;
   isolation: isolate;
@@ -52,17 +52,17 @@
   }
 
   @include tablet-up {
-    padding-top: 124px;
-    padding-bottom: 36px;
+    padding-top: 120px;
+    padding-bottom: 64px;
   }
 
   @include laptop-up {
-    padding-top: 132px;
-    padding-bottom: 40px;
+    padding-top: 128px;
+    padding-bottom: 72px;
   }
 }
 
-// Centered editorial hero shell spanning full hero height to anchor guarantees at the bottom
+// Centered editorial hero shell
 .invox-hero-shell {
   position: relative;
   z-index: 2;
@@ -71,8 +71,7 @@
   flex-direction: column;
   width: 100%;
   align-items: center;
-  justify-content: space-between;
-  gap: $space-10;
+  justify-content: center;
 }
 
 // ==============================================================================
@@ -165,14 +164,14 @@
   position: relative;
   display: inline-grid;
   place-items: center;
-  font-size: clamp(1.95rem, 6.2vw, 4.4rem);
+  font-size: clamp(2rem, 5.2vw, 4.1rem);
   font-weight: 800;
-  line-height: 1.16;
+  line-height: 1.18;
   letter-spacing: -0.025em;
   color: #FFFFFF;
   text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
-  margin: 0 0 $space-6 0;
-  max-width: 980px;
+  margin: 0 0 $space-5 0;
+  max-width: 960px;
 
   // Invisible copy reserves exact height/width to eliminate layout shift while typing
   .invox-hero-heading-reserve {
@@ -226,17 +225,18 @@
 
 // --- Professional Supporting Paragraph ---
 .invox-hero-lead {
-  max-width: 720px;
-  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  max-width: 680px;
+  font-size: clamp(1rem, 1.35vw, 1.1875rem);
   font-weight: 500;
   line-height: 1.78;
   color: #CFE3E5;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
-  margin: 0 auto 44px auto;
+  margin: 0 auto 36px auto;
   animation: heroFadeUp 520ms $ease-out-expo 80ms both;
 
   @include mobile {
-    margin-bottom: 28px;
+    font-size: 0.96875rem;
+    margin-bottom: 26px;
   }
 
   @include reduced-motion {
@@ -268,7 +268,8 @@
   }
 
   .invox-hero-btn-primary {
-    padding: 14px 32px;
+    min-height: 50px;
+    padding: 12px 32px;
     font-size: 0.96875rem;
     font-weight: 700;
     border-radius: $radius-full;
@@ -285,11 +286,15 @@
 
     @include mobile-standard {
       width: 100%;
+      min-height: 48px;
+      padding: 12px 24px;
+      font-size: 0.9375rem;
     }
   }
 
   .invox-hero-btn-secondary {
-    padding: 14px 30px;
+    min-height: 50px;
+    padding: 12px 30px;
     font-size: 0.96875rem;
     font-weight: 600;
     border-radius: $radius-full;
@@ -305,6 +310,9 @@
 
     @include mobile-standard {
       width: 100%;
+      min-height: 48px;
+      padding: 12px 24px;
+      font-size: 0.9375rem;
     }
   }
 }
@@ -314,107 +322,25 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   font-weight: 500;
   color: #BCE2E4;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
-  margin: 0 auto $space-8 auto;
+  margin: 0 auto;
   animation: heroFadeUp 600ms $ease-out-expo 200ms both;
+
+  @include mobile {
+    font-size: 0.8125rem;
+  }
 
   @include reduced-motion {
     animation: none;
   }
 
   .microcopy-icon {
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     color: #34D399;
     flex-shrink: 0;
-  }
-}
-
-// --- Trust Indicators Anchored at Bottom of Hero Section ---
-.invox-hero-guarantees {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: $space-4 40px;
-  width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding-top: 26px;
-  padding-bottom: 4px;
-  border-top: 1px solid rgba(255, 255, 255, 0.22);
-
-  @include mobile {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    padding-top: 20px;
-    border-top-color: rgba(255, 255, 255, 0.18);
-  }
-
-  .invox-guarantee-card {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-
-    @include mobile {
-      flex-direction: column;
-      justify-content: center;
-      text-align: center;
-      gap: 8px;
-      height: 100%;
-      padding: 14px 10px;
-      border-radius: 14px;
-      background-color: rgba(15, 31, 53, 0.72);
-      border: 1px solid rgba(168, 218, 220, 0.24);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-    }
-
-    .invox-guarantee-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background-color: rgba(69, 123, 157, 0.34);
-      border: 1px solid rgba(168, 218, 220, 0.42);
-      color: #A8DADC;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-
-      @include mobile {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-      }
-
-      .invox-svg-md {
-        width: 22px;
-        height: 22px;
-
-        @include mobile {
-          width: 19px;
-          height: 19px;
-        }
-      }
-    }
-
-    .invox-guarantee-text {
-      font-size: 1.0625rem;
-      font-weight: 700;
-      color: #F1FAEE;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
-      white-space: nowrap;
-
-      @include mobile {
-        font-size: 0.875rem;
-        line-height: 1.35;
-        white-space: normal;
-      }
-    }
   }
 }

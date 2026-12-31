@@ -9,6 +9,7 @@ public class AdminAccountDto
 {
     public Guid Id { get; set; }
     public string Email { get; set; } = string.Empty;
+    public string? PhoneNumber { get; set; }
     public string FullName { get; set; } = string.Empty;
     public string Role { get; set; } = string.Empty;
     public bool IsActive { get; set; }
@@ -29,6 +30,9 @@ public class CreateAdminAccountRequest
     [Required(ErrorMessage = "Email address is required.")]
     [EmailAddress(ErrorMessage = "A valid email address is required.")]
     public string Email { get; set; } = string.Empty;
+
+    [MaxLength(32, ErrorMessage = "Phone number must not exceed 32 characters.")]
+    public string? PhoneNumber { get; set; }
 
     [Required(ErrorMessage = "Password is required.")]
     [MinLength(6, ErrorMessage = "Password must be at least 6 characters.")]

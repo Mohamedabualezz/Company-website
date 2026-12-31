@@ -37,12 +37,21 @@ public class ClientRegisterRequest
 
 public class ClientLoginRequest
 {
-    [Required(ErrorMessage = "Email address is required.")]
-    [EmailAddress]
-    public string Email { get; set; } = string.Empty;
+    /// <summary>
+    /// Email address or registered phone number.
+    /// </summary>
+    public string? Identifier { get; set; }
+
+    /// <summary>
+    /// Legacy alias for Identifier kept for backward compatibility.
+    /// </summary>
+    public string? Email { get; set; }
 
     [Required(ErrorMessage = "Password is required.")]
     public string Password { get; set; } = string.Empty;
+
+    public string ResolveIdentifier()
+        => !string.IsNullOrWhiteSpace(Identifier) ? Identifier.Trim() : (Email?.Trim() ?? string.Empty);
 }
 
 public class ClientGoogleAuthRequest

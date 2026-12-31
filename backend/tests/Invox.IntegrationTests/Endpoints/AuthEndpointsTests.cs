@@ -299,7 +299,7 @@ public class AuthEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
 
         var errorDoc = await response.Content.ReadFromJsonAsync<JsonDocument>();
         var message = errorDoc?.RootElement.GetProperty("message").GetString();
-        Assert.Equal("Invalid email or password.", message);
+        Assert.Equal("Invalid email, phone number, or password.", message);
     }
 
     [Fact]
@@ -316,7 +316,7 @@ public class AuthEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
 
         var errorDoc = await response.Content.ReadFromJsonAsync<JsonDocument>();
         var message = errorDoc?.RootElement.GetProperty("message").GetString();
-        Assert.Equal("Invalid email or password.", message);
+        Assert.Equal("Invalid email, phone number, or password.", message);
     }
 
     [Fact]
@@ -400,12 +400,80 @@ public class AuthEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
             var message = doc?.RootElement.GetProperty("message").GetString();
             Assert.NotNull(message);
             // Generic error avoids leaking account existence/lockout state
-            Assert.Contains("Invalid email or password", message);
+            Assert.Contains("Invalid email, phone number, or password", message);
         }
         finally
         {
             await userManager.SetLockoutEndDateAsync(user, null);
             await userManager.ResetAccessFailedCountAsync(user);
         }
+    }
+
+    [Fact]
+    public async Task Login_WithRegisteredPhoneNumber_SucceedsAcrossFormats()
+    {
+        await ResetFoundersToInitialStateAsync();
+
+        var localPhone = $"010{Random.Shared.Next(10000000, 99999999)}";
+        var intlPhone = "+20" + localPhone[1..];
+        var zeroZeroPhone = "0020" + localPhone[1..];
+
+        // Login with email to get token and update profile phone number
+        var emailLoginResp = await _client.PostAsJsonAsync("/api/auth/login", new LoginRequest
+        {
+            Identifier = "ali@gmail.com",
+            Password = "123456"
+        });
+        Assert.Equal(HttpStatusCode.OK, emailLoginResp.StatusCode);
+        var emailAuth = await emailLoginResp.Content.ReadFromJsonAsync<AuthResponse>(JsonOptions);
+        Assert.NotNull(emailAuth);
+
+        using var authedReq = new HttpRequestMessage(HttpMethod.Put, "/api/auth/profile")
+        {
+            Content = JsonContent.Create(new UpdateProfileRequest { FullName = "Ali", PhoneNumber = intlPhone })
+        };
+        authedReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", emailAuth.AccessToken);
+        var updateResp = await _client.SendAsync(authedReq);
+        Assert.Equal(HttpStatusCode.OK, updateResp.StatusCode);
+
+        // Authenticate using local format, +20 format, and 0020 format
+        foreach (var format in new[] { localPhone, intlPhone, zeroZeroPhone })
+        {
+            var phoneLoginResp = await _client.PostAsJsonAsync("/api/auth/login", new LoginRequest
+            {
+                Identifier = format,
+                Password = "123456"
+            });
+            Assert.Equal(HttpStatusCode.OK, phoneLoginResp.StatusCode);
+            var phoneAuth = await phoneLoginResp.Content.ReadFromJsonAsync<AuthResponse>(JsonOptions);
+            Assert.NotNull(phoneAuth);
+            Assert.Equal("ali@gmail.com", phoneAuth.User.Email);
+            Assert.Equal(intlPhone, phoneAuth.User.PhoneNumber);
+        }
+
+        // Duplicate phone on another founder profile is rejected with 409 Conflict
+        var secondLoginResp = await _client.PostAsJsonAsync("/api/auth/login", new LoginRequest
+        {
+            Identifier = "mohamed@gmail.com",
+            Password = "123456"
+        });
+        var secondAuth = await secondLoginResp.Content.ReadFromJsonAsync<AuthResponse>(JsonOptions);
+        Assert.NotNull(secondAuth);
+
+        using var dupReq = new HttpRequestMessage(HttpMethod.Put, "/api/auth/profile")
+        {
+            Content = JsonContent.Create(new UpdateProfileRequest { FullName = "Mohamed", PhoneNumber = localPhone })
+        };
+        dupReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secondAuth.AccessToken);
+        var dupResp = await _client.SendAsync(dupReq);
+        Assert.Equal(HttpStatusCode.Conflict, dupResp.StatusCode);
+
+        // Cleanup Ali's phone number
+        using var cleanupReq = new HttpRequestMessage(HttpMethod.Put, "/api/auth/profile")
+        {
+            Content = JsonContent.Create(new UpdateProfileRequest { FullName = "Ali", PhoneNumber = "" })
+        };
+        cleanupReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", emailAuth.AccessToken);
+        await _client.SendAsync(cleanupReq);
     }
 }

@@ -33,18 +33,15 @@
       <div class="section-header-split projects-header">
         @let hs = siteHero.heroSettings();
         <div class="header-left">
-          <div class="projects-tag-row">
-            <span class="section-tag">{{ loc.isRtl() ? hs.projectsTagAr : hs.projectsTagEn }}</span>
-            @if (!projectsLoading() && allProjects().length > 0) {
-              <span class="projects-count-badge">
-                {{ loc.isRtl() ? (allProjects().length + ' مشاريع') : (allProjects().length + ' Projects') }}
-              </span>
-            }
-          </div>
           <h2 class="text-h2">{{ loc.isRtl() ? hs.projectsTitleAr : hs.projectsTitleEn }}</h2>
           <p class="projects-section-desc">{{ loc.isRtl() ? hs.projectsSubtitleAr : hs.projectsSubtitleEn }}</p>
         </div>
-        <div class="header-right">
+        <div class="header-right projects-header-actions">
+          @if (!projectsLoading() && allProjects().length > 0) {
+            <span class="projects-count-badge">
+              {{ loc.isRtl() ? (allProjects().length + ' مشاريع') : (allProjects().length + ' Projects') }}
+            </span>
+          }
           <a routerLink="/projects" class="btn-view-all">
             <span>{{ loc.t('portfolio_view_all') }}</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="view-all-arrow" aria-hidden="true">

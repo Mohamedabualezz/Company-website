@@ -1,15 +1,25 @@
 @use '../../../../styles/variables' as *;
 
 .client-auth-page {
-  padding: $space-16 0 $space-20;
-  min-height: calc(100vh - 160px);
+  padding: $space-8 0 $space-12;
+  min-height: calc(100dvh - 96px);
   display: flex;
   align-items: center;
   background-color: var(--bg-primary, #FFFFFF);
 
   @media (max-width: $bp-tablet) {
-    padding: $space-8 0 $space-12;
+    padding: $space-5 0 $space-8;
+    align-items: flex-start;
+    min-height: calc(100dvh - 84px);
   }
+
+  @media (max-width: 420px) {
+    padding: $space-4 0 $space-6;
+  }
+}
+
+.auth-container {
+  width: 100%;
 }
 
 .auth-layout-grid {
@@ -104,9 +114,19 @@
   padding: $space-8;
   box-shadow: var(--shadow-card);
 
+  @media (max-width: $bp-tablet) {
+    order: -1;
+    padding: $space-6;
+  }
+
   @media (max-width: $bp-mobile) {
     padding: $space-5;
     border-radius: $radius-xl;
+  }
+
+  @media (max-width: 400px) {
+    padding: $space-4;
+    border-radius: $radius-lg;
   }
 }
 
@@ -121,6 +141,7 @@
 
   .mode-tab {
     padding: 10px $space-4;
+    min-height: 44px;
     border: none;
     border-radius: $radius-md;
     background: transparent;
@@ -129,6 +150,11 @@
     font-size: 0.9375rem;
     cursor: pointer;
     transition: all $duration-fast ease;
+
+    @media (max-width: 400px) {
+      padding: 10px $space-2;
+      font-size: 0.875rem;
+    }
 
     &.active {
       background-color: var(--bg-card, #FFFFFF);
@@ -178,12 +204,13 @@
 
   input {
     width: 100%;
+    min-height: 46px;
     padding: 11px 14px;
     border-radius: $radius-md;
     border: 1px solid var(--input-border, #CFE3E5);
     background-color: var(--input-bg, #FFFFFF);
     color: var(--input-text, #0F1F35);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     outline: none;
     transition: border-color $duration-fast ease;
 

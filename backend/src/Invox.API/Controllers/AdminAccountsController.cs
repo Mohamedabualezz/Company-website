@@ -2,6 +2,7 @@ using Invox.API.Localization;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
 using Invox.Infrastructure.Identity;
+using Invox.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -18,14 +19,14 @@ public class AdminAccountsController : ApiControllerBase
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<IdentityRole<Guid>> _roleManager;
-    private readonly IApplicationDbContext _dbContext;
+    private readonly ApplicationDbContext _dbContext;
     private readonly IConfiguration _configuration;
     private readonly ILogger<AdminAccountsController> _logger;
 
     public AdminAccountsController(
         UserManager<ApplicationUser> userManager,
         RoleManager<IdentityRole<Guid>> roleManager,
-        IApplicationDbContext dbContext,
+        ApplicationDbContext dbContext,
         IConfiguration configuration,
         ILogger<AdminAccountsController> logger)
     {
@@ -91,6 +92,36 @@ public class AdminAccountsController : ApiControllerBase
             });
         }
 
+        string? normalizedPhone = null;
+        if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
+        {
+            var trimmedPhone = request.PhoneNumber.Trim();
+            if (!PhoneIdentifierHelper.IsValidPhoneInput(trimmedPhone))
+            {
+                return BadRequest(new
+                {
+                    message = ApiLocalizer.Pick(
+                        HttpContext,
+                        "Please enter a valid phone number.",
+                        "يرجى إدخال رقم هاتف صحيح.")
+                });
+            }
+
+            if (await PhoneIdentifierHelper.IsPhoneInUseByAnotherUserAsync(
+                _userManager, _dbContext, trimmedPhone))
+            {
+                return BadRequest(new
+                {
+                    message = ApiLocalizer.Pick(
+                        HttpContext,
+                        "This phone number is already associated with another account.",
+                        "رقم الهاتف هذا مرتبط بحساب آخر بالفعل.")
+                });
+            }
+
+            normalizedPhone = trimmedPhone;
+        }
+
         if (!await _roleManager.RoleExistsAsync(FounderProvisioningService.FounderRoleName))
         {
             var roleCreateResult = await _roleManager.CreateAsync(new IdentityRole<Guid>(FounderProvisioningService.FounderRoleName));
@@ -110,6 +141,7 @@ public class AdminAccountsController : ApiControllerBase
             Id = Guid.NewGuid(),
             UserName = normalizedEmail,
             Email = normalizedEmail,
+            PhoneNumber = normalizedPhone,
             FullName = fullName,
             EmailConfirmed = true,
             IsActive = true,
@@ -304,6 +336,7 @@ public class AdminAccountsController : ApiControllerBase
         {
             Id = user.Id,
             Email = email,
+            PhoneNumber = user.PhoneNumber,
             FullName = user.FullName,
             Role = FounderProvisioningService.FounderRoleName,
             IsActive = user.IsActive,

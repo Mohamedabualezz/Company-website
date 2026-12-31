@@ -1,13 +1,25 @@
 <!-- ========================================================================= -->
-<!-- 4. WORK METHODOLOGY (Virtual Cursor + 3D Flip Journey + Mobile Accordion) -->
+<!-- 4. WORK METHODOLOGY (Manual Interactive Stepper + Glass Card + Code BG)   -->
 <!-- ========================================================================= -->
 <section
-  #sectionEl
-  class="methodology-section section-padding"
+  class="methodology-section section-padding is-revealed"
   id="engineering-methodology"
-  [class.is-revealed]="isRevealed()"
   [attr.aria-label]="loc.isRtl() ? 'منهجية العمل والرحلة البرمجية' : 'Engineering Methodology & Work Process'">
   <div class="methodology-bg-dots" aria-hidden="true"></div>
+
+  <!-- Rich Static Programming Symbols Background -->
+  <div class="methodology-code-bg" aria-hidden="true">
+    @for (glyph of codeGlyphs; track $index) {
+      <span
+        class="code-glyph"
+        [style.top]="glyph.top"
+        [style.left]="glyph.left"
+        [style.font-size]="glyph.size"
+        [style.transform]="'rotate(' + glyph.rotate + ')'"
+        [style.opacity]="glyph.opacity"
+      >{{ glyph.text }}</span>
+    }
+  </div>
 
   <div class="container methodology-container">
     @let hs = siteHero.heroSettings();
@@ -40,31 +52,13 @@
       </p>
     </div>
 
-    <!-- Desktop / Tablet Connected Animated Stepper with Virtual Pointer -->
+    <!-- Desktop / Tablet Manual Interactive Stepper -->
     <div class="stepper-desktop">
 
       <!-- Connected Progress Track & Step Cards -->
       <div class="stepper-rail-wrapper">
         <div class="stepper-rail-bg" aria-hidden="true">
           <div class="stepper-rail-fill" [style.width.%]="progressPercent()"></div>
-        </div>
-
-        <!-- Animated Virtual Pointer Cursor gliding & clicking each stage -->
-        <div
-          class="virtual-cursor"
-          [class.visible]="showVirtualCursor()"
-          [class.clicking]="isCursorClicking()"
-          [style.--cursor-pos]="cursorOffsetPercent() + '%'"
-          aria-hidden="true">
-          <span class="cursor-ripple"></span>
-          <svg viewBox="0 0 28 28" class="cursor-svg" fill="none">
-            <path
-              d="M6.5 3.5L22.5 13.2L15.2 15.2L12.1 22.8L6.5 3.5Z"
-              class="cursor-body"
-              stroke-width="1.8"
-              stroke-linejoin="round"
-            />
-          </svg>
         </div>
 
         <div
@@ -82,8 +76,6 @@
               class="stepper-tab"
               [class.active]="activeIndex() === idx"
               [class.completed]="idx < activeIndex()"
-              [class.cursor-target]="showVirtualCursor() && cursorIndex() === idx"
-              [class.cursor-press]="isCursorClicking() && cursorIndex() === idx"
               (click)="selectStage(idx)"
               (keydown)="onTabKeydown($event, idx)">
               <span class="tab-node-shell">
@@ -106,7 +98,7 @@
         </div>
       </div>
 
-      <!-- 3D Flip Stage Showcase Card -->
+      <!-- 3D Animated Stage Showcase Card (Manual Switch Only) -->
       <div class="stepper-panel-perspective">
         <div
           class="stepper-panel-shell"
@@ -114,208 +106,181 @@
           [class.flip-b]="flipToggle() > 0 && flipToggle() % 2 === 0"
           [class.dir-prev]="transitionDir() === 'prev'">
 
-          <!-- Sweeping light sheen on flip -->
+          <!-- Sweeping light sheen on card switch -->
           <div class="panel-flip-sheen" aria-hidden="true"></div>
-
-          <!-- Top Auto-Advance Progress Line -->
-          <div class="panel-progress-track" aria-hidden="true">
-            <div
-              class="panel-progress-bar"
-              [class.running]="isTimerRunning()"
-              [class.alt]="autoCycleKey() % 2 === 1">
-            </div>
-          </div>
 
           @let stage = activeStage();
           <div
             class="stepper-panel"
-            [class.reveal-a]="flipToggle() % 2 === 1"
-            [class.reveal-b]="flipToggle() % 2 === 0"
+            [class.reveal-a]="flipToggle() > 0 && flipToggle() % 2 === 1"
+            [class.reveal-b]="flipToggle() > 0 && flipToggle() % 2 === 0"
             role="tabpanel"
             [id]="'methodology-panel-' + activeIndex()"
             [attr.aria-labelledby]="'methodology-tab-' + activeIndex()">
 
-            <!-- Animated Visual Pedestal -->
-            <div class="panel-visual-stage" aria-hidden="true">
-              <div class="orbit-ring"></div>
-              <div class="visual-glow"></div>
+          <!-- Visual Pedestal -->
+          <div class="panel-visual-stage" aria-hidden="true">
+            <div class="orbit-ring"></div>
+            <div class="visual-glow"></div>
 
-              <div class="panel-visual" [attr.data-step]="stage.step">
-                @switch (stage.step) {
-                  @case ('01') {
-                    <svg viewBox="0 0 110 110" fill="none" class="stage-art-svg anim-discovery">
-                      <rect x="20" y="18" width="58" height="76" rx="8" class="art-surface art-stroke-strong"/>
-                      <rect x="37" y="12" width="24" height="10" rx="4" class="art-fill-accent art-stroke-strong"/>
-                      <rect x="29" y="34" width="11" height="11" rx="3" class="art-fill-accent"/>
-                      <polyline points="32 39.5 34.2 41.5 38 37.5" class="art-check" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                      <line x1="46" y1="39.5" x2="68" y2="39.5" class="art-stroke" stroke-width="2.5" stroke-linecap="round"/>
-                      <rect x="29" y="52" width="11" height="11" rx="3" class="art-fill-accent"/>
-                      <polyline points="32 57.5 34.2 59.5 38 55.5" class="art-check" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                      <line x1="46" y1="57.5" x2="66" y2="57.5" class="art-stroke" stroke-width="2.5" stroke-linecap="round"/>
-                      <rect x="29" y="70" width="11" height="11" rx="3" class="art-fill-soft art-stroke"/>
-                      <line x1="46" y1="75.5" x2="62" y2="75.5" class="art-stroke-muted" stroke-width="2.5" stroke-linecap="round"/>
-                      <g class="svg-lens-group">
-                        <circle cx="80" cy="72" r="14" class="art-lens art-stroke-strong"/>
-                        <line x1="90" y1="82" x2="99" y2="91" class="art-stroke-strong" stroke-width="4" stroke-linecap="round"/>
-                      </g>
-                    </svg>
+            <div class="panel-visual" [attr.data-step]="stage.step">
+              @switch (stage.step) {
+                @case ('01') {
+                  <svg viewBox="0 0 110 110" fill="none" class="stage-art-svg anim-discovery">
+                    <rect x="20" y="18" width="58" height="76" rx="8" class="art-surface art-stroke-strong"/>
+                    <rect x="37" y="12" width="24" height="10" rx="4" class="art-fill-accent art-stroke-strong"/>
+                    <rect x="29" y="34" width="11" height="11" rx="3" class="art-fill-accent"/>
+                    <polyline points="32 39.5 34.2 41.5 38 37.5" class="art-check" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="46" y1="39.5" x2="68" y2="39.5" class="art-stroke" stroke-width="2.5" stroke-linecap="round"/>
+                    <rect x="29" y="52" width="11" height="11" rx="3" class="art-fill-accent"/>
+                    <polyline points="32 57.5 34.2 59.5 38 55.5" class="art-check" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="46" y1="57.5" x2="66" y2="57.5" class="art-stroke" stroke-width="2.5" stroke-linecap="round"/>
+                    <rect x="29" y="70" width="11" height="11" rx="3" class="art-fill-soft art-stroke"/>
+                    <line x1="46" y1="75.5" x2="62" y2="75.5" class="art-stroke-muted" stroke-width="2.5" stroke-linecap="round"/>
+                    <g class="svg-lens-group">
+                      <circle cx="80" cy="72" r="14" class="art-lens art-stroke-strong"/>
+                      <line x1="90" y1="82" x2="99" y2="91" class="art-stroke-strong" stroke-width="4" stroke-linecap="round"/>
+                    </g>
+                  </svg>
+                }
+                @case ('02') {
+                  <svg viewBox="0 0 110 110" fill="none" class="stage-art-svg anim-design">
+                    <rect x="16" y="22" width="78" height="54" rx="7" class="art-surface art-stroke-strong"/>
+                    <rect x="22" y="28" width="66" height="42" rx="3" class="art-fill-soft"/>
+                    <rect x="27" y="34" width="28" height="24" rx="3" class="art-fill-accent"/>
+                    <line x1="60" y1="38" x2="82" y2="38" class="art-stroke-strong" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="60" y1="46" x2="78" y2="46" class="art-stroke" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="60" y1="54" x2="74" y2="54" class="art-stroke-muted" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M10 78H100L95 86H15L10 78Z" class="art-fill-mid art-stroke-strong"/>
+                    <polygon points="75,55 75,72 80,67 86,69" class="art-fill-accent art-stroke-strong svg-cursor-group"/>
+                  </svg>
+                }
+                @case ('03') {
+                  <svg viewBox="0 0 110 110" fill="none" class="stage-art-svg anim-build">
+                    <rect x="14" y="20" width="74" height="60" rx="8" class="art-surface art-stroke-strong"/>
+                    <line x1="14" y1="33" x2="88" y2="33" class="art-stroke" stroke-width="1.5"/>
+                    <circle cx="24" cy="26.5" r="2" class="art-dot"/>
+                    <circle cx="31" cy="26.5" r="2" class="art-dot"/>
+                    <line x1="25" y1="45" x2="58" y2="45" class="art-stroke-strong svg-code-line l1" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="32" y1="54" x2="72" y2="54" class="art-stroke svg-code-line l2" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="25" y1="63" x2="54" y2="63" class="art-stroke-muted svg-code-line l3" stroke-width="2.5" stroke-linecap="round"/>
+                    <g class="svg-badge-float">
+                      <rect x="64" y="58" width="32" height="26" rx="6" class="art-fill-accent art-stroke-strong"/>
+                      <path d="M75 67L70 71L75 75M85 67L90 71L85 75M81.5 65L78.5 77" class="art-check" stroke-width="1.8" stroke-linecap="round"/>
+                    </g>
+                  </svg>
+                }
+                @case ('04') {
+                  <svg viewBox="0 0 110 110" fill="none" class="stage-art-svg anim-launch">
+                    <rect x="16" y="34" width="78" height="44" rx="6" class="art-surface art-stroke-strong"/>
+                    <rect x="22" y="40" width="66" height="32" rx="3" class="art-fill-soft"/>
+                    <path d="M10 80H100L95 88H15L10 80Z" class="art-fill-mid art-stroke-strong"/>
+                    <g class="svg-rocket-group">
+                      <path d="M55 14C63 22 65 36 62 49H48C45 36 47 22 55 14Z" class="art-surface art-stroke-strong"/>
+                      <circle cx="55" cy="31" r="4" class="art-fill-accent"/>
+                      <path d="M47 43L40 50L48 49M63 43L70 50L62 49" class="art-fill-accent art-stroke-strong"/>
+                      <path d="M52 52C52 58 55 62 55 62C55 62 58 58 58 52" class="art-stroke-strong svg-flame" stroke-width="2.2" stroke-linecap="round"/>
+                    </g>
+                  </svg>
+                }
+                @case ('05') {
+                  <svg viewBox="0 0 110 110" fill="none" class="stage-art-svg anim-support">
+                    <path d="M24 56V50C24 32.88 37.88 19 55 19C72.12 19 86 32.88 86 50V56" class="art-stroke-strong" stroke-width="4.5" stroke-linecap="round"/>
+                    <rect x="17" y="48" width="14" height="24" rx="6" class="art-surface art-stroke-strong"/>
+                    <rect x="79" y="48" width="14" height="24" rx="6" class="art-surface art-stroke-strong"/>
+                    <path d="M84 72C84 82 74 87 62 87" class="art-stroke-strong" stroke-width="2.8" stroke-linecap="round"/>
+                    <circle cx="59" cy="87" r="4.5" class="art-fill-accent"/>
+                    <rect x="44" y="44" width="38" height="24" rx="6" class="art-fill-accent art-stroke-strong"/>
+                    <circle cx="56" cy="56" r="2.2" class="art-check-fill svg-chat-dot d1"/>
+                    <circle cx="63" cy="56" r="2.2" class="art-check-fill svg-chat-dot d2"/>
+                    <circle cx="70" cy="56" r="2.2" class="art-check-fill svg-chat-dot d3"/>
+                  </svg>
+                }
+              }
+            </div>
+          </div>
+
+          <!-- Stage Main Copy -->
+          <div class="panel-content">
+            <div class="panel-meta-row">
+              <span class="phase-pill">
+                {{ loc.isRtl() ? ('المرحلة ' + (activeIndex() + 1) + ' من ' + stages().length) : ('Stage ' + (activeIndex() + 1) + ' of ' + stages().length) }}
+              </span>
+            </div>
+
+            <h3 class="stage-title">{{ loc.isRtl() ? stage.titleAr : stage.titleEn }}</h3>
+            <p class="stage-desc">{{ loc.isRtl() ? stage.descAr : stage.descEn }}</p>
+
+            <div class="stage-callout-card">
+              <span class="callout-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+              </span>
+              <p class="stage-callout">{{ loc.isRtl() ? stage.calloutAr : stage.calloutEn }}</p>
+            </div>
+          </div>
+
+          <!-- Deliverable & Stepper Controls -->
+          <div class="panel-deliverable-box">
+            <div class="deliverable-head">
+              <span class="deliverable-label">{{ loc.isRtl() ? 'مخرجات المرحلة' : 'Stage Deliverable' }}</span>
+              <span class="verified-chip">
+                <span class="verified-dot" aria-hidden="true"></span>
+                {{ loc.isRtl() ? 'موثّق' : 'Verified' }}
+              </span>
+            </div>
+
+            <div class="deliverable-value">
+              <span class="deliv-icon" aria-hidden="true">
+                @switch (stage.deliverableIcon) {
+                  @case ('doc') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                   }
-                  @case ('02') {
-                    <svg viewBox="0 0 110 110" fill="none" class="stage-art-svg anim-design">
-                      <rect x="16" y="22" width="78" height="54" rx="7" class="art-surface art-stroke-strong"/>
-                      <rect x="22" y="28" width="66" height="42" rx="3" class="art-fill-soft"/>
-                      <rect x="27" y="34" width="28" height="24" rx="3" class="art-fill-accent"/>
-                      <line x1="60" y1="38" x2="82" y2="38" class="art-stroke-strong" stroke-width="2.2" stroke-linecap="round"/>
-                      <line x1="60" y1="46" x2="78" y2="46" class="art-stroke" stroke-width="2" stroke-linecap="round"/>
-                      <line x1="60" y1="54" x2="74" y2="54" class="art-stroke-muted" stroke-width="2" stroke-linecap="round"/>
-                      <path d="M10 78H100L95 86H15L10 78Z" class="art-fill-mid art-stroke-strong"/>
-                      <polygon points="75,55 75,72 80,67 86,69" class="art-fill-accent art-stroke-strong svg-cursor-group"/>
-                    </svg>
+                  @case ('layout') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
                   }
-                  @case ('03') {
-                    <svg viewBox="0 0 110 110" fill="none" class="stage-art-svg anim-build">
-                      <rect x="14" y="20" width="74" height="60" rx="8" class="art-surface art-stroke-strong"/>
-                      <line x1="14" y1="33" x2="88" y2="33" class="art-stroke" stroke-width="1.5"/>
-                      <circle cx="24" cy="26.5" r="2" class="art-dot"/>
-                      <circle cx="31" cy="26.5" r="2" class="art-dot"/>
-                      <line x1="25" y1="45" x2="58" y2="45" class="art-stroke-strong svg-code-line l1" stroke-width="2.5" stroke-linecap="round"/>
-                      <line x1="32" y1="54" x2="72" y2="54" class="art-stroke svg-code-line l2" stroke-width="2.5" stroke-linecap="round"/>
-                      <line x1="25" y1="63" x2="54" y2="63" class="art-stroke-muted svg-code-line l3" stroke-width="2.5" stroke-linecap="round"/>
-                      <g class="svg-badge-float">
-                        <rect x="64" y="58" width="32" height="26" rx="6" class="art-fill-accent art-stroke-strong"/>
-                        <path d="M75 67L70 71L75 75M85 67L90 71L85 75M81.5 65L78.5 77" class="art-check" stroke-width="1.8" stroke-linecap="round"/>
-                      </g>
-                    </svg>
+                  @case ('code') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
                   }
-                  @case ('04') {
-                    <svg viewBox="0 0 110 110" fill="none" class="stage-art-svg anim-launch">
-                      <rect x="16" y="34" width="78" height="44" rx="6" class="art-surface art-stroke-strong"/>
-                      <rect x="22" y="40" width="66" height="32" rx="3" class="art-fill-soft"/>
-                      <path d="M10 80H100L95 88H15L10 80Z" class="art-fill-mid art-stroke-strong"/>
-                      <g class="svg-rocket-group">
-                        <path d="M55 14C63 22 65 36 62 49H48C45 36 47 22 55 14Z" class="art-surface art-stroke-strong"/>
-                        <circle cx="55" cy="31" r="4" class="art-fill-accent"/>
-                        <path d="M47 43L40 50L48 49M63 43L70 50L62 49" class="art-fill-accent art-stroke-strong"/>
-                        <path d="M52 52C52 58 55 62 55 62C55 62 58 58 58 52" class="art-stroke-strong svg-flame" stroke-width="2.2" stroke-linecap="round"/>
-                      </g>
-                    </svg>
+                  @case ('rocket') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path></svg>
                   }
-                  @case ('05') {
-                    <svg viewBox="0 0 110 110" fill="none" class="stage-art-svg anim-support">
-                      <path d="M24 56V50C24 32.88 37.88 19 55 19C72.12 19 86 32.88 86 50V56" class="art-stroke-strong" stroke-width="4.5" stroke-linecap="round"/>
-                      <rect x="17" y="48" width="14" height="24" rx="6" class="art-surface art-stroke-strong"/>
-                      <rect x="79" y="48" width="14" height="24" rx="6" class="art-surface art-stroke-strong"/>
-                      <path d="M84 72C84 82 74 87 62 87" class="art-stroke-strong" stroke-width="2.8" stroke-linecap="round"/>
-                      <circle cx="59" cy="87" r="4.5" class="art-fill-accent"/>
-                      <rect x="44" y="44" width="38" height="24" rx="6" class="art-fill-accent art-stroke-strong"/>
-                      <circle cx="56" cy="56" r="2.2" class="art-check-fill svg-chat-dot d1"/>
-                      <circle cx="63" cy="56" r="2.2" class="art-check-fill svg-chat-dot d2"/>
-                      <circle cx="70" cy="56" r="2.2" class="art-check-fill svg-chat-dot d3"/>
-                    </svg>
+                  @case ('chart') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                   }
                 }
-              </div>
+              </span>
+              <span class="deliv-text">{{ loc.isRtl() ? stage.deliverableAr : stage.deliverableEn }}</span>
             </div>
 
-            <!-- Stage Main Copy -->
-            <div class="panel-content">
-              <div class="panel-meta-row">
-                <span class="phase-pill">
-                  {{ loc.isRtl() ? ('المرحلة ' + (activeIndex() + 1) + ' من ' + stages().length) : ('Stage ' + (activeIndex() + 1) + ' of ' + stages().length) }}
-                </span>
-
-                <button
-                  type="button"
-                  class="autoplay-toggle"
-                  (click)="toggleAutoPlay()"
-                  [attr.aria-label]="isAutoPlaying() ? (loc.isRtl() ? 'إيقاف العرض التلقائي' : 'Pause auto-advance') : (loc.isRtl() ? 'تشغيل العرض التلقائي' : 'Resume auto-advance')"
-                  [title]="isAutoPlaying() ? (loc.isRtl() ? 'إيقاف تلقائي' : 'Pause') : (loc.isRtl() ? 'تشغيل تلقائي' : 'Play')">
-                  @if (isAutoPlaying()) {
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <rect x="6" y="5" width="4" height="14" rx="1"></rect>
-                      <rect x="14" y="5" width="4" height="14" rx="1"></rect>
-                    </svg>
-                  } @else {
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <polygon points="7 5 19 12 7 19 7 5"></polygon>
-                    </svg>
-                  }
-                </button>
-              </div>
-
-              <h3 class="stage-title">{{ loc.isRtl() ? stage.titleAr : stage.titleEn }}</h3>
-              <p class="stage-desc">{{ loc.isRtl() ? stage.descAr : stage.descEn }}</p>
-
-              <div class="stage-callout-card">
-                <span class="callout-card-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                  </svg>
-                </span>
-                <p class="stage-callout">{{ loc.isRtl() ? stage.calloutAr : stage.calloutEn }}</p>
-              </div>
-            </div>
-
-            <!-- Deliverable & Stepper Controls -->
-            <div class="panel-deliverable-box">
-              <div class="deliverable-head">
-                <span class="deliverable-label">{{ loc.isRtl() ? 'مخرجات المرحلة' : 'Stage Deliverable' }}</span>
-                <span class="verified-chip">
-                  <span class="verified-dot" aria-hidden="true"></span>
-                  {{ loc.isRtl() ? 'موثّق' : 'Verified' }}
-                </span>
-              </div>
-
-              <div class="deliverable-value">
-                <span class="deliv-icon" aria-hidden="true">
-                  @switch (stage.deliverableIcon) {
-                    @case ('doc') {
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-                    }
-                    @case ('layout') {
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-                    }
-                    @case ('code') {
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-                    }
-                    @case ('rocket') {
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path></svg>
-                    }
-                    @case ('chart') {
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-md"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                    }
-                  }
-                </span>
-                <span class="deliv-text">{{ loc.isRtl() ? stage.deliverableAr : stage.deliverableEn }}</span>
-              </div>
-
-              <div class="panel-nav-actions">
-                <button
-                  type="button"
-                  class="step-nav-btn"
-                  [disabled]="activeIndex() === 0"
-                  (click)="selectStage(activeIndex() - 1)">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="nav-btn-arrow prev" aria-hidden="true">
-                    <polyline points="15 18 9 12 15 6"></polyline>
-                  </svg>
-                  <span>{{ loc.isRtl() ? 'السابق' : 'Previous' }}</span>
-                </button>
-                <button
-                  type="button"
-                  class="step-nav-btn primary"
-                  [disabled]="activeIndex() === stages().length - 1"
-                  (click)="selectStage(activeIndex() + 1)">
-                  <span>{{ loc.isRtl() ? 'التالي' : 'Next' }}</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="nav-btn-arrow next" aria-hidden="true">
-                    <polyline points="9 18 15 12 9 6"></polyline>
-                  </svg>
-                </button>
-              </div>
+            <div class="panel-nav-actions">
+              <button
+                type="button"
+                class="step-nav-btn"
+                [disabled]="activeIndex() === 0"
+                (click)="selectStage(activeIndex() - 1)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="nav-btn-arrow prev" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span>{{ loc.isRtl() ? 'السابق' : 'Previous' }}</span>
+              </button>
+              <button
+                type="button"
+                class="step-nav-btn primary"
+                [disabled]="activeIndex() === stages().length - 1"
+                (click)="selectStage(activeIndex() + 1)">
+                <span>{{ loc.isRtl() ? 'التالي' : 'Next' }}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="nav-btn-arrow next" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
 

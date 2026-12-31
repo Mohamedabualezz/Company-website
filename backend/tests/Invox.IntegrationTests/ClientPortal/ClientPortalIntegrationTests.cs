@@ -183,5 +183,28 @@ public class ClientPortalIntegrationTests : AdminTestBase
         Assert.NotNull(unifiedFounder);
         Assert.Equal("Founder", unifiedFounder.AccountType);
         Assert.NotNull(unifiedFounder.FounderAuth);
+
+        // 9. Client A can also sign in with their registered phone number across Egyptian local/international formats
+        var localPhoneA = "0" + phoneA.TrimStart('+')[2..]; // +20101... -> 0101...
+        var phoneLoginResp = await Client.PostAsJsonAsync("/api/client-auth/unified-login", new ClientLoginRequest
+        {
+            Identifier = localPhoneA,
+            Password = "NewPassword456!"
+        });
+        Assert.Equal(HttpStatusCode.OK, phoneLoginResp.StatusCode);
+        var unifiedPhoneClient = await phoneLoginResp.Content.ReadFromJsonAsync<UnifiedLoginResponse>(JsonOptions);
+        Assert.NotNull(unifiedPhoneClient);
+        Assert.Equal("Client", unifiedPhoneClient.AccountType);
+        Assert.Equal(emailA, unifiedPhoneClient.ClientAuth?.Profile.Email);
+
+        // 10. Registering another account with the same phone number (in different format) is rejected with 409 Conflict
+        var dupRegResp = await Client.PostAsJsonAsync("/api/client-auth/register", new ClientRegisterRequest
+        {
+            FullName = "Duplicate Phone User",
+            Email = $"dup.{suffixA}@example.com",
+            Phone = localPhoneA,
+            Password = "Password123!"
+        });
+        Assert.Equal(HttpStatusCode.Conflict, dupRegResp.StatusCode);
     }
 }

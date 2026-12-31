@@ -1,9 +1,11 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using Invox.API.Localization;
 using Invox.Application.Features.ClientPortal.Dtos;
 using Invox.Application.Features.ClientPortal.Services;
 using Invox.Application.Features.ProjectRequests.Dtos;
 using Invox.Infrastructure.Identity;
+using Invox.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -20,17 +22,20 @@ public class ClientPortalController : ApiControllerBase
 {
     private readonly IClientPortalService _portalService;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ApplicationDbContext _dbContext;
     private readonly IWebHostEnvironment _environment;
     private readonly ILogger<ClientPortalController> _logger;
 
     public ClientPortalController(
         IClientPortalService portalService,
         UserManager<ApplicationUser> userManager,
+        ApplicationDbContext dbContext,
         IWebHostEnvironment environment,
         ILogger<ClientPortalController> logger)
     {
         _portalService = portalService;
         _userManager = userManager;
+        _dbContext = dbContext;
         _environment = environment;
         _logger = logger;
     }
@@ -68,7 +73,32 @@ public class ClientPortalController : ApiControllerBase
             return Unauthorized();
         }
 
+        var trimmedPhone = dto.Phone.Trim();
+        if (!PhoneIdentifierHelper.IsValidPhoneInput(trimmedPhone))
+        {
+            return BadRequest(new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "Please enter a valid phone number.",
+                    "يرجى إدخال رقم هاتف صحيح.")
+            });
+        }
+
+        if (await PhoneIdentifierHelper.IsPhoneInUseByAnotherUserAsync(
+            _userManager, _dbContext, trimmedPhone, excludeUserId: user.Id, excludeClientId: user.ClientId, cancellationToken))
+        {
+            return Conflict(new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "This phone number is already associated with another account.",
+                    "رقم الهاتف هذا مرتبط بحساب آخر بالفعل.")
+            });
+        }
+
         user.FullName = dto.FullName.Trim();
+        user.PhoneNumber = trimmedPhone;
         await _userManager.UpdateAsync(user);
 
         var hasPassword = await _userManager.HasPasswordAsync(user);

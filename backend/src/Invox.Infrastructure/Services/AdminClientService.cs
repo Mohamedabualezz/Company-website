@@ -232,8 +232,66 @@ public class AdminClientService : IAdminClientService
             return null;
         }
 
-        client.UpdateDetails(dto.FullName, dto.Phone, string.IsNullOrWhiteSpace(dto.CompanyName) ? null : dto.CompanyName.Trim());
+        var linkedUsers = await _dbContext.Users
+            .Where(u => u.ClientId == id)
+            .ToListAsync(cancellationToken);
+
+        var trimmedPhone = dto.Phone?.Trim() ?? string.Empty;
+        if (linkedUsers.Count > 0 && !string.IsNullOrWhiteSpace(trimmedPhone))
+        {
+            var targetDigits = ProjectRequestService.NormalizePhoneDigits(trimmedPhone);
+            if (targetDigits.Length >= 7)
+            {
+                var linkedUserIds = linkedUsers.Select(u => u.Id).ToHashSet();
+
+                var otherUserPhones = await _dbContext.Users
+                    .AsNoTracking()
+                    .Where(u => !linkedUserIds.Contains(u.Id) && u.PhoneNumber != null && u.PhoneNumber != "")
+                    .Select(u => u.PhoneNumber)
+                    .ToListAsync(cancellationToken);
+
+                var duplicateInUsers = otherUserPhones.Any(p => ProjectRequestService.NormalizePhoneDigits(p) == targetDigits);
+
+                var duplicateInClients = false;
+                if (!duplicateInUsers)
+                {
+                    var otherLinkedClientIds = await _dbContext.Users
+                        .AsNoTracking()
+                        .Where(u => u.ClientId.HasValue && u.ClientId.Value != id && !linkedUserIds.Contains(u.Id))
+                        .Select(u => u.ClientId!.Value)
+                        .Distinct()
+                        .ToListAsync(cancellationToken);
+
+                    if (otherLinkedClientIds.Count > 0)
+                    {
+                        var otherClientPhones = await _context.Clients
+                            .AsNoTracking()
+                            .Where(c => otherLinkedClientIds.Contains(c.Id) && c.Phone != null && c.Phone != "")
+                            .Select(c => c.Phone)
+                            .ToListAsync(cancellationToken);
+
+                        duplicateInClients = otherClientPhones.Any(p => ProjectRequestService.NormalizePhoneDigits(p) == targetDigits);
+                    }
+                }
+
+                if (duplicateInUsers || duplicateInClients)
+                {
+                    throw new InvalidOperationException("This phone number is already associated with another account.");
+                }
+            }
+
+            foreach (var linkedUser in linkedUsers)
+            {
+                linkedUser.PhoneNumber = trimmedPhone;
+            }
+        }
+
+        client.UpdateDetails(dto.FullName, trimmedPhone, string.IsNullOrWhiteSpace(dto.CompanyName) ? null : dto.CompanyName.Trim());
         await _context.SaveChangesAsync(cancellationToken);
+        if (!ReferenceEquals(_context, _dbContext))
+        {
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
 
         _logger.LogInformation("Updated client {ClientId} details.", id);
         return await GetClientByIdAsync(id, cancellationToken);

@@ -1,7 +1,24 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+
+export function emailOrPhoneValidator(control: AbstractControl): ValidationErrors | null {
+  const raw = (control.value ?? '').toString().trim();
+  if (!raw) {
+    return null;
+  }
+  if (raw.includes('@')) {
+    return Validators.email(control);
+  }
+  if (raw.length <= 32 && /^[+0-9\s\-()]+$/.test(raw)) {
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length >= 7 && digits.length <= 20) {
+      return null;
+    }
+  }
+  return { emailOrPhone: true };
+}
 import { ClientAuthService } from '../../../core/services/client-auth.service';
 import { LocalizationService } from '../../../core/services/localization.service';
 import { ThemeService } from '../../../core/services/theme.service';
@@ -39,7 +56,7 @@ export class ClientAuthComponent implements OnInit {
     this.mode.set(initialMode);
 
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
+      identifier: ['', [Validators.required, emailOrPhoneValidator]],
       password: ['', [Validators.required, Validators.minLength(6)]]
     });
 
@@ -181,7 +198,11 @@ export class ClientAuthComponent implements OnInit {
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
 
-    this.clientAuth.unifiedLogin(this.loginForm.value).subscribe({
+    const val = this.loginForm.value;
+    this.clientAuth.unifiedLogin({
+      identifier: val.identifier.trim(),
+      password: val.password
+    }).subscribe({
       next: (res) => {
         this.isSubmitting.set(false);
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
@@ -196,7 +217,7 @@ export class ClientAuthComponent implements OnInit {
       error: (err) => {
         this.isSubmitting.set(false);
         this.errorMessage.set(
-          err.error?.message || (this.loc.isRtl() ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' : 'Invalid email or password.')
+          err.error?.message || (this.loc.isRtl() ? 'البريد الإلكتروني أو رقم الهاتف أو كلمة المرور غير صحيحة.' : 'Invalid email, phone number, or password.')
         );
       }
     });

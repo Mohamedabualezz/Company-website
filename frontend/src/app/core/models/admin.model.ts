@@ -4,13 +4,15 @@
 import { ClientMessage } from './client-portal.model';
 
 export interface LoginRequest {
-  email: string;
+  identifier?: string;
+  email?: string;
   password: string;
 }
 
 export interface UserInfo {
   id: string;
   email: string;
+  phoneNumber?: string | null;
   fullName: string;
   role: string;
   mustChangePassword?: boolean;
@@ -32,6 +34,7 @@ export interface ChangeEmailRequest {
 
 export interface UpdateProfileRequest {
   fullName: string;
+  phoneNumber?: string | null;
 }
 
 export interface AuthResponse {
@@ -44,6 +47,7 @@ export interface AuthResponse {
 export interface AdminAccount {
   id: string;
   email: string;
+  phoneNumber?: string | null;
   fullName: string;
   role: string;
   isActive: boolean;
@@ -55,6 +59,7 @@ export interface AdminAccount {
 export interface CreateAdminAccountRequest {
   fullName: string;
   email: string;
+  phoneNumber?: string | null;
   password: string;
   confirmPassword: string;
 }

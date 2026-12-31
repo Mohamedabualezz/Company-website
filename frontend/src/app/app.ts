@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { Location } from '@angular/common';
 import {
   Router,
+  RouterLink,
   RouterOutlet,
   NavigationEnd,
   NavigationCancel,
@@ -11,13 +12,15 @@ import {
 import { HeaderComponent } from './shared/components/header/header.component';
 import { FooterComponent } from './shared/components/footer/footer.component';
 import { StartProjectModalComponent } from './shared/components/start-project-modal/start-project-modal.component';
+import { ScrollNavButtonComponent } from './shared/components/scroll-nav-button/scroll-nav-button.component';
+import { LocalizationService } from './core/services/localization.service';
 import { ThemeService } from './core/services/theme.service';
 import { SiteHeroService } from './core/services/site-hero.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, HeaderComponent, FooterComponent, StartProjectModalComponent],
+  imports: [RouterOutlet, RouterLink, HeaderComponent, FooterComponent, StartProjectModalComponent, ScrollNavButtonComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
@@ -25,8 +28,10 @@ export class App implements OnInit {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly siteHero = inject(SiteHeroService);
+  readonly loc = inject(LocalizationService);
   readonly themeService = inject(ThemeService);
   readonly isAdminRoute = signal<boolean>(false);
+  readonly isAuthRoute = signal<boolean>(false);
   readonly isHomeRoute = signal<boolean>(false);
   readonly isRouteResolved = signal<boolean>(false);
 
@@ -53,11 +58,21 @@ export class App implements OnInit {
     });
   }
 
+  toggleTheme(): void {
+    this.themeService.toggleTheme();
+  }
+
   private updateRouteState(url: string): void {
     const path = (url || '/').split('?')[0].split('#')[0];
     const isAdmin =
       (path === '/admin' || path.startsWith('/admin/')) && path !== '/admin/login';
+    const isAuth =
+      path === '/portal/login' ||
+      path === '/portal/register' ||
+      path === '/portal/forgot-password' ||
+      path === '/admin/login';
     this.isAdminRoute.set(isAdmin);
+    this.isAuthRoute.set(isAuth);
     this.isHomeRoute.set(path === '/' || path === '');
   }
 }

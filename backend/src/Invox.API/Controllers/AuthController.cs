@@ -4,6 +4,7 @@ using Invox.API.Localization;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
 using Invox.Infrastructure.Identity;
+using Invox.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -17,21 +18,24 @@ namespace Invox.API.Controllers;
 public class AuthController : ApiControllerBase
 {
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ApplicationDbContext _dbContext;
     private readonly IJwtTokenService _jwtTokenService;
     private readonly ILogger<AuthController> _logger;
 
     public AuthController(
         UserManager<ApplicationUser> userManager,
+        ApplicationDbContext dbContext,
         IJwtTokenService jwtTokenService,
         ILogger<AuthController> logger)
     {
         _userManager = userManager;
+        _dbContext = dbContext;
         _jwtTokenService = jwtTokenService;
         _logger = logger;
     }
 
     /// <summary>
-    /// Authenticates a founder administrator with their email and password.
+    /// Authenticates a founder administrator with their email or registered phone number and password.
     /// </summary>
     /// <param name="request">Login credentials.</param>
     /// <returns>Signed JWT access token and founder profile metadata.</returns>
@@ -42,20 +46,33 @@ public class AuthController : ApiControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
-    public async Task<IActionResult> Login([FromBody] LoginRequest request)
+    public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
         }
 
+        var identifier = request.ResolveIdentifier();
+        if (string.IsNullOrWhiteSpace(identifier))
+        {
+            return BadRequest(new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "Email address or phone number is required.",
+                    "يرجى إدخال البريد الإلكتروني أو رقم الهاتف.")
+            });
+        }
+
         // Generic error message to prevent account enumeration
-        var genericError = ApiLocalizer.Pick(HttpContext, "Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+        var genericError = ApiLocalizer.Pick(
+            HttpContext,
+            "Invalid email, phone number, or password.",
+            "البريد الإلكتروني أو رقم الهاتف أو كلمة المرور غير صحيحة.");
 
-        // Normalize email input without altering domain typos silently
-        var inputEmail = request.Email?.Trim().ToLowerInvariant();
-
-        var user = await _userManager.FindByEmailAsync(inputEmail ?? string.Empty);
+        var user = await PhoneIdentifierHelper.FindUserByIdentifierAsync(
+            _userManager, _dbContext, identifier, cancellationToken);
         if (user == null || !user.IsActive)
         {
             _logger.LogWarning("Authentication failed: User account not found or is deactivated.");
@@ -115,6 +132,7 @@ public class AuthController : ApiControllerBase
             {
                 Id = user.Id,
                 Email = user.Email!,
+                PhoneNumber = user.PhoneNumber,
                 FullName = user.FullName,
                 Role = FounderProvisioningService.FounderRoleName,
                 MustChangePassword = false,
@@ -159,6 +177,7 @@ public class AuthController : ApiControllerBase
         {
             Id = user.Id,
             Email = user.Email ?? string.Empty,
+            PhoneNumber = user.PhoneNumber,
             FullName = user.FullName,
             Role = primaryRole,
             MustChangePassword = false,
@@ -236,6 +255,7 @@ public class AuthController : ApiControllerBase
             {
                 Id = user.Id,
                 Email = user.Email!,
+                PhoneNumber = user.PhoneNumber,
                 FullName = user.FullName,
                 Role = FounderProvisioningService.FounderRoleName,
                 MustChangePassword = false,
@@ -310,6 +330,7 @@ public class AuthController : ApiControllerBase
             {
                 Id = user.Id,
                 Email = user.Email!,
+                PhoneNumber = user.PhoneNumber,
                 FullName = user.FullName,
                 Role = FounderProvisioningService.FounderRoleName,
                 MustChangePassword = false,
@@ -422,6 +443,7 @@ public class AuthController : ApiControllerBase
             {
                 Id = user.Id,
                 Email = user.Email!,
+                PhoneNumber = user.PhoneNumber,
                 FullName = user.FullName,
                 Role = FounderProvisioningService.FounderRoleName,
                 MustChangePassword = false,
@@ -435,14 +457,15 @@ public class AuthController : ApiControllerBase
     }
 
     /// <summary>
-    /// Updates the profile full name for the currently authenticated founder.
+    /// Updates the profile full name and optional phone number for the currently authenticated founder.
     /// </summary>
     [HttpPut("profile")]
     [Authorize(Policy = "FounderPolicy")]
     [ProducesResponseType(typeof(UserInfo), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequest request)
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequest request, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
@@ -463,6 +486,42 @@ public class AuthController : ApiControllerBase
             return Unauthorized();
         }
 
+        if (request.PhoneNumber != null)
+        {
+            var trimmedPhone = request.PhoneNumber.Trim();
+            if (trimmedPhone.Length == 0)
+            {
+                user.PhoneNumber = null;
+            }
+            else
+            {
+                if (!PhoneIdentifierHelper.IsValidPhoneInput(trimmedPhone))
+                {
+                    return BadRequest(new
+                    {
+                        message = ApiLocalizer.Pick(
+                            HttpContext,
+                            "Please enter a valid phone number.",
+                            "يرجى إدخال رقم هاتف صحيح.")
+                    });
+                }
+
+                if (await PhoneIdentifierHelper.IsPhoneInUseByAnotherUserAsync(
+                    _userManager, _dbContext, trimmedPhone, excludeUserId: user.Id, excludeClientId: user.ClientId, cancellationToken))
+                {
+                    return Conflict(new
+                    {
+                        message = ApiLocalizer.Pick(
+                            HttpContext,
+                            "This phone number is already associated with another account.",
+                            "رقم الهاتف هذا مرتبط بحساب آخر بالفعل.")
+                    });
+                }
+
+                user.PhoneNumber = trimmedPhone;
+            }
+        }
+
         user.FullName = request.FullName.Trim();
         var updateResult = await _userManager.UpdateAsync(user);
         if (!updateResult.Succeeded)
@@ -474,12 +533,13 @@ public class AuthController : ApiControllerBase
             return BadRequest(ModelState);
         }
 
-        _logger.LogInformation("Founder {Email} updated profile name to {FullName}.", user.Email, user.FullName);
+        _logger.LogInformation("Founder {Email} updated profile (name={FullName}).", user.Email, user.FullName);
 
         var userInfo = new UserInfo
         {
             Id = user.Id,
             Email = user.Email ?? string.Empty,
+            PhoneNumber = user.PhoneNumber,
             FullName = user.FullName,
             Role = FounderProvisioningService.FounderRoleName,
             MustChangePassword = user.MustChangePassword,
