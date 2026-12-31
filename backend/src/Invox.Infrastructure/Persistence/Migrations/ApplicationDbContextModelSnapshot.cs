@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230114448_AddHomeSectionsJsonToSiteHeroSettings";
+    public override string LastMigrationId => "20261231151439_HardenClientEmailAndSettingsBounds";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -66,7 +66,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CreatedAtUtc");
 
-                b.HasIndex("Email");
+                b.HasIndex("Email")
+                    .IsUnique();
 
                 b.HasIndex("Phone");
 
@@ -893,6 +894,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(256)");
 
                 b.Property<string>("EmailsJson")
+                    .HasMaxLength(8000)
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("FacebookUrl")
@@ -900,6 +902,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(500)");
 
                 b.Property<string>("FacebookUrlsJson")
+                    .HasMaxLength(8000)
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("InstagramUrl")
@@ -907,6 +910,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(500)");
 
                 b.Property<string>("InstagramUrlsJson")
+                    .HasMaxLength(8000)
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("Phone")
@@ -915,7 +919,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(40)");
 
                 b.Property<string>("PhonesJson")
-                    .HasColumnType("nvarchar(max)");
+                    .HasMaxLength(4000)
+                    .HasColumnType("nvarchar(4000)");
 
                 b.Property<DateTime?>("UpdatedAtUtc")
                     .HasColumnType("datetime2");
@@ -925,6 +930,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(500)");
 
                 b.Property<string>("WhatsAppUrlsJson")
+                    .HasMaxLength(8000)
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("WorkingHoursAr")

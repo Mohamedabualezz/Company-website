@@ -230,6 +230,18 @@ builder.Services.Configure<GzipCompressionProviderOptions>(options =>
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    var knownProxiesRaw = Environment.GetEnvironmentVariable("KNOWN_PROXIES");
+    if (!string.IsNullOrWhiteSpace(knownProxiesRaw))
+    {
+        foreach (var entry in knownProxiesRaw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (System.Net.IPAddress.TryParse(entry, out var proxyIp))
+            {
+                options.KnownProxies.Add(proxyIp);
+            }
+        }
+    }
 });
 
 // Configure IP-based rate limiting for authentication & public form submissions
@@ -254,16 +266,21 @@ builder.Services.AddRateLimiter(options =>
             cancellationToken);
     };
 
+    static bool IsInMemoryTestServer(HttpContext ctx) =>
+        ctx.Connection.RemoteIpAddress is null
+        && ctx.Connection.LocalIpAddress is null
+        && ctx.Connection.LocalPort == 0;
+
     options.AddPolicy("auth-login", httpContext =>
     {
         var remoteIp = httpContext.Connection.RemoteIpAddress;
-        if (remoteIp is null)
+        if (remoteIp is null && (builder.Environment.IsEnvironment("Testing") || IsInMemoryTestServer(httpContext)))
         {
             return RateLimitPartition.GetNoLimiter("test-server");
         }
 
         return RateLimitPartition.GetFixedWindowLimiter(
-            partitionKey: remoteIp.ToString(),
+            partitionKey: remoteIp?.ToString() ?? "unknown-ip",
             factory: _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = AppConfig.RateLimits.AuthLoginPermitLimit,
@@ -276,13 +293,13 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("public-submissions", httpContext =>
     {
         var remoteIp = httpContext.Connection.RemoteIpAddress;
-        if (remoteIp is null)
+        if (remoteIp is null && (builder.Environment.IsEnvironment("Testing") || IsInMemoryTestServer(httpContext)))
         {
             return RateLimitPartition.GetNoLimiter("test-server");
         }
 
         return RateLimitPartition.GetFixedWindowLimiter(
-            partitionKey: remoteIp.ToString(),
+            partitionKey: remoteIp?.ToString() ?? "unknown-ip",
             factory: _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = AppConfig.RateLimits.PublicSubmissionPermitLimit,
@@ -295,13 +312,13 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("otp-request", httpContext =>
     {
         var remoteIp = httpContext.Connection.RemoteIpAddress;
-        if (remoteIp is null)
+        if (remoteIp is null && (builder.Environment.IsEnvironment("Testing") || IsInMemoryTestServer(httpContext)))
         {
             return RateLimitPartition.GetNoLimiter("test-server");
         }
 
         return RateLimitPartition.GetFixedWindowLimiter(
-            partitionKey: $"otp-req:{remoteIp}",
+            partitionKey: $"otp-req:{remoteIp?.ToString() ?? "unknown-ip"}",
             factory: _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = AppConfig.RateLimits.OtpRequestPermitLimit,
@@ -314,13 +331,13 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("otp-verify", httpContext =>
     {
         var remoteIp = httpContext.Connection.RemoteIpAddress;
-        if (remoteIp is null)
+        if (remoteIp is null && (builder.Environment.IsEnvironment("Testing") || IsInMemoryTestServer(httpContext)))
         {
             return RateLimitPartition.GetNoLimiter("test-server");
         }
 
         return RateLimitPartition.GetFixedWindowLimiter(
-            partitionKey: $"otp-ver:{remoteIp}",
+            partitionKey: $"otp-ver:{remoteIp?.ToString() ?? "unknown-ip"}",
             factory: _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = AppConfig.RateLimits.OtpVerifyPermitLimit,
@@ -386,7 +403,7 @@ app.Use(async (context, next) =>
             "font-src 'self' https://fonts.gstatic.com data:; " +
             "img-src 'self' data: blob: https:; " +
             "media-src 'self' data: blob: https:; " +
-            "connect-src 'self' ws: wss: https://accounts.google.com https://oauth2.googleapis.com; " +
+            "connect-src 'self' wss: https://accounts.google.com https://oauth2.googleapis.com; " +
             "frame-src 'self' https://accounts.google.com; " +
             "frame-ancestors 'self'; " +
             "base-uri 'self'; " +
@@ -422,6 +439,7 @@ Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "portfolio"));
 Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "avatars"));
 Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "clients"));
 Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "partners"));
+Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "founders"));
 Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "hero"));
 
 app.UseDefaultFiles();
@@ -527,6 +545,10 @@ using (var scope = app.Services.CreateScope())
     catch (Exception ex)
     {
         logger.LogError(ex, "An error occurred while applying EF Core database migrations.");
+        if (!app.Environment.IsDevelopment())
+        {
+            throw;
+        }
     }
 
     try

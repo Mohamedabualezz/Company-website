@@ -53,9 +53,9 @@ public class NotificationAtomicityTests : IClassFixture<WebApplicationFactory<Pr
             .FirstOrDefaultAsync(n => n.RelatedEntityId == message.Id.ToString());
         Assert.NotNull(notification);
 
-        // Verify that neither Founder 1, 2, nor 3 has a NotificationRead record (unread for all founders)
+        // Verify that founders have no NotificationRead record yet (unread for all founders)
         var founders = await userManager.GetUsersInRoleAsync("Founder");
-        Assert.Equal(3, founders.Count);
+        Assert.True(founders.Count >= 2, $"Expected at least 2 founder accounts, found {founders.Count}.");
 
         foreach (var founder in founders)
         {

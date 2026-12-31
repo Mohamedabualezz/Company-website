@@ -45,20 +45,27 @@ public class ContactMessageService : IContactMessageService
             message: dto.Message.Trim(),
             phone: phone);
 
-        // 1. Create persistent notification for founders
+        // 1. Create persistent notification for founders (safely clamped to Notifications.Title max length 200)
+        var sanitizedSubject = contactMessage.Subject.Replace('\r', ' ').Replace('\n', ' ').Trim();
+        var sanitizedName = contactMessage.FullName.Replace('\r', ' ').Replace('\n', ' ').Trim();
+        var rawNotifTitle = $"New Contact Message: {sanitizedSubject}";
+        var notifTitle = rawNotifTitle.Length > 200 ? rawNotifTitle[..197] + "..." : rawNotifTitle;
+
         var notification = new Notification(
-            title: $"New Contact Message: {contactMessage.Subject}",
-            message: $"Message from '{contactMessage.FullName}' ({contactMessage.Email}): {contactMessage.Subject}",
+            title: notifTitle,
+            message: $"Message from '{sanitizedName}' ({contactMessage.Email}): {sanitizedSubject}",
             notificationType: NotificationType.ContactMessageReceived,
             relatedEntityId: contactMessage.Id.ToString());
 
         // 2. Render branded HTML email template for official company inbox
         var (htmlBody, _) = _emailTemplateService.RenderContactMessageEmail(contactMessage);
 
-        // 3. Create OutboxEmail addressed strictly to the official company email
+        // 3. Create OutboxEmail addressed strictly to the official company email (clamped to max length 256, no CR/LF)
+        var rawEmailSubject = $"[INVOX Contact] {sanitizedSubject} - {sanitizedName}";
+        var emailSubject = rawEmailSubject.Length > 256 ? rawEmailSubject[..253] + "..." : rawEmailSubject;
         var outboxEmail = new OutboxEmail(
             recipient: _emailOptions.CompanyEmail,
-            subject: $"[INVOX Contact] {contactMessage.Subject} - {contactMessage.FullName}",
+            subject: emailSubject,
             body: htmlBody);
 
         // 4. Atomically commit contact message, persistent notification, and outbox email in one transaction

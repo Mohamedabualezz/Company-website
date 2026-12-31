@@ -39,7 +39,7 @@
         <div class="header-right projects-header-actions">
           @if (!projectsLoading() && allProjects().length > 0) {
             <span class="projects-count-badge">
-              {{ loc.isRtl() ? (allProjects().length + ' مشاريع') : (allProjects().length + ' Projects') }}
+              {{ formatProjectCount(allProjects().length) }}
             </span>
           }
           <a routerLink="/projects" class="btn-view-all">

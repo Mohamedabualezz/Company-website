@@ -31,6 +31,7 @@ public class SmtpEmailSenderTests
         // Arrange
         var options = Options.Create(new EmailOptions
         {
+            FromAddress = "noreply@invox.local",
             SmtpHost = "smtp.gmail.com",
             Username = "user@gmail.com",
             Password = "app-password",
@@ -48,6 +49,7 @@ public class SmtpEmailSenderTests
         // Arrange
         var options = Options.Create(new EmailOptions
         {
+            FromAddress = "noreply@invox.local",
             SmtpHost = "",
             Username = "",
             Password = "",
@@ -65,6 +67,7 @@ public class SmtpEmailSenderTests
         // Arrange
         var options = Options.Create(new EmailOptions
         {
+            FromAddress = "noreply@invox.local",
             SmtpHost = "localhost",
             Username = "",
             Password = ""

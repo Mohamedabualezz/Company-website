@@ -33,11 +33,14 @@ export class ClientAuthService {
 
   readonly currentClient = signal<ClientProfile | null>(this.getStoredProfile());
   readonly token = signal<string | null>(this.getStoredToken());
+  private expiryTimer: ReturnType<typeof setTimeout> | null = null;
   readonly isAuthenticated = computed(() => !!this.token() && !this.isTokenExpired());
 
   constructor() {
     if (this.token() && this.isTokenExpired()) {
       this.clearSession();
+    } else if (this.token()) {
+      this.scheduleExpiryTimer();
     }
 
     // Synchronize client login/logout across browser tabs
@@ -46,11 +49,17 @@ export class ClientAuthService {
         if (event.key === CLIENT_TOKEN_KEY || event.key === CLIENT_PROFILE_KEY || event.key === CLIENT_EXPIRES_KEY || event.key === null) {
           const nextToken = this.getStoredToken();
           if (!nextToken || this.isTokenExpired()) {
+            const wasLoggedIn = !!this.token();
+            this.clearExpiryTimer();
             this.token.set(null);
             this.currentClient.set(null);
+            if (wasLoggedIn && this.router.url.startsWith('/portal') && !this.router.url.startsWith('/portal/login') && !this.router.url.startsWith('/portal/register') && !this.router.url.startsWith('/portal/forgot-password')) {
+              this.router.navigate(['/portal/login']);
+            }
           } else {
             this.token.set(nextToken);
             this.currentClient.set(this.getStoredProfile());
+            this.scheduleExpiryTimer();
           }
         }
       });
@@ -116,6 +125,16 @@ export class ClientAuthService {
     return this.http.post<{ message: string }>(`${this.apiUrl}/password-reset/confirm`, payload);
   }
 
+  requestEmailVerification(): Observable<PasswordResetGenericResponse> {
+    return this.http.post<PasswordResetGenericResponse>(`${this.apiUrl}/verify-email/request`, {});
+  }
+
+  confirmEmailVerification(otp: string): Observable<ClientAuthResponse> {
+    return this.http.post<ClientAuthResponse>(`${this.apiUrl}/verify-email/confirm`, { otp }).pipe(
+      tap(res => this.saveSession(res))
+    );
+  }
+
   changePassword(payload: ClientChangePasswordRequest): Observable<{ message: string; hasPassword: boolean; accessToken?: string; expiresAtUtc?: string }> {
     return this.http.post<{ message: string; hasPassword: boolean; accessToken?: string; expiresAtUtc?: string }>(`${this.apiUrl}/change-password`, payload).pipe(
       tap(res => {
@@ -150,7 +169,6 @@ export class ClientAuthService {
 
   getAccessToken(): string | null {
     if (this.isTokenExpired()) {
-      this.clearSession();
       return null;
     }
     return this.token();
@@ -184,9 +202,11 @@ export class ClientAuthService {
     }
     this.token.set(res.accessToken);
     this.currentClient.set(res.profile);
+    this.scheduleExpiryTimer();
   }
 
   private clearSession(): void {
+    this.clearExpiryTimer();
     try {
       localStorage.removeItem(CLIENT_TOKEN_KEY);
       localStorage.removeItem(CLIENT_EXPIRES_KEY);
@@ -201,9 +221,41 @@ export class ClientAuthService {
     this.currentClient.set(null);
   }
 
+  private scheduleExpiryTimer(): void {
+    this.clearExpiryTimer();
+    if (typeof window === 'undefined') return;
+    const expiresAtStr = this.getStoredExpiresAt();
+    if (!expiresAtStr) return;
+    const delayMs = new Date(expiresAtStr).getTime() - Date.now() - 5000;
+    if (!Number.isFinite(delayMs) || delayMs <= 0) {
+      this.clearSession();
+      return;
+    }
+    this.expiryTimer = setTimeout(() => {
+      this.expiryTimer = null;
+      if (this.isTokenExpired()) {
+        const isProtectedPortal = this.router.url.startsWith('/portal')
+          && !this.router.url.startsWith('/portal/login')
+          && !this.router.url.startsWith('/portal/register')
+          && !this.router.url.startsWith('/portal/forgot-password');
+        this.clearSession();
+        if (isProtectedPortal) {
+          this.router.navigate(['/portal/login']);
+        }
+      }
+    }, Math.min(delayMs, 2_147_483_647));
+  }
+
+  private clearExpiryTimer(): void {
+    if (this.expiryTimer) {
+      clearTimeout(this.expiryTimer);
+      this.expiryTimer = null;
+    }
+  }
+
   private getStoredToken(): string | null {
     try {
-      return localStorage.getItem(CLIENT_TOKEN_KEY) ?? sessionStorage.getItem(CLIENT_TOKEN_KEY);
+      return localStorage.getItem(CLIENT_TOKEN_KEY);
     } catch {
       return null;
     }
@@ -211,7 +263,7 @@ export class ClientAuthService {
 
   private getStoredExpiresAt(): string | null {
     try {
-      return localStorage.getItem(CLIENT_EXPIRES_KEY) ?? sessionStorage.getItem(CLIENT_EXPIRES_KEY);
+      return localStorage.getItem(CLIENT_EXPIRES_KEY);
     } catch {
       return null;
     }
@@ -219,7 +271,7 @@ export class ClientAuthService {
 
   private getStoredProfile(): ClientProfile | null {
     try {
-      const raw = localStorage.getItem(CLIENT_PROFILE_KEY) ?? sessionStorage.getItem(CLIENT_PROFILE_KEY);
+      const raw = localStorage.getItem(CLIENT_PROFILE_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;

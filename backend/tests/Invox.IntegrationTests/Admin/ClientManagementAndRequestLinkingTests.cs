@@ -8,6 +8,7 @@ using Invox.Domain.Entities;
 using Invox.Domain.Enums;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Invox.IntegrationTests.Admin;
@@ -340,13 +341,39 @@ public class ClientManagementAndRequestLinkingTests : AdminTestBase
 
         using var client2Http = Factory.CreateClient();
         client2Http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", auth2.AccessToken);
+
+        // Unconfirmed registration must NOT reveal past guest requests before email verification
+        var preVerify2 = await client2Http.GetFromJsonAsync<List<Invox.Application.Features.ClientPortal.Dtos.ClientProjectSummaryDto>>(
+            "/api/client-portal/projects", JsonOptions);
+        Assert.NotNull(preVerify2);
+        Assert.Empty(preVerify2);
+
+        // Confirm email2 ownership, then re-login to receive the linked ClientId claim
+        using (var scope = Factory.Services.CreateScope())
+        {
+            var userManager = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<Invox.Infrastructure.Identity.ApplicationUser>>();
+            var user2 = await userManager.FindByEmailAsync(email2);
+            Assert.NotNull(user2);
+            user2!.EmailConfirmed = true;
+            await userManager.UpdateAsync(user2);
+        }
+
+        var login2Resp = await Client.PostAsJsonAsync("/api/client-auth/login", new Invox.Application.Features.ClientPortal.Dtos.ClientLoginRequest
+        {
+            Email = email2,
+            Password = "Password123!"
+        });
+        Assert.Equal(HttpStatusCode.OK, login2Resp.StatusCode);
+        var verifiedAuth2 = await login2Resp.Content.ReadFromJsonAsync<Invox.Application.Features.ClientPortal.Dtos.ClientAuthResponse>(JsonOptions);
+        client2Http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", verifiedAuth2!.AccessToken);
+
         var projects2 = await client2Http.GetFromJsonAsync<List<Invox.Application.Features.ClientPortal.Dtos.ClientProjectSummaryDto>>(
             "/api/client-portal/projects", JsonOptions);
         Assert.NotNull(projects2);
         Assert.Single(projects2);
         Assert.Equal(created2.ReferenceNumber, projects2[0].ReferenceNumber);
 
-        // 3. Registering email1 (with a different phone so uniqueness allows both accounts) sees ONLY request 1
+        // 3. Registering email1 (with a different phone so uniqueness allows both accounts) sees ONLY request 1 after email verification
         var reg1Resp = await Client.PostAsJsonAsync("/api/client-auth/register", new Invox.Application.Features.ClientPortal.Dtos.ClientRegisterRequest
         {
             FullName = "Ahmed Test One",
@@ -358,8 +385,25 @@ public class ClientManagementAndRequestLinkingTests : AdminTestBase
         var auth1 = await reg1Resp.Content.ReadFromJsonAsync<Invox.Application.Features.ClientPortal.Dtos.ClientAuthResponse>(JsonOptions);
         Assert.NotNull(auth1);
 
+        using (var scope = Factory.Services.CreateScope())
+        {
+            var userManager = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<Invox.Infrastructure.Identity.ApplicationUser>>();
+            var user1 = await userManager.FindByEmailAsync(email1);
+            Assert.NotNull(user1);
+            user1!.EmailConfirmed = true;
+            await userManager.UpdateAsync(user1);
+        }
+
+        var login1Resp = await Client.PostAsJsonAsync("/api/client-auth/login", new Invox.Application.Features.ClientPortal.Dtos.ClientLoginRequest
+        {
+            Email = email1,
+            Password = "Password123!"
+        });
+        Assert.Equal(HttpStatusCode.OK, login1Resp.StatusCode);
+        var verifiedAuth1 = await login1Resp.Content.ReadFromJsonAsync<Invox.Application.Features.ClientPortal.Dtos.ClientAuthResponse>(JsonOptions);
+
         using var client1Http = Factory.CreateClient();
-        client1Http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", auth1.AccessToken);
+        client1Http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", verifiedAuth1!.AccessToken);
         var projects1 = await client1Http.GetFromJsonAsync<List<Invox.Application.Features.ClientPortal.Dtos.ClientProjectSummaryDto>>(
             "/api/client-portal/projects", JsonOptions);
         Assert.NotNull(projects1);

@@ -46,14 +46,52 @@ public class ClientPortalController : ApiControllerBase
     public async Task<IActionResult> GetProfile(CancellationToken cancellationToken)
     {
         var user = await ResolveAuthenticatedClientUserAsync();
-        if (user == null || !user.ClientId.HasValue)
+        if (user == null)
         {
             return Unauthorized();
         }
 
         var hasPassword = await _userManager.HasPasswordAsync(user);
+        if (!user.ClientId.HasValue)
+        {
+            return Ok(new ClientProfileDto
+            {
+                ClientId = Guid.Empty,
+                UserId = user.Id,
+                FullName = user.FullName,
+                Email = user.Email ?? string.Empty,
+                Phone = user.PhoneNumber ?? string.Empty,
+                CompanyName = null,
+                AvatarUrl = null,
+                HasPassword = hasPassword,
+                EmailConfirmed = user.EmailConfirmed,
+                HasPendingHistoryLink = !user.EmailConfirmed,
+                UnreadMessagesCount = 0,
+                CreatedAtUtc = user.CreatedAtUtc
+            });
+        }
+
         var profile = await _portalService.GetProfileAsync(user.ClientId.Value, user.Id, hasPassword, cancellationToken);
-        return profile == null ? Unauthorized() : Ok(profile);
+        if (profile == null)
+        {
+            return Unauthorized();
+        }
+
+        return Ok(new ClientProfileDto
+        {
+            ClientId = profile.ClientId,
+            UserId = profile.UserId,
+            FullName = profile.FullName,
+            Email = profile.Email,
+            Phone = profile.Phone,
+            CompanyName = profile.CompanyName,
+            AvatarUrl = profile.AvatarUrl,
+            HasPassword = profile.HasPassword,
+            EmailConfirmed = user.EmailConfirmed,
+            HasPendingHistoryLink = false,
+            UnreadMessagesCount = profile.UnreadMessagesCount,
+            CreatedAtUtc = profile.CreatedAtUtc
+        });
     }
 
     [HttpPut("profile")]
@@ -166,8 +204,7 @@ public class ClientPortalController : ApiControllerBase
         }
 
         var relativeUrl = $"/uploads/avatars/{safeFileName}";
-        var request = HttpContext.Request;
-        var fullUrl = $"{request.Scheme}://{request.Host}{relativeUrl}";
+        var fullUrl = Invox.API.Utilities.PublicUrlBuilder.BuildAssetUrl(HttpContext, relativeUrl);
 
         var oldAvatar = await _portalService.UpdateAvatarAsync(user.ClientId.Value, fullUrl, cancellationToken);
         TryDeleteLocalAvatarFile(webRoot, oldAvatar);
@@ -200,9 +237,14 @@ public class ClientPortalController : ApiControllerBase
     public async Task<IActionResult> GetMyProjects(CancellationToken cancellationToken)
     {
         var user = await ResolveAuthenticatedClientUserAsync();
-        if (user == null || !user.ClientId.HasValue)
+        if (user == null)
         {
             return Unauthorized();
+        }
+
+        if (!user.ClientId.HasValue)
+        {
+            return Ok(Array.Empty<ClientProjectSummaryDto>());
         }
 
         var projects = await _portalService.GetProjectsAsync(user.ClientId.Value, cancellationToken);
@@ -224,9 +266,20 @@ public class ClientPortalController : ApiControllerBase
         }
 
         var user = await ResolveAuthenticatedClientUserAsync();
-        if (user == null || !user.ClientId.HasValue)
+        if (user == null)
         {
             return Unauthorized();
+        }
+        if (!user.ClientId.HasValue)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "Please verify your email address first to unlock your account history.",
+                    "أكد إيميلك الأول عشان تربط حسابك وتقدر تبعت طلبات جديدة."),
+                errorCode = "email_verification_required"
+            });
         }
 
         var result = await _portalService.CreateProjectRequestAsync(user.ClientId.Value, dto, cancellationToken);
@@ -239,9 +292,14 @@ public class ClientPortalController : ApiControllerBase
     public async Task<IActionResult> GetMyMessages(CancellationToken cancellationToken)
     {
         var user = await ResolveAuthenticatedClientUserAsync();
-        if (user == null || !user.ClientId.HasValue)
+        if (user == null)
         {
             return Unauthorized();
+        }
+
+        if (!user.ClientId.HasValue)
+        {
+            return Ok(Array.Empty<ClientMessageDto>());
         }
 
         var messages = await _portalService.GetMessagesAsync(user.ClientId.Value, markAdminRepliesAsRead: true, cancellationToken);
@@ -263,9 +321,20 @@ public class ClientPortalController : ApiControllerBase
         }
 
         var user = await ResolveAuthenticatedClientUserAsync();
-        if (user == null || !user.ClientId.HasValue)
+        if (user == null)
         {
             return Unauthorized();
+        }
+        if (!user.ClientId.HasValue)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "Please verify your email address first to send messages.",
+                    "أكد إيميلك الأول عشان تقدر تبعت رسايل."),
+                errorCode = "email_verification_required"
+            });
         }
 
         try

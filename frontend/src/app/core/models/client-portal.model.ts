@@ -12,6 +12,8 @@ export interface ClientProfile {
   companyName?: string | null;
   avatarUrl?: string | null;
   hasPassword: boolean;
+  emailConfirmed?: boolean;
+  hasPendingHistoryLink?: boolean;
   unreadMessagesCount: number;
   createdAtUtc: string;
 }

@@ -40,6 +40,9 @@
         <div class="mode-tabs" role="tablist">
           <button
             type="button"
+            role="tab"
+            [attr.aria-selected]="mode() === 'login'"
+            aria-controls="clientLoginForm"
             class="mode-tab"
             [class.active]="mode() === 'login'"
             (click)="switchMode('login')"
@@ -48,6 +51,9 @@
           </button>
           <button
             type="button"
+            role="tab"
+            [attr.aria-selected]="mode() === 'register'"
+            aria-controls="clientRegisterForm"
             class="mode-tab"
             [class.active]="mode() === 'register'"
             (click)="switchMode('register')"

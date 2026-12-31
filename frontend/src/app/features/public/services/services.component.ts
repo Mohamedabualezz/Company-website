@@ -19,6 +19,8 @@ export class ServicesComponent implements OnInit {
   readonly siteHero = inject(SiteHeroService);
 
   readonly selectedService = signal<string>('web');
+  private pendingDeepLinkId: string | null = null;
+  private scrollTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly pageConfig = computed(() => this.siteHero.homeSections());
 
@@ -45,6 +47,12 @@ export class ServicesComponent implements OnInit {
   constructor() {
     effect(() => {
       const visible = this.servicesList();
+      if (this.pendingDeepLinkId && visible.some(s => s.id === this.pendingDeepLinkId)) {
+        const target = this.pendingDeepLinkId;
+        this.pendingDeepLinkId = null;
+        this.selectService(target, false);
+        return;
+      }
       if (visible.length > 0 && !visible.some(s => s.id === this.selectedService())) {
         this.selectedService.set(visible[0].id);
       }
@@ -56,14 +64,22 @@ export class ServicesComponent implements OnInit {
 
     this.route.queryParamMap.subscribe(params => {
       const serviceParam = params.get('service');
-      if (serviceParam && this.servicesList().some(s => s.id === serviceParam)) {
+      if (!serviceParam) return;
+      if (this.servicesList().some(s => s.id === serviceParam)) {
+        this.pendingDeepLinkId = null;
         this.selectService(serviceParam, false);
+      } else {
+        this.pendingDeepLinkId = serviceParam;
       }
     });
 
     this.route.fragment.subscribe(fragment => {
-      if (fragment && this.servicesList().some(s => s.id === fragment)) {
+      if (!fragment) return;
+      if (this.servicesList().some(s => s.id === fragment)) {
+        this.pendingDeepLinkId = null;
         this.selectService(fragment, false);
+      } else {
+        this.pendingDeepLinkId = fragment;
       }
     });
   }
@@ -75,7 +91,11 @@ export class ServicesComponent implements OnInit {
 
   private scrollToElement(elementId: string, smoothScroll: boolean = true): void {
     if (typeof document !== 'undefined') {
-      setTimeout(() => {
+      if (this.scrollTimer) {
+        clearTimeout(this.scrollTimer);
+      }
+      this.scrollTimer = setTimeout(() => {
+        this.scrollTimer = null;
         const element = document.getElementById(elementId);
         if (element) {
           const yOffset = -90;

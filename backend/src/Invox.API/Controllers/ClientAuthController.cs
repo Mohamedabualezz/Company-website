@@ -117,14 +117,27 @@ public class ClientAuthController : ApiControllerBase
 
         await EnsureClientRoleExistsAsync();
 
-        var (client, createdNewClient) = await FindOrCreateClientAsync(
-            fullName: request.FullName,
-            email: email,
-            phone: rawPhone,
-            companyName: request.CompanyName,
-            allowPhoneMatch: false,
-            overwriteExistingDetails: false,
-            cancellationToken: cancellationToken);
+        // Security: Prevent email pre-hijacking of existing guest Client records!
+        // If a Client record already exists for this email (e.g. from a guest project request),
+        // let the user enter the portal immediately, but DO NOT link/expose that history until
+        // the user confirms email ownership via OTP.
+        var existingGuestClient = await _dbContext.Clients
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Email == email, cancellationToken);
+
+        Client? client = null;
+        bool createdNewClient = false;
+        if (existingGuestClient == null)
+        {
+            (client, createdNewClient) = await FindOrCreateClientAsync(
+                fullName: request.FullName,
+                email: email,
+                phone: rawPhone,
+                companyName: request.CompanyName,
+                allowPhoneMatch: false,
+                overwriteExistingDetails: false,
+                cancellationToken: cancellationToken);
+        }
 
         var user = new ApplicationUser
         {
@@ -133,7 +146,7 @@ public class ClientAuthController : ApiControllerBase
             Email = email,
             PhoneNumber = rawPhone,
             FullName = request.FullName.Trim(),
-            ClientId = client.Id,
+            ClientId = client?.Id,
             EmailConfirmed = false,
             IsActive = true,
             CreatedAtUtc = DateTime.UtcNow,
@@ -144,7 +157,7 @@ public class ClientAuthController : ApiControllerBase
         var createResult = await _userManager.CreateAsync(user, request.Password);
         if (!createResult.Succeeded)
         {
-            if (createdNewClient)
+            if (createdNewClient && client != null)
             {
                 _dbContext.Clients.Remove(client);
                 await _dbContext.SaveChangesAsync(cancellationToken);
@@ -152,10 +165,29 @@ public class ClientAuthController : ApiControllerBase
             return BadRequest(new { message = string.Join(" ", createResult.Errors.Select(e => e.Description)) });
         }
 
-        await _userManager.AddToRoleAsync(user, ClientRoleName);
+        var roleResult = await _userManager.AddToRoleAsync(user, ClientRoleName);
+        if (!roleResult.Succeeded)
+        {
+            await _userManager.DeleteAsync(user);
+            if (createdNewClient && client != null)
+            {
+                _dbContext.Clients.Remove(client);
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
+            return StatusCode(StatusCodes.Status500InternalServerError, new
+            {
+                message = ApiLocalizer.Pick(HttpContext, "Could not finalize account creation. Please try again.", "حصلت مشكلة وإحنا بنكمل إنشاء الحساب. جرب تاني.")
+            });
+        }
 
-        var response = await BuildClientAuthResponseAsync(user, client, hasPassword: true, cancellationToken);
-        _logger.LogInformation("Registered new Client portal user {UserId} linked to Client {ClientId}.", user.Id, client.Id);
+        var response = await BuildClientAuthResponseAsync(
+            user,
+            client,
+            hasPassword: true,
+            hasPendingHistoryLink: existingGuestClient != null,
+            cancellationToken);
+        _logger.LogInformation("Registered new Client portal user {UserId} (LinkedClient: {ClientId}, PendingVerification: {Pending}).",
+            user.Id, client?.Id, existingGuestClient != null);
 
         return StatusCode(StatusCodes.Status201Created, response);
     }
@@ -215,11 +247,11 @@ public class ClientAuthController : ApiControllerBase
         await _userManager.ResetAccessFailedCountAsync(user);
         user.LastLoginAtUtc = DateTime.UtcNow;
 
-        var client = await EnsureLinkedClientForUserAsync(user, cancellationToken);
+        var (client, hasPendingHistoryLink) = await ResolveOrCreateClientForLoginAsync(user, cancellationToken);
         await _userManager.UpdateAsync(user);
 
         var hasPassword = await _userManager.HasPasswordAsync(user);
-        var response = await BuildClientAuthResponseAsync(user, client, hasPassword, cancellationToken);
+        var response = await BuildClientAuthResponseAsync(user, client, hasPassword, hasPendingHistoryLink, cancellationToken);
 
         return Ok(response);
     }
@@ -271,9 +303,17 @@ public class ClientAuthController : ApiControllerBase
             return Unauthorized(new { message = genericError });
         }
 
+        var isFounderRole = await _userManager.IsInRoleAsync(user, FounderProvisioningService.FounderRoleName);
+        var isClientRole = !isFounderRole && await _userManager.IsInRoleAsync(user, ClientRoleName);
+
+        if (!isFounderRole && !isClientRole)
+        {
+            return Unauthorized(new { message = genericError });
+        }
+
         await _userManager.ResetAccessFailedCountAsync(user);
 
-        if (await _userManager.IsInRoleAsync(user, FounderProvisioningService.FounderRoleName))
+        if (isFounderRole)
         {
             user.LastLoginAtUtc = DateTime.UtcNow;
             if (user.MustChangePassword)
@@ -314,14 +354,14 @@ public class ClientAuthController : ApiControllerBase
             });
         }
 
-        if (await _userManager.IsInRoleAsync(user, ClientRoleName))
+        if (isClientRole)
         {
             user.LastLoginAtUtc = DateTime.UtcNow;
-            var client = await EnsureLinkedClientForUserAsync(user, cancellationToken);
+            var (client, hasPendingHistoryLink) = await ResolveOrCreateClientForLoginAsync(user, cancellationToken);
             await _userManager.UpdateAsync(user);
 
             var hasPassword = await _userManager.HasPasswordAsync(user);
-            var clientAuth = await BuildClientAuthResponseAsync(user, client, hasPassword, cancellationToken);
+            var clientAuth = await BuildClientAuthResponseAsync(user, client, hasPassword, hasPendingHistoryLink, cancellationToken);
 
             return Ok(new UnifiedLoginResponse
             {
@@ -646,26 +686,130 @@ public class ClientAuthController : ApiControllerBase
         }
 
         await _userManager.UpdateSecurityStampAsync(user);
+        await _passwordResetOtpService.InvalidatePendingOtpsForUserAsync(user.Id, cancellationToken);
 
         // Mint refreshed JWT with updated security stamp so the client session stays valid
-        var client = await EnsureLinkedClientForUserAsync(user, cancellationToken);
+        var (client, hasPendingHistoryLink) = await ResolveOrCreateClientForLoginAsync(user, cancellationToken);
         await _userManager.UpdateAsync(user);
         var (token, expiresAtUtc) = _jwtTokenService.GenerateToken(
             user.Id,
             user.Email!,
-            client.FullName,
+            client?.FullName ?? user.FullName,
             ClientRoleName,
             mustChangePassword: false,
             securityStamp: user.SecurityStamp);
 
         return Ok(new
         {
-            message = "Password updated successfully.",
+            message = ApiLocalizer.Pick(HttpContext, "Password updated successfully.", "تم تحديث كلمة المرور بنجاح."),
             hasPassword = true,
+            hasPendingHistoryLink,
             accessToken = token,
             tokenType = "Bearer",
             expiresAtUtc
         });
+    }
+
+    /// <summary>
+    /// Sends a 6-digit OTP to verify the authenticated client's email and unlock any past guest requests.
+    /// </summary>
+    [HttpPost("verify-email/request")]
+    [Authorize(Policy = "ClientPolicy")]
+    [EnableRateLimiting("otp-request")]
+    [ProducesResponseType(typeof(PasswordResetGenericResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> RequestEmailVerification(CancellationToken cancellationToken)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user == null || !user.IsActive || !await _userManager.IsInRoleAsync(user, ClientRoleName))
+        {
+            return Unauthorized();
+        }
+
+        if (user.EmailConfirmed)
+        {
+            return Ok(new PasswordResetGenericResponseDto
+            {
+                Accepted = true,
+                ResendCooldownSeconds = 0,
+                Message = ApiLocalizer.Pick(HttpContext, "Your email is already verified.", "إيميلك متأكد بالفعل.")
+            });
+        }
+
+        var lang = ApiLocalizer.IsArabic(HttpContext) ? "ar" : "en";
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+        await _passwordResetOtpService.RequestEmailVerificationOtpAsync(user.Id, user.Email ?? string.Empty, ip, lang, cancellationToken);
+
+        return Ok(new PasswordResetGenericResponseDto
+        {
+            Accepted = true,
+            ResendCooldownSeconds = _passwordResetOtpService.ResendCooldownSeconds,
+            Message = ApiLocalizer.Pick(
+                HttpContext,
+                "A 6-digit verification code has been sent to your email address.",
+                "بعتنالك كود تأكيد من 6 أرقام على إيميلك.")
+        });
+    }
+
+    /// <summary>
+    /// Confirms the 6-digit OTP, marks email confirmed, links any existing guest client record, and unlocks past requests.
+    /// </summary>
+    [HttpPost("verify-email/confirm")]
+    [Authorize(Policy = "ClientPolicy")]
+    [EnableRateLimiting("otp-verify")]
+    [ProducesResponseType(typeof(ClientAuthResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> ConfirmEmailVerification(
+        [FromBody] ConfirmEmailVerificationDto request,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user == null || !user.IsActive || !await _userManager.IsInRoleAsync(user, ClientRoleName))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _passwordResetOtpService.ConfirmEmailVerificationOtpAsync(
+            user.Id, user.Email ?? string.Empty, request.Otp, cancellationToken);
+
+        if (!result.Succeeded)
+        {
+            var msg = result.ErrorCode switch
+            {
+                "otp_expired" => ApiLocalizer.Pick(HttpContext, "This code has expired. Please request a new one.", "الكود انتهت صلاحيته، اطلب كود جديد."),
+                "otp_max_attempts" => ApiLocalizer.Pick(HttpContext, "Too many attempts. Please request a new code.", "حاولت كتير، اطلب كود جديد."),
+                _ => ApiLocalizer.Pick(HttpContext, "Invalid verification code.", "الكود مش صحيح، تأكد وجرب تاني.")
+            };
+            return BadRequest(new { message = msg, errorCode = result.ErrorCode ?? "invalid_otp" });
+        }
+
+        user.EmailConfirmed = true;
+        var client = await EnsureLinkedClientForUserAsync(user, cancellationToken);
+        await _userManager.UpdateAsync(user);
+
+        var hasPassword = await _userManager.HasPasswordAsync(user);
+        var response = await BuildClientAuthResponseAsync(user, client, hasPassword, hasPendingHistoryLink: false, cancellationToken);
+        return Ok(response);
     }
 
     private async Task EnsureClientRoleExistsAsync()
@@ -758,6 +902,39 @@ public class ClientAuthController : ApiControllerBase
         return (client, false);
     }
 
+    private async Task<(Client? Client, bool HasPendingHistoryLink)> ResolveOrCreateClientForLoginAsync(
+        ApplicationUser user,
+        CancellationToken cancellationToken)
+    {
+        if (user.ClientId.HasValue)
+        {
+            var existing = await _dbContext.Clients.FirstOrDefaultAsync(c => c.Id == user.ClientId.Value, cancellationToken);
+            if (existing != null)
+            {
+                if (user.EmailConfirmed)
+                {
+                    await ProjectRequestService.RepairEmailLinkedRequestsAsync(_dbContext, existing.Id, existing.Email, cancellationToken);
+                }
+                return (existing, false);
+            }
+        }
+
+        var normalizedEmail = NormalizeEmail(user.Email);
+        if (!user.EmailConfirmed)
+        {
+            var existingGuest = await _dbContext.Clients
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.Email == normalizedEmail, cancellationToken);
+            if (existingGuest != null)
+            {
+                return (null, true);
+            }
+        }
+
+        var linked = await EnsureLinkedClientForUserAsync(user, cancellationToken);
+        return (linked, false);
+    }
+
     private async Task<Client> EnsureLinkedClientForUserAsync(ApplicationUser user, CancellationToken cancellationToken)
     {
         if (user.ClientId.HasValue)
@@ -773,7 +950,7 @@ public class ClientAuthController : ApiControllerBase
         var (client, _) = await FindOrCreateClientAsync(
             user.FullName,
             user.Email ?? string.Empty,
-            string.Empty,
+            user.PhoneNumber ?? string.Empty,
             null,
             allowPhoneMatch: false,
             overwriteExistingDetails: false,
@@ -785,20 +962,24 @@ public class ClientAuthController : ApiControllerBase
 
     private async Task<ClientAuthResponse> BuildClientAuthResponseAsync(
         ApplicationUser user,
-        Client client,
+        Client? client,
         bool hasPassword,
+        bool hasPendingHistoryLink,
         CancellationToken cancellationToken)
     {
+        var displayName = client?.FullName ?? user.FullName;
         var (token, expiresAtUtc) = _jwtTokenService.GenerateToken(
             user.Id,
             user.Email!,
-            client.FullName,
+            displayName,
             ClientRoleName,
             mustChangePassword: false,
             securityStamp: user.SecurityStamp);
 
-        var unreadCount = await _dbContext.ClientMessages
-            .CountAsync(m => m.ClientId == client.Id && m.SenderRole == "Admin" && !m.IsReadByClient, cancellationToken);
+        var unreadCount = client == null
+            ? 0
+            : await _dbContext.ClientMessages
+                .CountAsync(m => m.ClientId == client.Id && m.SenderRole == "Admin" && !m.IsReadByClient, cancellationToken);
 
         return new ClientAuthResponse
         {
@@ -807,16 +988,18 @@ public class ClientAuthController : ApiControllerBase
             ExpiresAtUtc = expiresAtUtc,
             Profile = new ClientProfileDto
             {
-                ClientId = client.Id,
+                ClientId = client?.Id ?? Guid.Empty,
                 UserId = user.Id,
-                FullName = client.FullName,
-                Email = client.Email,
-                Phone = client.Phone,
-                CompanyName = client.CompanyName,
-                AvatarUrl = client.AvatarUrl,
+                FullName = displayName,
+                Email = client?.Email ?? (user.Email ?? string.Empty),
+                Phone = client?.Phone ?? (user.PhoneNumber ?? string.Empty),
+                CompanyName = client?.CompanyName,
+                AvatarUrl = client?.AvatarUrl,
                 HasPassword = hasPassword,
+                EmailConfirmed = user.EmailConfirmed,
+                HasPendingHistoryLink = hasPendingHistoryLink,
                 UnreadMessagesCount = unreadCount,
-                CreatedAtUtc = client.CreatedAtUtc
+                CreatedAtUtc = client?.CreatedAtUtc ?? user.CreatedAtUtc
             }
         };
     }

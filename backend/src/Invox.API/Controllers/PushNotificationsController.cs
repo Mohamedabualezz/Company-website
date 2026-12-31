@@ -6,6 +6,7 @@ using Invox.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Invox.API.Controllers;
 
@@ -67,6 +68,7 @@ public class PushNotificationsController : ApiControllerBase
     /// </summary>
     [HttpPost("subscribe")]
     [Authorize]
+    [EnableRateLimiting("auth-login")]
     [ProducesResponseType(typeof(PushStatusResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -155,6 +157,7 @@ public class PushNotificationsController : ApiControllerBase
     /// </summary>
     [HttpPost("test")]
     [Authorize]
+    [EnableRateLimiting("auth-login")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

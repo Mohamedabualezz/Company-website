@@ -172,8 +172,7 @@ public class SiteSettingsController : ControllerBase
         }
 
         var relativeUrl = $"/uploads/hero/{safeFileName}";
-        var request = HttpContext.Request;
-        var fullUrl = $"{request.Scheme}://{request.Host}{relativeUrl}";
+        var fullUrl = Invox.API.Utilities.PublicUrlBuilder.BuildAssetUrl(HttpContext, relativeUrl);
 
         return Ok(new { imageUrl = fullUrl, relativeUrl, fileName = safeFileName });
     }
@@ -257,11 +256,12 @@ public class SiteSettingsController : ControllerBase
         }
 
         var relativeUrl = $"/uploads/hero/{safeFileName}";
-        var request = HttpContext.Request;
-        var fullUrl = $"{request.Scheme}://{request.Host}{relativeUrl}";
+        var fullUrl = Invox.API.Utilities.PublicUrlBuilder.BuildAssetUrl(HttpContext, relativeUrl);
 
         return Ok(new { videoUrl = fullUrl, relativeUrl, fileName = safeFileName, audioStripped });
     }
+
+    private static readonly SemaphoreSlim FfmpegGate = new(1, 1);
 
     private static async Task<bool> TryStripAudioTrackAsync(
         string inputPath,
@@ -269,6 +269,11 @@ public class SiteSettingsController : ControllerBase
         string ext,
         CancellationToken cancellationToken)
     {
+        if (!await FfmpegGate.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken))
+        {
+            return false;
+        }
+
         try
         {
             var psi = new System.Diagnostics.ProcessStartInfo
@@ -323,6 +328,10 @@ public class SiteSettingsController : ControllerBase
         {
             // ffmpeg not installed on host or timed out — fall back to browser-side strict mute
             return false;
+        }
+        finally
+        {
+            FfmpegGate.Release();
         }
     }
 
@@ -379,12 +388,17 @@ public class SiteSettingsController : ControllerBase
                 }
             }
 
+            var graceCutoffUtc = DateTime.UtcNow.AddHours(-1);
             foreach (var filePath in Directory.EnumerateFiles(uploadsDir))
             {
                 var name = Path.GetFileName(filePath);
                 if (name.StartsWith("hero_", StringComparison.OrdinalIgnoreCase) && !activeFiles.Contains(name))
                 {
-                    System.IO.File.Delete(filePath);
+                    // Skip recently uploaded files so concurrent founder edits never delete an unsaved upload
+                    if (System.IO.File.GetLastWriteTimeUtc(filePath) < graceCutoffUtc)
+                    {
+                        System.IO.File.Delete(filePath);
+                    }
                 }
             }
         }

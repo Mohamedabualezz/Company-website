@@ -6,6 +6,7 @@ using Invox.Application.Common.Models;
 using Invox.Application.Features.Admin.Clients.Dtos;
 using Invox.Application.Features.Admin.Clients.Services;
 using Invox.Application.Features.ClientPortal.Dtos;
+using Invox.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -44,6 +45,7 @@ public sealed class SendCustomClientEmailResponseDto
 public class AdminClientsController : ApiControllerBase
 {
     private readonly IAdminClientService _clientService;
+    private readonly IApplicationDbContext _context;
     private readonly IEmailTemplateService _emailTemplateService;
     private readonly IEmailSender _emailSender;
     private readonly EmailOptions _emailOptions;
@@ -51,12 +53,14 @@ public class AdminClientsController : ApiControllerBase
 
     public AdminClientsController(
         IAdminClientService clientService,
+        IApplicationDbContext context,
         IEmailTemplateService emailTemplateService,
         IEmailSender emailSender,
         IOptions<EmailOptions> emailOptions,
         ILogger<AdminClientsController> logger)
     {
         _clientService = clientService;
+        _context = context;
         _emailTemplateService = emailTemplateService;
         _emailSender = emailSender;
         _emailOptions = emailOptions.Value;
@@ -160,6 +164,10 @@ public class AdminClientsController : ApiControllerBase
 
             return Ok(result);
         }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
         catch (InvalidOperationException)
         {
             return Conflict(new
@@ -212,13 +220,20 @@ public class AdminClientsController : ApiControllerBase
             return BadRequest(new { message = "Source and target clients must be different." });
         }
 
-        var result = await _clientService.MergeClientsAsync(sourceId, targetId, cancellationToken);
-        if (result == null)
+        try
         {
-            return NotFound(new { message = "One or both client profiles were not found." });
-        }
+            var result = await _clientService.MergeClientsAsync(sourceId, targetId, cancellationToken);
+            if (result == null)
+            {
+                return NotFound(new { message = "One or both client profiles were not found." });
+            }
 
-        return Ok(result);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
     }
 
     /// <summary>
@@ -278,8 +293,8 @@ public class AdminClientsController : ApiControllerBase
             return BadRequest(ModelState);
         }
 
-        var clientDetail = await _clientService.GetClientByIdAsync(id, cancellationToken);
-        if (clientDetail == null)
+        var clientSummary = await _clientService.GetClientSummaryAsync(id, cancellationToken);
+        if (clientSummary == null)
         {
             return NotFound(new { message = $"Client with ID '{id}' was not found." });
         }
@@ -304,53 +319,45 @@ public class AdminClientsController : ApiControllerBase
                 ? "en"
                 : (ApiLocalizer.IsArabic(HttpContext) ? "ar" : "en");
 
-        var (subject, htmlBody, plainTextBody) = _emailTemplateService.RenderCustomClientEmail(
-            clientDetail.FullName,
+        var (subject, htmlBody, _) = _emailTemplateService.RenderCustomClientEmail(
+            clientSummary.FullName,
             dto.Subject,
             dto.Body,
             lang);
 
+        var safeSubject = subject.Replace("\r", " ").Replace("\n", " ").Trim();
+        if (safeSubject.Length > 256)
+        {
+            safeSubject = safeSubject[..256];
+        }
+
         var response = new SendCustomClientEmailResponseDto
         {
-            Recipient = clientDetail.Email,
-            Subject = subject,
+            Recipient = clientSummary.Email,
+            Subject = safeSubject,
             ClientMessage = savedMessage
         };
 
-        if (!_emailSender.IsConfigured)
-        {
-            response.EmailSent = false;
-            response.ErrorMessage = "SMTP is not configured on this server.";
-            response.Message = ApiLocalizer.Pick(
-                HttpContext,
-                "Saved to client portal conversation, but SMTP is not configured on this server.",
-                "تم حفظ الرسالة داخل محادثة العميل، لكن إعدادات إرسال البريد غير مكتملة على السيرفر.");
-            return Ok(response);
-        }
+        var outboxEmail = new OutboxEmail(
+            recipient: clientSummary.Email,
+            subject: safeSubject,
+            body: htmlBody);
+        _context.OutboxEmails.Add(outboxEmail);
+        await _context.SaveChangesAsync(cancellationToken);
 
-        try
-        {
-            await _emailSender.SendEmailAsync(clientDetail.Email, subject, htmlBody, plainTextBody, cancellationToken);
-            response.EmailSent = true;
-            response.Message = ApiLocalizer.Pick(
+        response.EmailSent = true;
+        response.Message = _emailSender.IsConfigured
+            ? ApiLocalizer.Pick(
                 HttpContext,
-                $"Email sent to {clientDetail.Email} and saved in the client conversation.",
-                $"تم إرسال الإيميل إلى {clientDetail.Email} وحفظه داخل محادثة العميل بنجاح.");
-            _logger.LogInformation("Custom admin email sent and saved for Client {ClientId} ({Recipient}).", id, clientDetail.Email);
-        }
-        catch (Exception ex)
-        {
-            response.EmailSent = false;
-            var rawError = ex.InnerException != null
-                ? $"{ex.Message} | {ex.InnerException.Message}"
-                : ex.Message;
-            response.ErrorMessage = AdminDiagnosticsController.SanitizeError(rawError, _emailOptions.Password);
-            response.Message = ApiLocalizer.Pick(
+                $"Message saved in client portal and queued for delivery to {clientSummary.Email}.",
+                $"تم حفظ الرسالة داخل محادثة العميل وجدولة إرسال الإيميل إلى {clientSummary.Email} بنجاح.")
+            : ApiLocalizer.Pick(
                 HttpContext,
-                "Message saved in client portal, but sending the email failed. Check SMTP details.",
-                "تم حفظ الرسالة داخل محادثة العميل، لكن فشل إرسال الإيميل عبر SMTP.");
-            _logger.LogError(ex, "Custom admin email delivery failed for Client {ClientId} ({Recipient}).", id, clientDetail.Email);
-        }
+                "Message saved in client portal and queued, but SMTP is not configured on this server yet.",
+                "تم حفظ الرسالة وجدولة الإيميل، لكن إعدادات إرسال البريد غير مكتملة على السيرفر حالياً.");
+
+        _logger.LogInformation("Queued custom admin email {OutboxId} for Client {ClientId} ({Recipient}).",
+            outboxEmail.Id, id, clientSummary.Email);
 
         return Ok(response);
     }

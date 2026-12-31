@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, tap, catchError, throwError } from 'rxjs';
+import { Observable, Subject, tap, catchError, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AdminAccount, AuthResponse, ChangeEmailRequest, ChangePasswordRequest, CreateAdminAccountRequest, LoginRequest, UpdateProfileRequest, UserInfo } from '../models/admin.model';
 
@@ -20,6 +20,8 @@ export class AdminAuthService {
   // Reactive State Signals
   readonly currentUser = signal<UserInfo | null>(this.getStoredUser());
   readonly token = signal<string | null>(this.getStoredToken());
+  readonly sessionEnded$ = new Subject<void>();
+  private expiryTimer: ReturnType<typeof setTimeout> | null = null;
   readonly isAuthenticated = computed(() => {
     const t = this.token();
     return !!t && !this.isTokenExpired();
@@ -30,6 +32,8 @@ export class AdminAuthService {
     // If token exists but is expired on startup, purge session immediately
     if (this.token() && this.isTokenExpired()) {
       this.clearSession();
+    } else if (this.token()) {
+      this.scheduleExpiryTimer();
     }
 
     // Synchronize login/logout across browser tabs
@@ -38,11 +42,18 @@ export class AdminAuthService {
         if (event.key === TOKEN_KEY || event.key === USER_KEY || event.key === EXPIRES_KEY || event.key === null) {
           const nextToken = this.getStoredToken();
           if (!nextToken || this.isTokenExpired()) {
+            const wasLoggedIn = !!this.token();
+            this.clearExpiryTimer();
             this.token.set(null);
             this.currentUser.set(null);
+            this.sessionEnded$.next();
+            if (wasLoggedIn && this.router.url.startsWith('/admin')) {
+              this.router.navigate(['/portal/login']);
+            }
           } else {
             this.token.set(nextToken);
             this.currentUser.set(this.getStoredUser());
+            this.scheduleExpiryTimer();
           }
         }
       });
@@ -173,7 +184,6 @@ export class AdminAuthService {
    */
   getAccessToken(): string | null {
     if (this.isTokenExpired()) {
-      this.clearSession();
       return null;
     }
     return this.token();
@@ -206,6 +216,7 @@ export class AdminAuthService {
 
     this.token.set(response.accessToken);
     this.currentUser.set(response.user);
+    this.scheduleExpiryTimer();
   }
 
   applySession(response: AuthResponse): void {
@@ -221,6 +232,7 @@ export class AdminAuthService {
   }
 
   private clearSession(): void {
+    this.clearExpiryTimer();
     try {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(EXPIRES_KEY);
@@ -234,6 +246,39 @@ export class AdminAuthService {
 
     this.token.set(null);
     this.currentUser.set(null);
+    this.sessionEnded$.next();
+  }
+
+  private scheduleExpiryTimer(): void {
+    this.clearExpiryTimer();
+    if (typeof window === 'undefined') return;
+    const expiresAtStr = this.getStoredExpiresAt();
+    if (!expiresAtStr) return;
+    const delayMs = new Date(expiresAtStr).getTime() - Date.now() - 5000;
+    if (!Number.isFinite(delayMs) || delayMs <= 0) {
+      this.clearSession();
+      if (this.router.url.startsWith('/admin')) {
+        this.router.navigate(['/portal/login']);
+      }
+      return;
+    }
+    this.expiryTimer = setTimeout(() => {
+      this.expiryTimer = null;
+      if (this.isTokenExpired()) {
+        const wasOnAdmin = this.router.url.startsWith('/admin');
+        this.clearSession();
+        if (wasOnAdmin) {
+          this.router.navigate(['/portal/login']);
+        }
+      }
+    }, Math.min(delayMs, 2_147_483_647));
+  }
+
+  private clearExpiryTimer(): void {
+    if (this.expiryTimer) {
+      clearTimeout(this.expiryTimer);
+      this.expiryTimer = null;
+    }
   }
 
   private getStoredToken(): string | null {

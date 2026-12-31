@@ -14,6 +14,10 @@ public interface IAdminClientService
         Guid id,
         CancellationToken cancellationToken = default);
 
+    Task<AdminClientListDto?> GetClientSummaryAsync(
+        Guid id,
+        CancellationToken cancellationToken = default);
+
     Task<AdminClientNoteDto?> AddNoteAsync(
         Guid clientId,
         CreateClientNoteDto dto,

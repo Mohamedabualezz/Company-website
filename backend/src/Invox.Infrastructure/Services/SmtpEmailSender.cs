@@ -22,8 +22,13 @@ public class SmtpEmailSender : IEmailSender
     }
 
     public bool IsConfigured =>
-        (!string.IsNullOrWhiteSpace(_options.SmtpHost) && (!string.IsNullOrWhiteSpace(_options.Username) || _options.AllowAnonymousSmtp || _options.SmtpHost.Equals("localhost", StringComparison.OrdinalIgnoreCase) || _options.SmtpHost == "127.0.0.1")) ||
-        !string.IsNullOrWhiteSpace(_options.PickupDirectory);
+        !string.IsNullOrWhiteSpace(_options.FromAddress) &&
+        ((!string.IsNullOrWhiteSpace(_options.SmtpHost) &&
+          ((!string.IsNullOrWhiteSpace(_options.Username) && !string.IsNullOrWhiteSpace(_options.Password)) ||
+           _options.AllowAnonymousSmtp ||
+           _options.SmtpHost.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
+           _options.SmtpHost == "127.0.0.1")) ||
+         !string.IsNullOrWhiteSpace(_options.PickupDirectory));
 
     public async Task SendEmailAsync(
         string recipient,
@@ -38,10 +43,11 @@ public class SmtpEmailSender : IEmailSender
             throw new InvalidOperationException("SMTP host and credentials or PickupDirectory are not configured.");
         }
 
+        var safeSubject = (subject ?? string.Empty).Replace('\r', ' ').Replace('\n', ' ').Trim();
         using var message = new MailMessage
         {
             From = new MailAddress(_options.FromAddress, _options.FromName, Encoding.UTF8),
-            Subject = subject,
+            Subject = safeSubject,
             SubjectEncoding = Encoding.UTF8,
             Body = plainTextBody,
             BodyEncoding = Encoding.UTF8,

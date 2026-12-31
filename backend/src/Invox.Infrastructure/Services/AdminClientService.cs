@@ -4,6 +4,7 @@ using Invox.Application.Features.Admin.Clients.Dtos;
 using Invox.Application.Features.Admin.Clients.Services;
 using Invox.Application.Features.ClientPortal.Dtos;
 using Invox.Domain.Entities;
+using Invox.Infrastructure.Identity;
 using Invox.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -92,6 +93,33 @@ public class AdminClientService : IAdminClientService
             .ToListAsync(cancellationToken);
 
         return new PagedResult<AdminClientListDto>(items, totalCount, filter.Page, filter.PageSize);
+    }
+
+    public async Task<AdminClientListDto?> GetClientSummaryAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Clients
+            .AsNoTracking()
+            .Where(c => c.Id == id)
+            .Select(c => new AdminClientListDto
+            {
+                Id = c.Id,
+                FullName = c.FullName,
+                Email = c.Email,
+                Phone = c.Phone,
+                CompanyName = c.CompanyName,
+                AvatarUrl = c.AvatarUrl,
+                TotalRequests = c.ProjectRequests.Count(),
+                UnreadMessagesCount = c.Messages.Count(m => m.SenderRole == "Client" && !m.IsReadByAdmin),
+                IsReturning = c.ProjectRequests.Count() > 1,
+                CreatedAtUtc = c.CreatedAtUtc,
+                LastRequestDateUtc = c.ProjectRequests
+                    .OrderByDescending(r => r.CreatedAtUtc)
+                    .Select(r => (DateTime?)r.CreatedAtUtc)
+                    .FirstOrDefault()
+            })
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     public async Task<AdminClientDetailDto?> GetClientByIdAsync(
@@ -237,6 +265,11 @@ public class AdminClientService : IAdminClientService
             .ToListAsync(cancellationToken);
 
         var trimmedPhone = dto.Phone?.Trim() ?? string.Empty;
+        if (!string.IsNullOrWhiteSpace(trimmedPhone) && !PhoneIdentifierHelper.IsValidPhoneInput(trimmedPhone))
+        {
+            throw new ArgumentException("Please enter a valid phone number.");
+        }
+
         if (linkedUsers.Count > 0 && !string.IsNullOrWhiteSpace(trimmedPhone))
         {
             var targetDigits = ProjectRequestService.NormalizePhoneDigits(trimmedPhone);
@@ -351,6 +384,24 @@ public class AdminClientService : IAdminClientService
             return null;
         }
 
+        var linkedSourceUsers = await _dbContext.Users
+            .Where(u => u.ClientId == sourceClientId)
+            .ToListAsync(cancellationToken);
+
+        var linkedTargetUsers = await _dbContext.Users
+            .Where(u => u.ClientId == targetClientId)
+            .ToListAsync(cancellationToken);
+
+        if (linkedSourceUsers.Count > 0 && linkedTargetUsers.Count > 0)
+        {
+            throw new InvalidOperationException(
+                "Cannot merge two client profiles that both have separate portal login accounts. Please deactivate or delete one login account first.");
+        }
+
+        await using var transaction = _dbContext.Database.IsRelational()
+            ? await _dbContext.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+
         // Re-link all requests from source to target and recompute chronological IsReturningClient flags
         foreach (var req in source.ProjectRequests.ToList())
         {
@@ -368,7 +419,18 @@ public class AdminClientService : IAdminClientService
             allCombinedRequests[i].LinkToClient(target.Id, isReturningClient: i > 0);
         }
 
-        // Preserve avatar if target doesn't have one yet
+        // Preserve missing contact details & avatar from source when target is blank
+        var fillPhone = string.IsNullOrWhiteSpace(target.Phone) && !string.IsNullOrWhiteSpace(source.Phone)
+            ? source.Phone
+            : null;
+        var fillCompany = string.IsNullOrWhiteSpace(target.CompanyName) && !string.IsNullOrWhiteSpace(source.CompanyName)
+            ? source.CompanyName
+            : null;
+        if (fillPhone != null || fillCompany != null)
+        {
+            target.UpdateDetails(target.FullName, fillPhone, fillCompany);
+        }
+
         if (string.IsNullOrWhiteSpace(target.AvatarUrl) && !string.IsNullOrWhiteSpace(source.AvatarUrl))
         {
             target.UpdateAvatar(source.AvatarUrl);
@@ -386,10 +448,7 @@ public class AdminClientService : IAdminClientService
             msg.ReassignToClient(target.Id);
         }
 
-        // Re-link any Identity user accounts pointing to source client so they retain access to merged history
-        var linkedSourceUsers = await _dbContext.Users
-            .Where(u => u.ClientId == sourceClientId)
-            .ToListAsync(cancellationToken);
+        // Re-link Identity user account(s) pointing to source client when target has none
         foreach (var user in linkedSourceUsers)
         {
             user.ClientId = target.Id;
@@ -397,6 +456,15 @@ public class AdminClientService : IAdminClientService
 
         _context.Clients.Remove(source);
         await _context.SaveChangesAsync(cancellationToken);
+        if (!ReferenceEquals(_context, _dbContext))
+        {
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        if (transaction != null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
 
         _logger.LogInformation("Merged duplicate client {SourceId} into {TargetId}.", sourceClientId, targetClientId);
         return await GetClientByIdAsync(targetClientId, cancellationToken);

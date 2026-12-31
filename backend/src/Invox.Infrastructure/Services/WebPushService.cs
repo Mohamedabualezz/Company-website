@@ -256,6 +256,15 @@ public class WebPushService : IWebPushService
         return deliveredCount;
     }
 
+    private static readonly string[] AllowedPushHostSuffixes =
+    [
+        ".googleapis.com",
+        ".push.services.mozilla.com",
+        ".notify.windows.com",
+        ".push.apple.com",
+        ".wns.windows.com"
+    ];
+
     private static void ValidateEndpoint(string endpoint)
     {
         if (string.IsNullOrWhiteSpace(endpoint) ||
@@ -267,6 +276,16 @@ public class WebPushService : IWebPushService
         if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
         {
             throw new ArgumentException("Push subscription endpoint must use HTTPS.", nameof(endpoint));
+        }
+
+        var host = uri.Host.ToLowerInvariant();
+        var isAllowed = host == "fcm.googleapis.com"
+            || host == "android.googleapis.com"
+            || AllowedPushHostSuffixes.Any(suffix => host.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
+
+        if (!isAllowed)
+        {
+            throw new ArgumentException("Push subscription host is not a supported Web Push service.", nameof(endpoint));
         }
     }
 }

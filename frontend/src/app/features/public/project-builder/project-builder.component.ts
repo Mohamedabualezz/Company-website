@@ -1,6 +1,7 @@
 import { Component, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { nonWhitespaceValidator, phoneValidator } from '../../../core/validators/form-validators';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { ProjectRequestService } from '../../../core/services/project-request.service';
 import { CreateProjectRequest } from '../../../core/models/project-request.model';
@@ -104,11 +105,11 @@ export class ProjectBuilderComponent implements OnInit {
 
   constructor() {
     this.projectForm = this.fb.group({
-      fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
+      fullName: ['', [Validators.required, nonWhitespaceValidator, Validators.minLength(2), Validators.maxLength(150)]],
       companyName: ['', [Validators.maxLength(150)]],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(256)]],
-      phone: ['', [Validators.required, Validators.pattern(/^[+0-9\s-]{7,20}$/)]],
-      description: ['', [Validators.required, Validators.minLength(15), Validators.maxLength(4000)]]
+      phone: ['', [Validators.required, phoneValidator]],
+      description: ['', [Validators.required, nonWhitespaceValidator, Validators.minLength(15), Validators.maxLength(4000)]]
     });
 
     // Listen to description changes for live character count

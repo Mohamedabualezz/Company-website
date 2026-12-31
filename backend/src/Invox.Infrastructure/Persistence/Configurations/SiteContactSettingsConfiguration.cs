@@ -37,11 +37,11 @@ public class SiteContactSettingsConfiguration : IEntityTypeConfiguration<SiteCon
         builder.Property(x => x.InstagramUrl)
             .HasMaxLength(500);
 
-        builder.Property(x => x.EmailsJson);
-        builder.Property(x => x.PhonesJson);
-        builder.Property(x => x.WhatsAppUrlsJson);
-        builder.Property(x => x.FacebookUrlsJson);
-        builder.Property(x => x.InstagramUrlsJson);
+        builder.Property(x => x.EmailsJson).HasMaxLength(8000);
+        builder.Property(x => x.PhonesJson).HasMaxLength(4000);
+        builder.Property(x => x.WhatsAppUrlsJson).HasMaxLength(8000);
+        builder.Property(x => x.FacebookUrlsJson).HasMaxLength(8000);
+        builder.Property(x => x.InstagramUrlsJson).HasMaxLength(8000);
 
         builder.Property(x => x.CreatedAtUtc)
             .IsRequired();

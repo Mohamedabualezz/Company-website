@@ -4,22 +4,27 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { CreateContactMessageRequest, ContactMessageResponse } from '../models/contact.model';
+import { LocalizationService } from './localization.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ContactService {
   private readonly http = inject(HttpClient);
+  private readonly loc = inject(LocalizationService);
   private readonly baseUrl = `${environment.apiUrl}/contact`;
 
   sendMessage(request: CreateContactMessageRequest): Observable<ContactMessageResponse> {
     return this.http.post<ContactMessageResponse>(this.baseUrl, request).pipe(
-      catchError(this.handleError)
+      catchError(err => this.handleError(err))
     );
   }
 
   private handleError(error: HttpErrorResponse): Observable<never> {
-    let errorMessage = 'An unexpected network error occurred. Please check your connection and try again.';
+    const isAr = this.loc.isRtl();
+    let errorMessage = isAr
+      ? 'حصلت مشكلة في الاتصال بالإنترنت. اتأكد من اتصالك وجرب تاني.'
+      : 'An unexpected network error occurred. Please check your connection and try again.';
 
     // 1. Connection / Network / CORS / Server Unreachable (status === 0 or browser fetch failure)
     if (
@@ -28,7 +33,9 @@ export class ContactService {
       (typeof error.error?.message === 'string' && error.error.message.toLowerCase().includes('fetch')) ||
       (typeof error.message === 'string' && error.message.toLowerCase().includes('failed to fetch'))
     ) {
-      errorMessage = 'Unable to connect to the INVOX API server. Please check your internet connection or verify the server is running.';
+      errorMessage = isAr
+        ? 'مش قادرين نوصل للسيرفر دلوقتي. اتأكد من اتصال الإنترنت وجرب تاني.'
+        : 'Unable to connect to the INVOX API server. Please check your internet connection or verify the server is running.';
       return throwError(() => new Error(errorMessage));
     }
 

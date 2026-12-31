@@ -95,8 +95,7 @@ public class AdminPartnersController : ApiControllerBase
         }
 
         var relativeUrl = $"/uploads/partners/{safeFileName}";
-        var request = HttpContext.Request;
-        var fullUrl = $"{request.Scheme}://{request.Host}{relativeUrl}";
+        var fullUrl = Invox.API.Utilities.PublicUrlBuilder.BuildAssetUrl(HttpContext, relativeUrl);
 
         return Ok(new { logoUrl = fullUrl, relativeUrl, fileName = safeFileName });
     }
@@ -121,7 +120,7 @@ public class AdminPartnersController : ApiControllerBase
         try
         {
             var created = await _service.CreateAsync(dto, cancellationToken);
-            return StatusCode(StatusCodes.Status201Created, created);
+            return Created($"/api/admin/partners/{created.Id}", created);
         }
         catch (ArgumentException ex)
         {

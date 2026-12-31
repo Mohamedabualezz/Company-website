@@ -4,22 +4,27 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { CreateProjectRequest, ProjectRequestResponse } from '../models/project-request.model';
+import { LocalizationService } from './localization.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProjectRequestService {
   private readonly http = inject(HttpClient);
+  private readonly loc = inject(LocalizationService);
   private readonly baseUrl = `${environment.apiUrl}/project-requests`;
 
   submitRequest(request: CreateProjectRequest): Observable<ProjectRequestResponse> {
     return this.http.post<ProjectRequestResponse>(this.baseUrl, request).pipe(
-      catchError(this.handleError)
+      catchError(err => this.handleError(err))
     );
   }
 
   private handleError(error: HttpErrorResponse): Observable<never> {
-    let errorMessage = 'Failed to submit project inquiry. Please try again.';
+    const isAr = this.loc.isRtl();
+    let errorMessage = isAr
+      ? 'معرفناش نبعت طلب المشروع دلوقتي، جرب تاني.'
+      : 'Failed to submit project inquiry. Please try again.';
 
     // 1. Connection / Network / CORS / Server Unreachable (status === 0 or browser fetch failure)
     if (
@@ -28,7 +33,9 @@ export class ProjectRequestService {
       (typeof error.error?.message === 'string' && error.error.message.toLowerCase().includes('fetch')) ||
       (typeof error.message === 'string' && error.message.toLowerCase().includes('failed to fetch'))
     ) {
-      errorMessage = 'Unable to connect to the INVOX API server. Please check your internet connection or verify the server is running.';
+      errorMessage = isAr
+        ? 'مش قادرين نوصل للسيرفر دلوقتي. تأكد من الإنترنت وجرب تاني.'
+        : 'Unable to connect to the INVOX API server. Please check your internet connection or verify the server is running.';
       return throwError(() => new Error(errorMessage));
     }
 
@@ -72,17 +79,23 @@ export class ProjectRequestService {
           return throwError(() => new Error(error.error.detail || error.error.title));
         }
       }
-      return throwError(() => new Error('Invalid project details provided. Please verify all required fields.'));
+      return throwError(() => new Error(
+        isAr ? 'البيانات المدخلة مش صحيحة، راجع الحقول المطلوبة وجرب تاني.' : 'Invalid project details provided. Please verify all required fields.'
+      ));
     }
 
     // 3. HTTP 429 Rate Limit
     if (error.status === 429) {
-      return throwError(() => new Error('Too many requests. Please wait a moment and try again.'));
+      return throwError(() => new Error(
+        isAr ? 'بعتّ طلبات كتير في وقت قصير، استنى شوية وجرب تاني.' : 'Too many requests. Please wait a moment and try again.'
+      ));
     }
 
     // 4. Server errors (500, 502, 503, 504)
     if (error.status >= 500) {
-      return throwError(() => new Error('The INVOX server encountered an error processing your request. Please try again shortly.'));
+      return throwError(() => new Error(
+        isAr ? 'حصلت مشكلة في السيرفر وإحنا بنستلم طلبك، جرب تاني بعد شوية.' : 'The INVOX server encountered an error processing your request. Please try again shortly.'
+      ));
     }
 
     // 5. Generic fallback

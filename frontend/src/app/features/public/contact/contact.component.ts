@@ -1,6 +1,7 @@
 import { Component, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { nonWhitespaceValidator, optionalPhoneValidator } from '../../../core/validators/form-validators';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { ContactService } from '../../../core/services/contact.service';
 import { LocalizationService } from '../../../core/services/localization.service';
@@ -30,11 +31,11 @@ export class ContactComponent implements OnInit {
 
   constructor() {
     this.contactForm = this.fb.group({
-      fullName: ['', [Validators.required, Validators.minLength(2)]],
+      fullName: ['', [Validators.required, nonWhitespaceValidator, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],
-      phone: ['', [Validators.pattern(/^[+0-9\s-]{7,20}$/)]],
-      subject: ['', [Validators.required, Validators.minLength(3)]],
-      message: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(2000)]]
+      phone: ['', [optionalPhoneValidator]],
+      subject: ['', [Validators.required, nonWhitespaceValidator, Validators.minLength(3), Validators.maxLength(256)]],
+      message: ['', [Validators.required, nonWhitespaceValidator, Validators.minLength(10), Validators.maxLength(2000)]]
     });
   }
 

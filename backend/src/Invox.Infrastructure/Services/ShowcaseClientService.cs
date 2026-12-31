@@ -23,7 +23,18 @@ public class ShowcaseClientService : IShowcaseClientService
             .OrderBy(c => c.DisplayOrder)
             .ThenByDescending(c => c.CreatedAtUtc)
             .ThenByDescending(c => c.Id)
-            .Select(c => MapToDto(c))
+            .Select(c => new ShowcaseClientDto
+            {
+                Id = c.Id,
+                Name = c.Name,
+                Description = c.Description,
+                LogoUrl = c.LogoUrl,
+                WebsiteUrl = c.WebsiteUrl,
+                DisplayOrder = c.DisplayOrder,
+                IsPublished = c.IsPublished,
+                CreatedAtUtc = c.CreatedAtUtc,
+                UpdatedAtUtc = c.UpdatedAtUtc
+            })
             .ToListAsync(cancellationToken);
     }
 
@@ -34,7 +45,18 @@ public class ShowcaseClientService : IShowcaseClientService
             .OrderBy(c => c.DisplayOrder)
             .ThenByDescending(c => c.CreatedAtUtc)
             .ThenByDescending(c => c.Id)
-            .Select(c => MapToDto(c))
+            .Select(c => new ShowcaseClientDto
+            {
+                Id = c.Id,
+                Name = c.Name,
+                Description = c.Description,
+                LogoUrl = c.LogoUrl,
+                WebsiteUrl = c.WebsiteUrl,
+                DisplayOrder = c.DisplayOrder,
+                IsPublished = c.IsPublished,
+                CreatedAtUtc = c.CreatedAtUtc,
+                UpdatedAtUtc = c.UpdatedAtUtc
+            })
             .ToListAsync(cancellationToken);
     }
 
@@ -49,6 +71,19 @@ public class ShowcaseClientService : IShowcaseClientService
 
     public async Task<ShowcaseClientDto> CreateAsync(UpsertShowcaseClientDto dto, CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(dto.Name))
+        {
+            throw new ArgumentException("Client name is required.", nameof(dto.Name));
+        }
+        if (!string.IsNullOrWhiteSpace(dto.LogoUrl) && !UrlSecurityValidator.IsSafeAssetOrHttpUrl(dto.LogoUrl))
+        {
+            throw new ArgumentException("Logo URL must be a safe local asset path or http(s) URL.", nameof(dto.LogoUrl));
+        }
+        if (!string.IsNullOrWhiteSpace(dto.WebsiteUrl) && !UrlSecurityValidator.IsSafeExternalHttpUrl(dto.WebsiteUrl))
+        {
+            throw new ArgumentException("Website URL must be a valid http(s) URL.", nameof(dto.WebsiteUrl));
+        }
+
         var entity = new ShowcaseClient(
             name: dto.Name,
             logoUrl: dto.LogoUrl,
@@ -65,6 +100,19 @@ public class ShowcaseClientService : IShowcaseClientService
 
     public async Task<ShowcaseClientDto?> UpdateAsync(Guid id, UpsertShowcaseClientDto dto, CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(dto.Name))
+        {
+            throw new ArgumentException("Client name is required.", nameof(dto.Name));
+        }
+        if (!string.IsNullOrWhiteSpace(dto.LogoUrl) && !UrlSecurityValidator.IsSafeAssetOrHttpUrl(dto.LogoUrl))
+        {
+            throw new ArgumentException("Logo URL must be a safe local asset path or http(s) URL.", nameof(dto.LogoUrl));
+        }
+        if (!string.IsNullOrWhiteSpace(dto.WebsiteUrl) && !UrlSecurityValidator.IsSafeExternalHttpUrl(dto.WebsiteUrl))
+        {
+            throw new ArgumentException("Website URL must be a valid http(s) URL.", nameof(dto.WebsiteUrl));
+        }
+
         var entity = await _context.ShowcaseClients
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 

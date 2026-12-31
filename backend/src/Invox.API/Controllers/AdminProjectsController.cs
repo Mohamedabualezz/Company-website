@@ -102,8 +102,7 @@ public class AdminProjectsController : ApiControllerBase
 
         // 7. Build public URL
         var relativeUrl = $"/uploads/portfolio/{safeFileName}";
-        var request = HttpContext.Request;
-        var fullUrl = $"{request.Scheme}://{request.Host}{relativeUrl}";
+        var fullUrl = Invox.API.Utilities.PublicUrlBuilder.BuildAssetUrl(HttpContext, relativeUrl);
 
         _logger.LogInformation("Successfully uploaded project image: {FileName} ({Bytes} bytes)",
             safeFileName, file.Length);

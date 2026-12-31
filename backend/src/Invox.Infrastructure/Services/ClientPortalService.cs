@@ -111,12 +111,6 @@ public class ClientPortalService : IClientPortalService
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.Id == clientId, cancellationToken);
 
-        if (client != null)
-        {
-            await ProjectRequestService.RepairEmailLinkedRequestsAsync(
-                _context, clientId, client.Email, cancellationToken);
-        }
-
         var normalizedEmail = client?.Email?.Trim().ToLowerInvariant() ?? string.Empty;
 
         return await _context.ProjectRequests
@@ -152,7 +146,12 @@ public class ClientPortalService : IClientPortalService
 
         var effectivePhone = !string.IsNullOrWhiteSpace(dto.Phone)
             ? dto.Phone.Trim()
-            : (!string.IsNullOrWhiteSpace(client.Phone) ? client.Phone : "+0000000");
+            : client.Phone?.Trim() ?? string.Empty;
+
+        if (effectivePhone.Length < 7 || !Invox.Infrastructure.Identity.PhoneIdentifierHelper.IsValidPhoneInput(effectivePhone))
+        {
+            throw new ArgumentException("A valid phone number is required to submit a project request.", nameof(dto.Phone));
+        }
 
         var scopeValue = !string.IsNullOrWhiteSpace(dto.CustomServiceTitle)
             ? dto.CustomServiceTitle.Trim()
@@ -266,7 +265,7 @@ public class ClientPortalService : IClientPortalService
             message: string.IsNullOrWhiteSpace(dto.Subject)
                 ? dto.Body.Trim()[..Math.Min(dto.Body.Trim().Length, 160)]
                 : $"{dto.Subject.Trim()}: {dto.Body.Trim()[..Math.Min(dto.Body.Trim().Length, 120)]}",
-            notificationType: NotificationType.ContactMessageReceived,
+            notificationType: NotificationType.ClientMessageReceived,
             relatedEntityId: client.Id.ToString());
 
         _context.ClientMessages.Add(message);

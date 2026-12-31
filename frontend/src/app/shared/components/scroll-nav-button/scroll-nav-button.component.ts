@@ -47,6 +47,10 @@ import { LocalizationService } from '../../../core/services/localization.service
       pointer-events: none;
     }
 
+    :host-context([dir="rtl"]) {
+      inset-inline-end: max(22px, env(safe-area-inset-left));
+    }
+
     .scroll-nav-pill {
       pointer-events: auto;
       display: flex;
@@ -114,6 +118,10 @@ import { LocalizationService } from '../../../core/services/localization.service
       :host {
         inset-inline-end: max(12px, env(safe-area-inset-right));
         bottom: max(14px, env(safe-area-inset-bottom));
+      }
+
+      :host-context([dir="rtl"]) {
+        inset-inline-end: max(12px, env(safe-area-inset-left));
       }
 
       .scroll-nav-pill {

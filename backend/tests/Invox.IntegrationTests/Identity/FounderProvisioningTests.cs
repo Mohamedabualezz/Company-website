@@ -1,5 +1,6 @@
 using Invox.Application.Common.Interfaces;
 using Invox.Infrastructure.Identity;
+using Invox.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -44,10 +45,12 @@ public class FounderProvisioningTests : IClassFixture<WebApplicationFactory<Prog
         using var scope = _factory.Services.CreateScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
         var incompleteService = new FounderProvisioningService(
             userManager,
             roleManager,
+            dbContext,
             emptyConfig,
             NullLogger<FounderProvisioningService>.Instance);
 
@@ -63,16 +66,19 @@ public class FounderProvisioningTests : IClassFixture<WebApplicationFactory<Prog
             ["INVOX_FOUNDER_1_EMAIL"] = "alifathy1155@gmail.com",
             ["INVOX_FOUNDER_1_PASSWORD"] = "NewPass123!",
             ["INVOX_FOUNDER_2_EMAIL"] = "mohamedebrahim24556@gmail.com",
-            ["INVOX_FOUNDER_2_PASSWORD"] = "NewPass456!"
+            ["INVOX_FOUNDER_2_PASSWORD"] = "NewPass456!",
+            ["RESET_FOUNDER_PASSWORDS"] = "true"
         }).Build();
 
         using var scope = _factory.Services.CreateScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
         var service = new FounderProvisioningService(
             userManager,
             roleManager,
+            dbContext,
             minimalConfig,
             NullLogger<FounderProvisioningService>.Instance);
 
@@ -97,12 +103,14 @@ public class FounderProvisioningTests : IClassFixture<WebApplicationFactory<Prog
             ["INVOX_FOUNDER_1_EMAIL"] = "alifathy1155@gmail.com",
             ["INVOX_FOUNDER_1_PASSWORD"] = "NewPass123!",
             ["INVOX_FOUNDER_2_EMAIL"] = "mohamedebrahim24556@gmail.com",
-            ["INVOX_FOUNDER_2_PASSWORD"] = "RestoredPass789!"
+            ["INVOX_FOUNDER_2_PASSWORD"] = "RestoredPass789!",
+            ["RESET_FOUNDER_PASSWORDS"] = "true"
         }).Build();
 
         var syncService = new FounderProvisioningService(
             userManager,
             roleManager,
+            dbContext,
             updatedConfig,
             NullLogger<FounderProvisioningService>.Instance);
 

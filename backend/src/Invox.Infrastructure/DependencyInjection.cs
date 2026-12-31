@@ -182,6 +182,7 @@ public static class DependencyInjection
         services.AddScoped<IWebPushService, WebPushService>();
         services.AddScoped<INotificationDispatcher, SignalRNotificationDispatcher>();
         services.AddHostedService<OutboxEmailBackgroundWorker>();
+        services.AddHostedService<DataRetentionCleanupWorker>();
 
         services.AddScoped<IGoogleTokenProtocolClient, GoogleTokenProtocolClient>();
         services.AddScoped<IGoogleOAuthService, GoogleOAuthService>();

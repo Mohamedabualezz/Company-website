@@ -13,7 +13,7 @@
           </div>
           <div class="user-meta">
             <h1 class="user-greeting">{{ loc.isRtl() ? 'أهلاً بك،' : 'Welcome back,' }} {{ p.fullName }}</h1>
-            <p class="user-sub" dir="ltr">{{ p.email }}@if (p.companyName) { • {{ p.companyName }} }</p>
+            <p class="user-sub"><bdi dir="ltr">{{ p.email }}</bdi>@if (p.companyName) { • <bdi dir="auto">{{ p.companyName }}</bdi> }</p>
           </div>
         </div>
 
@@ -26,6 +26,51 @@
           </button>
         </div>
       </header>
+
+      <!-- Email Verification Gate Banner to Unlock Past Guest Requests -->
+      @if (!p.emailConfirmed && p.hasPendingHistoryLink) {
+        <section class="banner-card banner-verify-email" role="status" style="margin-bottom: 16px; padding: 16px 20px; border-radius: 14px; border: 1px solid rgba(69, 123, 157, 0.35); background: var(--bg-secondary, #F1FAEE); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <div style="flex: 1; min-width: 240px;">
+            <strong style="display: block; margin-bottom: 4px; color: var(--text-primary, #0F1F35);">
+              {{ loc.isRtl() ? 'أكد إيميلك عشان تشوف طلباتك السابقة' : 'Verify your email to unlock your previous requests' }}
+            </strong>
+            <span style="font-size: 0.9rem; color: var(--text-secondary, #4A657A);">
+              {{ loc.isRtl()
+                ? 'لقينا إن فيه طلبات مشروع متسجلة بالإيميل ده. ابعت كود تأكيد من 6 أرقام ودخّله هنا عشان تظهرلك كل طلباتك ورسايلك بأمان.'
+                : 'We found existing project requests under this email. Send and enter a 6-digit code to securely unlock them.' }}
+            </span>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+            @if (!verifyEmailSent()) {
+              <button type="button" class="btn btn-primary btn-sm" [disabled]="isSendingVerifyOtp()" (click)="sendEmailVerificationCode()">
+                {{ isSendingVerifyOtp()
+                  ? (loc.isRtl() ? 'جاري الإرسال...' : 'Sending...')
+                  : (loc.isRtl() ? 'إرسال كود التأكيد' : 'Send Verification Code') }}
+              </button>
+            } @else {
+              <input
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                dir="ltr"
+                [placeholder]="loc.isRtl() ? '6 أرقام' : '6 digits'"
+                [(ngModel)]="verifyEmailOtp"
+                [attr.aria-label]="loc.isRtl() ? 'كود التأكيد' : 'Verification code'"
+                style="width: 120px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--input-border, #CFE3E5); background: var(--input-bg, #FFFFFF); color: var(--input-text, #0F1F35); text-align: center; font-weight: 700; letter-spacing: 0.16em;"
+              />
+              <button type="button" class="btn btn-primary btn-sm" [disabled]="isConfirmingVerifyOtp() || verifyEmailOtp.trim().length !== 6" (click)="confirmEmailVerificationCode()">
+                {{ isConfirmingVerifyOtp()
+                  ? (loc.isRtl() ? 'جاري التأكيد...' : 'Verifying...')
+                  : (loc.isRtl() ? 'تأكيد الآن' : 'Verify') }}
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" [disabled]="isSendingVerifyOtp()" (click)="sendEmailVerificationCode()">
+                {{ loc.isRtl() ? 'إعادة الإرسال' : 'Resend' }}
+              </button>
+            }
+          </div>
+        </section>
+      }
     }
 
     <!-- Responsive Portal Navigation Tabs -->
@@ -191,6 +236,7 @@
               id="projectDetailsInput"
               rows="4"
               class="project-details-textarea"
+              [attr.aria-label]="loc.isRtl() ? 'تفاصيل النظام / المحتوى المطلوب' : 'System & Project Requirements'"
               [(ngModel)]="projectDetailsInput"
             ></textarea>
           </div>
@@ -203,8 +249,10 @@
           <div class="phone-submit-row">
             <div class="field phone-field">
               <input
+                id="contactPhoneInput"
                 type="tel"
                 dir="ltr"
+                [attr.aria-label]="loc.isRtl() ? 'رقم التواصل' : 'Contact Phone Number'"
                 [(ngModel)]="contactPhoneInput"
               />
             </div>
@@ -247,7 +295,9 @@
               <div class="chat-empty">{{ loc.isRtl() ? 'جاري تحميل المحادثة...' : 'Loading chat...' }}</div>
             } @else if (messages().length === 0) {
               <div class="chat-empty">
-                <div class="empty-chat-icon">💬</div>
+                <div class="empty-chat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 36px; height: 36px; opacity: 0.7;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </div>
                 <p>{{ loc.isRtl() ? 'ابدأ المحادثة مع فريقنا الآن! اكتب رسالتك بالأسفل وهيرد عليك الأدمن هنا.' : 'Start a conversation with our team! Write your message below.' }}</p>
               </div>
             } @else {
@@ -272,12 +322,13 @@
             @if (linkedProjectRef(); as ref) {
               <div class="linked-chip">
                 <span>{{ loc.isRtl() ? 'بخصوص المشروع:' : 'Regarding:' }} <strong dir="ltr">{{ ref.ref }}</strong></span>
-                <button type="button" (click)="clearLinkedProject()" aria-label="Remove project link">×</button>
+                <button type="button" (click)="clearLinkedProject()" [attr.aria-label]="loc.isRtl() ? 'إزالة ربط المشروع' : 'Remove project link'">×</button>
               </div>
             }
             <div class="chat-input-bar">
               <input
                 type="text"
+                [attr.aria-label]="loc.isRtl() ? 'اكتب رسالتك' : 'Write your message'"
                 [(ngModel)]="msgBody"
                 (keyup.enter)="sendMessage()"
                 [disabled]="isSendingMessage()"
@@ -473,16 +524,22 @@
 
             <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="portal-form" novalidate>
               <div class="field">
-                <label>{{ loc.isRtl() ? 'الاسم بالكامل' : 'Full Name' }}</label>
-                <input type="text" formControlName="fullName" />
+                <label for="portal-full-name">{{ loc.isRtl() ? 'الاسم بالكامل' : 'Full Name' }}</label>
+                <input id="portal-full-name" type="text" formControlName="fullName" />
+                @if (profileForm.get('fullName')?.touched && profileForm.get('fullName')?.invalid) {
+                  <span class="field-error" style="color: #DC2626; font-size: 0.82rem;">{{ loc.isRtl() ? 'اكتب اسمك الكامل (حرفين على الأقل).' : 'Please enter your full name.' }}</span>
+                }
               </div>
               <div class="field">
-                <label>{{ loc.isRtl() ? 'رقم الموبايل' : 'Phone Number' }}</label>
-                <input type="tel" dir="ltr" formControlName="phone" />
+                <label for="portal-phone">{{ loc.isRtl() ? 'رقم الموبايل' : 'Phone Number' }}</label>
+                <input id="portal-phone" type="tel" dir="ltr" formControlName="phone" />
+                @if (profileForm.get('phone')?.touched && profileForm.get('phone')?.invalid) {
+                  <span class="field-error" style="color: #DC2626; font-size: 0.82rem;">{{ loc.isRtl() ? 'اكتب رقم موبايل صحيح.' : 'Please enter a valid phone number.' }}</span>
+                }
               </div>
               <div class="field">
-                <label>{{ loc.isRtl() ? 'اسم الشركة (اختياري)' : 'Company (Optional)' }}</label>
-                <input type="text" formControlName="companyName" />
+                <label for="portal-company">{{ loc.isRtl() ? 'اسم الشركة (اختياري)' : 'Company (Optional)' }}</label>
+                <input id="portal-company" type="text" formControlName="companyName" />
               </div>
               <button type="submit" class="btn btn-primary" [disabled]="isSavingProfile()">
                 {{ isSavingProfile() ? (loc.isRtl() ? 'جاري الحفظ...' : 'Saving...') : (loc.isRtl() ? 'حفظ البيانات' : 'Save Profile') }}
@@ -506,17 +563,23 @@
             <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" class="portal-form" novalidate>
               @if (profile()?.hasPassword) {
                 <div class="field">
-                  <label>{{ loc.isRtl() ? 'كلمة المرور الحالية' : 'Current Password' }}</label>
-                  <input type="password" dir="ltr" formControlName="currentPassword" />
+                  <label for="portal-current-password">{{ loc.isRtl() ? 'كلمة المرور الحالية' : 'Current Password' }}</label>
+                  <input id="portal-current-password" type="password" dir="ltr" formControlName="currentPassword" />
                 </div>
               }
               <div class="field">
-                <label>{{ loc.isRtl() ? 'كلمة المرور الجديدة' : 'New Password' }}</label>
-                <input type="password" dir="ltr" formControlName="newPassword" />
+                <label for="portal-new-password">{{ loc.isRtl() ? 'كلمة المرور الجديدة' : 'New Password' }}</label>
+                <input id="portal-new-password" type="password" dir="ltr" formControlName="newPassword" />
+                @if (passwordForm.get('newPassword')?.touched && passwordForm.get('newPassword')?.invalid) {
+                  <span class="field-error" style="color: #DC2626; font-size: 0.82rem;">{{ loc.isRtl() ? 'كلمة المرور لازم تكون 6 حروف على الأقل وفيها حرف واحد على الأقل.' : 'Password must be at least 6 characters and include a letter.' }}</span>
+                }
               </div>
               <div class="field">
-                <label>{{ loc.isRtl() ? 'تأكيد كلمة المرور الجديدة' : 'Confirm New Password' }}</label>
-                <input type="password" dir="ltr" formControlName="confirmPassword" />
+                <label for="portal-confirm-password">{{ loc.isRtl() ? 'تأكيد كلمة المرور الجديدة' : 'Confirm New Password' }}</label>
+                <input id="portal-confirm-password" type="password" dir="ltr" formControlName="confirmPassword" />
+                @if (passwordForm.get('confirmPassword')?.touched && passwordForm.get('confirmPassword')?.invalid) {
+                  <span class="field-error" style="color: #DC2626; font-size: 0.82rem;">{{ loc.isRtl() ? 'أكد كلمة المرور الجديدة.' : 'Please confirm your new password.' }}</span>
+                }
               </div>
               <button type="submit" class="btn btn-primary" [disabled]="isSavingPassword()">
                 {{ isSavingPassword() ? (loc.isRtl() ? 'جاري التحديث...' : 'Updating...') : (loc.isRtl() ? 'تحديث كلمة المرور' : 'Update Password') }}

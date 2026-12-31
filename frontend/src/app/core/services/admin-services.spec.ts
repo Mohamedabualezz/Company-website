@@ -143,6 +143,7 @@ describe('Admin API Services', () => {
         category: 'Web Development',
         technologies: ['Angular', '.NET 10'],
         thumbnailUrl: 'https://example.com/thumb.jpg',
+        galleryImages: [],
         projectUrl: 'https://fintech.example.com',
         isFeatured: true,
         displayOrder: 1,

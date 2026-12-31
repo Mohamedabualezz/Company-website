@@ -327,9 +327,17 @@ public class GoogleOAuthService : IGoogleOAuthService
             return FailureRedirect("google_invalid_state");
         }
 
-        // Mark transaction consumed immediately (single-use)
+        // Atomically consume transaction (single-use) to prevent concurrent double-exchange
+        var consumedCount = await _dbContext.OAuthAuthTransactions
+            .Where(t => t.Id == tx.Id && t.ConsumedAtUtc == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.ConsumedAtUtc, now), cancellationToken);
+
+        if (consumedCount != 1)
+        {
+            _logger.LogWarning("Google OAuth callback transaction was already consumed concurrently.");
+            return FailureRedirect("google_invalid_state");
+        }
         tx.MarkConsumed(now);
-        await _dbContext.SaveChangesAsync(cancellationToken);
 
         string codeVerifier;
         try
@@ -460,10 +468,23 @@ public class GoogleOAuthService : IGoogleOAuthService
                     return FailureRedirect("google_failed");
                 }
 
-                await _userManager.AddToRoleAsync(user, ClientRoleName);
-                await _userManager.AddLoginAsync(
+                var addRoleResult = await _userManager.AddToRoleAsync(user, ClientRoleName);
+                if (!addRoleResult.Succeeded)
+                {
+                    _logger.LogWarning("Failed to assign Client role for new Google user {UserId}. Rolling back.", user.Id);
+                    await _userManager.DeleteAsync(user);
+                    return FailureRedirect("google_failed");
+                }
+
+                var addLoginResult = await _userManager.AddLoginAsync(
                     user,
                     new UserLoginInfo(GoogleProviderName, identity.Subject, GoogleProviderName));
+                if (!addLoginResult.Succeeded)
+                {
+                    _logger.LogWarning("Failed to link Google login for new Google user {UserId}. Rolling back.", user.Id);
+                    await _userManager.DeleteAsync(user);
+                    return FailureRedirect("google_failed");
+                }
             }
         }
 
@@ -512,8 +533,16 @@ public class GoogleOAuthService : IGoogleOAuthService
             return null;
         }
 
+        // Atomically consume exchange code (single-use) to prevent concurrent replay
+        var consumedExchange = await _dbContext.OAuthExchangeCodes
+            .Where(e => e.Id == entity.Id && e.ConsumedAtUtc == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(e => e.ConsumedAtUtc, now), cancellationToken);
+
+        if (consumedExchange != 1)
+        {
+            return null;
+        }
         entity.MarkConsumed(now);
-        await _dbContext.SaveChangesAsync(cancellationToken);
 
         var user = await _userManager.FindByIdAsync(entity.UserId.ToString());
         if (user == null || !user.IsActive || !await _userManager.IsInRoleAsync(user, ClientRoleName))
@@ -553,6 +582,8 @@ public class GoogleOAuthService : IGoogleOAuthService
                     CompanyName = client.CompanyName,
                     AvatarUrl = client.AvatarUrl,
                     HasPassword = hasPassword,
+                    EmailConfirmed = user.EmailConfirmed,
+                    HasPendingHistoryLink = false,
                     UnreadMessagesCount = unreadCount,
                     CreatedAtUtc = client.CreatedAtUtc
                 }
@@ -586,9 +617,10 @@ public class GoogleOAuthService : IGoogleOAuthService
 
         if (existing != null)
         {
-            if (string.IsNullOrWhiteSpace(existing.AvatarUrl) && !string.IsNullOrWhiteSpace(avatarUrl))
+            var safeAvatar = ClampAvatarUrl(avatarUrl);
+            if (string.IsNullOrWhiteSpace(existing.AvatarUrl) && !string.IsNullOrWhiteSpace(safeAvatar))
             {
-                existing.UpdateAvatar(avatarUrl);
+                existing.UpdateAvatar(safeAvatar);
                 await _dbContext.SaveChangesAsync(cancellationToken);
             }
             await ProjectRequestService.RepairEmailLinkedRequestsAsync(_dbContext, existing.Id, email, cancellationToken);
@@ -596,9 +628,10 @@ public class GoogleOAuthService : IGoogleOAuthService
         }
 
         var client = new Client(fullName, email, string.Empty, null);
-        if (!string.IsNullOrWhiteSpace(avatarUrl))
+        var clampedAvatar = ClampAvatarUrl(avatarUrl);
+        if (!string.IsNullOrWhiteSpace(clampedAvatar))
         {
-            client.UpdateAvatar(avatarUrl);
+            client.UpdateAvatar(clampedAvatar);
         }
         _dbContext.Clients.Add(client);
         await _dbContext.SaveChangesAsync(cancellationToken);
@@ -636,17 +669,37 @@ public class GoogleOAuthService : IGoogleOAuthService
         }
 
         var trimmed = returnUrl.Trim();
-        if (trimmed.StartsWith("/portal", StringComparison.OrdinalIgnoreCase) &&
+        var isExactPortalOrChild =
+            trimmed.Equals("/portal", StringComparison.OrdinalIgnoreCase)
+            || trimmed.StartsWith("/portal/", StringComparison.OrdinalIgnoreCase)
+            || trimmed.StartsWith("/portal?", StringComparison.OrdinalIgnoreCase)
+            || trimmed.StartsWith("/portal#", StringComparison.OrdinalIgnoreCase);
+
+        if (isExactPortalOrChild &&
             !trimmed.StartsWith("/portal/login", StringComparison.OrdinalIgnoreCase) &&
             !trimmed.StartsWith("/portal/register", StringComparison.OrdinalIgnoreCase) &&
             !trimmed.StartsWith("/portal/forgot-password", StringComparison.OrdinalIgnoreCase) &&
             !trimmed.StartsWith("//", StringComparison.Ordinal) &&
+            !trimmed.Contains("..", StringComparison.Ordinal) &&
             !trimmed.Contains('\\'))
         {
             return trimmed;
         }
 
         return "/portal";
+    }
+
+    private static string? ClampAvatarUrl(string? avatarUrl)
+    {
+        if (string.IsNullOrWhiteSpace(avatarUrl))
+        {
+            return null;
+        }
+
+        var trimmed = avatarUrl.Trim();
+        return trimmed.Length <= 500 && UrlSecurityValidator.IsSafeAssetOrHttpUrl(trimmed)
+            ? trimmed
+            : null;
     }
 
     public static string ComputePkceS256Challenge(string codeVerifier)

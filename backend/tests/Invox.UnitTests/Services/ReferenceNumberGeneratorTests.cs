@@ -38,7 +38,7 @@ public class ReferenceNumberGeneratorTests
         // Assert
         Assert.NotNull(referenceNumber);
         Assert.StartsWith("INV-REQ-20261118-", referenceNumber);
-        Assert.Matches(@"^INV-REQ-20261118-[2-9A-Z]{4}$", referenceNumber);
+        Assert.Matches(@"^INV-REQ-20261118-[2-9A-Z]{6}$", referenceNumber);
     }
 
     [Fact]

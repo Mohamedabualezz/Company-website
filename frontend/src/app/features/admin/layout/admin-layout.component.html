@@ -8,7 +8,11 @@
   }
 
   <!-- Sidebar -->
-  <aside class="admin-sidebar" [class.mobile-open]="isMobileMenuOpen()">
+  <aside
+    class="admin-sidebar"
+    [class.mobile-open]="isMobileMenuOpen()"
+    [attr.role]="isMobileMenuOpen() ? 'dialog' : null"
+    [attr.aria-modal]="isMobileMenuOpen() ? 'true' : null">
     <div class="sidebar-header">
       <a routerLink="/admin" (click)="closeMobileMenu()" class="brand-link" [attr.title]="isSidebarCollapsed() ? 'INVOX' : null">
         <img
@@ -253,6 +257,7 @@
           type="button"
           class="mobile-toggle-btn"
           (click)="toggleMobileMenu()"
+          [attr.aria-expanded]="isMobileMenuOpen()"
           [attr.aria-label]="i18n.t('openMenu')">
           <span class="bar"></span>
           <span class="bar"></span>

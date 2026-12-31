@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map, tap } from 'rxjs';
+import { Observable, map, tap, shareReplay, finalize } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   SiteHeroSettings,
@@ -93,17 +93,27 @@ export class SiteHeroService {
     parseHomeSectionsJson(this.heroSettings().homeSectionsJson)
   );
   private loaded = false;
+  private inFlight$: Observable<SiteHeroSettings> | null = null;
 
   get isLoaded(): boolean {
     return this.loaded;
   }
 
+  getInFlight(): Observable<SiteHeroSettings> | null {
+    return this.inFlight$;
+  }
+
   ensureLoaded(): void {
-    if (this.loaded) {
+    if (this.loaded || this.inFlight$) {
       return;
     }
-    this.loaded = true;
-    this.getPublicSettings().subscribe({
+    this.inFlight$ = this.getPublicSettings().pipe(
+      shareReplay(1),
+      finalize(() => {
+        this.inFlight$ = null;
+      })
+    );
+    this.inFlight$.subscribe({
       next: () => {},
       error: () => {
         this.loaded = false;

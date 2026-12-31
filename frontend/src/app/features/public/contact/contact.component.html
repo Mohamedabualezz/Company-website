@@ -241,7 +241,11 @@
                       class="form-input"
                       [class.is-invalid]="isFieldInvalid('subject')" />
                     @if (isFieldInvalid('subject')) {
-                      <span class="field-error">{{ loc.isRtl() ? 'موضوع الرسالة مطلوب.' : 'Subject line is required.' }}</span>
+                      <span class="field-error">
+                        {{ contactForm.get('subject')?.hasError('maxlength')
+                          ? (loc.isRtl() ? 'عنوان الرسالة أطول من الحد المسموح (256 حرف).' : 'Subject must be 256 characters or fewer.')
+                          : (loc.isRtl() ? 'اكتب عنوان للرسالة (3 حروف على الأقل).' : 'Please enter a subject (at least 3 characters).') }}
+                      </span>
                     }
                   </div>
                 </div>
@@ -256,7 +260,11 @@
                     class="form-textarea"
                     [class.is-invalid]="isFieldInvalid('message')"></textarea>
                   @if (isFieldInvalid('message')) {
-                    <span class="field-error">{{ loc.isRtl() ? 'الرسالة يجب أن تتضمن 10 أحرف على الأقل.' : 'Message must be at least 10 characters long.' }}</span>
+                    <span class="field-error">
+                      {{ contactForm.get('message')?.hasError('maxlength')
+                        ? (loc.isRtl() ? 'الرسالة أطول من الحد المسموح (3000 حرف).' : 'Message must be 3000 characters or fewer.')
+                        : (loc.isRtl() ? 'اكتب رسالتك (10 حروف على الأقل).' : 'Message must be at least 10 characters long.') }}
+                    </span>
                   }
                 </div>
 

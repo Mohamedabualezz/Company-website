@@ -9,4 +9,5 @@ public interface IDashboardClient
 {
     Task NewProjectRequestReceived(NotificationDto notification);
     Task NewContactMessageReceived(NotificationDto notification);
+    Task ForceDisconnect(string reason);
 }

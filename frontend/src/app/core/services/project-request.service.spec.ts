@@ -71,7 +71,7 @@ describe('ProjectRequestService', () => {
         expect('unexpected success').toBe('expected failure');
       },
       error: (err: Error) => {
-        expect(err.message).toBe('Unable to connect to the INVOX API server. Please check your internet connection or verify the server is running.');
+        expect(err.message).toBe('مش قادرين نوصل للسيرفر دلوقتي. تأكد من الإنترنت وجرب تاني.');
         expect(err.message).not.toContain('Failed to fetch');
       }
     });

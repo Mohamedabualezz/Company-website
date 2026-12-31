@@ -76,7 +76,7 @@ export class ClientDetailComponent implements OnInit {
       if (this.clientId) {
         this.loadClient(this.clientId);
       } else {
-        this.errorMessage.set('Invalid client ID.');
+        this.errorMessage.set(this.i18n.isRtl() ? 'معرّف العميل مش صحيح.' : 'Invalid client ID.');
         this.isLoading.set(false);
       }
     });
@@ -97,7 +97,11 @@ export class ClientDetailComponent implements OnInit {
       },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('Failed to load client details. The client may not exist.');
+        this.errorMessage.set(
+          this.i18n.isRtl()
+            ? 'معرفناش نحمّل بيانات العميل، ممكن يكون اتحذف.'
+            : 'Failed to load client details. The client may not exist.'
+        );
       }
     });
   }
@@ -155,15 +159,15 @@ export class ClientDetailComponent implements OnInit {
   }
 
   saveEdit(): void {
-    if (!this.clientId) return;
+    if (!this.clientId || this.isSavingEdit()) return;
     const fullName = this.editFullName.trim();
     const phone = this.editPhone.trim();
     if (fullName.length < 2) {
-      this.editError.set('Full name must be at least 2 characters.');
+      this.editError.set(this.i18n.isRtl() ? 'الاسم الكامل لازم يكون حرفين على الأقل.' : 'Full name must be at least 2 characters.');
       return;
     }
     if (phone.length < 7) {
-      this.editError.set('Please enter a valid phone number.');
+      this.editError.set(this.i18n.isRtl() ? 'اكتب رقم موبايل صحيح.' : 'Please enter a valid phone number.');
       return;
     }
 
@@ -184,14 +188,17 @@ export class ClientDetailComponent implements OnInit {
       },
       error: (err) => {
         this.isSavingEdit.set(false);
-        this.editError.set(err.error?.message || 'Failed to update client details.');
+        this.editError.set(err.error?.message || (this.i18n.isRtl() ? 'معرفناش نحدّث بيانات العميل.' : 'Failed to update client details.'));
       }
     });
   }
 
   mergeIntoCurrent(sourceClient: AdminClientListItem): void {
     if (!this.clientId || this.isMerging()) return;
-    if (!window.confirm(`Merge "${sourceClient.fullName}" into this client profile? Requests, portal messages, and notes will be moved and the duplicate profile removed.`)) {
+    const confirmMsg = this.i18n.isRtl()
+      ? `متأكد إنك عايز تدمج حساب "${sourceClient.fullName}" جوه الحساب ده؟ كل الطلبات والرسايل والملاحظات هتتنقل والحساب المكرر هيتحذف.`
+      : `Merge "${sourceClient.fullName}" into this client profile? Requests, portal messages, and notes will be moved and the duplicate profile removed.`;
+    if (!window.confirm(confirmMsg)) {
       return;
     }
     this.isMerging.set(true);
@@ -202,12 +209,16 @@ export class ClientDetailComponent implements OnInit {
       next: (updated) => {
         this.isMerging.set(false);
         this.client.set(updated);
-        this.actionSuccessMessage.set(`Merged "${sourceClient.fullName}" into this client profile.`);
+        this.actionSuccessMessage.set(
+          this.i18n.isRtl()
+            ? `تم دمج "${sourceClient.fullName}" جوه الحساب ده بنجاح.`
+            : `Merged "${sourceClient.fullName}" into this client profile.`
+        );
         this.findDuplicatePhoneClients(updated);
       },
       error: (err) => {
         this.isMerging.set(false);
-        this.errorMessage.set(err.error?.message || 'Failed to merge duplicate client.');
+        this.errorMessage.set(err.error?.message || (this.i18n.isRtl() ? 'معرفناش ندمج العميل المكرر.' : 'Failed to merge duplicate client.'));
       }
     });
   }
@@ -304,14 +315,14 @@ export class ClientDetailComponent implements OnInit {
       error: (err) => {
         this.isDeleting.set(false);
         this.isDeleteModalOpen.set(false);
-        this.errorMessage.set(err.error?.message || 'Failed to delete client.');
+        this.errorMessage.set(err.error?.message || (this.i18n.isRtl() ? 'معرفناش نحذف العميل.' : 'Failed to delete client.'));
       }
     });
   }
 
   submitNote(): void {
     const content = this.newNoteContent.trim();
-    if (!content || !this.clientId) {
+    if (!content || !this.clientId || this.isAddingNote()) {
       return;
     }
 
@@ -335,7 +346,7 @@ export class ClientDetailComponent implements OnInit {
       },
       error: (err) => {
         this.isAddingNote.set(false);
-        this.noteErrorMessage.set(err.error?.message || 'Failed to add internal note.');
+        this.noteErrorMessage.set(err.error?.message || (this.i18n.isRtl() ? 'معرفناش نضيف الملاحظة الداخلية.' : 'Failed to add internal note.'));
       }
     });
   }
@@ -371,7 +382,7 @@ export class ClientDetailComponent implements OnInit {
       },
       error: (err) => {
         this.isSendingReply.set(false);
-        this.replyErrorMessage.set(err.error?.message || 'Failed to send reply.');
+        this.replyErrorMessage.set(err.error?.message || (this.i18n.isRtl() ? 'معرفناش نبعت الرد للعميل.' : 'Failed to send reply.'));
       }
     });
   }

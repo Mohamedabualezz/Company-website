@@ -33,7 +33,8 @@ public class ClientConfiguration : IEntityTypeConfiguration<Client>
         builder.Property(x => x.CreatedAtUtc)
             .IsRequired();
 
-        builder.HasIndex(x => x.Email);
+        builder.HasIndex(x => x.Email)
+            .IsUnique();
         builder.HasIndex(x => x.Phone);
         builder.HasIndex(x => x.CreatedAtUtc);
 

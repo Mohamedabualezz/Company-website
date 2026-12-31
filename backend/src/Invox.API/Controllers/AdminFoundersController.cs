@@ -83,8 +83,7 @@ public class AdminFoundersController : ApiControllerBase
         }
 
         var relativeUrl = $"/uploads/founders/{safeFileName}";
-        var request = HttpContext.Request;
-        var fullUrl = $"{request.Scheme}://{request.Host}{relativeUrl}";
+        var fullUrl = Invox.API.Utilities.PublicUrlBuilder.BuildAssetUrl(HttpContext, relativeUrl);
 
         return Ok(new { photoUrl = fullUrl, relativeUrl, fileName = safeFileName });
     }
@@ -109,7 +108,7 @@ public class AdminFoundersController : ApiControllerBase
         try
         {
             var created = await _service.CreateAsync(dto, cancellationToken);
-            return StatusCode(StatusCodes.Status201Created, created);
+            return Created($"/api/admin/founders/{created.Id}", created);
         }
         catch (ArgumentException ex)
         {

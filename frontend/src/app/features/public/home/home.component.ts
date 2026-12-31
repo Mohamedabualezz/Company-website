@@ -78,9 +78,14 @@ export class HomeComponent implements OnInit, AfterViewInit {
 
   private projectsObserver: IntersectionObserver | null = null;
   private aboutObserver: IntersectionObserver | null = null;
+  private observerInitTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     this.destroyRef.onDestroy(() => {
+      if (this.observerInitTimer) {
+        clearTimeout(this.observerInitTimer);
+        this.observerInitTimer = null;
+      }
       this.projectsObserver?.disconnect();
       this.projectsObserver = null;
       this.aboutObserver?.disconnect();
@@ -140,6 +145,16 @@ export class HomeComponent implements OnInit, AfterViewInit {
     return String(idx + 1).padStart(2, '0');
   }
 
+  formatProjectCount(count: number): string {
+    if (this.loc.isRtl()) {
+      if (count === 1) return 'مشروع واحد';
+      if (count === 2) return 'مشروعان';
+      if (count >= 3 && count <= 10) return `${count} مشاريع`;
+      return `${count} مشروع`;
+    }
+    return count === 1 ? '1 Project' : `${count} Projects`;
+  }
+
   readonly aboutAssurances = computed(() => this.siteHero.homeSections().aboutAssurances);
 
   readonly aboutPillars = computed(() => this.siteHero.homeSections().aboutPillars);
@@ -150,7 +165,11 @@ export class HomeComponent implements OnInit, AfterViewInit {
       next: (projects) => {
         this.allProjects.set(projects || []);
         this.projectsLoading.set(false);
-        setTimeout(() => this.setupProjectsObserver(), 0);
+        if (this.observerInitTimer) clearTimeout(this.observerInitTimer);
+        this.observerInitTimer = setTimeout(() => {
+          this.observerInitTimer = null;
+          this.setupProjectsObserver();
+        }, 0);
       },
       error: () => {
         this.allProjects.set([]);

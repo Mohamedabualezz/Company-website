@@ -20,9 +20,9 @@ public class ReferenceNumberGenerator : IReferenceNumberGenerator
     {
         var datePrefix = _dateTimeProvider.UtcNow.ToString("yyyyMMdd");
 
-        while (true)
+        for (int attempt = 0; attempt < 20; attempt++)
         {
-            var randomChars = new char[4];
+            var randomChars = new char[6];
             for (int i = 0; i < randomChars.Length; i++)
             {
                 var index = RandomNumberGenerator.GetInt32(0, CharacterSet.Length);
@@ -39,5 +39,7 @@ public class ReferenceNumberGenerator : IReferenceNumberGenerator
                 return referenceNumber;
             }
         }
+
+        throw new InvalidOperationException("Unable to generate a unique reference number after multiple attempts.");
     }
 }

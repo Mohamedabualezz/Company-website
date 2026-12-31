@@ -126,7 +126,7 @@ export class AccountSettingsComponent implements OnInit {
 
   readonly passwordForm = this.fb.group({
     currentPassword: ['', [Validators.required]],
-    newPassword: ['', [Validators.required, Validators.minLength(6)]],
+    newPassword: ['', [Validators.required, Validators.minLength(6), requireLetterValidator]],
     confirmNewPassword: ['', [Validators.required]]
   }, { validators: passwordsMatchValidator });
 
@@ -347,7 +347,7 @@ export class AccountSettingsComponent implements OnInit {
 
   onUpdateProfile(): void {
     this.profileSubmitAttempted.set(true);
-    if (this.profileForm.invalid) {
+    if (this.profileForm.invalid || this.isSavingProfile()) {
       return;
     }
 
@@ -382,7 +382,7 @@ export class AccountSettingsComponent implements OnInit {
 
   onChangePassword(): void {
     this.passwordSubmitAttempted.set(true);
-    if (this.passwordForm.invalid) {
+    if (this.passwordForm.invalid || this.isSavingPassword()) {
       return;
     }
 
@@ -400,7 +400,11 @@ export class AccountSettingsComponent implements OnInit {
       next: () => {
         this.isSavingPassword.set(false);
         this.passwordSubmitAttempted.set(false);
-        this.passwordSuccess.set('Password successfully changed. Your active session has been renewed.');
+        this.passwordSuccess.set(
+          this.i18n.isRtl()
+            ? 'تم تغيير كلمة المرور بنجاح وتجديد جلستك.'
+            : 'Password successfully changed. Your active session has been renewed.'
+        );
         this.passwordForm.reset();
         this.scheduleBannerClear((v) => this.passwordSuccess.set(v), 6000);
       },
@@ -413,10 +417,18 @@ export class AccountSettingsComponent implements OnInit {
           } else if (err.error?.message) {
             this.passwordError.set(err.error.message);
           } else {
-            this.passwordError.set('Incorrect current password or invalid new password format.');
+            this.passwordError.set(
+              this.i18n.isRtl()
+                ? 'كلمة المرور الحالية مش صحيحة أو الجديدة مش مناسبة.'
+                : 'Incorrect current password or invalid new password format.'
+            );
           }
         } else {
-          this.passwordError.set('Failed to update password. Please check your credentials.');
+          this.passwordError.set(
+            this.i18n.isRtl()
+              ? 'معرفناش نغيّر كلمة المرور، تأكد من بياناتك وجرب تاني.'
+              : 'Failed to update password. Please check your credentials.'
+          );
         }
       }
     });
@@ -424,7 +436,7 @@ export class AccountSettingsComponent implements OnInit {
 
   onChangeEmail(): void {
     this.emailSubmitAttempted.set(true);
-    if (this.emailForm.invalid) {
+    if (this.emailForm.invalid || this.isSavingEmail()) {
       return;
     }
 
@@ -441,16 +453,27 @@ export class AccountSettingsComponent implements OnInit {
       next: () => {
         this.isSavingEmail.set(false);
         this.emailSubmitAttempted.set(false);
-        this.emailSuccess.set(`Email address successfully updated to ${newEmail}. Session updated.`);
+        this.emailSuccess.set(
+          this.i18n.isRtl()
+            ? `تم تحديث الإيميل إلى ${newEmail} وتجديد الجلسة.`
+            : `Email address successfully updated to ${newEmail}. Session updated.`
+        );
         this.emailForm.reset();
         this.scheduleBannerClear((v) => this.emailSuccess.set(v), 6000);
       },
       error: (err) => {
         this.isSavingEmail.set(false);
         if (err.status === 400) {
-          this.emailError.set(err.error?.message || 'The specified email address is invalid or already in use.');
+          this.emailError.set(
+            err.error?.message ||
+            (this.i18n.isRtl() ? 'الإيميل ده مش صحيح أو مستخدم قبل كده.' : 'The specified email address is invalid or already in use.')
+          );
         } else {
-          this.emailError.set('Failed to update email address. Please verify your password and try again.');
+          this.emailError.set(
+            this.i18n.isRtl()
+              ? 'معرفناش نغيّر الإيميل، تأكد من كلمة المرور وجرب تاني.'
+              : 'Failed to update email address. Please verify your password and try again.'
+          );
         }
       }
     });

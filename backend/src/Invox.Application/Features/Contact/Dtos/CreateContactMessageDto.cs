@@ -16,7 +16,7 @@ public class CreateContactMessageDto
     [StringLength(256, ErrorMessage = "Email address cannot exceed 256 characters.")]
     public string Email { get; set; } = string.Empty;
 
-    [RegularExpression(@"^[+0-9\s-]{7,20}$", ErrorMessage = "Please provide a valid phone number (7-20 digits and standard separators).")]
+    [RegularExpression(@"^[+0-9\s\-()]{7,32}$", ErrorMessage = "Please provide a valid phone number (7-20 digits and standard separators).")]
     [StringLength(32, ErrorMessage = "Phone number cannot exceed 32 characters.")]
     public string? Phone { get; set; }
 

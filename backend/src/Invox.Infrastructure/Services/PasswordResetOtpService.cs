@@ -8,6 +8,7 @@ using Invox.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -21,6 +22,7 @@ public class PasswordResetOtpService : IPasswordResetOtpService
     private readonly IEmailSender _emailSender;
     private readonly IDateTimeProvider _dateTimeProvider;
     private readonly OtpOptions _options;
+    private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<PasswordResetOtpService> _logger;
 
     public PasswordResetOtpService(
@@ -30,6 +32,7 @@ public class PasswordResetOtpService : IPasswordResetOtpService
         IEmailSender emailSender,
         IDateTimeProvider dateTimeProvider,
         IOptions<OtpOptions> options,
+        IServiceScopeFactory scopeFactory,
         ILogger<PasswordResetOtpService> logger)
     {
         _dbContext = dbContext;
@@ -38,6 +41,7 @@ public class PasswordResetOtpService : IPasswordResetOtpService
         _emailSender = emailSender;
         _dateTimeProvider = dateTimeProvider;
         _options = options.Value;
+        _scopeFactory = scopeFactory;
         _logger = logger;
     }
 
@@ -152,22 +156,16 @@ public class PasswordResetOtpService : IPasswordResetOtpService
             language: language,
             isGoogleOnlyAccount: isGoogleOnlyAccount);
 
-        // Send directly via IEmailSender so plaintext OTP codes are NEVER persisted in OutboxEmails!
-        try
+        // Dispatch in background so SMTP latency never leaks account existence via timing side-channel
+        // and plaintext OTP codes are NEVER persisted in OutboxEmails!
+        if (_emailSender.IsConfigured)
         {
-            if (_emailSender.IsConfigured)
-            {
-                await _emailSender.SendEmailAsync(user.Email!, subject, htmlBody, plainTextBody, cancellationToken);
-                _logger.LogInformation("Password reset OTP email dispatched for user {UserId}.", user.Id);
-            }
-            else
-            {
-                _logger.LogWarning("Email sender is not configured; password reset OTP email could not be delivered for user {UserId}.", user.Id);
-            }
+            DispatchEmailInBackground(user.Email!, subject, htmlBody, plainTextBody, user.Id);
+            _logger.LogInformation("Password reset OTP email queued for background dispatch for user {UserId}.", user.Id);
         }
-        catch (Exception ex)
+        else
         {
-            _logger.LogError(ex, "Failed to deliver password reset OTP email for user {UserId}.", user.Id);
+            _logger.LogWarning("Email sender is not configured; password reset OTP email could not be delivered for user {UserId}.", user.Id);
         }
     }
 
@@ -177,9 +175,9 @@ public class PasswordResetOtpService : IPasswordResetOtpService
         CancellationToken cancellationToken = default)
     {
         var normalizedEmail = (rawEmail ?? string.Empty).Trim().ToLowerInvariant();
-        var otp = (rawOtp ?? string.Empty).Trim();
+        var otp = ProjectRequestService.ConvertToAsciiDigits((rawOtp ?? string.Empty).Trim());
 
-        if (string.IsNullOrWhiteSpace(normalizedEmail) || otp.Length != 6 || !otp.All(char.IsDigit))
+        if (string.IsNullOrWhiteSpace(normalizedEmail) || otp.Length != 6 || !otp.All(c => c is >= '0' and <= '9'))
         {
             return new OtpVerifyResult(false, ErrorCode: "invalid_otp");
         }
@@ -214,25 +212,51 @@ public class PasswordResetOtpService : IPasswordResetOtpService
             return new OtpVerifyResult(false, ErrorCode: "otp_max_attempts");
         }
 
-        var expectedHash = ComputeOtpHash(emailHash, latest.OtpSalt, otp);
+        var expectedHash = ComputeOtpHash(emailHash, latest.OtpSalt, ProjectRequestService.ConvertToAsciiDigits(otp));
         if (!FixedTimeEqualsHex(expectedHash, latest.OtpHash))
         {
-            latest.IncrementAttempt(now);
-            if (latest.AttemptCount >= maxAttempts)
+            // Atomically increment attempt count to prevent concurrent brute-force bypass
+            var nextAttempts = await _dbContext.PasswordResetOtps
+                .Where(x => x.Id == latest.Id && x.ConsumedAtUtc == null && x.AttemptCount < maxAttempts)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(x => x.AttemptCount, x => x.AttemptCount + 1)
+                    .SetProperty(x => x.UpdatedAtUtc, now),
+                    cancellationToken);
+
+            if (nextAttempts == 0)
             {
-                latest.Invalidate(now);
+                return new OtpVerifyResult(false, ErrorCode: "otp_max_attempts");
             }
-            await _dbContext.SaveChangesAsync(cancellationToken);
-            return new OtpVerifyResult(false, ErrorCode: latest.AttemptCount >= maxAttempts ? "otp_max_attempts" : "invalid_otp");
+
+            if (latest.AttemptCount + 1 >= maxAttempts)
+            {
+                await _dbContext.PasswordResetOtps
+                    .Where(x => x.Id == latest.Id && x.ConsumedAtUtc == null)
+                    .ExecuteUpdateAsync(s => s.SetProperty(x => x.ConsumedAtUtc, now), cancellationToken);
+                return new OtpVerifyResult(false, ErrorCode: "otp_max_attempts");
+            }
+
+            return new OtpVerifyResult(false, ErrorCode: "invalid_otp");
         }
 
-        // Single-use OTP verified: issue short-lived random reset token (stored hashed only)
+        // Single-use OTP verified atomically: issue short-lived random reset token (stored hashed only)
         var resetToken = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
         var resetTokenHash = ComputeHmacHex($"reset:{resetToken}");
         var resetTokenExpiry = now.AddMinutes(Math.Clamp(_options.ResetTokenExpiryMinutes, 5, 30));
 
-        latest.MarkOtpVerifiedAndIssueResetToken(resetTokenHash, resetTokenExpiry, now);
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        var marked = await _dbContext.PasswordResetOtps
+            .Where(x => x.Id == latest.Id && x.ConsumedAtUtc == null && x.AttemptCount < maxAttempts)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.ConsumedAtUtc, now)
+                .SetProperty(x => x.ResetTokenHash, resetTokenHash)
+                .SetProperty(x => x.ResetTokenExpiresAtUtc, resetTokenExpiry)
+                .SetProperty(x => x.UpdatedAtUtc, now),
+                cancellationToken);
+
+        if (marked != 1)
+        {
+            return new OtpVerifyResult(false, ErrorCode: "invalid_otp");
+        }
 
         _logger.LogInformation("Password reset OTP verified for user {UserId}.", latest.UserId);
         return new OtpVerifyResult(true, resetToken, resetTokenExpiry);
@@ -265,11 +289,22 @@ public class PasswordResetOtpService : IPasswordResetOtpService
             return new PasswordResetConfirmResult(false, "invalid_reset_token");
         }
 
+        // Atomically consume reset token before changing password to prevent concurrent double-use
+        var claimed = await _dbContext.PasswordResetOtps
+            .Where(x => x.Id == record.Id && x.ResetTokenConsumedAtUtc == null && x.ResetTokenExpiresAtUtc > now)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.ResetTokenConsumedAtUtc, now)
+                .SetProperty(x => x.UpdatedAtUtc, now),
+                cancellationToken);
+
+        if (claimed != 1)
+        {
+            return new PasswordResetConfirmResult(false, "invalid_reset_token");
+        }
+
         var user = await _userManager.FindByIdAsync(record.UserId.ToString());
         if (user == null || !user.IsActive)
         {
-            record.MarkResetTokenConsumed(now);
-            await _dbContext.SaveChangesAsync(cancellationToken);
             return new PasswordResetConfirmResult(false, "invalid_reset_token");
         }
 
@@ -338,6 +373,211 @@ public class PasswordResetOtpService : IPasswordResetOtpService
         }
 
         return new PasswordResetConfirmResult(true);
+    }
+
+    public async Task<bool> RequestEmailVerificationOtpAsync(
+        Guid userId,
+        string rawEmail,
+        string? remoteIp,
+        string language,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedEmail = (rawEmail ?? string.Empty).Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(normalizedEmail))
+        {
+            return false;
+        }
+
+        EnsureSecretConfigured();
+
+        var now = _dateTimeProvider.UtcNow;
+        var emailHash = ComputeHmacHex($"verify-email:{normalizedEmail}");
+        var ipHash = string.IsNullOrWhiteSpace(remoteIp) ? null : ComputeHmacHex($"ip:{remoteIp}");
+
+        var oneHourAgo = now.AddHours(-1);
+        var recentByEmail = await _dbContext.PasswordResetOtps
+            .AsNoTracking()
+            .Where(x => x.EmailHash == emailHash && x.CreatedAtUtc >= oneHourAgo)
+            .OrderByDescending(x => x.LastSentAtUtc)
+            .Select(x => x.LastSentAtUtc)
+            .ToListAsync(cancellationToken);
+
+        var maxPerHour = Math.Max(1, _options.MaxRequestsPerEmailPerHour);
+        if (recentByEmail.Count >= maxPerHour)
+        {
+            return false;
+        }
+
+        if (recentByEmail.Count > 0 && recentByEmail[0].AddSeconds(ResendCooldownSeconds) > now)
+        {
+            return false;
+        }
+
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user == null || !user.IsActive)
+        {
+            return false;
+        }
+
+        var previousActive = await _dbContext.PasswordResetOtps
+            .Where(x => x.UserId == user.Id && x.EmailHash == emailHash && x.ConsumedAtUtc == null)
+            .ToListAsync(cancellationToken);
+        foreach (var prev in previousActive)
+        {
+            prev.Invalidate(now);
+        }
+
+        var otpCode = GenerateSixDigitOtp();
+        var salt = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(16));
+        var otpHash = ComputeOtpHash(emailHash, salt, otpCode);
+        var expiryMinutes = Math.Clamp(_options.ExpiryMinutes, 3, 30);
+
+        var record = new PasswordResetOtp(
+            userId: user.Id,
+            emailHash: emailHash,
+            otpSalt: salt,
+            otpHash: otpHash,
+            expiresAtUtc: now.AddMinutes(expiryMinutes),
+            sentAtUtc: now,
+            requestedIpHash: ipHash);
+
+        _dbContext.PasswordResetOtps.Add(record);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        var (subject, htmlBody, plainTextBody) = _emailTemplateService.RenderPasswordResetOtpEmail(
+            fullName: user.FullName,
+            otpCode: otpCode,
+            expiryMinutes: expiryMinutes,
+            language: language,
+            isGoogleOnlyAccount: false);
+
+        // Customize subject/copy slightly for email verification clarity
+        var verifySubject = string.Equals(language, "ar", StringComparison.OrdinalIgnoreCase)
+            ? $"كود تأكيد البريد الإلكتروني - {otpCode}"
+            : $"Email Verification Code - {otpCode}";
+        var verifyHtml = htmlBody.Replace(subject, verifySubject, StringComparison.Ordinal);
+        var verifyPlain = plainTextBody.Replace(subject, verifySubject, StringComparison.Ordinal);
+
+        if (_emailSender.IsConfigured)
+        {
+            DispatchEmailInBackground(normalizedEmail, verifySubject, verifyHtml, verifyPlain, user.Id);
+        }
+        else
+        {
+            _logger.LogWarning("SMTP not configured; email verification OTP generated for user {UserId} without outbound delivery.", user.Id);
+        }
+
+        return true;
+    }
+
+    public async Task<OtpVerifyResult> ConfirmEmailVerificationOtpAsync(
+        Guid userId,
+        string rawEmail,
+        string rawOtp,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedEmail = (rawEmail ?? string.Empty).Trim().ToLowerInvariant();
+        var otp = ProjectRequestService.ConvertToAsciiDigits(rawOtp?.Trim());
+        if (string.IsNullOrWhiteSpace(normalizedEmail) || otp.Length != 6 || !otp.All(c => c is >= '0' and <= '9'))
+        {
+            return new OtpVerifyResult(false, ErrorCode: "invalid_otp");
+        }
+
+        EnsureSecretConfigured();
+
+        var now = _dateTimeProvider.UtcNow;
+        var emailHash = ComputeHmacHex($"verify-email:{normalizedEmail}");
+        var maxAttempts = Math.Clamp(_options.MaxAttempts, 3, 10);
+
+        var latest = await _dbContext.PasswordResetOtps
+            .Where(x => x.UserId == userId && x.EmailHash == emailHash && x.ConsumedAtUtc == null)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (latest == null)
+        {
+            return new OtpVerifyResult(false, ErrorCode: "invalid_otp");
+        }
+
+        if (latest.ExpiresAtUtc <= now)
+        {
+            await _dbContext.PasswordResetOtps
+                .Where(x => x.Id == latest.Id && x.ConsumedAtUtc == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.ConsumedAtUtc, now), cancellationToken);
+            return new OtpVerifyResult(false, ErrorCode: "otp_expired");
+        }
+
+        if (latest.AttemptCount >= maxAttempts)
+        {
+            await _dbContext.PasswordResetOtps
+                .Where(x => x.Id == latest.Id && x.ConsumedAtUtc == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.ConsumedAtUtc, now), cancellationToken);
+            return new OtpVerifyResult(false, ErrorCode: "otp_max_attempts");
+        }
+
+        var expectedHash = ComputeOtpHash(emailHash, latest.OtpSalt, otp);
+        if (!FixedTimeEqualsHex(expectedHash, latest.OtpHash))
+        {
+            await _dbContext.PasswordResetOtps
+                .Where(x => x.Id == latest.Id && x.ConsumedAtUtc == null && x.AttemptCount < maxAttempts)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(x => x.AttemptCount, x => x.AttemptCount + 1)
+                    .SetProperty(x => x.UpdatedAtUtc, now),
+                    cancellationToken);
+
+            if (latest.AttemptCount + 1 >= maxAttempts)
+            {
+                await _dbContext.PasswordResetOtps
+                    .Where(x => x.Id == latest.Id && x.ConsumedAtUtc == null)
+                    .ExecuteUpdateAsync(s => s.SetProperty(x => x.ConsumedAtUtc, now), cancellationToken);
+                return new OtpVerifyResult(false, ErrorCode: "otp_max_attempts");
+            }
+
+            return new OtpVerifyResult(false, ErrorCode: "invalid_otp");
+        }
+
+        var marked = await _dbContext.PasswordResetOtps
+            .Where(x => x.Id == latest.Id && x.ConsumedAtUtc == null && x.AttemptCount < maxAttempts)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.ConsumedAtUtc, now)
+                .SetProperty(x => x.UpdatedAtUtc, now),
+                cancellationToken);
+
+        return marked == 1
+            ? new OtpVerifyResult(true)
+            : new OtpVerifyResult(false, ErrorCode: "invalid_otp");
+    }
+
+    public async Task InvalidatePendingOtpsForUserAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var now = _dateTimeProvider.UtcNow;
+        await _dbContext.PasswordResetOtps
+            .Where(x => x.UserId == userId && (x.ConsumedAtUtc == null || x.ResetTokenConsumedAtUtc == null))
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.ConsumedAtUtc, now)
+                .SetProperty(x => x.ResetTokenConsumedAtUtc, now)
+                .SetProperty(x => x.UpdatedAtUtc, now),
+                cancellationToken);
+    }
+
+    private void DispatchEmailInBackground(string recipient, string subject, string htmlBody, string plainTextBody, Guid userId)
+    {
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var sender = scope.ServiceProvider.GetRequiredService<IEmailSender>();
+                if (sender.IsConfigured)
+                {
+                    await sender.SendEmailAsync(recipient, subject, htmlBody, plainTextBody, CancellationToken.None);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Background OTP email delivery failed for user {UserId}.", userId);
+            }
+        });
     }
 
     private void EnsureSecretConfigured()

@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Invox.API.Localization;
 using Invox.Application.Common.Interfaces;
@@ -11,6 +12,8 @@ namespace Invox.API.Controllers;
 
 public sealed class TestEmailRequest
 {
+    [EmailAddress]
+    [MaxLength(256)]
     public string? Recipient { get; set; }
 }
 
@@ -56,13 +59,18 @@ public class AdminDiagnosticsController : ApiControllerBase
     /// sanitized delivery/error details without exposing passwords or secrets.
     /// </summary>
     [HttpPost("test-email")]
-    [EnableRateLimiting("public-submissions")]
+    [EnableRateLimiting("auth-login")]
     [ProducesResponseType(typeof(TestEmailResultDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> SendTestEmail(
         [FromBody] TestEmailRequest? request,
         CancellationToken cancellationToken)
     {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
         var founderEmail = User.FindFirstValue(ClaimTypes.Email)
             ?? User.FindFirstValue("email")
             ?? string.Empty;
@@ -71,7 +79,8 @@ public class AdminDiagnosticsController : ApiControllerBase
             ? founderEmail.Trim()
             : request!.Recipient!.Trim();
 
-        if (string.IsNullOrWhiteSpace(targetEmail) || !targetEmail.Contains('@'))
+        var emailValidator = new EmailAddressAttribute();
+        if (string.IsNullOrWhiteSpace(targetEmail) || !emailValidator.IsValid(targetEmail))
         {
             return BadRequest(new
             {

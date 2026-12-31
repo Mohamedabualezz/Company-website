@@ -2,23 +2,12 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-
-export function emailOrPhoneValidator(control: AbstractControl): ValidationErrors | null {
-  const raw = (control.value ?? '').toString().trim();
-  if (!raw) {
-    return null;
-  }
-  if (raw.includes('@')) {
-    return Validators.email(control);
-  }
-  if (raw.length <= 32 && /^[+0-9\s\-()]+$/.test(raw)) {
-    const digits = raw.replace(/\D/g, '');
-    if (digits.length >= 7 && digits.length <= 20) {
-      return null;
-    }
-  }
-  return { emailOrPhone: true };
-}
+import {
+  emailOrPhoneValidator,
+  nonWhitespaceValidator,
+  phoneValidator,
+  requireLetterValidator
+} from '../../../core/validators/form-validators';
 import { ClientAuthService } from '../../../core/services/client-auth.service';
 import { LocalizationService } from '../../../core/services/localization.service';
 import { ThemeService } from '../../../core/services/theme.service';
@@ -61,11 +50,11 @@ export class ClientAuthComponent implements OnInit {
     });
 
     this.registerForm = this.fb.group({
-      fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
+      fullName: ['', [Validators.required, nonWhitespaceValidator, Validators.minLength(2), Validators.maxLength(150)]],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(256)]],
-      phone: ['', [Validators.required, Validators.pattern(/^[+0-9\s-]{7,20}$/)]],
+      phone: ['', [Validators.required, phoneValidator]],
       companyName: ['', [Validators.maxLength(150)]],
-      password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(100), Validators.pattern(/[A-Za-z\u0600-\u06FF]/)]]
+      password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(100), requireLetterValidator]]
     });
 
     this.handleGoogleCallbackFromUrl();
@@ -207,10 +196,10 @@ export class ClientAuthComponent implements OnInit {
         this.isSubmitting.set(false);
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
         if (res.accountType === 'Founder') {
-          const target = returnUrl && returnUrl.startsWith('/admin') ? returnUrl : '/admin';
+          const target = this.isSafeReturnUrl(returnUrl, '/admin') ? returnUrl! : '/admin';
           this.router.navigateByUrl(target);
         } else {
-          const target = returnUrl && returnUrl.startsWith('/portal') ? returnUrl : '/portal';
+          const target = this.isSafeReturnUrl(returnUrl, '/portal') ? returnUrl! : '/portal';
           this.router.navigateByUrl(target);
         }
       },
@@ -221,6 +210,20 @@ export class ClientAuthComponent implements OnInit {
         );
       }
     });
+  }
+
+  private isSafeReturnUrl(url: string | null, prefix: '/admin' | '/portal'): boolean {
+    if (!url) return false;
+    const trimmed = url.trim();
+    if (!trimmed.startsWith(prefix) || trimmed.startsWith('//') || trimmed.includes('\\') || trimmed.includes('..')) {
+      return false;
+    }
+    if (prefix === '/portal') {
+      return !trimmed.startsWith('/portal/login') &&
+        !trimmed.startsWith('/portal/register') &&
+        !trimmed.startsWith('/portal/forgot-password');
+    }
+    return !trimmed.startsWith('/admin/login');
   }
 
   submitRegister(): void {

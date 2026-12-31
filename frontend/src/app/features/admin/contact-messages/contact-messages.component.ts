@@ -55,7 +55,7 @@ export class ContactMessagesComponent implements OnInit, OnDestroy {
         if (targetId) {
           this.contactService.getContactMessageById(targetId.trim()).subscribe({
             next: (msg) => this.openDetails(msg),
-            error: () => this.errorMessage.set('Contact message not found.')
+            error: () => this.errorMessage.set(this.i18n.isRtl() ? 'الرسالة دي مش موجودة.' : 'Contact message not found.')
           });
         }
       })
@@ -121,7 +121,7 @@ export class ContactMessagesComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('Failed to load contact inquiries. Please retry.');
+        this.errorMessage.set(this.i18n.isRtl() ? 'معرفناش نحمّل رسايل التواصل، جرب تاني.' : 'Failed to load contact inquiries. Please retry.');
       }
     });
   }
@@ -169,7 +169,7 @@ export class ContactMessagesComponent implements OnInit, OnDestroy {
 
   updateStatus(newStatus: string, showNotification: boolean = true): void {
     const current = this.selectedMessage();
-    if (!current || current.status === newStatus) {
+    if (!current || current.status === newStatus || this.isUpdatingStatus()) {
       return;
     }
 
@@ -184,13 +184,17 @@ export class ContactMessagesComponent implements OnInit, OnDestroy {
         this.isUpdatingStatus.set(false);
         this.selectedMessage.set(updated);
         if (showNotification) {
-          this.successMessage.set(`Message status marked as "${updated.status}".`);
+          this.successMessage.set(
+            this.i18n.isRtl()
+              ? `تم تحديث حالة الرسالة إلى "${this.i18n.statusLabel(updated.status)}".`
+              : `Message status marked as "${updated.status}".`
+          );
         }
         this.loadData(false);
       },
       error: (err) => {
         this.isUpdatingStatus.set(false);
-        this.drawerError.set(err.error?.message || 'Failed to update message status.');
+        this.drawerError.set(err.error?.message || (this.i18n.isRtl() ? 'معرفناش نحدّث حالة الرسالة.' : 'Failed to update message status.'));
       }
     });
   }

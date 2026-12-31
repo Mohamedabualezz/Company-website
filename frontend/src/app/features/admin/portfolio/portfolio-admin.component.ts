@@ -50,6 +50,7 @@ export class PortfolioAdminComponent implements OnInit {
 
   // Gallery state
   readonly galleryImages = signal<string[]>([]);
+  readonly existingTechnologies = signal<string[]>([]);
   readonly isUploadingGallery = signal<boolean>(false);
   readonly galleryUploadError = signal<string | null>(null);
   readonly isGalleryDragging = signal<boolean>(false);
@@ -436,6 +437,7 @@ export class PortfolioAdminComponent implements OnInit {
     this.imagePreviewUrl.set('');
     this.imageLoadError.set(false);
     this.galleryImages.set([]);
+    this.existingTechnologies.set([]);
     this.galleryUrlInput = '';
     this.projectForm.reset({
       category: 'Web',
@@ -460,6 +462,7 @@ export class PortfolioAdminComponent implements OnInit {
     this.imagePreviewUrl.set(p.thumbnailUrl || '');
     this.imageLoadError.set(false);
     this.galleryImages.set([...(p.galleryImages || [])]);
+    this.existingTechnologies.set([...(p.technologies || [])]);
     this.galleryUrlInput = '';
     this.projectForm.patchValue({
       title: p.title,
@@ -521,7 +524,7 @@ export class PortfolioAdminComponent implements OnInit {
       shortDescription: val.shortDescription.trim(),
       description: val.description.trim(),
       category: val.category,
-      technologies: [] as string[],
+      technologies: [...this.existingTechnologies()],
       thumbnailUrl: val.thumbnailUrl.trim(),
       galleryImages: [...this.galleryImages()],
       projectUrl: val.projectUrl ? val.projectUrl.trim() : null,

@@ -38,4 +38,21 @@ public interface IPasswordResetOtpService
         string newPassword,
         string language,
         CancellationToken cancellationToken = default);
+
+    Task<bool> RequestEmailVerificationOtpAsync(
+        Guid userId,
+        string email,
+        string? remoteIp,
+        string language,
+        CancellationToken cancellationToken = default);
+
+    Task<OtpVerifyResult> ConfirmEmailVerificationOtpAsync(
+        Guid userId,
+        string email,
+        string otp,
+        CancellationToken cancellationToken = default);
+
+    Task InvalidatePendingOtpsForUserAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
 }

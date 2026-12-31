@@ -77,11 +77,21 @@ public class OutboxEmailBackgroundWorker : BackgroundService
         var now = dateTimeProvider.UtcNow;
 
         // 1. Recover stale in-flight claims (> 5 minutes old from a previous crashed process)
+        // Increment RetryCount and mark permanently Failed after MaxRetryAttempts to stop poison-pill loops.
         var staleThreshold = now.AddMinutes(-5);
         await context.OutboxEmails
-            .Where(e => e.Status == OutboxEmailStatus.Processing && e.UpdatedAtUtc < staleThreshold)
+            .Where(e => e.Status == OutboxEmailStatus.Processing && e.UpdatedAtUtc < staleThreshold && e.RetryCount + 1 >= _options.MaxRetryAttempts)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(e => e.Status, OutboxEmailStatus.Failed)
+                .SetProperty(e => e.RetryCount, e => e.RetryCount + 1)
+                .SetProperty(e => e.ErrorMessage, "Email processing stalled and exceeded maximum retry attempts.")
+                .SetProperty(e => e.UpdatedAtUtc, now), cancellationToken);
+
+        await context.OutboxEmails
+            .Where(e => e.Status == OutboxEmailStatus.Processing && e.UpdatedAtUtc < staleThreshold && e.RetryCount + 1 < _options.MaxRetryAttempts)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(e => e.Status, OutboxEmailStatus.Pending)
+                .SetProperty(e => e.RetryCount, e => e.RetryCount + 1)
                 .SetProperty(e => e.UpdatedAtUtc, now), cancellationToken);
 
         // 2. Query candidate pending email IDs ready for dispatch (status Pending, nextRetry null or past)

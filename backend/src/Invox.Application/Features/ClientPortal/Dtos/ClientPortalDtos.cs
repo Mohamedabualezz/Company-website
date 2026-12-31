@@ -48,6 +48,7 @@ public class ClientLoginRequest
     public string? Email { get; set; }
 
     [Required(ErrorMessage = "Password is required.")]
+    [MaxLength(128)]
     public string Password { get; set; } = string.Empty;
 
     public string ResolveIdentifier()
@@ -70,6 +71,8 @@ public class ClientProfileDto
     public string? CompanyName { get; init; }
     public string? AvatarUrl { get; init; }
     public bool HasPassword { get; init; }
+    public bool EmailConfirmed { get; init; }
+    public bool HasPendingHistoryLink { get; init; }
     public int UnreadMessagesCount { get; init; }
     public DateTime CreatedAtUtc { get; init; }
 }

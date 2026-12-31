@@ -23,7 +23,19 @@ public class PartnerService : IPartnerService
             .OrderBy(p => p.DisplayOrder)
             .ThenByDescending(p => p.CreatedAtUtc)
             .ThenByDescending(p => p.Id)
-            .Select(p => MapToDto(p))
+            .Select(p => new PartnerDto
+            {
+                Id = p.Id,
+                Name = p.Name,
+                TagAr = p.TagAr,
+                TagEn = p.TagEn,
+                Description = p.Description,
+                LogoUrl = p.LogoUrl,
+                DisplayOrder = p.DisplayOrder,
+                IsPublished = p.IsPublished,
+                CreatedAtUtc = p.CreatedAtUtc,
+                UpdatedAtUtc = p.UpdatedAtUtc
+            })
             .ToListAsync(cancellationToken);
     }
 
@@ -34,7 +46,19 @@ public class PartnerService : IPartnerService
             .OrderBy(p => p.DisplayOrder)
             .ThenByDescending(p => p.CreatedAtUtc)
             .ThenByDescending(p => p.Id)
-            .Select(p => MapToDto(p))
+            .Select(p => new PartnerDto
+            {
+                Id = p.Id,
+                Name = p.Name,
+                TagAr = p.TagAr,
+                TagEn = p.TagEn,
+                Description = p.Description,
+                LogoUrl = p.LogoUrl,
+                DisplayOrder = p.DisplayOrder,
+                IsPublished = p.IsPublished,
+                CreatedAtUtc = p.CreatedAtUtc,
+                UpdatedAtUtc = p.UpdatedAtUtc
+            })
             .ToListAsync(cancellationToken);
     }
 

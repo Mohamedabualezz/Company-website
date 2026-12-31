@@ -95,7 +95,7 @@ public class SignalRNotificationDispatcher : INotificationDispatcher
 
         try
         {
-            var isClientPortalMessage = notification.Title.Contains("Client Portal Message", StringComparison.OrdinalIgnoreCase);
+            var isClientPortalMessage = notification.NotificationType == Invox.Domain.Enums.NotificationType.ClientMessageReceived;
             var targetUrl = isClientPortalMessage && !string.IsNullOrWhiteSpace(notification.RelatedEntityId)
                 ? $"/admin/clients/{Uri.EscapeDataString(notification.RelatedEntityId)}"
                 : (!string.IsNullOrWhiteSpace(notification.RelatedEntityId)

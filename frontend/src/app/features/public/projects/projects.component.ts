@@ -65,7 +65,7 @@ export class ProjectsComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (err: Error) => {
-        this.error.set(err.message || 'Unable to load projects from the server.');
+        this.error.set(err.message || (this.loc.isRtl() ? 'معرفناش نحمّل المشاريع من السيرفر.' : 'Unable to load projects from the server.'));
         this.isLoading.set(false);
       }
     });

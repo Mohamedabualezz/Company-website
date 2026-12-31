@@ -10,6 +10,7 @@ export type SignalRConnectionStatus = 'disconnected' | 'connecting' | 'connected
 export interface ToastAlert {
   id: string;
   type: 'project-request' | 'contact-message' | 'info';
+  notificationType?: string;
   title: string;
   message: string;
   relatedEntityId?: string | null;
@@ -38,6 +39,12 @@ export class SignalRNotificationService {
 
   // In-app live toast notifications list
   readonly activeToasts = signal<ToastAlert[]>([]);
+
+  constructor() {
+    this.authService.sessionEnded$?.subscribe(() => {
+      this.stopConnection();
+    });
+  }
 
   /**
    * Starts the SignalR hub connection if authenticated and not already connected.
@@ -97,6 +104,11 @@ export class SignalRNotificationService {
         this.handleNewContactMessage(data);
       });
 
+      conn.on('ForceDisconnect', () => {
+        this.stopConnection();
+        this.authService.logout(true);
+      });
+
       // Lifecycle Handlers
       conn.onreconnecting(() => {
         this.connectionStatus.set('reconnecting');
@@ -114,6 +126,7 @@ export class SignalRNotificationService {
       await conn.start();
 
       if (this.hubConnection !== conn || generation !== this.connectionGeneration) {
+        await conn.stop().catch(() => {});
         return;
       }
       this.connectionStatus.set('connected');
@@ -163,7 +176,7 @@ export class SignalRNotificationService {
     this.enqueueToast({
       id: payload.id || `pr-${Date.now()}`,
       type: 'project-request',
-      title: payload.title || 'New Project Request',
+      title: payload.title || 'طلب مشروع جديد',
       message: payload.message,
       relatedEntityId: payload.relatedEntityId,
       createdAt: new Date()
@@ -176,7 +189,8 @@ export class SignalRNotificationService {
     this.enqueueToast({
       id: payload.id || `cm-${Date.now()}`,
       type: 'contact-message',
-      title: payload.title || 'New Contact Inquiry',
+      notificationType: payload.notificationType,
+      title: payload.title || 'رسالة تواصل جديدة',
       message: payload.message,
       relatedEntityId: payload.relatedEntityId,
       createdAt: new Date()

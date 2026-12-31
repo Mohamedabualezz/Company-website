@@ -70,7 +70,7 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
               this.drawerError.set(null);
             },
             error: () => {
-              this.errorMessage.set('Project request not found.');
+              this.errorMessage.set(this.i18n.isRtl() ? 'طلب المشروع ده مش موجود.' : 'Project request not found.');
             }
           });
         } else {
@@ -132,7 +132,7 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('Failed to load project requests. Please retry.');
+        this.errorMessage.set(this.i18n.isRtl() ? 'معرفناش نحمّل طلبات المشاريع، جرب تاني.' : 'Failed to load project requests. Please retry.');
       }
     });
   }
@@ -183,7 +183,7 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
 
   updateStatus(newStatus: string): void {
     const current = this.selectedRequest();
-    if (!current || current.status === newStatus) {
+    if (!current || current.status === newStatus || this.isUpdatingStatus()) {
       return;
     }
 
@@ -195,13 +195,17 @@ export class ProjectRequestsComponent implements OnInit, OnDestroy {
       next: (updated) => {
         this.isUpdatingStatus.set(false);
         this.selectedRequest.set(updated);
-        this.successMessage.set(`Status updated to "${updated.status}" successfully.`);
+        this.successMessage.set(
+          this.i18n.isRtl()
+            ? `تم تحديث الحالة إلى "${this.i18n.statusLabel(updated.status)}" بنجاح.`
+            : `Status updated to "${updated.status}" successfully.`
+        );
         // Refresh background list items
         this.loadData(false);
       },
       error: (err) => {
         this.isUpdatingStatus.set(false);
-        this.drawerError.set(err.error?.message || 'Failed to update request status.');
+        this.drawerError.set(err.error?.message || (this.i18n.isRtl() ? 'معرفناش نحدّث حالة الطلب.' : 'Failed to update request status.'));
       }
     });
   }

@@ -81,7 +81,7 @@ public class CreateContactMessageDtoTests
     [Theory]
     [InlineData("abc")]
     [InlineData("123")] // Too short (< 7 chars)
-    [InlineData("+1 2345678901234567890123")] // Too long (> 20 chars)
+    [InlineData("+1 23456789012345678901234567890123")] // Too long (> 32 chars)
     public void InvalidPhonePattern_ShouldFailValidation(string phone)
     {
         // Arrange

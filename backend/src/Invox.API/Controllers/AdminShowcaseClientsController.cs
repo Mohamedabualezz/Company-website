@@ -95,8 +95,7 @@ public class AdminShowcaseClientsController : ApiControllerBase
         }
 
         var relativeUrl = $"/uploads/clients/{safeFileName}";
-        var request = HttpContext.Request;
-        var fullUrl = $"{request.Scheme}://{request.Host}{relativeUrl}";
+        var fullUrl = Invox.API.Utilities.PublicUrlBuilder.BuildAssetUrl(HttpContext, relativeUrl);
 
         return Ok(new { logoUrl = fullUrl, relativeUrl, fileName = safeFileName });
     }
@@ -118,8 +117,15 @@ public class AdminShowcaseClientsController : ApiControllerBase
             return BadRequest(ModelState);
         }
 
-        var created = await _service.CreateAsync(dto, cancellationToken);
-        return StatusCode(StatusCodes.Status201Created, created);
+        try
+        {
+            var created = await _service.CreateAsync(dto, cancellationToken);
+            return Created($"/api/admin/showcase-clients/{created.Id}", created);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpPut("{id:guid}")]
@@ -133,19 +139,26 @@ public class AdminShowcaseClientsController : ApiControllerBase
             return BadRequest(ModelState);
         }
 
-        var existing = await _service.GetByIdAsync(id, cancellationToken);
-        var updated = await _service.UpdateAsync(id, dto, cancellationToken);
-        if (updated == null)
+        try
         {
-            return NotFound();
-        }
+            var existing = await _service.GetByIdAsync(id, cancellationToken);
+            var updated = await _service.UpdateAsync(id, dto, cancellationToken);
+            if (updated == null)
+            {
+                return NotFound();
+            }
 
-        if (!string.Equals(existing?.LogoUrl, updated.LogoUrl, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(existing?.LogoUrl, updated.LogoUrl, StringComparison.OrdinalIgnoreCase))
+            {
+                TryDeleteLocalClientLogo(existing?.LogoUrl);
+            }
+
+            return Ok(updated);
+        }
+        catch (ArgumentException ex)
         {
-            TryDeleteLocalClientLogo(existing?.LogoUrl);
+            return BadRequest(new { message = ex.Message });
         }
-
-        return Ok(updated);
     }
 
     [HttpDelete("{id:guid}")]

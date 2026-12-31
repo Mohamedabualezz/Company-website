@@ -4,6 +4,7 @@ import { FormArray, FormBuilder, FormControl, ReactiveFormsModule, Validators } 
 import { SiteContactService } from '../../../core/services/site-contact.service';
 import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 import { UpdateSiteContactSettingsDto } from '../../../core/models/site-contact.model';
+import { phoneValidator } from '../../../core/validators/form-validators';
 
 type ListFieldKey = 'emails' | 'phones' | 'whatsAppUrls' | 'facebookUrls' | 'instagramUrls';
 
@@ -115,7 +116,7 @@ export class AdminContactInfoComponent implements OnInit {
       return this.fb.nonNullable.control(value, [Validators.required, Validators.email, Validators.maxLength(256)]);
     }
     if (kind === 'phone') {
-      return this.fb.nonNullable.control(value, [Validators.required, Validators.maxLength(40)]);
+      return this.fb.nonNullable.control(value, [Validators.required, phoneValidator, Validators.maxLength(32)]);
     }
     return this.fb.nonNullable.control(value, [Validators.maxLength(500)]);
   }

@@ -20,17 +20,20 @@ public class AuthController : ApiControllerBase
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ApplicationDbContext _dbContext;
     private readonly IJwtTokenService _jwtTokenService;
+    private readonly IPasswordResetOtpService _passwordResetOtpService;
     private readonly ILogger<AuthController> _logger;
 
     public AuthController(
         UserManager<ApplicationUser> userManager,
         ApplicationDbContext dbContext,
         IJwtTokenService jwtTokenService,
+        IPasswordResetOtpService passwordResetOtpService,
         ILogger<AuthController> logger)
     {
         _userManager = userManager;
         _dbContext = dbContext;
         _jwtTokenService = jwtTokenService;
+        _passwordResetOtpService = passwordResetOtpService;
         _logger = logger;
     }
 
@@ -223,6 +226,10 @@ public class AuthController : ApiControllerBase
         var changeResult = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
         if (!changeResult.Succeeded)
         {
+            if (changeResult.Errors.Any(e => string.Equals(e.Code, "PasswordMismatch", StringComparison.OrdinalIgnoreCase)))
+            {
+                await _userManager.AccessFailedAsync(user);
+            }
             foreach (var error in changeResult.Errors)
             {
                 ModelState.AddModelError(string.Empty, error.Description);
@@ -273,6 +280,7 @@ public class AuthController : ApiControllerBase
     /// </summary>
     [HttpPost("change-password")]
     [Authorize(Policy = "FounderPolicy")]
+    [EnableRateLimiting("auth-login")]
     [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -300,6 +308,10 @@ public class AuthController : ApiControllerBase
         var changeResult = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
         if (!changeResult.Succeeded)
         {
+            if (changeResult.Errors.Any(e => string.Equals(e.Code, "PasswordMismatch", StringComparison.OrdinalIgnoreCase)))
+            {
+                await _userManager.AccessFailedAsync(user);
+            }
             foreach (var error in changeResult.Errors)
             {
                 ModelState.AddModelError(string.Empty, error.Description);
@@ -310,6 +322,7 @@ public class AuthController : ApiControllerBase
         user.MustChangePassword = false;
         await _userManager.UpdateAsync(user);
         await _userManager.UpdateSecurityStampAsync(user);
+        await _passwordResetOtpService.InvalidatePendingOtpsForUserAsync(user.Id);
 
         _logger.LogInformation("Founder {Email} successfully updated their password.", user.Email);
 
@@ -349,6 +362,7 @@ public class AuthController : ApiControllerBase
     /// </summary>
     [HttpPost("change-email")]
     [Authorize(Policy = "FounderPolicy")]
+    [EnableRateLimiting("auth-login")]
     [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -377,20 +391,39 @@ public class AuthController : ApiControllerBase
         var passwordValid = await _userManager.CheckPasswordAsync(user, request.CurrentPassword);
         if (!passwordValid)
         {
-            return BadRequest(new { message = "Incorrect password. Cannot change email without valid password confirmation." });
+            await _userManager.AccessFailedAsync(user);
+            return BadRequest(new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "Incorrect password. Cannot change email without valid password confirmation.",
+                    "كلمة المرور مش صح. مش هنقدر نغير الإيميل غير بعد تأكيد كلمة المرور.")
+            });
         }
 
         var normalizedNewEmail = request.NewEmail.Trim().ToLowerInvariant();
         if (string.Equals(user.Email, normalizedNewEmail, StringComparison.OrdinalIgnoreCase))
         {
-            return BadRequest(new { message = "New email address must be different from current email address." });
+            return BadRequest(new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "New email address must be different from current email address.",
+                    "لازم الإيميل الجديد يكون مختلف عن الإيميل الحالي.")
+            });
         }
 
         // Prevent duplicate accounts across founders
         var existingEmailOwner = await _userManager.FindByEmailAsync(normalizedNewEmail);
         if (existingEmailOwner != null && existingEmailOwner.Id != user.Id)
         {
-            return BadRequest(new { message = "The specified email address is already in use by another founder account." });
+            return BadRequest(new
+            {
+                message = ApiLocalizer.Pick(
+                    HttpContext,
+                    "The specified email address is already in use by another account.",
+                    "الإيميل ده مستخدم بالفعل في حساب تاني.")
+            });
         }
 
         // Update email and username in ASP.NET Core Identity atomically (roll back email if username update fails)
@@ -419,9 +452,10 @@ public class AuthController : ApiControllerBase
             return BadRequest(ModelState);
         }
 
-        user.EmailConfirmed = true;
+        user.EmailConfirmed = false;
         await _userManager.UpdateAsync(user);
         await _userManager.UpdateSecurityStampAsync(user);
+        await _passwordResetOtpService.InvalidatePendingOtpsForUserAsync(user.Id);
 
         _logger.LogInformation("Founder {Id} successfully updated email to {NewEmail}.", user.Id, normalizedNewEmail);
 

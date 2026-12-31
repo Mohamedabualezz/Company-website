@@ -23,7 +23,29 @@ public class FounderProfileService : IFounderProfileService
             .Where(x => x.IsPublished)
             .OrderBy(x => x.DisplayOrder)
             .ThenBy(x => x.CreatedAtUtc)
-            .Select(x => MapToDto(x))
+            .Select(entity => new FounderProfileDto
+            {
+                Id = entity.Id,
+                NameAr = entity.NameAr,
+                NameEn = entity.NameEn,
+                RoleAr = entity.RoleAr,
+                RoleEn = entity.RoleEn,
+                BioAr = entity.BioAr,
+                BioEn = entity.BioEn,
+                EducationAr = entity.EducationAr,
+                EducationEn = entity.EducationEn,
+                PhotoUrl = entity.PhotoUrl,
+                PortfolioUrl = entity.PortfolioUrl,
+                Phone = entity.Phone,
+                Email = entity.Email,
+                WhatsAppUrl = entity.WhatsAppUrl,
+                LinkedInUrl = entity.LinkedInUrl,
+                GitHubUrl = entity.GitHubUrl,
+                DisplayOrder = entity.DisplayOrder,
+                IsPublished = entity.IsPublished,
+                CreatedAtUtc = entity.CreatedAtUtc,
+                UpdatedAtUtc = entity.UpdatedAtUtc
+            })
             .ToListAsync(cancellationToken);
     }
 
@@ -33,7 +55,29 @@ public class FounderProfileService : IFounderProfileService
             .AsNoTracking()
             .OrderBy(x => x.DisplayOrder)
             .ThenBy(x => x.CreatedAtUtc)
-            .Select(x => MapToDto(x))
+            .Select(entity => new FounderProfileDto
+            {
+                Id = entity.Id,
+                NameAr = entity.NameAr,
+                NameEn = entity.NameEn,
+                RoleAr = entity.RoleAr,
+                RoleEn = entity.RoleEn,
+                BioAr = entity.BioAr,
+                BioEn = entity.BioEn,
+                EducationAr = entity.EducationAr,
+                EducationEn = entity.EducationEn,
+                PhotoUrl = entity.PhotoUrl,
+                PortfolioUrl = entity.PortfolioUrl,
+                Phone = entity.Phone,
+                Email = entity.Email,
+                WhatsAppUrl = entity.WhatsAppUrl,
+                LinkedInUrl = entity.LinkedInUrl,
+                GitHubUrl = entity.GitHubUrl,
+                DisplayOrder = entity.DisplayOrder,
+                IsPublished = entity.IsPublished,
+                CreatedAtUtc = entity.CreatedAtUtc,
+                UpdatedAtUtc = entity.UpdatedAtUtc
+            })
             .ToListAsync(cancellationToken);
     }
 

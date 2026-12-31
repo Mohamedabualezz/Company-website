@@ -11,4 +11,7 @@ public class HealthCheckResponse
     public string Environment { get; set; } = string.Empty;
     public DateTime TimestampUtc { get; set; }
     public string Uptime { get; set; } = string.Empty;
+    public bool? DatabaseConnected { get; set; }
+    public int? PendingEmailsCount { get; set; }
+    public int? FailedEmailsCount { get; set; }
 }

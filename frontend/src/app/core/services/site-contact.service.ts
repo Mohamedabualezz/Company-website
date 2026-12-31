@@ -13,10 +13,10 @@ const DEFAULT_CONTACT_SETTINGS: SiteContactSettings = {
   workingHoursEn: 'Sun – Thu, 09:00 – 20:00 Cairo Time',
   whatsAppUrl: 'https://wa.me/201000913380',
   facebookUrl: null,
-  instagramUrl: 'https://www.instagram.com/invox.eg?hvrq=MTAyZ3B6NnR1MHUxZQ==',
+  instagramUrl: 'https://www.instagram.com/invox.eg',
   whatsAppUrls: ['https://wa.me/201000913380'],
   facebookUrls: [],
-  instagramUrls: ['https://www.instagram.com/invox.eg?hvrq=MTAyZ3B6NnR1MHUxZQ=='],
+  instagramUrls: ['https://www.instagram.com/invox.eg'],
   updatedAtUtc: null
 };
 

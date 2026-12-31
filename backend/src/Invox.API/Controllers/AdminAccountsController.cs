@@ -1,11 +1,13 @@
 using Invox.API.Localization;
 using Invox.Application.Common.Interfaces;
 using Invox.Application.Common.Models;
+using Invox.Infrastructure.Hubs;
 using Invox.Infrastructure.Identity;
 using Invox.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Invox.API.Controllers;
@@ -20,6 +22,7 @@ public class AdminAccountsController : ApiControllerBase
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<IdentityRole<Guid>> _roleManager;
     private readonly ApplicationDbContext _dbContext;
+    private readonly IHubContext<DashboardHub, IDashboardClient> _dashboardHub;
     private readonly IConfiguration _configuration;
     private readonly ILogger<AdminAccountsController> _logger;
 
@@ -27,12 +30,14 @@ public class AdminAccountsController : ApiControllerBase
         UserManager<ApplicationUser> userManager,
         RoleManager<IdentityRole<Guid>> roleManager,
         ApplicationDbContext dbContext,
+        IHubContext<DashboardHub, IDashboardClient> dashboardHub,
         IConfiguration configuration,
         ILogger<AdminAccountsController> logger)
     {
         _userManager = userManager;
         _roleManager = roleManager;
         _dbContext = dbContext;
+        _dashboardHub = dashboardHub;
         _configuration = configuration;
         _logger = logger;
     }
@@ -223,6 +228,7 @@ public class AdminAccountsController : ApiControllerBase
         if (!user.IsActive)
         {
             await _userManager.UpdateSecurityStampAsync(user);
+            await DashboardHub.RevokeUserConnectionsAsync(_dashboardHub, user.Id, "account_deactivated");
         }
         else
         {
@@ -300,6 +306,8 @@ public class AdminAccountsController : ApiControllerBase
         {
             return BadRequest(new { message = FormatIdentityErrors(deleteResult.Errors) });
         }
+
+        await DashboardHub.RevokeUserConnectionsAsync(_dashboardHub, user.Id, "account_deleted");
 
         _logger.LogInformation("Founder {ActorId} deleted admin account {TargetId} ({Email}).",
             currentFounderId, user.Id, user.Email);

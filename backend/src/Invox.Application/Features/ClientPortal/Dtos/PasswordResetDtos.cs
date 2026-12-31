@@ -43,6 +43,13 @@ public class PasswordResetConfirmDto
     public string ConfirmPassword { get; set; } = string.Empty;
 }
 
+public class ConfirmEmailVerificationDto
+{
+    [Required(ErrorMessage = "Verification code is required.")]
+    [StringLength(6, MinimumLength = 6, ErrorMessage = "Verification code must be 6 digits.")]
+    public string Otp { get; set; } = string.Empty;
+}
+
 public class PasswordResetGenericResponseDto
 {
     public bool Accepted { get; init; } = true;

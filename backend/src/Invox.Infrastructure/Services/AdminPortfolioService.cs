@@ -4,6 +4,7 @@ using Invox.Application.Features.Admin.Portfolio.Dtos;
 using Invox.Application.Features.Admin.Portfolio.Services;
 using Invox.Domain.Entities;
 using Invox.Domain.Enums;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -118,13 +119,24 @@ public class AdminPortfolioService : IAdminPortfolioService
                 nameof(dto.Category));
         }
 
-        // 2. Prevent duplicate slugs
+        // 2. Prevent duplicate slugs (sargable comparison — slugs are always stored lowercase)
         var slugExists = await _context.PortfolioProjects
-            .AnyAsync(p => p.Slug.ToLower() == normalizedSlug, cancellationToken);
+            .AnyAsync(p => p.Slug == normalizedSlug, cancellationToken);
 
         if (slugExists)
         {
             throw new InvalidOperationException($"A portfolio project with slug '{normalizedSlug}' already exists.");
+        }
+
+        if (!UrlSecurityValidator.IsSafeAssetOrHttpUrl(dto.ThumbnailUrl))
+        {
+            throw new ArgumentException("Thumbnail URL must be a safe local asset path or http(s) URL.", nameof(dto.ThumbnailUrl));
+        }
+
+        var cleanedProjectUrl = string.IsNullOrWhiteSpace(dto.ProjectUrl) ? null : dto.ProjectUrl.Trim();
+        if (cleanedProjectUrl != null && !UrlSecurityValidator.IsSafeExternalHttpUrl(cleanedProjectUrl))
+        {
+            throw new ArgumentException("Project URL must be a valid http(s) URL.", nameof(dto.ProjectUrl));
         }
 
         var cleanedTechnologies = (dto.Technologies ?? [])
@@ -144,7 +156,7 @@ public class AdminPortfolioService : IAdminPortfolioService
             technologies: cleanedTechnologies,
             thumbnailUrl: dto.ThumbnailUrl.Trim(),
             galleryImages: cleanedGallery,
-            projectUrl: string.IsNullOrWhiteSpace(dto.ProjectUrl) ? null : dto.ProjectUrl.Trim(),
+            projectUrl: cleanedProjectUrl,
             isFeatured: dto.IsFeatured,
             displayOrder: dto.DisplayOrder,
             isPublished: dto.IsPublished);
@@ -154,7 +166,7 @@ public class AdminPortfolioService : IAdminPortfolioService
         {
             await _context.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException ex)
+        catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
         {
             throw new InvalidOperationException($"A portfolio project with slug '{normalizedSlug}' already exists.", ex);
         }
@@ -189,13 +201,24 @@ public class AdminPortfolioService : IAdminPortfolioService
                 nameof(dto.Category));
         }
 
-        // 2. Prevent duplicate slugs on another entity
+        // 2. Prevent duplicate slugs on another entity (sargable)
         var slugConflict = await _context.PortfolioProjects
-            .AnyAsync(p => p.Id != id && p.Slug.ToLower() == normalizedSlug, cancellationToken);
+            .AnyAsync(p => p.Id != id && p.Slug == normalizedSlug, cancellationToken);
 
         if (slugConflict)
         {
             throw new InvalidOperationException($"A portfolio project with slug '{normalizedSlug}' already exists.");
+        }
+
+        if (!UrlSecurityValidator.IsSafeAssetOrHttpUrl(dto.ThumbnailUrl))
+        {
+            throw new ArgumentException("Thumbnail URL must be a safe local asset path or http(s) URL.", nameof(dto.ThumbnailUrl));
+        }
+
+        var cleanedProjectUrl = string.IsNullOrWhiteSpace(dto.ProjectUrl) ? null : dto.ProjectUrl.Trim();
+        if (cleanedProjectUrl != null && !UrlSecurityValidator.IsSafeExternalHttpUrl(cleanedProjectUrl))
+        {
+            throw new ArgumentException("Project URL must be a valid http(s) URL.", nameof(dto.ProjectUrl));
         }
 
         var cleanedTechnologies = (dto.Technologies ?? [])
@@ -215,7 +238,7 @@ public class AdminPortfolioService : IAdminPortfolioService
             technologies: cleanedTechnologies,
             thumbnailUrl: dto.ThumbnailUrl.Trim(),
             galleryImages: cleanedGallery,
-            projectUrl: string.IsNullOrWhiteSpace(dto.ProjectUrl) ? null : dto.ProjectUrl.Trim(),
+            projectUrl: cleanedProjectUrl,
             isFeatured: dto.IsFeatured,
             displayOrder: dto.DisplayOrder,
             isPublished: dto.IsPublished);
@@ -224,7 +247,7 @@ public class AdminPortfolioService : IAdminPortfolioService
         {
             await _context.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException ex)
+        catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
         {
             throw new InvalidOperationException($"A portfolio project with slug '{normalizedSlug}' already exists.", ex);
         }
@@ -279,6 +302,9 @@ public class AdminPortfolioService : IAdminPortfolioService
 
         return list;
     }
+
+    private static bool IsUniqueConstraintViolation(DbUpdateException ex)
+        => ex.InnerException is SqlException sqlEx && (sqlEx.Number == 2601 || sqlEx.Number == 2627);
 
     private static AdminPortfolioProjectDto MapToDto(PortfolioProject entity)
     {

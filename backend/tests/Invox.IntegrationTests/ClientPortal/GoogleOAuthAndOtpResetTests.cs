@@ -187,11 +187,12 @@ public class GoogleOAuthAndOtpResetTests : IClassFixture<WebApplicationFactory<P
 
         // 5. Existing UNCONFIRMED local account must NOT be auto-linked
         var unconfirmedEmail = $"unconfirmed.{uniqueSuffix}@example.com";
+        var unconfirmedPhone = $"+2010{Random.Shared.Next(10000000, 99999999)}";
         var regResp = await client.PostAsJsonAsync("/api/client-auth/register", new ClientRegisterRequest
         {
             FullName = "Local Unconfirmed",
             Email = unconfirmedEmail,
-            Phone = "+201001234567",
+            Phone = unconfirmedPhone,
             Password = "Password1"
         });
         Assert.Equal(HttpStatusCode.Created, regResp.StatusCode);
@@ -249,13 +250,14 @@ public class GoogleOAuthAndOtpResetTests : IClassFixture<WebApplicationFactory<P
 
         var suffix = Guid.NewGuid().ToString("N")[..8];
         var email = $"otpuser.{suffix}@example.com";
+        var uniquePhone = $"+2011{Random.Shared.Next(10000000, 99999999)}";
 
         // 1. Register user and capture active JWT session
         var regResp = await client.PostAsJsonAsync("/api/client-auth/register", new ClientRegisterRequest
         {
             FullName = "OTP Tester",
             Email = email,
-            Phone = "+201009998877",
+            Phone = uniquePhone,
             Password = "OldPassword1"
         });
         Assert.Equal(HttpStatusCode.Created, regResp.StatusCode);
@@ -407,6 +409,11 @@ public class GoogleOAuthAndOtpResetTests : IClassFixture<WebApplicationFactory<P
         emailFake.SentEmails.Clear();
         var req2Resp = await client.PostAsJsonAsync("/api/client-auth/password-reset/request", new PasswordResetRequestDto { Email = email });
         Assert.Equal(HttpStatusCode.OK, req2Resp.StatusCode);
+        var deadline = DateTime.UtcNow.AddSeconds(3);
+        while (!emailFake.SentEmails.Any(e => e.Recipient == email) && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(25);
+        }
         var googleOnlyEmail2 = Assert.Single(emailFake.SentEmails, e => e.Recipient == email);
 
         var otp2 = Regex.Match(googleOnlyEmail2.PlainTextBody, @"\b(\d{6})\b").Groups[1].Value;
@@ -579,10 +586,10 @@ public class GoogleOAuthAndOtpResetTests : IClassFixture<WebApplicationFactory<P
         Assert.Equal(HttpStatusCode.OK, customEmailResp.StatusCode);
         var customEmailBody = await customEmailResp.Content.ReadAsStringAsync();
         Assert.Contains("\"emailSent\":true", customEmailBody);
-        Assert.Equal(2, emailFake.SentEmails.Count(e => e.Recipient == reqClientEmail));
         using (var scope = factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            Assert.Contains(db.OutboxEmails, e => e.Recipient == reqClientEmail && e.Subject.Contains("Follow Up"));
             Assert.Contains(db.ClientMessages, m => m.ClientId == clientId && m.Subject == "Follow Up" && m.SenderRole == "Admin");
         }
     }

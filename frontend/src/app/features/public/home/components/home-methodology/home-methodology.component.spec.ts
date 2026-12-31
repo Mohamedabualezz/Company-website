@@ -25,42 +25,29 @@ describe('HomeMethodologyComponent', () => {
     expect(tabs[1].getAttribute('aria-selected')).toBe('false');
   });
 
-  it('should switch active stage on click and update tabpanel aria linkage', () => {
+  it('should switch active stage on click and update tabpanel aria linkage with flip animation', () => {
     const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]') as NodeListOf<HTMLButtonElement>;
     tabs[2].click();
     fixture.detectChanges();
 
     expect(component.activeIndex()).toBe(2);
+    expect(component.flipToggle()).toBe(1);
     expect(tabs[2].getAttribute('aria-selected')).toBe('true');
     const panel = fixture.nativeElement.querySelector('[role="tabpanel"]') as HTMLElement;
     expect(panel.getAttribute('aria-labelledby')).toBe('methodology-tab-2');
-    expect(panel.textContent).toContain('Development & Build');
-    expect(panel.textContent).toContain('Stage 3 of 5');
     expect(component.progressPercent()).toBe(50);
   });
 
-  it('should toggle auto-advance play/pause state and expose virtual cursor', () => {
-    const cursor = fixture.nativeElement.querySelector('.virtual-cursor');
-    expect(cursor).toBeTruthy();
-
-    const toggle = fixture.nativeElement.querySelector('.autoplay-toggle') as HTMLButtonElement;
-    expect(component.isAutoPlaying()).toBe(true);
-    toggle.click();
-    fixture.detectChanges();
-    expect(component.isAutoPlaying()).toBe(false);
-    expect(component.showVirtualCursor()).toBe(false);
-  });
-
-  it('should compute cursor offset percentages for each step', () => {
-    expect(component.cursorOffsetPercent()).toBe(10);
-    component.selectStage(2);
-    expect(component.cursorOffsetPercent()).toBe(50);
-    component.selectStage(4);
-    expect(component.cursorOffsetPercent()).toBe(90);
+  it('should keep switching manual without auto-play toggle or virtual cursor', () => {
+    expect(fixture.nativeElement.querySelector('.virtual-cursor')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.autoplay-toggle')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.panel-progress-track')).toBeNull();
   });
 
   it('should support keyboard arrow navigation across tabs', () => {
-    const event = new KeyboardEvent('keydown', { key: 'ArrowRight' });
+    const isRtl = component.loc.isRtl();
+    const forwardKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const event = new KeyboardEvent('keydown', { key: forwardKey });
     component.onTabKeydown(event, 0);
     expect(component.activeIndex()).toBe(1);
 

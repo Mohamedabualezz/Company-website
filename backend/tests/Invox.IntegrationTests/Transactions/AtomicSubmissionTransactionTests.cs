@@ -101,6 +101,7 @@ public class AtomicSubmissionTransactionTests : IClassFixture<WebApplicationFact
         Assert.NotNull(notification);
 
         var outboxEmail = await context.OutboxEmails
+            .OrderByDescending(e => e.CreatedAtUtc)
             .FirstOrDefaultAsync(e => e.Subject.Contains("Network Architecture Consultation"));
         Assert.NotNull(outboxEmail);
 

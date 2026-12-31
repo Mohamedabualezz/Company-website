@@ -71,7 +71,7 @@ public class PortfolioService : IPortfolioService
 
         return await _context.PortfolioProjects
             .AsNoTracking()
-            .Where(p => p.IsPublished && p.Slug.ToLower() == normalizedSlug)
+            .Where(p => p.IsPublished && p.Slug == normalizedSlug)
             .Select(p => new PortfolioProjectDto
             {
                 Id = p.Id,

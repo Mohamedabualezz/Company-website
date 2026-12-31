@@ -25,7 +25,8 @@ export function pageVisibilityGuard(page: ToggleablePublicPage): CanActivateFn {
       return isPageVisible(page, heroService) ? true : router.createUrlTree(['/']);
     }
 
-    return heroService.getPublicSettings().pipe(
+    const request$ = heroService.getInFlight() ?? heroService.getPublicSettings();
+    return request$.pipe(
       map(() => (isPageVisible(page, heroService) ? true : router.createUrlTree(['/']))),
       catchError(() => of(true))
     );

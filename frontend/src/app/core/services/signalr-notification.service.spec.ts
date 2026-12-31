@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
 import { SignalRNotificationService } from './signalr-notification.service';
 import { AdminAuthService } from './admin-auth.service';
 
@@ -7,12 +8,14 @@ describe('SignalRNotificationService', () => {
   let authServiceMock: {
     isAuthenticated: ReturnType<typeof vi.fn>;
     getAccessToken: ReturnType<typeof vi.fn>;
+    sessionEnded$: Subject<void>;
   };
 
   beforeEach(() => {
     authServiceMock = {
       isAuthenticated: vi.fn(),
-      getAccessToken: vi.fn()
+      getAccessToken: vi.fn(),
+      sessionEnded$: new Subject<void>()
     };
 
     TestBed.configureTestingModule({

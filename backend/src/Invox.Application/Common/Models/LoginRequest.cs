@@ -18,6 +18,7 @@ public class LoginRequest
     public string? Email { get; set; }
 
     [Required]
+    [MaxLength(128)]
     public string Password { get; set; } = string.Empty;
 
     public string ResolveIdentifier()

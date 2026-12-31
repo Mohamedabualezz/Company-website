@@ -21,24 +21,23 @@ public class AdminMetricsService : IAdminMetricsService
         Guid founderUserId,
         CancellationToken cancellationToken = default)
     {
-        // 1. Database-side aggregate counts
-        var totalProjectRequests = await _context.ProjectRequests
-            .CountAsync(cancellationToken);
+        // 1. Database-side aggregate counts (grouped queries to cut round-trips)
+        var projectStatusCounts = await _context.ProjectRequests
+            .GroupBy(r => r.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToListAsync(cancellationToken);
 
-        var newProjectRequests = await _context.ProjectRequests
-            .Where(r => r.Status == ProjectRequestStatus.New)
-            .CountAsync(cancellationToken);
+        var totalProjectRequests = projectStatusCounts.Sum(x => x.Count);
+        var newProjectRequests = projectStatusCounts.FirstOrDefault(x => x.Status == ProjectRequestStatus.New)?.Count ?? 0;
+        var inReviewProjectRequests = projectStatusCounts.FirstOrDefault(x => x.Status == ProjectRequestStatus.InReview)?.Count ?? 0;
 
-        var inReviewProjectRequests = await _context.ProjectRequests
-            .Where(r => r.Status == ProjectRequestStatus.InReview)
-            .CountAsync(cancellationToken);
+        var contactStatusCounts = await _context.ContactMessages
+            .GroupBy(m => m.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToListAsync(cancellationToken);
 
-        var totalContactMessages = await _context.ContactMessages
-            .CountAsync(cancellationToken);
-
-        var unreadContactMessages = await _context.ContactMessages
-            .Where(m => m.Status == ContactMessageStatus.Unread)
-            .CountAsync(cancellationToken);
+        var totalContactMessages = contactStatusCounts.Sum(x => x.Count);
+        var unreadContactMessages = contactStatusCounts.FirstOrDefault(x => x.Status == ContactMessageStatus.Unread)?.Count ?? 0;
 
         var unreadClientMessages = await _context.ClientMessages
             .Where(m => m.SenderRole == "Client" && !m.IsReadByAdmin)

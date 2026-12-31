@@ -57,6 +57,7 @@ public class GlobalExceptionHandlerMiddleware
                 : (isAr ? "حدث خطأ غير متوقع في الخادم. يرجى المحاولة لاحقاً." : "An unexpected server error occurred. Please try again later."),
             Instance = context.Request.Path
         };
+        problemDetails.Extensions["traceId"] = System.Diagnostics.Activity.Current?.Id ?? context.TraceIdentifier;
 
         var responseJson = JsonSerializer.Serialize(problemDetails);
         return context.Response.WriteAsync(responseJson);

@@ -7,6 +7,7 @@ using Invox.Application.Features.ClientPortal.Dtos;
 using Invox.Application.Features.ProjectRequests.Dtos;
 using Invox.IntegrationTests.Admin;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Invox.IntegrationTests.ClientPortal;
@@ -87,7 +88,34 @@ public class ClientPortalIntegrationTests : AdminTestBase
         var projB = await projBResp.Content.ReadFromJsonAsync<ProjectRequestResponseDto>(JsonOptions);
         Assert.NotNull(projB);
 
-        // 4. Verify Isolation: Client A sees ONLY guestReq (NOT Client B's project) and cannot access /api/admin/clients
+        // 4. Verify Pre-Hijacking gate: unconfirmed Client A sees NO past guest requests yet
+        var preVerifyProjectsResp = await clientAHttp.GetAsync("/api/client-portal/projects");
+        Assert.Equal(HttpStatusCode.OK, preVerifyProjectsResp.StatusCode);
+        var preVerifyProjects = await preVerifyProjectsResp.Content.ReadFromJsonAsync<List<ClientProjectSummaryDto>>(JsonOptions);
+        Assert.NotNull(preVerifyProjects);
+        Assert.Empty(preVerifyProjects);
+
+        // Confirm Client A email ownership (simulating successful 6-digit OTP verification)
+        using (var scope = Factory.Services.CreateScope())
+        {
+            var userManager = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<Invox.Infrastructure.Identity.ApplicationUser>>();
+            var userA = await userManager.FindByEmailAsync(emailA);
+            Assert.NotNull(userA);
+            userA!.EmailConfirmed = true;
+            await userManager.UpdateAsync(userA);
+        }
+
+        // Log in after confirmation so the fresh token carries the linked ClientId
+        var loginAResp = await Client.PostAsJsonAsync("/api/client-auth/login", new ClientLoginRequest
+        {
+            Email = emailA,
+            Password = "Password123!"
+        });
+        Assert.Equal(HttpStatusCode.OK, loginAResp.StatusCode);
+        var verifiedAuthA = await loginAResp.Content.ReadFromJsonAsync<ClientAuthResponse>(JsonOptions);
+        clientAHttp.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", verifiedAuthA!.AccessToken);
+
+        // 4b. Verify Isolation: Client A sees ONLY guestReq (NOT Client B's project) and cannot access /api/admin/clients
         var projectsAResp = await clientAHttp.GetAsync("/api/client-portal/projects");
         Assert.Equal(HttpStatusCode.OK, projectsAResp.StatusCode);
         var projectsA = await projectsAResp.Content.ReadFromJsonAsync<List<ClientProjectSummaryDto>>(JsonOptions);
@@ -113,14 +141,14 @@ public class ClientPortalIntegrationTests : AdminTestBase
         });
         Assert.Equal(HttpStatusCode.Created, sendMsgResp.StatusCode);
 
-        var adminClientResp = await founderHttp.GetAsync($"/api/admin/clients/{authA.Profile.ClientId}");
+        var adminClientResp = await founderHttp.GetAsync($"/api/admin/clients/{verifiedAuthA.Profile.ClientId}");
         Assert.Equal(HttpStatusCode.OK, adminClientResp.StatusCode);
         var adminClientDetail = await adminClientResp.Content.ReadFromJsonAsync<AdminClientDetailDto>(JsonOptions);
         Assert.NotNull(adminClientDetail);
         Assert.Contains(adminClientDetail.Messages, m => m.Body.Contains("scoping call") && m.SenderRole == "Client");
 
         var adminReplyResp = await founderHttp.PostAsJsonAsync(
-            $"/api/admin/clients/{authA.Profile.ClientId}/messages",
+            $"/api/admin/clients/{verifiedAuthA.Profile.ClientId}/messages",
             new SendClientMessageDto { Subject = "Re: Timeline inquiry", Body = "Let's meet tomorrow at 2 PM." });
         Assert.Equal(HttpStatusCode.Created, adminReplyResp.StatusCode);
 

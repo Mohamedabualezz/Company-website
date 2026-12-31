@@ -1,5 +1,7 @@
 using Invox.Application.Common.Interfaces;
+using Invox.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -11,17 +13,20 @@ public class FounderProvisioningService : IFounderProvisioningService
 
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<IdentityRole<Guid>> _roleManager;
+    private readonly ApplicationDbContext _dbContext;
     private readonly IConfiguration _configuration;
     private readonly ILogger<FounderProvisioningService> _logger;
 
     public FounderProvisioningService(
         UserManager<ApplicationUser> userManager,
         RoleManager<IdentityRole<Guid>> roleManager,
+        ApplicationDbContext dbContext,
         IConfiguration configuration,
         ILogger<FounderProvisioningService> logger)
     {
         _userManager = userManager;
         _roleManager = roleManager;
+        _dbContext = dbContext;
         _configuration = configuration;
         _logger = logger;
     }
@@ -158,18 +163,26 @@ public class FounderProvisioningService : IFounderProvisioningService
                     userUpdated = true;
                 }
 
-                // Always keep founder password synced with environment variable so production logins stay authoritative
-                var canLogin = await _userManager.CheckPasswordAsync(existingUser, password);
-                if (!canLogin)
+                // Never silently revert founder passwords on app restart/recycle unless explicitly requested
+                var forceReset = string.Equals(
+                    _configuration["RESET_FOUNDER_PASSWORDS"],
+                    "true",
+                    StringComparison.OrdinalIgnoreCase);
+
+                if (forceReset)
                 {
-                    var resetToken = await _userManager.GeneratePasswordResetTokenAsync(existingUser);
-                    var resetResult = await _userManager.ResetPasswordAsync(existingUser, resetToken, password);
-                    if (!resetResult.Succeeded)
+                    var canLogin = await _userManager.CheckPasswordAsync(existingUser, password);
+                    if (!canLogin)
                     {
-                        var errors = string.Join("; ", resetResult.Errors.Select(e => e.Description));
-                        throw new InvalidOperationException($"Failed to sync password for founder {i} account ({email}): {errors}");
+                        var resetToken = await _userManager.GeneratePasswordResetTokenAsync(existingUser);
+                        var resetResult = await _userManager.ResetPasswordAsync(existingUser, resetToken, password);
+                        if (!resetResult.Succeeded)
+                        {
+                            var errors = string.Join("; ", resetResult.Errors.Select(e => e.Description));
+                            throw new InvalidOperationException($"Failed to sync password for founder {i} account ({email}): {errors}");
+                        }
+                        _logger.LogInformation("Reset password from environment configuration for founder account (RESET_FOUNDER_PASSWORDS=true): {Email}", email);
                     }
-                    _logger.LogInformation("Synced password from environment configuration for founder account: {Email}", email);
                 }
 
                 // Clear any previous lockout / failed attempts so the founder can sign in immediately
@@ -199,7 +212,7 @@ public class FounderProvisioningService : IFounderProvisioningService
             }
         }
 
-        // 3. Clean up only known orphaned legacy placeholder accounts (never delete accounts added from settings)
+        // 3. Clean up only known orphaned legacy placeholder accounts (never delete real/custom accounts)
         var legacyPlaceholderEmails = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "founder1@invox.local",
@@ -211,11 +224,19 @@ public class FounderProvisioningService : IFounderProvisioningService
         {
             if (!string.IsNullOrEmpty(user.Email) && !configuredEmails.Contains(user.Email))
             {
-                if (legacyPlaceholderEmails.Contains(user.Email) ||
-                    user.Email.StartsWith("f1@", StringComparison.OrdinalIgnoreCase))
+                if (legacyPlaceholderEmails.Contains(user.Email))
                 {
+                    var reads = await _dbContext.NotificationReads
+                        .Where(nr => nr.FounderUserId == user.Id)
+                        .ToListAsync(cancellationToken);
+                    if (reads.Count > 0)
+                    {
+                        _dbContext.NotificationReads.RemoveRange(reads);
+                        await _dbContext.SaveChangesAsync(cancellationToken);
+                    }
+
                     await _userManager.DeleteAsync(user);
-                    _logger.LogInformation("Cleaned up orphaned temporary account: {Email}", user.Email);
+                    _logger.LogInformation("Cleaned up orphaned legacy placeholder account: {Email}", user.Email);
                 }
             }
         }

@@ -153,10 +153,9 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   executeLogout(): void {
     this.showLogoutConfirm.set(false);
     this.signalRService.stopConnection();
-    void this.webPush.unsubscribeSilently().finally(() => {
-      this.authService.logout(false);
-      this.router.navigate(['/']);
-    });
+    void this.webPush.unsubscribeSilently().catch(() => {});
+    this.authService.logout(false);
+    this.router.navigate(['/']);
   }
 
   dismissToast(toastId: string): void {
@@ -172,7 +171,9 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
       }
       this.dismissToast(toast.id);
     } else if (toast.type === 'contact-message') {
-      const isClientPortal = /client portal message/i.test(toast.title || '');
+      const isClientPortal =
+        toast.notificationType === 'ClientMessageReceived' ||
+        /client portal message/i.test(toast.title || '');
       if (isClientPortal && toast.relatedEntityId) {
         this.router.navigate(['/admin/clients', toast.relatedEntityId]);
       } else if (toast.relatedEntityId) {

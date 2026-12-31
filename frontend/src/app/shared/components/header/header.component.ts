@@ -98,7 +98,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   onLogoClick(event?: Event): void {
     this.closeMobileMenu();
-    if (this.router.url === '/' || this.router.url === '') {
+    const path = (this.router.url || '/').split('?')[0].split('#')[0];
+    if (path === '/' || path === '') {
       if (typeof window !== 'undefined') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }

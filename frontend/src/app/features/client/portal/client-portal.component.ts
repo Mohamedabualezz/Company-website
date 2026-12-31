@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { nonWhitespaceValidator, phoneValidator, requireLetterValidator, toAsciiDigits } from '../../../core/validators/form-validators';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ClientAuthService } from '../../../core/services/client-auth.service';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
@@ -65,6 +66,12 @@ export class ClientPortalComponent implements OnInit {
   readonly settingsError = signal<{ ar: string; en: string } | string | null>(null);
   readonly pushFeedback = signal<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  // Email verification state (unlocks past guest requests)
+  readonly verifyEmailSent = signal<boolean>(false);
+  readonly isSendingVerifyOtp = signal<boolean>(false);
+  readonly isConfirmingVerifyOtp = signal<boolean>(false);
+  verifyEmailOtp = '';
+
   readonly unreadCount = computed(() => this.profile()?.unreadMessagesCount ?? 0);
 
   readonly projectTypes = [
@@ -84,8 +91,8 @@ export class ClientPortalComponent implements OnInit {
 
     this.route.queryParamMap.subscribe(params => {
       const tab = params.get('tab');
-      if (tab === 'new' || tab === 'messages' || tab === 'settings' || tab === 'projects') {
-        this.switchTab(tab);
+      if ((tab === 'new' || tab === 'messages' || tab === 'settings' || tab === 'projects') && tab !== this.activeTab()) {
+        this.switchTab(tab, false);
       }
     });
 
@@ -99,20 +106,28 @@ export class ClientPortalComponent implements OnInit {
     this.contactPhoneInput = p?.phone || '';
 
     this.profileForm = this.fb.group({
-      fullName: [p?.fullName || '', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
-      phone: [p?.phone || '', [Validators.required, Validators.pattern(/^[+0-9\s-]{7,20}$/)]],
+      fullName: [p?.fullName || '', [Validators.required, nonWhitespaceValidator, Validators.minLength(2), Validators.maxLength(150)]],
+      phone: [p?.phone || '', [Validators.required, phoneValidator]],
       companyName: [p?.companyName || '', [Validators.maxLength(150)]]
     });
 
     this.passwordForm = this.fb.group({
       currentPassword: [''],
-      newPassword: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(100)]],
+      newPassword: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(100), requireLetterValidator]],
       confirmPassword: ['', [Validators.required]]
     });
   }
 
-  switchTab(tab: PortalTab): void {
+  switchTab(tab: PortalTab, syncUrl: boolean = true): void {
     this.activeTab.set(tab);
+    if (syncUrl) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { tab: tab === 'projects' ? null : tab },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+    }
     this.bannerMessage.set(null);
     this.errorBanner.set(null);
     this.newProjectError.set(null);
@@ -143,7 +158,9 @@ export class ClientPortalComponent implements OnInit {
           companyName: p.companyName || ''
         });
       },
-      error: () => {}
+      error: () => {
+        this.errorBanner.set(this.loc.isRtl() ? 'مش قادرين نحمّل بيانات حسابك دلوقتي. جرب تاني.' : 'Failed to load your profile.');
+      }
     });
   }
 
@@ -172,6 +189,7 @@ export class ClientPortalComponent implements OnInit {
       },
       error: () => {
         this.isLoadingMessages.set(false);
+        this.errorBanner.set(this.loc.isRtl() ? 'مش قادرين نحمّل الرسايل دلوقتي. جرب تاني.' : 'Failed to load messages.');
       }
     });
   }
@@ -196,19 +214,20 @@ export class ClientPortalComponent implements OnInit {
     }
 
     const details = this.projectDetailsInput.trim();
-    if (details.length < 5) {
+    if (details.length < 15) {
       this.newProjectError.set(
         this.loc.isRtl()
-          ? 'يرجى كتابة تفاصيل النظام أو المحتوى المطلوب لمشروعك.'
-          : 'Please write the details or requirements of your requested system.'
+          ? 'اكتب تفاصيل المشروع أو الفكرة بتاعتك (15 حرف على الأقل) عشان نقدر نساعدك صح.'
+          : 'Please write at least 15 characters describing your project requirements.'
       );
       return;
     }
 
     const phone = this.contactPhoneInput.trim();
-    if (!/^[+0-9\s-]{7,20}$/.test(phone)) {
+    const asciiPhone = toAsciiDigits(phone);
+    if (!asciiPhone || asciiPhone.length > 32 || !/^[+0-9\s\-()]+$/.test(asciiPhone) || asciiPhone.replace(/\D/g, '').length < 7) {
       this.newProjectError.set(
-        this.loc.isRtl() ? 'يرجى إدخال رقم تواصل صحيح (7 أرقام على الأقل).' : 'Please enter a valid contact phone number.'
+        this.loc.isRtl() ? 'اكتب رقم موبايل صحيح (7 أرقام على الأقل).' : 'Please enter a valid contact phone number.'
       );
       return;
     }
@@ -325,8 +344,12 @@ export class ClientPortalComponent implements OnInit {
         if (p) this.profile.set({ ...p, avatarUrl: null });
         this.settingsNotice.set({ ar: 'تمت إزالة الصورة الشخصية.', en: 'Profile photo removed.' });
       },
-      error: () => {
+      error: (err) => {
         this.isUploadingAvatar.set(false);
+        this.settingsError.set(
+          err.error?.message ||
+          (this.loc.isRtl() ? 'معرفناش نمسح الصورة دلوقتي، جرب تاني.' : 'Failed to remove profile photo.')
+        );
       }
     });
   }
@@ -467,11 +490,63 @@ export class ClientPortalComponent implements OnInit {
     }
   }
 
-  logout(): void {
-    void this.webPush.unsubscribeSilently().finally(() => {
-      this.clientAuth.logout(false);
-      this.router.navigate(['/']);
+  sendEmailVerificationCode(): void {
+    if (this.isSendingVerifyOtp()) return;
+    this.isSendingVerifyOtp.set(true);
+    this.errorBanner.set(null);
+    this.bannerMessage.set(null);
+
+    this.clientAuth.requestEmailVerification().subscribe({
+      next: (res) => {
+        this.isSendingVerifyOtp.set(false);
+        this.verifyEmailSent.set(true);
+        this.bannerMessage.set(
+          res.message ||
+          (this.loc.isRtl() ? 'بعتنالك كود تأكيد من 6 أرقام على إيميلك.' : 'A 6-digit verification code has been sent to your email.')
+        );
+      },
+      error: (err) => {
+        this.isSendingVerifyOtp.set(false);
+        this.errorBanner.set(
+          err.error?.message ||
+          (this.loc.isRtl() ? 'معرفناش نبعت الكود دلوقتي، جرب تاني.' : 'Could not send verification code. Please try again.')
+        );
+      }
     });
+  }
+
+  confirmEmailVerificationCode(): void {
+    const code = toAsciiDigits(this.verifyEmailOtp.trim());
+    if (code.length !== 6 || this.isConfirmingVerifyOtp()) return;
+    this.isConfirmingVerifyOtp.set(true);
+    this.errorBanner.set(null);
+    this.bannerMessage.set(null);
+
+    this.clientAuth.confirmEmailVerification(code).subscribe({
+      next: (res) => {
+        this.isConfirmingVerifyOtp.set(false);
+        this.verifyEmailOtp = '';
+        this.verifyEmailSent.set(false);
+        this.profile.set(res.profile);
+        this.bannerMessage.set(
+          this.loc.isRtl() ? 'تم تأكيد إيميلك بنجاح! دي كل طلباتك السابقة مربوطة بحسابك.' : 'Email verified! Your previous requests are now unlocked.'
+        );
+        this.loadProjects();
+      },
+      error: (err) => {
+        this.isConfirmingVerifyOtp.set(false);
+        this.errorBanner.set(
+          err.error?.message ||
+          (this.loc.isRtl() ? 'الكود مش صحيح، تأكد وجرب تاني.' : 'Invalid verification code. Please try again.')
+        );
+      }
+    });
+  }
+
+  logout(): void {
+    void this.webPush.unsubscribeSilently().catch(() => {});
+    this.clientAuth.logout(false);
+    this.router.navigate(['/']);
   }
 
   formatProjectType(type: string): string {

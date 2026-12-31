@@ -57,7 +57,7 @@ export class ClientsComponent implements OnInit {
       },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('Failed to load clients. Please retry.');
+        this.errorMessage.set(this.i18n.isRtl() ? 'معرفناش نحمّل قايمة العملاء، جرب تاني.' : 'Failed to load clients. Please retry.');
       }
     });
   }

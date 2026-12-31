@@ -67,8 +67,15 @@ public class ProjectRequestService : IProjectRequestService
             // Existing client: check whether they have actual previous requests
             isReturningClient = client.ProjectRequests.Any();
 
-            // Update contact details with any newly provided information
-            client.UpdateDetails(fullName, rawPhone, companyName);
+            // Never let unauthenticated public submissions overwrite an existing client's contact profile;
+            // only fill currently empty fields. The submitted snapshot is always stored on ProjectRequest.
+            var fillName = string.IsNullOrWhiteSpace(client.FullName) ? fullName : null;
+            var fillPhone = string.IsNullOrWhiteSpace(client.Phone) ? rawPhone : null;
+            var fillCompany = string.IsNullOrWhiteSpace(client.CompanyName) ? companyName : null;
+            if (fillName != null || fillPhone != null || fillCompany != null)
+            {
+                client.UpdateDetails(fillName, fillPhone, fillCompany);
+            }
         }
         else
         {
@@ -116,10 +123,21 @@ public class ProjectRequestService : IProjectRequestService
             subject: $"[INVOX Inquiry] New Project Request: {referenceNumber} - {projectRequest.FullName} [{clientStatusLabel}]",
             body: htmlBody);
 
-        // 7. Commit client, customer submission, persistent notification, and outbox email in one transaction
+        // 6b. Automated confirmation email to customer with reference number
+        var safeName = System.Net.WebUtility.HtmlEncode(projectRequest.FullName);
+        var safeRef = System.Net.WebUtility.HtmlEncode(referenceNumber);
+        var confirmationHtml = $@"<div dir=""rtl"" style=""font-family:'Segoe UI',Tahoma,Arial,sans-serif;padding:24px;background:#f8fafc;color:#0f172a;""><div style=""max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;""><h2 style=""margin:0 0 12px;color:#0f2342;"">أهلاً بك يا {safeName}، استلمنا طلب مشروعك!</h2><p style=""margin:0 0 12px;line-height:1.7;"">شكراً لتواصلك مع فريق <strong>INVOX</strong>. تم تسجيل طلبك بنجاح وهنراجع تفاصيله ونتواصل معاك في أقرب وقت (عادةً خلال يوم عمل واحد).</p><div style=""padding:12px 16px;background:#f1f5f9;border-radius:8px;font-weight:700;direction:ltr;text-align:center;margin:16px 0;"">{safeRef}</div><p style=""margin:0;color:#64748b;font-size:13px;direction:ltr;text-align:left;"">We received your project request ({safeRef}) and will follow up within one business day.</p></div></div>";
+
+        var customerConfirmationEmail = new OutboxEmail(
+            recipient: projectRequest.Email,
+            subject: "تم استلام طلب مشروعك بنجاح | INVOX",
+            body: confirmationHtml);
+
+        // 7. Commit client, customer submission, persistent notification, and outbox emails in one transaction
         _context.ProjectRequests.Add(projectRequest);
         _context.Notifications.Add(notification);
         _context.OutboxEmails.Add(outboxEmail);
+        _context.OutboxEmails.Add(customerConfirmationEmail);
 
         await _context.SaveChangesAsync(cancellationToken);
 
@@ -138,6 +156,33 @@ public class ProjectRequestService : IProjectRequestService
         };
     }
 
+    public static string ConvertToAsciiDigits(string? input)
+    {
+        if (string.IsNullOrEmpty(input))
+        {
+            return string.Empty;
+        }
+
+        var chars = new char[input.Length];
+        for (var i = 0; i < input.Length; i++)
+        {
+            var ch = input[i];
+            if (ch is >= '٠' and <= '٩')
+            {
+                chars[i] = (char)('0' + (ch - '٠'));
+            }
+            else if (ch is >= '۰' and <= '۹')
+            {
+                chars[i] = (char)('0' + (ch - '۰'));
+            }
+            else
+            {
+                chars[i] = ch;
+            }
+        }
+        return new string(chars);
+    }
+
     public static string NormalizePhoneDigits(string? phone)
     {
         if (string.IsNullOrWhiteSpace(phone))
@@ -145,7 +190,8 @@ public class ProjectRequestService : IProjectRequestService
             return string.Empty;
         }
 
-        var digits = new string(phone.Where(char.IsDigit).ToArray());
+        var ascii = ConvertToAsciiDigits(phone);
+        var digits = new string(ascii.Where(c => c is >= '0' and <= '9').ToArray());
 
         // Strip international 00 prefix (e.g. 002010... -> 2010...)
         if (digits.StartsWith("00", StringComparison.Ordinal) && digits.Length > 9)
