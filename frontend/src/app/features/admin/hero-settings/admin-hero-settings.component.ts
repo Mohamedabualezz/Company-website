@@ -66,6 +66,9 @@ export class AdminHeroSettingsComponent implements OnInit {
   readonly activeSection = signal<HomeSectionKey | null>(null);
   readonly sectionsDraft = signal<HomeSectionsContent>(cloneDefaultHomeSections());
   readonly sectionsDirty = signal<boolean>(false);
+  readonly armedServiceDragIndex = signal<number | null>(null);
+  readonly draggedServiceIndex = signal<number | null>(null);
+  readonly dragOverServiceIndex = signal<number | null>(null);
 
   private lastSavedSnapshot: SiteHeroSettings | null = null;
 
@@ -85,8 +88,8 @@ export class AdminHeroSettingsComponent implements OnInit {
       icon: 'services',
       titleAr: 'سكشن الخدمات (الرئيسية)',
       titleEn: 'Services Section (Home)',
-      descAr: 'عنوان القسم والشارة + تعديل وإظهار/إخفاء كروت الخدمات الـ 5 وشريط الطلب المخصص.',
-      descEn: 'Section heading, all 5 service cards with visibility toggles, and the custom project CTA strip.'
+      descAr: 'عنوان القسم والشارة + تعديل وترتيب وإظهار/إخفاء كروت الخدمات الـ 5 وشريط الطلب المخصص.',
+      descEn: 'Section heading, edit, reorder, and show/hide all 5 service cards, plus the custom project CTA strip.'
     },
     {
       key: 'services-page',
@@ -304,6 +307,13 @@ export class AdminHeroSettingsComponent implements OnInit {
     }
   }
 
+  @HostListener('document:mouseup')
+  onDocumentMouseUp(): void {
+    if (this.draggedServiceIndex() === null && this.armedServiceDragIndex() !== null) {
+      this.armedServiceDragIndex.set(null);
+    }
+  }
+
   openSection(key: HomeSectionKey): void {
     this.successMessage.set(null);
     this.errorMessage.set(null);
@@ -311,6 +321,7 @@ export class AdminHeroSettingsComponent implements OnInit {
   }
 
   closeSection(): void {
+    this.onServiceDragEnd();
     if (this.lastSavedSnapshot && (this.form.dirty || this.sectionsDirty())) {
       this.patchAll(this.lastSavedSnapshot);
     }
@@ -415,6 +426,103 @@ export class AdminHeroSettingsComponent implements OnInit {
       servicesPageItems: s.servicesPageItems.map(item => item.id === serviceId ? { ...item, isVisible } : item)
     }));
     this.markSectionsDirty();
+  }
+
+  getHomeServiceSlot(serviceId: string): 'primary' | 'secondary' | 'hidden' {
+    const draft = this.sectionsDraft();
+    const hiddenPageIds = new Set(
+      (draft.servicesPageItems ?? [])
+        .filter(item => item.isVisible === false)
+        .map(item => item.id)
+    );
+    const visibleIds = draft.servicesCards
+      .filter(c => c.isVisible !== false && !hiddenPageIds.has(c.id))
+      .map(c => c.id);
+    const pos = visibleIds.indexOf(serviceId);
+    if (pos === -1) return 'hidden';
+    return pos < 3 ? 'primary' : 'secondary';
+  }
+
+  moveServiceCard(index: number, direction: -1 | 1): void {
+    this.reorderServiceCard(index, index + direction);
+  }
+
+  reorderServiceCard(fromIndex: number, toIndex: number): void {
+    const cards = this.sectionsDraft().servicesCards;
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= cards.length ||
+      toIndex >= cards.length
+    ) {
+      return;
+    }
+
+    this.sectionsDraft.update(s => {
+      const next = [...s.servicesCards];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, moved);
+      return { ...s, servicesCards: next };
+    });
+    this.markSectionsDirty();
+  }
+
+  armServiceDrag(index: number): void {
+    this.armedServiceDragIndex.set(index);
+  }
+
+  onServiceDragStart(event: DragEvent, index: number): void {
+    if (this.armedServiceDragIndex() !== index) {
+      event.preventDefault();
+      return;
+    }
+    this.draggedServiceIndex.set(index);
+    this.dragOverServiceIndex.set(index);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', String(index));
+    }
+  }
+
+  onServiceDragOver(event: DragEvent, index: number): void {
+    if (this.draggedServiceIndex() === null) {
+      return;
+    }
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'move';
+    }
+    if (this.dragOverServiceIndex() !== index) {
+      this.dragOverServiceIndex.set(index);
+    }
+  }
+
+  onServiceDragLeave(event: DragEvent, index: number): void {
+    const current = event.currentTarget as HTMLElement | null;
+    const related = event.relatedTarget as Node | null;
+    if (current && related && current.contains(related)) {
+      return;
+    }
+    if (this.dragOverServiceIndex() === index) {
+      this.dragOverServiceIndex.set(null);
+    }
+  }
+
+  onServiceDrop(event: DragEvent, toIndex: number): void {
+    const fromIndex = this.draggedServiceIndex();
+    if (fromIndex === null) {
+      return;
+    }
+    event.preventDefault();
+    this.reorderServiceCard(fromIndex, toIndex);
+    this.onServiceDragEnd();
+  }
+
+  onServiceDragEnd(): void {
+    this.armedServiceDragIndex.set(null);
+    this.draggedServiceIndex.set(null);
+    this.dragOverServiceIndex.set(null);
   }
 
   addServiceHighlight(serviceIndex: number, lang: 'ar' | 'en'): void {

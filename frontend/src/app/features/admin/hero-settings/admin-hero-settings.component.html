@@ -476,52 +476,113 @@
                 <section class="settings-card">
                   <div class="card-header-with-action">
                     <div>
-                      <h3 class="card-title">{{ i18n.isRtl() ? 'كروت الخدمات (5 كروت)' : 'Service Cards (5 Cards)' }}</h3>
-                      <p class="card-desc">{{ i18n.isRtl() ? 'إخفاء أي خدمة يخفيها من الصفحة الرئيسية ومن صفحة «خدماتنا» معاً.' : 'Hiding a service removes it from both the homepage and /services.' }}</p>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'كروت الخدمات (' + sectionsDraft().servicesCards.length + ' كروت)' : 'Service Cards (' + sectionsDraft().servicesCards.length + ' Cards)' }}</h3>
+                      <p class="card-desc">
+                        {{ i18n.isRtl()
+                          ? 'رتّب الكروت بالأسهم أو السحب والإفلات: أول 3 كروت ظاهرة تظهر ككروت رئيسية كبيرة، والباقي يظهر في الصف السفلي. إخفاء أي خدمة يخفيها من الصفحة الرئيسية ومن صفحة «خدماتنا» معاً.'
+                          : 'Reorder cards with arrows or drag-and-drop: the first 3 visible cards appear as large primary cards, and the rest in the compact row below. Hiding a service removes it from both the homepage and /services.' }}
+                      </p>
                     </div>
                     <button type="button" class="btn-outline btn-sm" (click)="openSection('services-page')">
                       {{ i18n.isRtl() ? 'تعديل صفحة خدماتنا بالكامل' : 'Edit Full /services Page' }}
                     </button>
                   </div>
                   <div class="subitems-list">
-                    @for (svc of sectionsDraft().servicesCards; track svc.id; let i = $index) {
-                      <div class="subitem-card" [class.is-hidden-card]="svc.isVisible === false">
+                    @for (svc of sectionsDraft().servicesCards; track svc.id; let i = $index; let last = $last) {
+                      @let slot = getHomeServiceSlot(svc.id);
+                      <div
+                        class="subitem-card"
+                        [class.is-hidden-card]="svc.isVisible === false"
+                        [class.is-dragging]="draggedServiceIndex() === i"
+                        [class.is-drag-over]="dragOverServiceIndex() === i && draggedServiceIndex() !== null && draggedServiceIndex() !== i"
+                        [attr.draggable]="armedServiceDragIndex() === i ? 'true' : null"
+                        (dragstart)="onServiceDragStart($event, i)"
+                        (dragover)="onServiceDragOver($event, i)"
+                        (dragleave)="onServiceDragLeave($event, i)"
+                        (drop)="onServiceDrop($event, i)"
+                        (dragend)="onServiceDragEnd()">
                         <div class="subitem-head">
+                          <button
+                            type="button"
+                            class="drag-handle"
+                            [attr.aria-label]="i18n.isRtl() ? 'اسحب لتغيير ترتيب ' + svc.titleAr : 'Drag to reorder ' + svc.titleEn"
+                            [title]="i18n.isRtl() ? 'اسحب لإعادة الترتيب' : 'Drag to reorder'"
+                            (mousedown)="armServiceDrag(i)">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                              <circle cx="9" cy="6" r="1.6"></circle>
+                              <circle cx="15" cy="6" r="1.6"></circle>
+                              <circle cx="9" cy="12" r="1.6"></circle>
+                              <circle cx="15" cy="12" r="1.6"></circle>
+                              <circle cx="9" cy="18" r="1.6"></circle>
+                              <circle cx="15" cy="18" r="1.6"></circle>
+                            </svg>
+                          </button>
                           <span class="subitem-index">0{{ i + 1 }}</span>
                           <strong>{{ i18n.isRtl() ? svc.titleAr : svc.titleEn }}</strong>
                           <span class="subitem-id-pill" dir="ltr">{{ svc.id }}</span>
-                          <label class="vis-control-pill subitem-vis-toggle">
-                            <span class="vis-state-badge" [class.on]="svc.isVisible !== false" [class.off]="svc.isVisible === false">
-                              {{ svc.isVisible !== false ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
-                            </span>
-                            <input
-                              type="checkbox"
-                              class="vis-toggle"
-                              [checked]="svc.isVisible !== false"
-                              (change)="setServiceVisibility(svc.id, $any($event.target).checked)"
-                            />
-                          </label>
+                          @if (slot === 'primary') {
+                            <span class="subitem-slot-pill is-primary">{{ i18n.isRtl() ? 'صف رئيسي' : 'Primary' }}</span>
+                          } @else if (slot === 'secondary') {
+                            <span class="subitem-slot-pill is-secondary">{{ i18n.isRtl() ? 'صف ثانوي' : 'Secondary' }}</span>
+                          }
+                          <div class="subitem-head-actions">
+                            <div class="reorder-actions" role="group" [attr.aria-label]="i18n.isRtl() ? 'ترتيب الكارت' : 'Card order'">
+                              <button
+                                type="button"
+                                class="reorder-btn"
+                                [disabled]="i === 0"
+                                [attr.aria-label]="i18n.isRtl() ? 'تحريك لأعلى' : 'Move up'"
+                                [title]="i18n.isRtl() ? 'تحريك لأعلى' : 'Move up'"
+                                (click)="moveServiceCard(i, -1)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                  <polyline points="18 15 12 9 6 15"></polyline>
+                                </svg>
+                              </button>
+                              <button
+                                type="button"
+                                class="reorder-btn"
+                                [disabled]="last"
+                                [attr.aria-label]="i18n.isRtl() ? 'تحريك لأسفل' : 'Move down'"
+                                [title]="i18n.isRtl() ? 'تحريك لأسفل' : 'Move down'"
+                                (click)="moveServiceCard(i, 1)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                  <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                              </button>
+                            </div>
+                            <label class="vis-control-pill subitem-vis-toggle">
+                              <span class="vis-state-badge" [class.on]="svc.isVisible !== false" [class.off]="svc.isVisible === false">
+                                {{ svc.isVisible !== false ? (i18n.isRtl() ? 'ظاهرة' : 'Visible') : (i18n.isRtl() ? 'مخفية' : 'Hidden') }}
+                              </span>
+                              <input
+                                type="checkbox"
+                                class="vis-toggle"
+                                [checked]="svc.isVisible !== false"
+                                (change)="setServiceVisibility(svc.id, $any($event.target).checked)"
+                              />
+                            </label>
+                          </div>
                         </div>
                         <div class="settings-grid">
                           <div class="field-group">
                             <label>{{ i18n.isRtl() ? 'الوسم الصغير (عربي)' : 'Tag (AR)' }}</label>
-                            <input type="text" dir="rtl" class="form-input" [name]="'svcTagAr_' + i" [(ngModel)]="svc.tagAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <input type="text" dir="rtl" class="form-input" [name]="'svcTagAr_' + svc.id" [(ngModel)]="svc.tagAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
                             <label>{{ i18n.isRtl() ? 'عنوان الخدمة (عربي)' : 'Title (AR)' }}</label>
-                            <input type="text" dir="rtl" class="form-input" [name]="'svcTitleAr_' + i" [(ngModel)]="svc.titleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <input type="text" dir="rtl" class="form-input" [name]="'svcTitleAr_' + svc.id" [(ngModel)]="svc.titleAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
                             <label>{{ i18n.isRtl() ? 'الوصف (عربي)' : 'Description (AR)' }}</label>
-                            <textarea rows="2" dir="rtl" class="form-textarea" [name]="'svcDescAr_' + i" [(ngModel)]="svc.descriptionAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                            <textarea rows="2" dir="rtl" class="form-textarea" [name]="'svcDescAr_' + svc.id" [(ngModel)]="svc.descriptionAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
                             <label>{{ i18n.isRtl() ? 'نص رابط الزر (عربي)' : 'Action Label (AR)' }}</label>
-                            <input type="text" dir="rtl" class="form-input" [name]="'svcBtnAr_' + i" [(ngModel)]="svc.actionLabelAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <input type="text" dir="rtl" class="form-input" [name]="'svcBtnAr_' + svc.id" [(ngModel)]="svc.actionLabelAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
                           </div>
                           <div class="field-group">
                             <label>{{ i18n.isRtl() ? 'الوسم الصغير (إنجليزي)' : 'Tag (EN)' }}</label>
-                            <input type="text" dir="ltr" class="form-input" [name]="'svcTagEn_' + i" [(ngModel)]="svc.tagEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <input type="text" dir="ltr" class="form-input" [name]="'svcTagEn_' + svc.id" [(ngModel)]="svc.tagEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
                             <label>{{ i18n.isRtl() ? 'عنوان الخدمة (إنجليزي)' : 'Title (EN)' }}</label>
-                            <input type="text" dir="ltr" class="form-input" [name]="'svcTitleEn_' + i" [(ngModel)]="svc.titleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <input type="text" dir="ltr" class="form-input" [name]="'svcTitleEn_' + svc.id" [(ngModel)]="svc.titleEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
                             <label>{{ i18n.isRtl() ? 'الوصف (إنجليزي)' : 'Description (EN)' }}</label>
-                            <textarea rows="2" dir="ltr" class="form-textarea" [name]="'svcDescEn_' + i" [(ngModel)]="svc.descriptionEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
+                            <textarea rows="2" dir="ltr" class="form-textarea" [name]="'svcDescEn_' + svc.id" [(ngModel)]="svc.descriptionEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()"></textarea>
                             <label>{{ i18n.isRtl() ? 'نص رابط الزر (إنجليزي)' : 'Action Label (EN)' }}</label>
-                            <input type="text" dir="ltr" class="form-input" [name]="'svcBtnEn_' + i" [(ngModel)]="svc.actionLabelEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                            <input type="text" dir="ltr" class="form-input" [name]="'svcBtnEn_' + svc.id" [(ngModel)]="svc.actionLabelEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
                           </div>
                         </div>
                       </div>
