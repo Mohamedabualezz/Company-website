@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231153418_AddAuditLogs";
+    public override string LastMigrationId => "20270102193938_RemoveSiteHeroSettingsColumnDefaults";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1005,42 +1005,42 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(600)
                     .HasColumnType("nvarchar(600)")
-                    .HasDefaultValue("في إنفوكس، نركز على نجاح مشروعك قبل أي شيء — نبني معك حلولاً رقمية ذكية تضاعف مبيعاتك، توفر وقت فريقك، وتمنح عملاءك تجربة مريحة واحترافية تضعك دائماً في الصدارة.");
+                    .HasDefaultValue("");
 
                 b.Property<string>("AboutSubtitleEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(600)
                     .HasColumnType("nvarchar(600)")
-                    .HasDefaultValue("At INVOX, your business growth comes first. We create smart digital products that boost sales, save your team hours every day, and deliver a smooth customer experience that sets you apart.");
+                    .HasDefaultValue("");
 
                 b.Property<string>("AboutTagAr")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(120)
                     .HasColumnType("nvarchar(120)")
-                    .HasDefaultValue("مين إحنا");
+                    .HasDefaultValue("");
 
                 b.Property<string>("AboutTagEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(120)
                     .HasColumnType("nvarchar(120)")
-                    .HasDefaultValue("About INVOX");
+                    .HasDefaultValue("");
 
                 b.Property<string>("AboutTitleAr")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)")
-                    .HasDefaultValue("شريكك التقني اللي يحوّل فكرتك لمشروع شغّال وبيكبر معاك");
+                    .HasDefaultValue("");
 
                 b.Property<string>("AboutTitleEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)")
-                    .HasDefaultValue("Your Technology Partner for Sustainable Business Growth");
+                    .HasDefaultValue("");
 
                 b.Property<string>("BackgroundImageUrl")
                     .IsRequired()
@@ -1059,42 +1059,42 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(80)
                     .HasColumnType("nvarchar(80)")
-                    .HasDefaultValue("ابدأ مشروعك الآن");
+                    .HasDefaultValue("");
 
                 b.Property<string>("CtaButtonEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(80)
                     .HasColumnType("nvarchar(80)")
-                    .HasDefaultValue("Start Your Project");
+                    .HasDefaultValue("");
 
                 b.Property<string>("CtaSubtitleAr")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)")
-                    .HasDefaultValue("شاركنا فكرتك الآن واحصل على استشارة واضحة وخطة تنفيذ عملية تناسب أهدافك وميزانيتك من اليوم الأول.");
+                    .HasDefaultValue("");
 
                 b.Property<string>("CtaSubtitleEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)")
-                    .HasDefaultValue("Share your goals with our team and get a clear roadmap, realistic timeline, and dedicated support from day one.");
+                    .HasDefaultValue("");
 
                 b.Property<string>("CtaTitleAr")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)")
-                    .HasDefaultValue("جاهز تبدأ مشروعك وتكبّر شغلك بثقة؟");
+                    .HasDefaultValue("");
 
                 b.Property<string>("CtaTitleEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)")
-                    .HasDefaultValue("Ready to Turn Your Vision Into a Growing Business?");
+                    .HasDefaultValue("");
 
                 b.Property<string>("EyebrowAr")
                     .IsRequired()
@@ -1154,56 +1154,56 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)")
-                    .HasDefaultValue("نتبع مسار تنفيذ واضح يضمن الشفافية التامة، سرعة الإنجاز، وجودة عالية في كل مرحلة.");
+                    .HasDefaultValue("");
 
                 b.Property<string>("MethodologySubtitleEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)")
-                    .HasDefaultValue("A structured, transparent workflow engineered for clarity, speed, and lasting business quality at every stage.");
+                    .HasDefaultValue("");
 
                 b.Property<string>("MethodologyTagAr")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(120)
                     .HasColumnType("nvarchar(120)")
-                    .HasDefaultValue("إزاي بنشتغل");
+                    .HasDefaultValue("");
 
                 b.Property<string>("MethodologyTagEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(120)
                     .HasColumnType("nvarchar(120)")
-                    .HasDefaultValue("Engineering Methodology");
+                    .HasDefaultValue("");
 
                 b.Property<string>("MethodologyTitleAr")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)")
-                    .HasDefaultValue("من أول فكرة لحد ما مشروعك");
+                    .HasDefaultValue("");
 
                 b.Property<string>("MethodologyTitleEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)")
-                    .HasDefaultValue("From Concept to");
+                    .HasDefaultValue("");
 
                 b.Property<string>("MethodologyTitleHighlightAr")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(120)
                     .HasColumnType("nvarchar(120)")
-                    .HasDefaultValue("يشتغل على أرض الواقع");
+                    .HasDefaultValue("");
 
                 b.Property<string>("MethodologyTitleHighlightEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(120)
                     .HasColumnType("nvarchar(120)")
-                    .HasDefaultValue("Full Operational Launch");
+                    .HasDefaultValue("");
 
                 b.Property<int>("OverlayOpacity")
                     .HasColumnType("int");
@@ -1223,42 +1223,42 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)")
-                    .HasDefaultValue("استكشف دراسات حالة واقعية تعكس عمقنا الهندسي، ومعايير أدائنا، والأثر التجاري الحقيقي الذي أحدثناه.");
+                    .HasDefaultValue("");
 
                 b.Property<string>("ProjectsSubtitleEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)")
-                    .HasDefaultValue("Explore real-world case studies demonstrating our engineering rigor, performance metrics, and commercial impact.");
+                    .HasDefaultValue("");
 
                 b.Property<string>("ProjectsTagAr")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(120)
                     .HasColumnType("nvarchar(120)")
-                    .HasDefaultValue("شغلنا على أرض الواقع");
+                    .HasDefaultValue("");
 
                 b.Property<string>("ProjectsTagEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(120)
                     .HasColumnType("nvarchar(120)")
-                    .HasDefaultValue("Featured Work");
+                    .HasDefaultValue("");
 
                 b.Property<string>("ProjectsTitleAr")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)")
-                    .HasDefaultValue("مشاريع حقيقية شغّالة وبتجيب نتيجة");
+                    .HasDefaultValue("");
 
                 b.Property<string>("ProjectsTitleEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)")
-                    .HasDefaultValue("Recent Production Deployments");
+                    .HasDefaultValue("");
 
                 b.Property<string>("SecondaryCtaAr")
                     .IsRequired()
@@ -1275,56 +1275,56 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)")
-                    .HasDefaultValue("نصمم ونبني برمجيات متطورة عبر خمسة مجالات تقنية متخصصة، محولين رؤيتك التجارية إلى واقع تقني صلب وقابل للنمو.");
+                    .HasDefaultValue("");
 
                 b.Property<string>("ServicesSubtitleEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)")
-                    .HasDefaultValue("We architect and build robust software across five specialized domains, translating business goals into scalable technical reality.");
+                    .HasDefaultValue("");
 
                 b.Property<string>("ServicesTagAr")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(120)
                     .HasColumnType("nvarchar(120)")
-                    .HasDefaultValue("بنعملك إيه؟");
+                    .HasDefaultValue("");
 
                 b.Property<string>("ServicesTagEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(120)
                     .HasColumnType("nvarchar(120)")
-                    .HasDefaultValue("Our Services");
+                    .HasDefaultValue("");
 
                 b.Property<string>("ServicesTitleAr")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)")
-                    .HasDefaultValue("خدماتنا اللي بتكبّر شغلك");
+                    .HasDefaultValue("");
 
                 b.Property<string>("ServicesTitleEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)")
-                    .HasDefaultValue("End-to-End Software Engineering");
+                    .HasDefaultValue("");
 
                 b.Property<string>("ServicesTitleHighlightAr")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(120)
                     .HasColumnType("nvarchar(120)")
-                    .HasDefaultValue("وتريّح بالك");
+                    .HasDefaultValue("");
 
                 b.Property<string>("ServicesTitleHighlightEn")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(120)
                     .HasColumnType("nvarchar(120)")
-                    .HasDefaultValue("Capabilities");
+                    .HasDefaultValue("");
 
                 b.Property<bool>("ShowClients")
                     .ValueGeneratedOnAdd()
