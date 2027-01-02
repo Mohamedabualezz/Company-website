@@ -127,7 +127,6 @@ export interface AdminStrings {
   heroSettingsBgSection: string;
   heroSettingsBgUrlLabel: string;
   heroSettingsUploadBg: string;
-  heroSettingsResetBg: string;
   heroSettingsBgHint: string;
   heroSettingsVideoUrlLabel: string;
   heroSettingsUploadVideo: string;
@@ -478,7 +477,6 @@ const EN_STRINGS: AdminStrings = {
   heroSettingsBgSection: 'Background Media & Readability Overlay',
   heroSettingsBgUrlLabel: 'Background Image Path or URL (Fallback / Poster)',
   heroSettingsUploadBg: 'Upload Background Image',
-  heroSettingsResetBg: 'Reset Default Image',
   heroSettingsBgHint: 'Supports JPG, PNG, or WEBP up to 8 MB. Used as poster/fallback when a video is active.',
   heroSettingsVideoUrlLabel: 'Background Video Path or URL (Optional)',
   heroSettingsUploadVideo: 'Upload Video',
@@ -819,7 +817,6 @@ const AR_STRINGS: AdminStrings = {
   heroSettingsBgSection: 'خلفية القسم الرئيسي ودرجة التعتيم',
   heroSettingsBgUrlLabel: 'رابط أو مسار صورة الخلفية (صورة بديلة / غلاف للفيديو)',
   heroSettingsUploadBg: 'رفع صورة خلفية جديدة',
-  heroSettingsResetBg: 'استعادة الصورة الافتراضية',
   heroSettingsBgHint: 'الصيغ المسموحة: JPG أو PNG أو WEBP بحد أقصى 8 ميجا. تُستخدم كغلاف وبديل تلقائي عند تفعيل فيديو.',
   heroSettingsVideoUrlLabel: 'رابط أو مسار فيديو الخلفية (اختياري)',
   heroSettingsUploadVideo: 'رفع فيديو',

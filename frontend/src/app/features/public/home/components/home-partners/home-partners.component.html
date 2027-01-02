@@ -11,25 +11,29 @@
     <div class="container partners-container">
       <!-- Centered Section Header -->
       @let sections = siteHero.homeSections();
+      @let ptTitle = loc.isRtl() ? sections.partnersTitleAr : sections.partnersTitleEn;
+      @let ptHighlight = loc.isRtl() ? sections.partnersTitleHighlightAr : sections.partnersTitleHighlightEn;
+      @let ptSub = loc.isRtl() ? sections.partnersSubtitleAr : sections.partnersSubtitleEn;
+      @if (ptTitle || ptHighlight || ptSub) {
       <div class="partners-header text-center">
+        @if (ptTitle || ptHighlight) {
         <h2 class="partners-title">
-          @if (loc.isRtl()) {
-            <span>{{ sections.partnersTitleAr }}</span>
-            @if (sections.partnersTitleHighlightAr) {
-              <span class="title-highlight"> {{ sections.partnersTitleHighlightAr }}</span>
-            }
-          } @else {
-            <span>{{ sections.partnersTitleEn }}</span>
-            @if (sections.partnersTitleHighlightEn) {
-              <span class="title-highlight"> {{ sections.partnersTitleHighlightEn }}</span>
-            }
+          @if (ptTitle) {
+            <span>{{ ptTitle }}</span>
+          }
+          @if (ptHighlight) {
+            <span class="title-highlight"> {{ ptHighlight }}</span>
           }
         </h2>
+        }
 
+        @if (ptSub) {
         <p class="partners-subtitle">
-          {{ loc.isRtl() ? sections.partnersSubtitleAr : sections.partnersSubtitleEn }}
+          {{ ptSub }}
         </p>
+        }
       </div>
+      }
 
       <!-- Continuous 3D Orbital Stage (never pauses on hover) -->
       <div class="partners-3d-stage" [class.is-carousel]="isCarousel()">

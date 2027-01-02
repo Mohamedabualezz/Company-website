@@ -30,6 +30,7 @@ public class SiteSettingsController : ControllerBase
     [ProducesResponseType(typeof(SiteContactSettingsDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetContactSettings(CancellationToken cancellationToken)
     {
+        Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
         var result = await _service.GetAsync(cancellationToken);
         return Ok(result);
     }

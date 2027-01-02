@@ -3,14 +3,18 @@
     <!-- Brand Summary Column -->
     <div class="footer-col brand-col">
       <a routerLink="/" class="brand-logo" [attr.aria-label]="loc.isRtl() ? 'الصفحة الرئيسية إنفوكس' : 'INVOX Home'">
-        <img
-          src="assets/images/logo/invox-logo.png"
-          alt="INVOX"
-          class="brand-logo-img"
-          width="93"
-          height="36"
-          loading="lazy"
-        />
+        @if (loc.isRtl()) {
+          <span class="brand-wordmark-ar" dir="rtl">إنڤوكس<span class="brand-wordmark-dot" aria-hidden="true">.</span></span>
+        } @else {
+          <img
+            src="assets/images/logo/invox-logo.png"
+            alt="INVOX"
+            class="brand-logo-img"
+            width="93"
+            height="36"
+            loading="lazy"
+          />
+        }
       </a>
       <p class="brand-desc">
         {{ loc.t('footer_desc') }}
@@ -103,7 +107,8 @@
         }
 
         <!-- Operating Schedule -->
-        @if (contactInfo.workingHoursAr || contactInfo.workingHoursEn) {
+        @let whText = loc.isRtl() ? contactInfo.workingHoursAr : contactInfo.workingHoursEn;
+        @if (whText) {
           <div class="reach-card reach-schedule">
             <span class="reach-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="footer-brand-svg">
@@ -111,7 +116,7 @@
                 <polyline points="12 6 12 12 16 14"></polyline>
               </svg>
             </span>
-            <span class="reach-val">{{ loc.isRtl() ? contactInfo.workingHoursAr : contactInfo.workingHoursEn }}</span>
+            <span class="reach-val">{{ whText }}</span>
           </div>
         }
       </div>

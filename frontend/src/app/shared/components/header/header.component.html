@@ -3,14 +3,18 @@
     <!-- Left: Brand Logo -->
     <div class="header-left">
       <a routerLink="/" class="brand-logo" (click)="onLogoClick($event)" [attr.aria-label]="loc.isRtl() ? 'الصفحة الرئيسية إنفوكس' : 'INVOX Homepage'">
-        <img 
-          src="assets/images/logo/invox-logo.png" 
-          alt="INVOX Software Company Logo" 
-          class="brand-logo-img"
-          loading="eager"
-          width="88"
-          height="34"
-        />
+        @if (loc.isRtl()) {
+          <span class="brand-wordmark-ar" dir="rtl">إنڤوكس<span class="brand-wordmark-dot" aria-hidden="true">.</span></span>
+        } @else {
+          <img
+            src="assets/images/logo/invox-logo.png"
+            alt="INVOX Software Company Logo"
+            class="brand-logo-img"
+            loading="eager"
+            width="88"
+            height="34"
+          />
+        }
       </a>
     </div>
 
@@ -133,14 +137,18 @@
     [attr.aria-label]="loc.isRtl() ? 'قائمة الموبايل' : 'Mobile Navigation'">
     <div class="mobile-drawer-header">
       <a routerLink="/" class="brand-logo" (click)="onLogoClick($event); closeMobileMenu()" [attr.aria-label]="loc.isRtl() ? 'الصفحة الرئيسية إنفوكس' : 'INVOX Homepage'">
-        <img
-          src="assets/images/logo/invox-logo.png"
-          alt="INVOX Software Company Logo"
-          class="brand-logo-img"
-          loading="eager"
-          width="82"
-          height="32"
-        />
+        @if (loc.isRtl()) {
+          <span class="brand-wordmark-ar" dir="rtl">إنڤوكس<span class="brand-wordmark-dot" aria-hidden="true">.</span></span>
+        } @else {
+          <img
+            src="assets/images/logo/invox-logo.png"
+            alt="INVOX Software Company Logo"
+            class="brand-logo-img"
+            loading="eager"
+            width="82"
+            height="32"
+          />
+        }
       </a>
       <button
         type="button"

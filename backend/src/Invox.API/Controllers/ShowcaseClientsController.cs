@@ -20,10 +20,10 @@ public class ShowcaseClientsController : ApiControllerBase
 
     [HttpGet]
     [AllowAnonymous]
-    [ResponseCache(Duration = 60)]
     [ProducesResponseType(typeof(IReadOnlyList<ShowcaseClientDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPublishedClients(CancellationToken cancellationToken)
     {
+        Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
         var list = await _service.GetPublishedAsync(cancellationToken);
         return Ok(list);
     }

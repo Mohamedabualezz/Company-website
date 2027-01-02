@@ -64,15 +64,27 @@ describe('HeaderComponent', () => {
     expect(themeBtn).toBeTruthy();
   });
 
-  it('should render the brand logo image with accessible alt text linking to homepage', () => {
+  it('should render the Arabic wordmark in Arabic mode and the logo image in English mode', () => {
     const compiled = fixture.nativeElement as HTMLElement;
+    const logoLink = compiled.querySelector('.brand-logo') as HTMLAnchorElement;
+    expect(logoLink).toBeTruthy();
+    expect(logoLink.getAttribute('routerLink')).toBe('/');
+
+    // Default language is Arabic
+    expect(locService.isRtl()).toBe(true);
+    const wordmark = compiled.querySelector('.brand-wordmark-ar');
+    expect(wordmark).toBeTruthy();
+    expect(wordmark?.textContent?.trim()).toContain('إنڤوكس');
+    expect(compiled.querySelector('.brand-logo-img')).toBeNull();
+
+    // Switching to English restores the original logo image
+    locService.setLanguage('en');
+    fixture.detectChanges();
     const logoImg = compiled.querySelector('.brand-logo-img') as HTMLImageElement;
     expect(logoImg).toBeTruthy();
     expect(logoImg.getAttribute('alt')).toBe('INVOX Software Company Logo');
     expect(logoImg.getAttribute('src')).toBe('assets/images/logo/invox-logo.png');
-    const logoLink = compiled.querySelector('.brand-logo') as HTMLAnchorElement;
-    expect(logoLink).toBeTruthy();
-    expect(logoLink.getAttribute('routerLink')).toBe('/');
+    expect(compiled.querySelector('.brand-wordmark-ar')).toBeNull();
   });
 
   it('should close mobile menu and scroll to top when onLogoClick is called', () => {

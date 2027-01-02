@@ -1,9 +1,49 @@
 <section
   #heroSection
   class="invox-hero-stage"
+  [class.has-hero-banner]="heroBanner().enabled"
   [style.background-image]="heroBgImageCss()"
   [style.--hero-overlay-color]="heroOverlayColor()"
   [attr.aria-label]="loc.isRtl() ? 'القسم الرئيسي - إنفوكس' : 'Home Hero Section - INVOX'">
+  @let banner = heroBanner();
+  @if (banner.enabled) {
+    <div
+      #hangingBanner
+      class="invox-hero-hanging-slot"
+      role="note"
+      [class.is-light-bg]="banner.isLightBg"
+      [style.--hero-banner-bg]="banner.bgColor"
+      [style.--hero-banner-text]="banner.textColor">
+      <div class="invox-hero-hanging">
+        <!-- Rope / Cord anchored through the black half-ring on the navbar center -->
+        <div class="invox-hanging-rope" aria-hidden="true">
+          <span class="invox-rope-cord"></span>
+        </div>
+
+        <!-- Rope Knot / Tie (ربطة) fastened directly onto the top of the zigzag message box -->
+        <span class="invox-rope-tie" aria-hidden="true">
+          <span class="tie-loop tie-left"></span>
+          <span class="tie-loop tie-right"></span>
+          <span class="tie-knot"></span>
+          <span class="tie-tail tail-left"></span>
+          <span class="tie-tail tail-right"></span>
+        </span>
+
+        <!-- Auto-sizing Zigzag-edged Square/Rectangle Box (fits any text length) -->
+        <div class="invox-hanging-badge-wrap">
+          <div class="invox-hanging-badge">
+            <span class="zigzag-edge zigzag-top" aria-hidden="true"></span>
+            <span class="zigzag-edge zigzag-bottom" aria-hidden="true"></span>
+            <span class="zigzag-edge zigzag-left" aria-hidden="true"></span>
+            <span class="zigzag-edge zigzag-right" aria-hidden="true"></span>
+            <div class="invox-hanging-inner">
+              <span class="invox-hanging-text">{{ banner.text }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
   @if (heroBgVideoUrl(); as videoUrl) {
     <video
       #heroVideo
@@ -26,67 +66,81 @@
     </video>
   }
   <div class="container invox-hero-shell">
-    
+
     <!-- Hero Pitch: Headlines & Description centered in stage -->
     <div class="invox-hero-pitch">
       
       <!-- Main Heading with Typewriter Animation -->
-      <h1 class="invox-hero-heading" [attr.aria-label]="heroTitle()">
-        <span class="invox-hero-heading-reserve" aria-hidden="true">{{ heroTitle() }}</span>
-        <span class="invox-hero-heading-typed" aria-hidden="true">{{ displayedTitle() }}<span class="invox-typing-cursor" [class.typing]="isTyping()"></span></span>
-      </h1>
+      @if (heroTitle()) {
+        <h1 class="invox-hero-heading" [attr.aria-label]="heroTitle()">
+          <span class="invox-hero-heading-reserve" aria-hidden="true">{{ heroTitle() }}</span>
+          <span class="invox-hero-heading-typed" aria-hidden="true">{{ displayedTitle() }}<span class="invox-typing-cursor" [class.typing]="isTyping()"></span></span>
+        </h1>
+      }
 
       <!-- Professional Supporting Paragraph -->
-      <p class="invox-hero-lead">
-        <span class="invox-hero-lead-text">
-          @let sp = subtitleParts();
-          @if (sp.highlight) {
-            <span>{{ sp.before }} </span><span class="invox-lead-highlight">{{ sp.highlight }}</span>@if (sp.after) {<span> {{ sp.after }}</span>}
-          } @else {
-            {{ sp.after }}
-          }
-        </span>
-        <svg
-          class="invox-lead-sketch"
-          viewBox="0 0 360 24"
-          fill="none"
-          preserveAspectRatio="none"
-          aria-hidden="true">
-          <path
-            d="M4 15.5C68 8.5 142 6.5 218 10.5C272 13.5 316 14.5 356 8"
-            stroke="#E63946"
-            stroke-width="4.2"
-            stroke-linecap="round"
-            stroke-linejoin="round" />
-          <path
-            d="M48 20C118 15.5 204 13.5 292 16.5C315 17.3 332 16.8 346 14.5"
-            stroke="#E63946"
-            stroke-width="2"
-            stroke-linecap="round"
-            opacity="0.72" />
-        </svg>
-      </p>
+      @if (subtitle()) {
+        <p class="invox-hero-lead">
+          <span class="invox-hero-lead-text">
+            @let sp = subtitleParts();
+            @if (sp.highlight) {
+              <span>{{ sp.before }} </span><span class="invox-lead-highlight">{{ sp.highlight }}</span>@if (sp.after) {<span> {{ sp.after }}</span>}
+            } @else {
+              {{ sp.after }}
+            }
+          </span>
+          <svg
+            class="invox-lead-sketch"
+            viewBox="0 0 360 24"
+            fill="none"
+            preserveAspectRatio="none"
+            aria-hidden="true">
+            <path
+              d="M4 15.5C68 8.5 142 6.5 218 10.5C272 13.5 316 14.5 356 8"
+              stroke="#E63946"
+              stroke-width="4.2"
+              stroke-linecap="round"
+              stroke-linejoin="round" />
+            <path
+              d="M48 20C118 15.5 204 13.5 292 16.5C315 17.3 332 16.8 346 14.5"
+              stroke="#E63946"
+              stroke-width="2"
+              stroke-linecap="round"
+              opacity="0.72" />
+          </svg>
+        </p>
+      }
 
     </div>
 
     <!-- Bottom-Anchored Primary & Secondary CTA Buttons + Micro-copy -->
-    <div class="invox-hero-bottom-actions">
-      <div class="invox-hero-cta-group">
-        <button type="button" (click)="startModal.open()" class="btn btn-primary invox-hero-btn-primary">
-          <span>{{ primaryCta() }}</span>
-        </button>
-        <a routerLink="/projects" class="btn btn-secondary invox-hero-btn-secondary">
-          <span>{{ secondaryCta() }}</span>
-        </a>
-      </div>
+    @if (primaryCta() || secondaryCta() || microCopy()) {
+      <div class="invox-hero-bottom-actions">
+        @if (primaryCta() || secondaryCta()) {
+          <div class="invox-hero-cta-group">
+            @if (primaryCta()) {
+              <button type="button" (click)="startModal.open()" class="btn btn-primary invox-hero-btn-primary">
+                <span>{{ primaryCta() }}</span>
+              </button>
+            }
+            @if (secondaryCta()) {
+              <a routerLink="/projects" class="btn btn-secondary invox-hero-btn-secondary">
+                <span>{{ secondaryCta() }}</span>
+              </a>
+            }
+          </div>
+        }
 
-      <p class="invox-hero-microcopy">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="microcopy-icon" aria-hidden="true">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-        <span>{{ microCopy() }}</span>
-      </p>
-    </div>
+        @if (microCopy()) {
+          <p class="invox-hero-microcopy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="microcopy-icon" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>{{ microCopy() }}</span>
+          </p>
+        }
+      </div>
+    }
 
   </div>
 </section>

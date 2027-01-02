@@ -1,6 +1,12 @@
 <!-- ========================================================================= -->
 <!-- 4. WORK METHODOLOGY (Manual Interactive Stepper + Glass Card + Code BG)   -->
 <!-- ========================================================================= -->
+@let hs = siteHero.heroSettings();
+@let mTag = loc.isRtl() ? hs.methodologyTagAr : hs.methodologyTagEn;
+@let mTitle = loc.isRtl() ? hs.methodologyTitleAr : hs.methodologyTitleEn;
+@let mHighlight = loc.isRtl() ? hs.methodologyTitleHighlightAr : hs.methodologyTitleHighlightEn;
+@let mSub = loc.isRtl() ? hs.methodologySubtitleAr : hs.methodologySubtitleEn;
+@if (stages().length > 0 || mTag || mTitle || mHighlight || mSub) {
 <section
   class="methodology-section section-padding is-revealed"
   id="engineering-methodology"
@@ -22,35 +28,39 @@
   </div>
 
   <div class="container methodology-container">
-    @let hs = siteHero.heroSettings();
+    @if (mTag || mTitle || mHighlight || mSub) {
     <div class="section-header-center text-center">
+      @if (mTag) {
       <span class="methodology-eyebrow-pill">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pill-svg" aria-hidden="true">
           <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
           <polyline points="2 17 12 22 22 17"></polyline>
           <polyline points="2 12 12 17 22 12"></polyline>
         </svg>
-        <span>{{ loc.isRtl() ? hs.methodologyTagAr : hs.methodologyTagEn }}</span>
+        <span>{{ mTag }}</span>
       </span>
+      }
 
+      @if (mTitle || mHighlight) {
       <h2 class="methodology-title">
-        @if (loc.isRtl()) {
-          <span>{{ hs.methodologyTitleAr }}</span>
-          @if (hs.methodologyTitleHighlightAr) {
-            <span class="title-highlight"> {{ hs.methodologyTitleHighlightAr }}</span>
-          }
-        } @else {
-          <span>{{ hs.methodologyTitleEn }}</span>
-          @if (hs.methodologyTitleHighlightEn) {
-            <span class="title-highlight"> {{ hs.methodologyTitleHighlightEn }}</span>
-          }
+        @if (mTitle) {
+          <span>{{ mTitle }}</span>
+        }
+        @if (mHighlight) {
+          <span class="title-highlight"> {{ mHighlight }}</span>
         }
       </h2>
+      }
 
+      @if (mSub) {
       <p class="methodology-subtitle">
-        {{ loc.isRtl() ? hs.methodologySubtitleAr : hs.methodologySubtitleEn }}
+        {{ mSub }}
       </p>
+      }
     </div>
+    }
+
+    @if (stages().length > 0) {
 
     <!-- Desktop / Tablet Manual Interactive Stepper -->
     <div class="stepper-desktop">
@@ -329,5 +339,7 @@
         </div>
       }
     </div>
+    }
   </div>
 </section>
+}

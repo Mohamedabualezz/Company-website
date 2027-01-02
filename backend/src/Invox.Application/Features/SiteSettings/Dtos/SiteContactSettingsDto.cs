@@ -35,13 +35,11 @@ public class UpdateSiteContactSettingsDto
     [MaxLength(10)]
     public List<string>? Phones { get; set; }
 
-    [Required(ErrorMessage = "Arabic working hours text is required.")]
     [MaxLength(200)]
-    public string WorkingHoursAr { get; set; } = string.Empty;
+    public string? WorkingHoursAr { get; set; }
 
-    [Required(ErrorMessage = "English working hours text is required.")]
     [MaxLength(200)]
-    public string WorkingHoursEn { get; set; } = string.Empty;
+    public string? WorkingHoursEn { get; set; }
 
     // Legacy single URL fields
     [MaxLength(500)]

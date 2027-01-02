@@ -32,10 +32,18 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should hide footer until initial navigation resolves and show it afterwards', async () => {
+  it('should show brand loader until initial hero settings load, and hide footer until navigation resolves', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
 
+    expect(fixture.nativeElement.querySelector('app-brand-loader')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('app-header')).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-footer')).toBeNull();
+
+    fixture.componentInstance.siteHero.initialLoaded.set(true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-brand-loader')).toBeNull();
     expect(fixture.nativeElement.querySelector('app-footer')).toBeNull();
 
     const router = TestBed.inject(Router);

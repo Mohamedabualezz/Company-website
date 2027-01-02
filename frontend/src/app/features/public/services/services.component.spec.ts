@@ -2,12 +2,44 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ServicesComponent } from './services.component';
 import { LocalizationService } from '../../../core/services/localization.service';
 import { SiteHeroService } from '../../../core/services/site-hero.service';
-import { cloneDefaultHomeSections } from '../../../core/models/home-sections.model';
+import { cloneEmptyHomeSections } from '../../../core/models/home-sections.model';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+function createTestSections() {
+  const sections = cloneEmptyHomeSections();
+  sections.servicesPageItems = ['web', 'mobile', 'ai', 'saas', 'erp'].map(id => ({
+    id,
+    categoryAr: id,
+    categoryEn: id,
+    titleAr: id,
+    titleEn: id,
+    descriptionAr: `${id} desc ar`,
+    descriptionEn: `${id} desc en`,
+    highlightsAr: [],
+    highlightsEn: [],
+    capabilitiesAr: [],
+    capabilitiesEn: [],
+    requestBtnAr: 'اطلب الخدمة',
+    requestBtnEn: 'Request This Service',
+    isVisible: true
+  }));
+  sections.servicesPageShowErpModules = true;
+  sections.servicesPageErpModules = [
+    { code: 'POS', titleAr: 'نقاط البيع', titleEn: 'Point of Sale (POS)', subtitleAr: '', subtitleEn: '', descAr: '', descEn: '', isVisible: true },
+    { code: 'GL', titleAr: 'المحاسبة', titleEn: 'Accounting', subtitleAr: '', subtitleEn: '', descAr: '', descEn: '', isVisible: true },
+    { code: 'IM', titleAr: 'المخازن', titleEn: 'Inventory', subtitleAr: '', subtitleEn: '', descAr: '', descEn: '', isVisible: true },
+    { code: 'PO', titleAr: 'المشتريات', titleEn: 'Purchasing', subtitleAr: '', subtitleEn: '', descAr: '', descEn: '', isVisible: true },
+    { code: 'CRM', titleAr: 'العملاء', titleEn: 'CRM', subtitleAr: '', subtitleEn: '', descAr: '', descEn: '', isVisible: true },
+    { code: 'HR', titleAr: 'الموارد البشرية', titleEn: 'HR', subtitleAr: '', subtitleEn: '', descAr: '', descEn: '', isVisible: true },
+    { code: 'TMS', titleAr: 'الشحن', titleEn: 'Logistics', subtitleAr: '', subtitleEn: '', descAr: '', descEn: '', isVisible: true },
+    { code: 'MRP', titleAr: 'الإنتاج', titleEn: 'Production', subtitleAr: '', subtitleEn: '', descAr: '', descEn: '', isVisible: true }
+  ];
+  return sections;
+}
 
 describe('ServicesComponent', () => {
   let component: ServicesComponent;
@@ -22,7 +54,7 @@ describe('ServicesComponent', () => {
     };
 
     const siteHeroMock = {
-      homeSections: signal(cloneDefaultHomeSections()),
+      homeSections: signal(createTestSections()),
       ensureLoaded: vi.fn()
     };
 
@@ -36,7 +68,7 @@ describe('ServicesComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             queryParamMap: of({
-              get: (key: string) => null
+              get: () => null
             }),
             fragment: of(null)
           }
@@ -66,8 +98,7 @@ describe('ServicesComponent', () => {
     expect(erpSection).toBeTruthy();
     const moduleCards = compiled.querySelectorAll('.erp-module-card');
     expect(moduleCards.length).toBe(8);
-    
-    // Check first card has POS acronym and title
+
     const firstCard = moduleCards[0];
     expect(firstCard.querySelector('.module-acronym')?.textContent?.trim()).toBe('POS');
     expect(firstCard.querySelector('.module-card-title')?.textContent?.trim()).toContain('Point of Sale (POS)');

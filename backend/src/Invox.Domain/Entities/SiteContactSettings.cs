@@ -9,21 +9,14 @@ namespace Invox.Domain.Entities;
 /// </summary>
 public class SiteContactSettings : BaseEntity, IAggregateRoot
 {
-    public const string DefaultEmail = "invox.solutions@gmail.com";
-    public const string DefaultPhone = "+20 100 091 3380";
-    public const string DefaultWorkingHoursAr = "الأحد – الخميس، 09:00 – 20:00 بتوقيت القاهرة";
-    public const string DefaultWorkingHoursEn = "Sun – Thu, 09:00 – 20:00 Cairo Time";
-    public const string DefaultWhatsAppUrl = "https://wa.me/201000913380";
-    public const string DefaultInstagramUrl = "https://www.instagram.com/invox.eg?hvrq=MTAyZ3B6NnR1MHUxZQ==";
-
     // Primary scalar columns (kept synced to the first item of each list for backwards compatibility)
-    public string Email { get; private set; } = DefaultEmail;
-    public string Phone { get; private set; } = DefaultPhone;
-    public string WorkingHoursAr { get; private set; } = DefaultWorkingHoursAr;
-    public string WorkingHoursEn { get; private set; } = DefaultWorkingHoursEn;
-    public string? WhatsAppUrl { get; private set; } = DefaultWhatsAppUrl;
+    public string Email { get; private set; } = string.Empty;
+    public string Phone { get; private set; } = string.Empty;
+    public string WorkingHoursAr { get; private set; } = string.Empty;
+    public string WorkingHoursEn { get; private set; } = string.Empty;
+    public string? WhatsAppUrl { get; private set; }
     public string? FacebookUrl { get; private set; }
-    public string? InstagramUrl { get; private set; } = DefaultInstagramUrl;
+    public string? InstagramUrl { get; private set; }
 
     // Multi-value JSON columns
     public string? EmailsJson { get; private set; }
@@ -38,8 +31,8 @@ public class SiteContactSettings : BaseEntity, IAggregateRoot
     public SiteContactSettings(
         IEnumerable<string> emails,
         IEnumerable<string> phones,
-        string workingHoursAr,
-        string workingHoursEn,
+        string? workingHoursAr,
+        string? workingHoursEn,
         IEnumerable<string>? whatsAppUrls = null,
         IEnumerable<string>? facebookUrls = null,
         IEnumerable<string>? instagramUrls = null)
@@ -51,8 +44,8 @@ public class SiteContactSettings : BaseEntity, IAggregateRoot
     public void Update(
         IEnumerable<string> emails,
         IEnumerable<string> phones,
-        string workingHoursAr,
-        string workingHoursEn,
+        string? workingHoursAr,
+        string? workingHoursEn,
         IEnumerable<string>? whatsAppUrls,
         IEnumerable<string>? facebookUrls,
         IEnumerable<string>? instagramUrls)
@@ -70,8 +63,8 @@ public class SiteContactSettings : BaseEntity, IAggregateRoot
     private void ApplyValues(
         IEnumerable<string> emails,
         IEnumerable<string> phones,
-        string workingHoursAr,
-        string workingHoursEn,
+        string? workingHoursAr,
+        string? workingHoursEn,
         IEnumerable<string>? whatsAppUrls,
         IEnumerable<string>? facebookUrls,
         IEnumerable<string>? instagramUrls)
@@ -82,10 +75,10 @@ public class SiteContactSettings : BaseEntity, IAggregateRoot
         var fbList = NormalizeList(facebookUrls);
         var igList = NormalizeList(instagramUrls);
 
-        Email = emailList.FirstOrDefault() ?? DefaultEmail;
-        Phone = phoneList.FirstOrDefault() ?? DefaultPhone;
-        WorkingHoursAr = workingHoursAr.Trim();
-        WorkingHoursEn = workingHoursEn.Trim();
+        Email = emailList.FirstOrDefault() ?? string.Empty;
+        Phone = phoneList.FirstOrDefault() ?? string.Empty;
+        WorkingHoursAr = workingHoursAr?.Trim() ?? string.Empty;
+        WorkingHoursEn = workingHoursEn?.Trim() ?? string.Empty;
         WhatsAppUrl = waList.FirstOrDefault();
         FacebookUrl = fbList.FirstOrDefault();
         InstagramUrl = igList.FirstOrDefault();

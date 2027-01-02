@@ -53,6 +53,26 @@
       min-width: 0;
       overflow: hidden;
 
+      .brand-wordmark-ar {
+        font-family: 'Alexandria', 'Cairo', sans-serif;
+        font-size: 1.35rem;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        color: #FFFFFF;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: baseline;
+        user-select: none;
+        transition: font-size 0.2s ease;
+      }
+
+      .brand-wordmark-dot {
+        color: #E63946;
+        font-weight: 900;
+        margin-inline-start: 1px;
+      }
+
       .brand-logo-img {
         height: 26px;
         width: auto;
@@ -328,6 +348,10 @@
         height: auto;
         width: 54px;
         max-height: 20px;
+      }
+
+      .brand-wordmark-ar {
+        font-size: 0.92rem;
       }
 
       .brand-tag {

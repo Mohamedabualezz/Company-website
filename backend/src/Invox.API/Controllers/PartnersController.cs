@@ -20,10 +20,10 @@ public class PartnersController : ApiControllerBase
 
     [HttpGet]
     [AllowAnonymous]
-    [ResponseCache(Duration = 60)]
     [ProducesResponseType(typeof(IReadOnlyList<PartnerDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPublishedPartners(CancellationToken cancellationToken)
     {
+        Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
         var list = await _service.GetPublishedAsync(cancellationToken);
         return Ok(list);
     }

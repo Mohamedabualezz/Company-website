@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { HomeHeroComponent } from './home-hero.component';
 import { LocalizationService } from '../../../../../core/services/localization.service';
 import { ThemeService } from '../../../../../core/services/theme.service';
@@ -36,10 +36,10 @@ describe('HomeHeroComponent', () => {
     expect(stage.style.backgroundImage).toBe('none');
   });
 
-  it('should not flash stale cached hero background image before live settings arrive', async () => {
+  it('should ignore stale localStorage hero cache and remain empty until live settings arrive', async () => {
     localStorage.setItem(
       'invox_hero_settings_v1',
-      JSON.stringify({ backgroundImageUrl: 'https://cdn.example.com/uploads/hero/old-hero.webp' })
+      JSON.stringify({ backgroundImageUrl: 'https://cdn.example.com/uploads/hero/cached-hero.webp', titleEn: 'Stale Title' })
     );
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
@@ -50,6 +50,18 @@ describe('HomeHeroComponent', () => {
     cachedFixture.detectChanges();
     const stage = cachedFixture.nativeElement.querySelector('.invox-hero-stage') as HTMLElement;
     expect(stage.style.backgroundImage).toBe('none');
+    expect(cachedFixture.nativeElement.querySelector('.invox-hero-heading')).toBeNull();
+    expect(localStorage.getItem('invox_hero_settings_v1')).toBeNull();
+  });
+
+  it('should keep hero background empty when API fails (no default fallback image)', () => {
+    const httpTesting = TestBed.inject(HttpTestingController);
+    const req = httpTesting.expectOne(r => r.url.includes('/api/site-settings/hero'));
+    req.flush('Server Error', { status: 500, statusText: 'Internal Server Error' });
+    fixture.detectChanges();
+    const stage = fixture.nativeElement.querySelector('.invox-hero-stage') as HTMLElement;
+    expect(stage.style.backgroundImage).toBe('none');
+    httpTesting.verify();
   });
 
   it('should render background video without flashing old image and fall back on error', async () => {
@@ -86,6 +98,15 @@ describe('HomeHeroComponent', () => {
     expect(videoEl.muted).toBe(true);
     expect(videoEl.volume).toBe(0);
 
+    vidFixture.componentInstance.onVideoReady();
+    vidFixture.detectChanges();
+    expect(vidFixture.componentInstance.videoReady()).toBe(true);
+
+    // Re-applying settings with the same video URL must not reset videoReady
+    siteHero.heroSettings.set({ ...siteHero.heroSettings() });
+    vidFixture.detectChanges();
+    expect(vidFixture.componentInstance.videoReady()).toBe(true);
+
     vidFixture.componentInstance.onVideoError();
     vidFixture.detectChanges();
     expect(vidFixture.nativeElement.querySelector('video.invox-hero-video')).toBeNull();
@@ -96,9 +117,30 @@ describe('HomeHeroComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render the clean hero section layout and pitch without removed guarantee cards', () => {
+  it('should render hero fields only when saved values exist and hide them when empty', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.invox-hero-stage')).toBeTruthy();
+    expect(compiled.querySelector('.invox-hero-heading')).toBeNull();
+    expect(compiled.querySelector('.invox-hero-lead')).toBeNull();
+    expect(compiled.querySelector('.invox-hero-bottom-actions')).toBeNull();
+
+    component.siteHero.heroSettings.set({
+      ...component.siteHero.heroSettings(),
+      titleAr: 'عنوان تجريبي',
+      titleEn: 'Test Hero Title',
+      subtitleAr: 'وصف تجريبي قصير للموقع',
+      subtitleEn: 'Short test hero subtitle text',
+      primaryCtaAr: 'ابدأ',
+      primaryCtaEn: 'Start',
+      secondaryCtaAr: 'أعمالنا',
+      secondaryCtaEn: 'Work',
+      homeSectionsJson: JSON.stringify({
+        heroMicrocopyAr: 'رد خلال 24 ساعة',
+        heroMicrocopyEn: 'Reply within 24h'
+      })
+    });
+    fixture.detectChanges();
+
     expect(compiled.querySelector('.invox-hero-shell')).toBeTruthy();
     expect(compiled.querySelector('.invox-hero-pitch')).toBeTruthy();
     expect(compiled.querySelector('.invox-hero-heading')).toBeTruthy();
@@ -109,13 +151,9 @@ describe('HomeHeroComponent', () => {
     expect(secondaryBtn.getAttribute('href')).toContain('/projects');
     expect(secondaryBtn.textContent?.trim()).toBeTruthy();
 
-    const guaranteeCards = compiled.querySelectorAll('.invox-guarantee-card');
-    expect(guaranteeCards.length).toBe(0);
-
-    // Eyebrow badge removed, typewriter headline reserves full text, and micro-copy is visible
+    expect(compiled.querySelectorAll('.invox-guarantee-card').length).toBe(0);
     expect(compiled.querySelector('.invox-hero-badge')).toBeNull();
-    const heading = compiled.querySelector('.invox-hero-heading');
-    expect(heading?.getAttribute('aria-label')?.trim()).toBeTruthy();
+    expect(compiled.querySelector('.invox-hero-heading')?.getAttribute('aria-label')?.trim()).toBeTruthy();
     expect(compiled.querySelector('.invox-typing-cursor')).toBeTruthy();
     expect(compiled.querySelector('.invox-hero-microcopy')?.textContent?.trim()).toBeTruthy();
   });
@@ -143,5 +181,38 @@ describe('HomeHeroComponent', () => {
     locService.setLanguage('en');
     fixture.detectChanges();
     expect(stage?.getAttribute('aria-label')).toBe('Home Hero Section - INVOX');
+  });
+
+  it('should show hero hanging zigzag notification with custom color when enabled and hide when disabled', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.invox-hero-hanging-slot')).toBeNull();
+
+    const siteHero = component.siteHero;
+    siteHero.heroSettings.set({
+      ...siteHero.heroSettings(),
+      homeSectionsJson: JSON.stringify({
+        heroBannerEnabled: true,
+        heroBannerTextAr: 'خصم خاص 20%',
+        heroBannerTextEn: '20% Special Offer',
+        heroBannerColor: '#FDE047'
+      })
+    });
+    locService.setLanguage('ar');
+    fixture.detectChanges();
+
+    const banner = compiled.querySelector('.invox-hero-hanging-slot') as HTMLElement;
+    expect(banner).toBeTruthy();
+    expect(banner.querySelector('.invox-hanging-rope')).toBeTruthy();
+    expect(banner.querySelector('.invox-rope-tie')).toBeTruthy();
+    expect(banner.querySelectorAll('.zigzag-edge').length).toBe(4);
+    expect(banner.querySelector('.invox-hanging-inner')).toBeTruthy();
+    expect(banner.querySelector('.invox-hanging-icon')).toBeNull();
+    expect(banner.textContent).toContain('خصم خاص 20%');
+    expect(banner.classList.contains('is-light-bg')).toBe(true);
+    expect(banner.style.getPropertyValue('--hero-banner-bg').toLowerCase()).toBe('#fde047');
+
+    locService.setLanguage('en');
+    fixture.detectChanges();
+    expect(banner.textContent).toContain('20% Special Offer');
   });
 });

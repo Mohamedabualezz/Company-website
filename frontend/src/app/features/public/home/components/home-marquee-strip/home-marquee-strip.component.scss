@@ -1,0 +1,107 @@
+@use '../../../../../../styles/variables' as *;
+@use '../../../../../../styles/mixins' as *;
+
+.features-marquee-strip {
+  position: relative;
+  width: 100%;
+  background-color: #0F1F35;
+  border-top: 1px solid rgba(168, 218, 220, 0.2);
+  border-bottom: 1px solid rgba(168, 218, 220, 0.2);
+  padding-block: 11px;
+  overflow: hidden;
+  user-select: none;
+
+  :host-context([data-theme="dark"]) &,
+  :host-context(.theme-dark) & {
+    background-color: #0B1524;
+    border-color: rgba(168, 218, 220, 0.16);
+  }
+
+  @include mobile {
+    padding-block: 9px;
+  }
+}
+
+.marquee-viewport {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: marqueeScrollLtr var(--marquee-duration, 34s) linear infinite;
+
+  .features-marquee-strip.is-rtl & {
+    animation-name: marqueeScrollRtl;
+  }
+
+  @include reduced-motion {
+    animation: none;
+    transform: none;
+  }
+}
+
+.marquee-half {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  padding-inline-end: 22px;
+  flex-shrink: 0;
+  white-space: nowrap;
+
+  @include mobile {
+    gap: 16px;
+    padding-inline-end: 16px;
+  }
+}
+
+.marquee-sep {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  background-color: #E63946;
+  transform: rotate(45deg);
+  border-radius: 1.5px;
+  box-shadow: 0 0 8px rgba(230, 57, 70, 0.55);
+}
+
+.marquee-text {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #F0F7FF;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+
+  @include mobile {
+    font-size: 0.82rem;
+  }
+}
+
+@keyframes marqueeScrollLtr {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marqueeScrollRtl {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}

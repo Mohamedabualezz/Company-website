@@ -1,14 +1,25 @@
 <div class="our-clients-page" [dir]="loc.isRtl() ? 'rtl' : 'ltr'">
   @let cfg = siteHero.homeSections();
+  @let clTag = loc.isRtl() ? cfg.clientsPageTagAr : cfg.clientsPageTagEn;
+  @let clTitle = loc.isRtl() ? cfg.clientsPageTitleAr : cfg.clientsPageTitleEn;
+  @let clSub = loc.isRtl() ? cfg.clientsPageSubtitleAr : cfg.clientsPageSubtitleEn;
+  @if (clTag || clTitle || clSub) {
   <section class="page-hero">
     <div class="container text-center">
-      <span class="section-tag">{{ loc.isRtl() ? cfg.clientsPageTagAr : cfg.clientsPageTagEn }}</span>
-      <h1 class="text-h1 page-title">{{ loc.isRtl() ? cfg.clientsPageTitleAr : cfg.clientsPageTitleEn }}</h1>
-      <p class="text-body-lg page-sub">
-        {{ loc.isRtl() ? cfg.clientsPageSubtitleAr : cfg.clientsPageSubtitleEn }}
-      </p>
+      @if (clTag) {
+        <span class="section-tag">{{ clTag }}</span>
+      }
+      @if (clTitle) {
+        <h1 class="text-h1 page-title">{{ clTitle }}</h1>
+      }
+      @if (clSub) {
+        <p class="text-body-lg page-sub">
+          {{ clSub }}
+        </p>
+      }
     </div>
   </section>
+  }
 
   <section class="clients-grid-section section-padding">
     <div class="container">

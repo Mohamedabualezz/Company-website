@@ -1,14 +1,25 @@
 <div class="contact-page">
   @let cfg = siteHero.homeSections();
+  @let ctTag = loc.isRtl() ? cfg.contactPageTagAr : cfg.contactPageTagEn;
+  @let ctTitle = loc.isRtl() ? cfg.contactPageTitleAr : cfg.contactPageTitleEn;
+  @let ctSub = loc.isRtl() ? cfg.contactPageSubtitleAr : cfg.contactPageSubtitleEn;
+  @if (ctTag || ctTitle || ctSub) {
   <section class="page-hero">
     <div class="container text-center">
-      <span class="section-tag">{{ loc.isRtl() ? cfg.contactPageTagAr : cfg.contactPageTagEn }}</span>
-      <h1 class="text-h1 page-title">{{ loc.isRtl() ? cfg.contactPageTitleAr : cfg.contactPageTitleEn }}</h1>
-      <p class="text-body-lg page-sub">
-        {{ loc.isRtl() ? cfg.contactPageSubtitleAr : cfg.contactPageSubtitleEn }}
-      </p>
+      @if (ctTag) {
+        <span class="section-tag">{{ ctTag }}</span>
+      }
+      @if (ctTitle) {
+        <h1 class="text-h1 page-title">{{ ctTitle }}</h1>
+      }
+      @if (ctSub) {
+        <p class="text-body-lg page-sub">
+          {{ ctSub }}
+        </p>
+      }
     </div>
   </section>
+  }
 
   <section class="contact-section section-padding">
     <div class="container">

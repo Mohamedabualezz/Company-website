@@ -28,18 +28,18 @@ public class SiteContactSettingsService : ISiteContactSettingsService
         {
             return new SiteContactSettingsDto
             {
-                Email = SiteContactSettings.DefaultEmail,
-                Phone = SiteContactSettings.DefaultPhone,
-                Emails = [SiteContactSettings.DefaultEmail],
-                Phones = [SiteContactSettings.DefaultPhone],
-                WorkingHoursAr = SiteContactSettings.DefaultWorkingHoursAr,
-                WorkingHoursEn = SiteContactSettings.DefaultWorkingHoursEn,
-                WhatsAppUrl = SiteContactSettings.DefaultWhatsAppUrl,
+                Email = string.Empty,
+                Phone = string.Empty,
+                Emails = [],
+                Phones = [],
+                WorkingHoursAr = string.Empty,
+                WorkingHoursEn = string.Empty,
+                WhatsAppUrl = null,
                 FacebookUrl = null,
-                InstagramUrl = SiteContactSettings.DefaultInstagramUrl,
-                WhatsAppUrls = [SiteContactSettings.DefaultWhatsAppUrl],
+                InstagramUrl = null,
+                WhatsAppUrls = [],
                 FacebookUrls = [],
-                InstagramUrls = [SiteContactSettings.DefaultInstagramUrl],
+                InstagramUrls = [],
                 UpdatedAtUtc = null
             };
         }
@@ -136,10 +136,6 @@ public class SiteContactSettingsService : ISiteContactSettingsService
     private static List<string> ValidateEmails(IEnumerable<string> rawValues)
     {
         var list = CleanDistinct(rawValues);
-        if (list.Count == 0)
-        {
-            throw new ArgumentException("At least one valid email address is required.");
-        }
         if (list.Count > MaxEntriesPerChannel)
         {
             throw new ArgumentException($"A maximum of {MaxEntriesPerChannel} email addresses are allowed.");
@@ -159,10 +155,6 @@ public class SiteContactSettingsService : ISiteContactSettingsService
     private static List<string> ValidatePhones(IEnumerable<string> rawValues)
     {
         var list = CleanDistinct(rawValues);
-        if (list.Count == 0)
-        {
-            throw new ArgumentException("At least one phone number is required.");
-        }
         if (list.Count > MaxEntriesPerChannel)
         {
             throw new ArgumentException($"A maximum of {MaxEntriesPerChannel} phone numbers are allowed.");

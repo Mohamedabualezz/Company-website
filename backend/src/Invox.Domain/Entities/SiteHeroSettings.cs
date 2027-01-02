@@ -4,150 +4,82 @@ namespace Invox.Domain.Entities;
 
 /// <summary>
 /// Stores the editable background image, overlay opacity, and bilingual text content
-/// for the public home page Hero Section.
+/// for the public home page Hero Section. No hardcoded default content is applied.
 /// </summary>
 public class SiteHeroSettings : BaseEntity, IAggregateRoot
 {
-    public const string DefaultBackgroundImageUrl = "assets/images/hero/hero-bg.jpg";
     public const int DefaultOverlayOpacity = 72;
 
-    public const string DefaultEyebrowAr = "شريكك التقني للنمو والنجاح";
-    public const string DefaultEyebrowEn = "Your Tech Partner for Growth";
-
-    public const string DefaultTitleAr = "نبني برمجيات مخصصة تنمّي أعمالك";
-    public const string DefaultTitleEn = "Custom Software Built to Grow Your Business";
-
-    public const string DefaultSubtitleAr = "في إنفوكس، نحوّل أفكارك إلى منصات رقمية سريعة وآمنة وقابلة للتوسع، لتدير أعمالك بكفاءة أعلى وتقدّم تجربة استثنائية لعملائك.";
-    public const string DefaultSubtitleEn = "At INVOX, we turn your ideas into fast, secure, and scalable digital platforms that streamline operations and deliver an exceptional experience for your customers.";
-
-    public const string DefaultPrimaryCtaAr = "ابدأ مشروعك";
-    public const string DefaultPrimaryCtaEn = "Start a Project";
-
-    public const string DefaultSecondaryCtaAr = "شاهد مشاريعنا";
-    public const string DefaultSecondaryCtaEn = "View Our Projects";
-
-    public const string DefaultHighlight1Ar = "شغل مضمون وأمان كامل";
-    public const string DefaultHighlight1En = "Reliable & Secure";
-
-    public const string DefaultHighlight2Ar = "سرعة عالية وأداء سلس";
-    public const string DefaultHighlight2En = "Fast & High Performance";
-
-    public const string DefaultHighlight3Ar = "تكبر معاك وقت ما تكبر";
-    public const string DefaultHighlight3En = "Built to Scale";
-
-    public const string DefaultHighlight4Ar = "معاك في الدعم علطول";
-    public const string DefaultHighlight4En = "Ongoing Support";
-
-    // --- Home Page Section Titles Defaults ---
-    public const string DefaultServicesTagAr = "بنعملك إيه؟";
-    public const string DefaultServicesTagEn = "Our Services";
-    public const string DefaultServicesTitleAr = "خدماتنا اللي بتكبّر شغلك";
-    public const string DefaultServicesTitleEn = "End-to-End Software Engineering";
-    public const string DefaultServicesTitleHighlightAr = "وتريّح بالك";
-    public const string DefaultServicesTitleHighlightEn = "Capabilities";
-    public const string DefaultServicesSubtitleAr = "نصمم ونبني برمجيات متطورة عبر خمسة مجالات تقنية متخصصة، محولين رؤيتك التجارية إلى واقع تقني صلب وقابل للنمو.";
-    public const string DefaultServicesSubtitleEn = "We architect and build robust software across five specialized domains, translating business goals into scalable technical reality.";
-
-    public const string DefaultMethodologyTagAr = "إزاي بنشتغل";
-    public const string DefaultMethodologyTagEn = "Engineering Methodology";
-    public const string DefaultMethodologyTitleAr = "من أول فكرة لحد ما مشروعك";
-    public const string DefaultMethodologyTitleEn = "From Concept to";
-    public const string DefaultMethodologyTitleHighlightAr = "يشتغل على أرض الواقع";
-    public const string DefaultMethodologyTitleHighlightEn = "Full Operational Launch";
-    public const string DefaultMethodologySubtitleAr = "نتبع مسار تنفيذ واضح يضمن الشفافية التامة، سرعة الإنجاز، وجودة عالية في كل مرحلة.";
-    public const string DefaultMethodologySubtitleEn = "A structured, transparent workflow engineered for clarity, speed, and lasting business quality at every stage.";
-
-    public const string DefaultProjectsTagAr = "شغلنا على أرض الواقع";
-    public const string DefaultProjectsTagEn = "Featured Work";
-    public const string DefaultProjectsTitleAr = "مشاريع حقيقية شغّالة وبتجيب نتيجة";
-    public const string DefaultProjectsTitleEn = "Recent Production Deployments";
-    public const string DefaultProjectsSubtitleAr = "استكشف دراسات حالة واقعية تعكس عمقنا الهندسي، ومعايير أدائنا، والأثر التجاري الحقيقي الذي أحدثناه.";
-    public const string DefaultProjectsSubtitleEn = "Explore real-world case studies demonstrating our engineering rigor, performance metrics, and commercial impact.";
-
-    public const string DefaultAboutTagAr = "مين إحنا";
-    public const string DefaultAboutTagEn = "About INVOX";
-    public const string DefaultAboutTitleAr = "شريكك التقني اللي يحوّل فكرتك لمشروع شغّال وبيكبر معاك";
-    public const string DefaultAboutTitleEn = "Your Technology Partner for Sustainable Business Growth";
-    public const string DefaultAboutSubtitleAr = "في إنفوكس، نركز على نجاح مشروعك قبل أي شيء — نبني معك حلولاً رقمية ذكية تضاعف مبيعاتك، توفر وقت فريقك، وتمنح عملاءك تجربة مريحة واحترافية تضعك دائماً في الصدارة.";
-    public const string DefaultAboutSubtitleEn = "At INVOX, your business growth comes first. We create smart digital products that boost sales, save your team hours every day, and deliver a smooth customer experience that sets you apart.";
-
-    public const string DefaultCtaTitleAr = "جاهز تبدأ مشروعك وتكبّر شغلك بثقة؟";
-    public const string DefaultCtaTitleEn = "Ready to Turn Your Vision Into a Growing Business?";
-    public const string DefaultCtaSubtitleAr = "شاركنا فكرتك الآن واحصل على استشارة واضحة وخطة تنفيذ عملية تناسب أهدافك وميزانيتك من اليوم الأول.";
-    public const string DefaultCtaSubtitleEn = "Share your goals with our team and get a clear roadmap, realistic timeline, and dedicated support from day one.";
-    public const string DefaultCtaButtonAr = "ابدأ مشروعك الآن";
-    public const string DefaultCtaButtonEn = "Start Your Project";
-
-    public string BackgroundImageUrl { get; private set; } = DefaultBackgroundImageUrl;
+    public string BackgroundImageUrl { get; private set; } = string.Empty;
     public string? BackgroundVideoUrl { get; private set; }
     public int OverlayOpacity { get; private set; } = DefaultOverlayOpacity;
 
-    public string EyebrowAr { get; private set; } = DefaultEyebrowAr;
-    public string EyebrowEn { get; private set; } = DefaultEyebrowEn;
+    public string EyebrowAr { get; private set; } = string.Empty;
+    public string EyebrowEn { get; private set; } = string.Empty;
 
-    public string TitleAr { get; private set; } = DefaultTitleAr;
-    public string TitleEn { get; private set; } = DefaultTitleEn;
+    public string TitleAr { get; private set; } = string.Empty;
+    public string TitleEn { get; private set; } = string.Empty;
 
-    public string SubtitleAr { get; private set; } = DefaultSubtitleAr;
-    public string SubtitleEn { get; private set; } = DefaultSubtitleEn;
+    public string SubtitleAr { get; private set; } = string.Empty;
+    public string SubtitleEn { get; private set; } = string.Empty;
 
-    public string PrimaryCtaAr { get; private set; } = DefaultPrimaryCtaAr;
-    public string PrimaryCtaEn { get; private set; } = DefaultPrimaryCtaEn;
+    public string PrimaryCtaAr { get; private set; } = string.Empty;
+    public string PrimaryCtaEn { get; private set; } = string.Empty;
 
-    public string SecondaryCtaAr { get; private set; } = DefaultSecondaryCtaAr;
-    public string SecondaryCtaEn { get; private set; } = DefaultSecondaryCtaEn;
+    public string SecondaryCtaAr { get; private set; } = string.Empty;
+    public string SecondaryCtaEn { get; private set; } = string.Empty;
 
-    public string Highlight1Ar { get; private set; } = DefaultHighlight1Ar;
-    public string Highlight1En { get; private set; } = DefaultHighlight1En;
+    public string Highlight1Ar { get; private set; } = string.Empty;
+    public string Highlight1En { get; private set; } = string.Empty;
 
-    public string Highlight2Ar { get; private set; } = DefaultHighlight2Ar;
-    public string Highlight2En { get; private set; } = DefaultHighlight2En;
+    public string Highlight2Ar { get; private set; } = string.Empty;
+    public string Highlight2En { get; private set; } = string.Empty;
 
-    public string Highlight3Ar { get; private set; } = DefaultHighlight3Ar;
-    public string Highlight3En { get; private set; } = DefaultHighlight3En;
+    public string Highlight3Ar { get; private set; } = string.Empty;
+    public string Highlight3En { get; private set; } = string.Empty;
 
-    public string Highlight4Ar { get; private set; } = DefaultHighlight4Ar;
-    public string Highlight4En { get; private set; } = DefaultHighlight4En;
+    public string Highlight4Ar { get; private set; } = string.Empty;
+    public string Highlight4En { get; private set; } = string.Empty;
 
     // --- Editable Home Page Section Titles ---
-    public string ServicesTagAr { get; private set; } = DefaultServicesTagAr;
-    public string ServicesTagEn { get; private set; } = DefaultServicesTagEn;
-    public string ServicesTitleAr { get; private set; } = DefaultServicesTitleAr;
-    public string ServicesTitleEn { get; private set; } = DefaultServicesTitleEn;
-    public string ServicesTitleHighlightAr { get; private set; } = DefaultServicesTitleHighlightAr;
-    public string ServicesTitleHighlightEn { get; private set; } = DefaultServicesTitleHighlightEn;
-    public string ServicesSubtitleAr { get; private set; } = DefaultServicesSubtitleAr;
-    public string ServicesSubtitleEn { get; private set; } = DefaultServicesSubtitleEn;
+    public string ServicesTagAr { get; private set; } = string.Empty;
+    public string ServicesTagEn { get; private set; } = string.Empty;
+    public string ServicesTitleAr { get; private set; } = string.Empty;
+    public string ServicesTitleEn { get; private set; } = string.Empty;
+    public string ServicesTitleHighlightAr { get; private set; } = string.Empty;
+    public string ServicesTitleHighlightEn { get; private set; } = string.Empty;
+    public string ServicesSubtitleAr { get; private set; } = string.Empty;
+    public string ServicesSubtitleEn { get; private set; } = string.Empty;
 
-    public string MethodologyTagAr { get; private set; } = DefaultMethodologyTagAr;
-    public string MethodologyTagEn { get; private set; } = DefaultMethodologyTagEn;
-    public string MethodologyTitleAr { get; private set; } = DefaultMethodologyTitleAr;
-    public string MethodologyTitleEn { get; private set; } = DefaultMethodologyTitleEn;
-    public string MethodologyTitleHighlightAr { get; private set; } = DefaultMethodologyTitleHighlightAr;
-    public string MethodologyTitleHighlightEn { get; private set; } = DefaultMethodologyTitleHighlightEn;
-    public string MethodologySubtitleAr { get; private set; } = DefaultMethodologySubtitleAr;
-    public string MethodologySubtitleEn { get; private set; } = DefaultMethodologySubtitleEn;
+    public string MethodologyTagAr { get; private set; } = string.Empty;
+    public string MethodologyTagEn { get; private set; } = string.Empty;
+    public string MethodologyTitleAr { get; private set; } = string.Empty;
+    public string MethodologyTitleEn { get; private set; } = string.Empty;
+    public string MethodologyTitleHighlightAr { get; private set; } = string.Empty;
+    public string MethodologyTitleHighlightEn { get; private set; } = string.Empty;
+    public string MethodologySubtitleAr { get; private set; } = string.Empty;
+    public string MethodologySubtitleEn { get; private set; } = string.Empty;
 
-    public string ProjectsTagAr { get; private set; } = DefaultProjectsTagAr;
-    public string ProjectsTagEn { get; private set; } = DefaultProjectsTagEn;
-    public string ProjectsTitleAr { get; private set; } = DefaultProjectsTitleAr;
-    public string ProjectsTitleEn { get; private set; } = DefaultProjectsTitleEn;
-    public string ProjectsSubtitleAr { get; private set; } = DefaultProjectsSubtitleAr;
-    public string ProjectsSubtitleEn { get; private set; } = DefaultProjectsSubtitleEn;
+    public string ProjectsTagAr { get; private set; } = string.Empty;
+    public string ProjectsTagEn { get; private set; } = string.Empty;
+    public string ProjectsTitleAr { get; private set; } = string.Empty;
+    public string ProjectsTitleEn { get; private set; } = string.Empty;
+    public string ProjectsSubtitleAr { get; private set; } = string.Empty;
+    public string ProjectsSubtitleEn { get; private set; } = string.Empty;
 
-    public string AboutTagAr { get; private set; } = DefaultAboutTagAr;
-    public string AboutTagEn { get; private set; } = DefaultAboutTagEn;
-    public string AboutTitleAr { get; private set; } = DefaultAboutTitleAr;
-    public string AboutTitleEn { get; private set; } = DefaultAboutTitleEn;
-    public string AboutSubtitleAr { get; private set; } = DefaultAboutSubtitleAr;
-    public string AboutSubtitleEn { get; private set; } = DefaultAboutSubtitleEn;
+    public string AboutTagAr { get; private set; } = string.Empty;
+    public string AboutTagEn { get; private set; } = string.Empty;
+    public string AboutTitleAr { get; private set; } = string.Empty;
+    public string AboutTitleEn { get; private set; } = string.Empty;
+    public string AboutSubtitleAr { get; private set; } = string.Empty;
+    public string AboutSubtitleEn { get; private set; } = string.Empty;
 
-    public string CtaTitleAr { get; private set; } = DefaultCtaTitleAr;
-    public string CtaTitleEn { get; private set; } = DefaultCtaTitleEn;
-    public string CtaSubtitleAr { get; private set; } = DefaultCtaSubtitleAr;
-    public string CtaSubtitleEn { get; private set; } = DefaultCtaSubtitleEn;
-    public string CtaButtonAr { get; private set; } = DefaultCtaButtonAr;
-    public string CtaButtonEn { get; private set; } = DefaultCtaButtonEn;
+    public string CtaTitleAr { get; private set; } = string.Empty;
+    public string CtaTitleEn { get; private set; } = string.Empty;
+    public string CtaSubtitleAr { get; private set; } = string.Empty;
+    public string CtaSubtitleEn { get; private set; } = string.Empty;
+    public string CtaButtonAr { get; private set; } = string.Empty;
+    public string CtaButtonEn { get; private set; } = string.Empty;
 
     // --- Public Page & Section Visibility Flags (Home is always visible) ---
     public bool ShowServices { get; private set; } = true;
@@ -166,24 +98,24 @@ public class SiteHeroSettings : BaseEntity, IAggregateRoot
     public SiteHeroSettings(
         string? backgroundImageUrl,
         int overlayOpacity,
-        string eyebrowAr,
-        string eyebrowEn,
-        string titleAr,
-        string titleEn,
-        string subtitleAr,
-        string subtitleEn,
-        string primaryCtaAr,
-        string primaryCtaEn,
-        string secondaryCtaAr,
-        string secondaryCtaEn,
-        string highlight1Ar,
-        string highlight1En,
-        string highlight2Ar,
-        string highlight2En,
-        string highlight3Ar,
-        string highlight3En,
-        string highlight4Ar,
-        string highlight4En)
+        string? eyebrowAr,
+        string? eyebrowEn,
+        string? titleAr,
+        string? titleEn,
+        string? subtitleAr,
+        string? subtitleEn,
+        string? primaryCtaAr,
+        string? primaryCtaEn,
+        string? secondaryCtaAr,
+        string? secondaryCtaEn,
+        string? highlight1Ar,
+        string? highlight1En,
+        string? highlight2Ar,
+        string? highlight2En,
+        string? highlight3Ar,
+        string? highlight3En,
+        string? highlight4Ar,
+        string? highlight4En)
     {
         ApplyValues(
             backgroundImageUrl, overlayOpacity,
@@ -197,24 +129,24 @@ public class SiteHeroSettings : BaseEntity, IAggregateRoot
     public void Update(
         string? backgroundImageUrl,
         int overlayOpacity,
-        string eyebrowAr,
-        string eyebrowEn,
-        string titleAr,
-        string titleEn,
-        string subtitleAr,
-        string subtitleEn,
-        string primaryCtaAr,
-        string primaryCtaEn,
-        string secondaryCtaAr,
-        string secondaryCtaEn,
-        string highlight1Ar,
-        string highlight1En,
-        string highlight2Ar,
-        string highlight2En,
-        string highlight3Ar,
-        string highlight3En,
-        string highlight4Ar,
-        string highlight4En)
+        string? eyebrowAr,
+        string? eyebrowEn,
+        string? titleAr,
+        string? titleEn,
+        string? subtitleAr,
+        string? subtitleEn,
+        string? primaryCtaAr,
+        string? primaryCtaEn,
+        string? secondaryCtaAr,
+        string? secondaryCtaEn,
+        string? highlight1Ar,
+        string? highlight1En,
+        string? highlight2Ar,
+        string? highlight2En,
+        string? highlight3Ar,
+        string? highlight3En,
+        string? highlight4Ar,
+        string? highlight4En)
     {
         ApplyValues(
             backgroundImageUrl, overlayOpacity,
@@ -228,48 +160,46 @@ public class SiteHeroSettings : BaseEntity, IAggregateRoot
     private void ApplyValues(
         string? backgroundImageUrl,
         int overlayOpacity,
-        string eyebrowAr,
-        string eyebrowEn,
-        string titleAr,
-        string titleEn,
-        string subtitleAr,
-        string subtitleEn,
-        string primaryCtaAr,
-        string primaryCtaEn,
-        string secondaryCtaAr,
-        string secondaryCtaEn,
-        string highlight1Ar,
-        string highlight1En,
-        string highlight2Ar,
-        string highlight2En,
-        string highlight3Ar,
-        string highlight3En,
-        string highlight4Ar,
-        string highlight4En)
+        string? eyebrowAr,
+        string? eyebrowEn,
+        string? titleAr,
+        string? titleEn,
+        string? subtitleAr,
+        string? subtitleEn,
+        string? primaryCtaAr,
+        string? primaryCtaEn,
+        string? secondaryCtaAr,
+        string? secondaryCtaEn,
+        string? highlight1Ar,
+        string? highlight1En,
+        string? highlight2Ar,
+        string? highlight2En,
+        string? highlight3Ar,
+        string? highlight3En,
+        string? highlight4Ar,
+        string? highlight4En)
     {
-        BackgroundImageUrl = string.IsNullOrWhiteSpace(backgroundImageUrl)
-            ? DefaultBackgroundImageUrl
-            : backgroundImageUrl.Trim();
+        BackgroundImageUrl = backgroundImageUrl?.Trim() ?? string.Empty;
         OverlayOpacity = Math.Clamp(overlayOpacity, 20, 92);
 
-        EyebrowAr = eyebrowAr.Trim();
-        EyebrowEn = eyebrowEn.Trim();
-        TitleAr = titleAr.Trim();
-        TitleEn = titleEn.Trim();
-        SubtitleAr = subtitleAr.Trim();
-        SubtitleEn = subtitleEn.Trim();
-        PrimaryCtaAr = primaryCtaAr.Trim();
-        PrimaryCtaEn = primaryCtaEn.Trim();
-        SecondaryCtaAr = secondaryCtaAr.Trim();
-        SecondaryCtaEn = secondaryCtaEn.Trim();
-        Highlight1Ar = highlight1Ar.Trim();
-        Highlight1En = highlight1En.Trim();
-        Highlight2Ar = highlight2Ar.Trim();
-        Highlight2En = highlight2En.Trim();
-        Highlight3Ar = highlight3Ar.Trim();
-        Highlight3En = highlight3En.Trim();
-        Highlight4Ar = highlight4Ar.Trim();
-        Highlight4En = highlight4En.Trim();
+        EyebrowAr = eyebrowAr?.Trim() ?? string.Empty;
+        EyebrowEn = eyebrowEn?.Trim() ?? string.Empty;
+        TitleAr = titleAr?.Trim() ?? string.Empty;
+        TitleEn = titleEn?.Trim() ?? string.Empty;
+        SubtitleAr = subtitleAr?.Trim() ?? string.Empty;
+        SubtitleEn = subtitleEn?.Trim() ?? string.Empty;
+        PrimaryCtaAr = primaryCtaAr?.Trim() ?? string.Empty;
+        PrimaryCtaEn = primaryCtaEn?.Trim() ?? string.Empty;
+        SecondaryCtaAr = secondaryCtaAr?.Trim() ?? string.Empty;
+        SecondaryCtaEn = secondaryCtaEn?.Trim() ?? string.Empty;
+        Highlight1Ar = highlight1Ar?.Trim() ?? string.Empty;
+        Highlight1En = highlight1En?.Trim() ?? string.Empty;
+        Highlight2Ar = highlight2Ar?.Trim() ?? string.Empty;
+        Highlight2En = highlight2En?.Trim() ?? string.Empty;
+        Highlight3Ar = highlight3Ar?.Trim() ?? string.Empty;
+        Highlight3En = highlight3En?.Trim() ?? string.Empty;
+        Highlight4Ar = highlight4Ar?.Trim() ?? string.Empty;
+        Highlight4En = highlight4En?.Trim() ?? string.Empty;
     }
 
     public void UpdateBackgroundVideo(string? backgroundVideoUrl)
@@ -299,44 +229,44 @@ public class SiteHeroSettings : BaseEntity, IAggregateRoot
         string? ctaSubtitleAr, string? ctaSubtitleEn,
         string? ctaButtonAr, string? ctaButtonEn)
     {
-        ServicesTagAr = OrFallback(servicesTagAr, DefaultServicesTagAr);
-        ServicesTagEn = OrFallback(servicesTagEn, DefaultServicesTagEn);
-        ServicesTitleAr = OrFallback(servicesTitleAr, DefaultServicesTitleAr);
-        ServicesTitleEn = OrFallback(servicesTitleEn, DefaultServicesTitleEn);
+        ServicesTagAr = servicesTagAr?.Trim() ?? string.Empty;
+        ServicesTagEn = servicesTagEn?.Trim() ?? string.Empty;
+        ServicesTitleAr = servicesTitleAr?.Trim() ?? string.Empty;
+        ServicesTitleEn = servicesTitleEn?.Trim() ?? string.Empty;
         ServicesTitleHighlightAr = servicesTitleHighlightAr?.Trim() ?? string.Empty;
         ServicesTitleHighlightEn = servicesTitleHighlightEn?.Trim() ?? string.Empty;
-        ServicesSubtitleAr = OrFallback(servicesSubtitleAr, DefaultServicesSubtitleAr);
-        ServicesSubtitleEn = OrFallback(servicesSubtitleEn, DefaultServicesSubtitleEn);
+        ServicesSubtitleAr = servicesSubtitleAr?.Trim() ?? string.Empty;
+        ServicesSubtitleEn = servicesSubtitleEn?.Trim() ?? string.Empty;
 
-        MethodologyTagAr = OrFallback(methodologyTagAr, DefaultMethodologyTagAr);
-        MethodologyTagEn = OrFallback(methodologyTagEn, DefaultMethodologyTagEn);
-        MethodologyTitleAr = OrFallback(methodologyTitleAr, DefaultMethodologyTitleAr);
-        MethodologyTitleEn = OrFallback(methodologyTitleEn, DefaultMethodologyTitleEn);
+        MethodologyTagAr = methodologyTagAr?.Trim() ?? string.Empty;
+        MethodologyTagEn = methodologyTagEn?.Trim() ?? string.Empty;
+        MethodologyTitleAr = methodologyTitleAr?.Trim() ?? string.Empty;
+        MethodologyTitleEn = methodologyTitleEn?.Trim() ?? string.Empty;
         MethodologyTitleHighlightAr = methodologyTitleHighlightAr?.Trim() ?? string.Empty;
         MethodologyTitleHighlightEn = methodologyTitleHighlightEn?.Trim() ?? string.Empty;
-        MethodologySubtitleAr = OrFallback(methodologySubtitleAr, DefaultMethodologySubtitleAr);
-        MethodologySubtitleEn = OrFallback(methodologySubtitleEn, DefaultMethodologySubtitleEn);
+        MethodologySubtitleAr = methodologySubtitleAr?.Trim() ?? string.Empty;
+        MethodologySubtitleEn = methodologySubtitleEn?.Trim() ?? string.Empty;
 
-        ProjectsTagAr = OrFallback(projectsTagAr, DefaultProjectsTagAr);
-        ProjectsTagEn = OrFallback(projectsTagEn, DefaultProjectsTagEn);
-        ProjectsTitleAr = OrFallback(projectsTitleAr, DefaultProjectsTitleAr);
-        ProjectsTitleEn = OrFallback(projectsTitleEn, DefaultProjectsTitleEn);
-        ProjectsSubtitleAr = OrFallback(projectsSubtitleAr, DefaultProjectsSubtitleAr);
-        ProjectsSubtitleEn = OrFallback(projectsSubtitleEn, DefaultProjectsSubtitleEn);
+        ProjectsTagAr = projectsTagAr?.Trim() ?? string.Empty;
+        ProjectsTagEn = projectsTagEn?.Trim() ?? string.Empty;
+        ProjectsTitleAr = projectsTitleAr?.Trim() ?? string.Empty;
+        ProjectsTitleEn = projectsTitleEn?.Trim() ?? string.Empty;
+        ProjectsSubtitleAr = projectsSubtitleAr?.Trim() ?? string.Empty;
+        ProjectsSubtitleEn = projectsSubtitleEn?.Trim() ?? string.Empty;
 
-        AboutTagAr = OrFallback(aboutTagAr, DefaultAboutTagAr);
-        AboutTagEn = OrFallback(aboutTagEn, DefaultAboutTagEn);
-        AboutTitleAr = OrFallback(aboutTitleAr, DefaultAboutTitleAr);
-        AboutTitleEn = OrFallback(aboutTitleEn, DefaultAboutTitleEn);
-        AboutSubtitleAr = OrFallback(aboutSubtitleAr, DefaultAboutSubtitleAr);
-        AboutSubtitleEn = OrFallback(aboutSubtitleEn, DefaultAboutSubtitleEn);
+        AboutTagAr = aboutTagAr?.Trim() ?? string.Empty;
+        AboutTagEn = aboutTagEn?.Trim() ?? string.Empty;
+        AboutTitleAr = aboutTitleAr?.Trim() ?? string.Empty;
+        AboutTitleEn = aboutTitleEn?.Trim() ?? string.Empty;
+        AboutSubtitleAr = aboutSubtitleAr?.Trim() ?? string.Empty;
+        AboutSubtitleEn = aboutSubtitleEn?.Trim() ?? string.Empty;
 
-        CtaTitleAr = OrFallback(ctaTitleAr, DefaultCtaTitleAr);
-        CtaTitleEn = OrFallback(ctaTitleEn, DefaultCtaTitleEn);
-        CtaSubtitleAr = OrFallback(ctaSubtitleAr, DefaultCtaSubtitleAr);
-        CtaSubtitleEn = OrFallback(ctaSubtitleEn, DefaultCtaSubtitleEn);
-        CtaButtonAr = OrFallback(ctaButtonAr, DefaultCtaButtonAr);
-        CtaButtonEn = OrFallback(ctaButtonEn, DefaultCtaButtonEn);
+        CtaTitleAr = ctaTitleAr?.Trim() ?? string.Empty;
+        CtaTitleEn = ctaTitleEn?.Trim() ?? string.Empty;
+        CtaSubtitleAr = ctaSubtitleAr?.Trim() ?? string.Empty;
+        CtaSubtitleEn = ctaSubtitleEn?.Trim() ?? string.Empty;
+        CtaButtonAr = ctaButtonAr?.Trim() ?? string.Empty;
+        CtaButtonEn = ctaButtonEn?.Trim() ?? string.Empty;
 
         UpdatedAtUtc = DateTime.UtcNow;
     }
@@ -363,7 +293,4 @@ public class SiteHeroSettings : BaseEntity, IAggregateRoot
         HomeSectionsJson = string.IsNullOrWhiteSpace(json) ? null : json.Trim();
         UpdatedAtUtc = DateTime.UtcNow;
     }
-
-    private static string OrFallback(string? value, string fallback)
-        => string.IsNullOrWhiteSpace(value) ? fallback : value.Trim();
 }

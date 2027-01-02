@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HomeHeroComponent } from './components/home-hero/home-hero.component';
 import { HomeClientsStripComponent } from './components/home-clients-strip/home-clients-strip.component';
+import { HomeMarqueeStripComponent } from './components/home-marquee-strip/home-marquee-strip.component';
 import { HomeServicesComponent } from './components/home-services/home-services.component';
 import { HomeMethodologyComponent } from './components/home-methodology/home-methodology.component';
 import { HomePartnersComponent } from './components/home-partners/home-partners.component';
@@ -75,6 +76,7 @@ const PROJECT_BG_SYMBOLS: ProjectBgSymbol[] = [
     RouterLink,
     HomeHeroComponent,
     HomeClientsStripComponent,
+    HomeMarqueeStripComponent,
     HomeServicesComponent,
     HomeMethodologyComponent,
     HomePartnersComponent

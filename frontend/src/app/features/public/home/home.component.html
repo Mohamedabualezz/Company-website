@@ -77,8 +77,14 @@
       <div class="section-header-split projects-header">
         @let hs = siteHero.heroSettings();
         <div class="header-left">
-          <h2 class="text-h2">{{ loc.isRtl() ? hs.projectsTitleAr : hs.projectsTitleEn }}</h2>
-          <p class="projects-section-desc">{{ loc.isRtl() ? hs.projectsSubtitleAr : hs.projectsSubtitleEn }}</p>
+          @let pTitle = loc.isRtl() ? hs.projectsTitleAr : hs.projectsTitleEn;
+          @let pSub = loc.isRtl() ? hs.projectsSubtitleAr : hs.projectsSubtitleEn;
+          @if (pTitle) {
+            <h2 class="text-h2">{{ pTitle }}</h2>
+          }
+          @if (pSub) {
+            <p class="projects-section-desc">{{ pSub }}</p>
+          }
         </div>
         <div class="header-right projects-header-actions">
           @if (!projectsLoading() && allProjects().length > 0) {
@@ -237,6 +243,11 @@
   }
 
   <!-- ========================================================================= -->
+  <!-- 3B. SLIM FEATURES MARQUEE STRIP (Between Projects & Services)             -->
+  <!-- ========================================================================= -->
+  <app-home-marquee-strip></app-home-marquee-strip>
+
+  <!-- ========================================================================= -->
   <!-- 4. SERVICES OVERVIEW (3 Primary Cards + Compact Secondary Row / Accordion)-->
   <!-- ========================================================================= -->
   @if (siteHero.heroSettings().showServices) {
@@ -251,29 +262,41 @@
   <!-- ========================================================================= -->
   <!-- 6. ABOUT INVOX SECTION (Scroll-revealed concrete differentiators)         -->
   <!-- ========================================================================= -->
+  @let hsAbout = siteHero.heroSettings();
+  @let aTag = loc.isRtl() ? hsAbout.aboutTagAr : hsAbout.aboutTagEn;
+  @let aTitle = loc.isRtl() ? hsAbout.aboutTitleAr : hsAbout.aboutTitleEn;
+  @let aSub = loc.isRtl() ? hsAbout.aboutSubtitleAr : hsAbout.aboutSubtitleEn;
+  @if (aTag || aTitle || aSub || aboutAssurances().length > 0 || aboutPillars().length > 0) {
   <section #aboutSectionEl class="about-section section-padding" [class.is-revealed]="aboutRevealed()">
     <div class="container">
       <div class="about-card">
         <div class="about-content">
+          @if (aTag || aTitle || aSub || aboutAssurances().length > 0) {
           <div class="about-top-grid">
-            @let hsAbout = siteHero.heroSettings();
+            @if (aTag || aTitle || aSub) {
             <div class="about-narrative">
-              <span class="section-tag">{{ loc.isRtl() ? hsAbout.aboutTagAr : hsAbout.aboutTagEn }}</span>
-              <h2 class="text-h2 about-heading">
-                {{ loc.isRtl() ? hsAbout.aboutTitleAr : hsAbout.aboutTitleEn }}
-              </h2>
-              <p class="text-body-lg about-text">
-                {{ loc.isRtl() ? hsAbout.aboutSubtitleAr : hsAbout.aboutSubtitleEn }}
-              </p>
+              @if (aTag) {
+                <span class="section-tag">{{ aTag }}</span>
+              }
+              @if (aTitle) {
+                <h2 class="text-h2 about-heading">
+                  {{ aTitle }}
+                </h2>
+              }
+              @if (aSub) {
+                <p class="text-body-lg about-text">
+                  {{ aSub }}
+                </p>
+              }
             </div>
+            }
 
+            @if (aboutAssurances().length > 0) {
             <div class="about-assurance-panel">
-              <div class="assurance-header">
-                <span class="pulse-dot" aria-hidden="true"></span>
-                <span class="assurance-label">{{ loc.isRtl() ? siteHero.homeSections().aboutAssurancesHeadingAr : siteHero.homeSections().aboutAssurancesHeadingEn }}</span>
-              </div>
               <div class="assurance-list">
                 @for (item of aboutAssurances(); track $index) {
+                  @let assTitle = loc.isRtl() ? item.titleAr : item.titleEn;
+                  @if (assTitle) {
                   <div class="assurance-row">
                     <span class="assurance-icon" aria-hidden="true">
                       @switch (item.icon) {
@@ -288,15 +311,22 @@
                         }
                       }
                     </span>
-                    <span class="assurance-title">{{ loc.isRtl() ? item.titleAr : item.titleEn }}</span>
+                    <span class="assurance-title">{{ assTitle }}</span>
                   </div>
+                  }
                 }
               </div>
             </div>
+            }
           </div>
+          }
 
+          @if (aboutPillars().length > 0) {
           <div class="about-pillars">
             @for (pillar of aboutPillars(); track $index; let idx = $index) {
+              @let plTitle = loc.isRtl() ? pillar.titleAr : pillar.titleEn;
+              @let plDesc = loc.isRtl() ? pillar.descAr : pillar.descEn;
+              @if (plTitle || plDesc) {
               <div class="pillar-card" [style.--stagger]="idx">
                 <div class="pillar-accent-line" aria-hidden="true"></div>
                 <div class="pillar-header">
@@ -313,17 +343,26 @@
                       }
                     }
                   </div>
-                  <span class="pillar-num">{{ pillar.num }}</span>
+                  @if (pillar.num) {
+                    <span class="pillar-num">{{ pillar.num }}</span>
+                  }
                 </div>
-                <h3 class="pillar-title">{{ loc.isRtl() ? pillar.titleAr : pillar.titleEn }}</h3>
-                <p class="pillar-desc">{{ loc.isRtl() ? pillar.descAr : pillar.descEn }}</p>
+                @if (plTitle) {
+                  <h3 class="pillar-title">{{ plTitle }}</h3>
+                }
+                @if (plDesc) {
+                  <p class="pillar-desc">{{ plDesc }}</p>
+                }
               </div>
+              }
             }
           </div>
+          }
         </div>
       </div>
     </div>
   </section>
+  }
 
   <!-- ========================================================================= -->
   <!-- 7. OUR PARTNERS (3D Orbital Showcase — auto-hides cleanly when empty)     -->
@@ -335,24 +374,42 @@
   <!-- ========================================================================= -->
   <!-- 8. BOTTOM CONVERSION BANNER                                               -->
   <!-- ========================================================================= -->
+  @let hsCta = siteHero.heroSettings();
+  @let cTitle = loc.isRtl() ? hsCta.ctaTitleAr : hsCta.ctaTitleEn;
+  @let cSub = loc.isRtl() ? hsCta.ctaSubtitleAr : hsCta.ctaSubtitleEn;
+  @let cBtn = loc.isRtl() ? hsCta.ctaButtonAr : hsCta.ctaButtonEn;
+  @let cMicro = loc.isRtl() ? siteHero.homeSections().ctaMicrocopyAr : siteHero.homeSections().ctaMicrocopyEn;
+  @if (cTitle || cSub || cBtn || cMicro) {
   <section class="conversion-banner-section">
     <div class="container">
       <div class="conversion-banner">
-        @let hsCta = siteHero.heroSettings();
+        @if (cTitle || cSub) {
         <div class="banner-text">
-          <h2 class="banner-title">{{ loc.isRtl() ? hsCta.ctaTitleAr : hsCta.ctaTitleEn }}</h2>
-          <p class="banner-sub">{{ loc.isRtl() ? hsCta.ctaSubtitleAr : hsCta.ctaSubtitleEn }}</p>
+          @if (cTitle) {
+            <h2 class="banner-title">{{ cTitle }}</h2>
+          }
+          @if (cSub) {
+            <p class="banner-sub">{{ cSub }}</p>
+          }
         </div>
+        }
+        @if (cBtn || cMicro) {
         <div class="banner-cta">
-          <button type="button" (click)="startModal.open()" class="btn btn-banner">
-            <span>{{ loc.isRtl() ? hsCta.ctaButtonAr : hsCta.ctaButtonEn }}</span>
-          </button>
-          <span class="banner-microcopy">
-            {{ loc.isRtl() ? siteHero.homeSections().ctaMicrocopyAr : siteHero.homeSections().ctaMicrocopyEn }}
-          </span>
+          @if (cBtn) {
+            <button type="button" (click)="startModal.open()" class="btn btn-banner">
+              <span>{{ cBtn }}</span>
+            </button>
+          }
+          @if (cMicro) {
+            <span class="banner-microcopy">
+              {{ cMicro }}
+            </span>
+          }
         </div>
+        }
       </div>
     </div>
   </section>
+  }
 
 </div>

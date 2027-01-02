@@ -1,22 +1,43 @@
 <div class="projects-page">
   @let cfg = siteHero.homeSections();
   <!-- Header -->
+  @let prTag = loc.isRtl() ? cfg.projectsPageTagAr : cfg.projectsPageTagEn;
+  @let prTitle = loc.isRtl() ? cfg.projectsPageTitleAr : cfg.projectsPageTitleEn;
+  @let prSub = loc.isRtl() ? cfg.projectsPageSubtitleAr : cfg.projectsPageSubtitleEn;
   <section class="page-hero">
     <div class="container text-center">
-      <span class="section-tag">{{ loc.isRtl() ? cfg.projectsPageTagAr : cfg.projectsPageTagEn }}</span>
-      <h1 class="text-h1 page-title">{{ loc.isRtl() ? cfg.projectsPageTitleAr : cfg.projectsPageTitleEn }}</h1>
-      <p class="text-body-lg page-sub">
-        {{ loc.isRtl() ? cfg.projectsPageSubtitleAr : cfg.projectsPageSubtitleEn }}
-      </p>
+      @if (prTag) {
+        <span class="section-tag">{{ prTag }}</span>
+      }
+      @if (prTitle) {
+        <h1 class="text-h1 page-title">{{ prTitle }}</h1>
+      }
+      @if (prSub) {
+        <p class="text-body-lg page-sub">
+          {{ prSub }}
+        </p>
+      }
 
       <!-- Category Filter Pills -->
       <div class="filter-pills">
-        <button type="button" class="pill" [class.active]="selectedCategory() === 'All'" (click)="setCategory('All')">{{ loc.isRtl() ? cfg.projectsPageFilterAllAr : cfg.projectsPageFilterAllEn }}</button>
-        <button type="button" class="pill" [class.active]="selectedCategory() === 'Web'" (click)="setCategory('Web')">{{ loc.isRtl() ? cfg.projectsPageFilterWebAr : cfg.projectsPageFilterWebEn }}</button>
-        <button type="button" class="pill" [class.active]="selectedCategory() === 'Mobile'" (click)="setCategory('Mobile')">{{ loc.isRtl() ? cfg.projectsPageFilterMobileAr : cfg.projectsPageFilterMobileEn }}</button>
-        <button type="button" class="pill" [class.active]="selectedCategory() === 'AI'" (click)="setCategory('AI')">{{ loc.isRtl() ? cfg.projectsPageFilterAiAr : cfg.projectsPageFilterAiEn }}</button>
-        <button type="button" class="pill" [class.active]="selectedCategory() === 'SaaS'" (click)="setCategory('SaaS')">{{ loc.isRtl() ? cfg.projectsPageFilterSaasAr : cfg.projectsPageFilterSaasEn }}</button>
-        <button type="button" class="pill" [class.active]="selectedCategory() === 'ERP'" (click)="setCategory('ERP')">{{ loc.isRtl() ? cfg.projectsPageFilterErpAr : cfg.projectsPageFilterErpEn }}</button>
+        @if ((loc.isRtl() ? cfg.projectsPageFilterAllAr : cfg.projectsPageFilterAllEn); as lbl) {
+          <button type="button" class="pill" [class.active]="selectedCategory() === 'All'" (click)="setCategory('All')">{{ lbl }}</button>
+        }
+        @if ((loc.isRtl() ? cfg.projectsPageFilterWebAr : cfg.projectsPageFilterWebEn); as lbl) {
+          <button type="button" class="pill" [class.active]="selectedCategory() === 'Web'" (click)="setCategory('Web')">{{ lbl }}</button>
+        }
+        @if ((loc.isRtl() ? cfg.projectsPageFilterMobileAr : cfg.projectsPageFilterMobileEn); as lbl) {
+          <button type="button" class="pill" [class.active]="selectedCategory() === 'Mobile'" (click)="setCategory('Mobile')">{{ lbl }}</button>
+        }
+        @if ((loc.isRtl() ? cfg.projectsPageFilterAiAr : cfg.projectsPageFilterAiEn); as lbl) {
+          <button type="button" class="pill" [class.active]="selectedCategory() === 'AI'" (click)="setCategory('AI')">{{ lbl }}</button>
+        }
+        @if ((loc.isRtl() ? cfg.projectsPageFilterSaasAr : cfg.projectsPageFilterSaasEn); as lbl) {
+          <button type="button" class="pill" [class.active]="selectedCategory() === 'SaaS'" (click)="setCategory('SaaS')">{{ lbl }}</button>
+        }
+        @if ((loc.isRtl() ? cfg.projectsPageFilterErpAr : cfg.projectsPageFilterErpEn); as lbl) {
+          <button type="button" class="pill" [class.active]="selectedCategory() === 'ERP'" (click)="setCategory('ERP')">{{ lbl }}</button>
+        }
       </div>
     </div>
   </section>

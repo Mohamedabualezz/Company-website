@@ -1016,32 +1016,6 @@
   }
 }
 
-.assurance-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: $space-4;
-  padding-bottom: $space-3;
-  border-bottom: 1px solid var(--about-border);
-
-  .pulse-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background-color: #10B981;
-    flex-shrink: 0;
-    animation: aboutPulseRing 2.2s infinite;
-  }
-
-  .assurance-label {
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--assurance-accent);
-  }
-}
-
 .assurance-list {
   display: flex;
   flex-direction: column;

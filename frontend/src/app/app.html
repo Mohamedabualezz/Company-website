@@ -50,15 +50,19 @@
     </main>
   </div>
 } @else {
-  <div class="app-layout" [class.has-hero-top]="isHomeRoute()">
-    <app-header></app-header>
-    <main class="site-main">
-      <router-outlet></router-outlet>
-    </main>
-    @if (isRouteResolved()) {
-      <app-footer></app-footer>
-    }
-    <app-start-project-modal></app-start-project-modal>
-    <app-scroll-nav-button></app-scroll-nav-button>
-  </div>
+  @if (!siteHero.initialLoaded()) {
+    <app-brand-loader></app-brand-loader>
+  } @else {
+    <div class="app-layout" [class.has-hero-top]="isHomeRoute()">
+      <app-header></app-header>
+      <main class="site-main">
+        <router-outlet></router-outlet>
+      </main>
+      @if (isRouteResolved()) {
+        <app-footer></app-footer>
+      }
+      <app-start-project-modal></app-start-project-modal>
+      <app-scroll-nav-button></app-scroll-nav-button>
+    </div>
+  }
 }

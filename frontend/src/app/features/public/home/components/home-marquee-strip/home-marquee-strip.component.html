@@ -1,0 +1,29 @@
+@if (isEnabled() && trackItems().length > 0) {
+  <section
+    class="features-marquee-strip"
+    [class.is-rtl]="loc.isRtl()"
+    [attr.aria-label]="loc.isRtl() ? 'مميزات العمل معنا' : 'Key highlights'">
+    <div class="marquee-viewport" dir="ltr">
+      <div
+        class="marquee-track"
+        [style.--marquee-duration]="durationSeconds() + 's'">
+        <div class="marquee-half">
+          @for (item of trackItems(); track $index) {
+            <span class="marquee-item">
+              <span class="marquee-sep" aria-hidden="true"></span>
+              <span class="marquee-text" [attr.dir]="loc.isRtl() ? 'rtl' : 'ltr'">{{ item }}</span>
+            </span>
+          }
+        </div>
+        <div class="marquee-half" aria-hidden="true">
+          @for (item of trackItems(); track $index) {
+            <span class="marquee-item">
+              <span class="marquee-sep" aria-hidden="true"></span>
+              <span class="marquee-text" [attr.dir]="loc.isRtl() ? 'rtl' : 'ltr'">{{ item }}</span>
+            </span>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+}

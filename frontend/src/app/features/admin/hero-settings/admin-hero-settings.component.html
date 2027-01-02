@@ -86,6 +86,12 @@
                     <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
                   </svg>
                 }
+                @case ('features-marquee') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="7" width="20" height="10" rx="2"></rect>
+                    <path d="M6 12h4M14 12h4"></path>
+                  </svg>
+                }
                 @case ('projects-page') {
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
@@ -205,9 +211,6 @@
             </div>
 
             <div class="editor-topbar-actions">
-              <button type="button" class="btn-ghost" [disabled]="isSaving()" (click)="resetActiveSection()">
-                {{ i18n.isRtl() ? 'استعادة الافتراضي' : 'Reset Section' }}
-              </button>
               <button type="submit" class="btn-primary" [disabled]="isSaving() || isUploading() || isUploadingVideo()">
                 {{ isSaving() ? i18n.t('saving') : (i18n.isRtl() ? 'حفظ التعديلات' : 'Save Changes') }}
               </button>
@@ -276,6 +279,22 @@
                       </video>
                     }
                     <div class="hero-preview-overlay" [style.background-color]="previewOverlayRgba"></div>
+                    @if (sectionsDraft().heroBannerEnabled && (previewLang() === 'ar' ? sectionsDraft().heroBannerTextAr : sectionsDraft().heroBannerTextEn)) {
+                      <div
+                        class="preview-hero-hanging"
+                        [style.--preview-banner-bg]="sectionsDraft().heroBannerColor || '#E63946'"
+                        [style.--preview-banner-text]="getBannerTextColor(sectionsDraft().heroBannerColor)">
+                        <svg class="preview-rope" viewBox="0 0 20 34" fill="none" aria-hidden="true">
+                          <path d="M10 0 L10 34" stroke="rgba(255,255,255,0.88)" stroke-width="2" />
+                        </svg>
+                        <div class="preview-ring" aria-hidden="true"></div>
+                        <div class="preview-seal">
+                          <div class="preview-seal-inner">
+                            <span>{{ previewLang() === 'ar' ? sectionsDraft().heroBannerTextAr : sectionsDraft().heroBannerTextEn }}</span>
+                          </div>
+                        </div>
+                      </div>
+                    }
                     <div class="hero-preview-content">
                       <span class="preview-badge">
                         <span class="dot"></span>
@@ -299,11 +318,78 @@
                 </section>
 
                 <section class="settings-card">
+                  <div class="inline-visibility-row">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'بانر رسالة الهيرو (يظهر في الهيرو فقط)' : 'Hero Announcement Banner (Hero Section Only)' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'تحكم في إظهار أو إخفاء الرسالة وتحديد لونها والنص الذي بداخلها داخل قسم الهيرو فقط.' : 'Toggle visibility, background color, and bilingual message shown exclusively inside the hero section.' }}</p>
+                    </div>
+                    <label class="vis-control-pill">
+                      <span class="vis-state-badge" [class.on]="sectionsDraft().heroBannerEnabled" [class.off]="!sectionsDraft().heroBannerEnabled">
+                        {{ sectionsDraft().heroBannerEnabled ? (i18n.isRtl() ? 'ظاهر' : 'Visible') : (i18n.isRtl() ? 'مخفي' : 'Hidden') }}
+                      </span>
+                      <input type="checkbox" class="vis-toggle" name="heroBannerEnabled" [(ngModel)]="sectionsDraft().heroBannerEnabled" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </label>
+                  </div>
+
+                  <div class="banner-color-row">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'لون البانر' : 'Banner Color' }}</label>
+                      <div class="color-picker-wrap">
+                        <input
+                          type="color"
+                          class="color-swatch-input"
+                          [value]="sectionsDraft().heroBannerColor || '#E63946'"
+                          (input)="setHeroBannerColor($any($event.target).value)"
+                          [attr.aria-label]="i18n.isRtl() ? 'اختيار لون البانر' : 'Pick banner color'" />
+                        <input
+                          type="text"
+                          dir="ltr"
+                          class="form-input color-hex-input"
+                          name="heroBannerColor"
+                          placeholder="#E63946"
+                          maxlength="7"
+                          [(ngModel)]="sectionsDraft().heroBannerColor"
+                          [ngModelOptions]="{ standalone: true }"
+                          (ngModelChange)="markSectionsDirty()" />
+                      </div>
+                    </div>
+
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'ألوان جاهزة' : 'Quick Presets' }}</label>
+                      <div class="color-presets-list">
+                        @for (preset of bannerColorPresets; track preset.hex) {
+                          <button
+                            type="button"
+                            class="preset-swatch-btn"
+                            [class.active]="(sectionsDraft().heroBannerColor || '').toLowerCase() === preset.hex.toLowerCase()"
+                            [style.background-color]="preset.hex"
+                            [attr.title]="i18n.isRtl() ? preset.labelAr : preset.labelEn"
+                            [attr.aria-label]="i18n.isRtl() ? preset.labelAr : preset.labelEn"
+                            (click)="setHeroBannerColor(preset.hex)">
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="settings-grid">
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'نص الرسالة (عربي)' : 'Banner Message (AR)' }}</label>
+                      <input type="text" dir="rtl" class="form-input" name="heroBannerTextAr" maxlength="220" [(ngModel)]="sectionsDraft().heroBannerTextAr" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                    <div class="field-group">
+                      <label>{{ i18n.isRtl() ? 'نص الرسالة (إنجليزي)' : 'Banner Message (EN)' }}</label>
+                      <input type="text" dir="ltr" class="form-input" name="heroBannerTextEn" maxlength="220" [(ngModel)]="sectionsDraft().heroBannerTextEn" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-card">
                   <h3 class="card-title">{{ i18n.t('heroSettingsBgSection') }}</h3>
                   <div class="bg-controls-grid">
                     <div class="field-group">
                       <label for="heroBgUrl">{{ i18n.t('heroSettingsBgUrlLabel') }}</label>
-                      <input id="heroBgUrl" type="text" dir="ltr" class="form-input" formControlName="backgroundImageUrl" placeholder="assets/images/hero/hero-bg.jpg" />
+                      <input id="heroBgUrl" type="text" dir="ltr" class="form-input" formControlName="backgroundImageUrl" placeholder="" />
                       <div class="upload-actions-row">
                         <label class="btn-outline upload-btn" [class.disabled]="isUploading()">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ui-svg ui-svg-sm" aria-hidden="true">
@@ -314,7 +400,9 @@
                           <span>{{ isUploading() ? i18n.t('portfolioUploading') : i18n.t('heroSettingsUploadBg') }}</span>
                           <input type="file" accept=".jpg,.jpeg,.png,.webp" hidden [disabled]="isUploading()" (change)="onBackgroundSelected($event)" />
                         </label>
-                        <button type="button" class="btn-ghost" (click)="resetBackgroundToDefault()">{{ i18n.t('heroSettingsResetBg') }}</button>
+                        @if (form.get('backgroundImageUrl')?.value) {
+                          <button type="button" class="btn-ghost" (click)="clearBackgroundImage()">{{ i18n.isRtl() ? 'إزالة الصورة' : 'Remove Image' }}</button>
+                        }
                       </div>
                       <span class="field-hint">{{ i18n.t('heroSettingsBgHint') }}</span>
                     </div>
@@ -428,6 +516,84 @@
                     </div>
                   </section>
                 </div>
+              }
+
+              <!-- 1B. FEATURES MARQUEE STRIP EDITOR -->
+              @if (current.key === 'features-marquee') {
+                <section class="settings-card">
+                  <div class="inline-visibility-row">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'حالة ظهور شريط المميزات' : 'Marquee Strip Visibility' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'يظهر الشريط الرفيع بين سكشن المشاريع والخدمات بحركة مستمرة متصلة.' : 'Slim continuously scrolling ticker strip placed between Projects and Services.' }}</p>
+                    </div>
+                    <label class="vis-control-pill">
+                      <span class="vis-state-badge" [class.on]="sectionsDraft().featuresMarqueeEnabled" [class.off]="!sectionsDraft().featuresMarqueeEnabled">
+                        {{ sectionsDraft().featuresMarqueeEnabled ? (i18n.isRtl() ? 'ظاهر' : 'Visible') : (i18n.isRtl() ? 'مخفي' : 'Hidden') }}
+                      </span>
+                      <input type="checkbox" class="vis-toggle" name="featuresMarqueeEnabled" [(ngModel)]="sectionsDraft().featuresMarqueeEnabled" [ngModelOptions]="{ standalone: true }" (ngModelChange)="markSectionsDirty()" />
+                    </label>
+                  </div>
+
+                  @if (sectionsDraft().featuresMarqueeItems.length > 0) {
+                    <div class="admin-marquee-preview" [attr.dir]="i18n.isRtl() ? 'rtl' : 'ltr'">
+                      @for (item of sectionsDraft().featuresMarqueeItems; track $index) {
+                        <span class="amp-item">
+                          <span class="amp-sep" aria-hidden="true"></span>
+                          <span>{{ i18n.isRtl() ? (item.textAr || item.textEn) : (item.textEn || item.textAr) }}</span>
+                        </span>
+                      }
+                    </div>
+                  }
+                </section>
+
+                <section class="settings-card">
+                  <div class="card-header-with-action">
+                    <div>
+                      <h3 class="card-title">{{ i18n.isRtl() ? 'بنود الشريط (' + sectionsDraft().featuresMarqueeItems.length + ')' : 'Ticker Items (' + sectionsDraft().featuresMarqueeItems.length + ')' }}</h3>
+                      <p class="card-desc">{{ i18n.isRtl() ? 'أضف أو عدّل أو احذف المميزات التي تلف داخل الشريط.' : 'Add, edit, or remove rotating highlights displayed inside the strip.' }}</p>
+                    </div>
+                    <button type="button" class="btn-outline" (click)="addMarqueeItem()">
+                      + {{ i18n.isRtl() ? 'إضافة ميزة' : 'Add Item' }}
+                    </button>
+                  </div>
+
+                  @if (sectionsDraft().featuresMarqueeItems.length === 0) {
+                    <p class="card-desc">{{ i18n.isRtl() ? 'لا توجد مميزات حالياً — أضف بنداً ليظهر الشريط في الصفحة الرئيسية.' : 'No items yet — add an item for the strip to appear on the homepage.' }}</p>
+                  } @else {
+                    <div class="marquee-items-list">
+                      @for (item of sectionsDraft().featuresMarqueeItems; track $index; let idx = $index) {
+                        <div class="marquee-item-editor">
+                          <span class="marquee-idx">{{ idx + 1 }}</span>
+                          <input
+                            type="text"
+                            dir="rtl"
+                            class="form-input"
+                            [name]="'mqAr_' + idx"
+                            [placeholder]="i18n.isRtl() ? 'الميزة بالعربي...' : 'Arabic text...'"
+                            [(ngModel)]="item.textAr"
+                            [ngModelOptions]="{ standalone: true }"
+                            (ngModelChange)="markSectionsDirty()" />
+                          <input
+                            type="text"
+                            dir="ltr"
+                            class="form-input"
+                            [name]="'mqEn_' + idx"
+                            [placeholder]="i18n.isRtl() ? 'Feature in English...' : 'English text...'"
+                            [(ngModel)]="item.textEn"
+                            [ngModelOptions]="{ standalone: true }"
+                            (ngModelChange)="markSectionsDirty()" />
+                          <button
+                            type="button"
+                            class="btn-ghost marquee-remove-btn"
+                            (click)="removeMarqueeItem(idx)"
+                            [attr.aria-label]="i18n.isRtl() ? 'حذف البند' : 'Remove item'">
+                            {{ i18n.isRtl() ? 'حذف' : 'Remove' }}
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  }
+                </section>
               }
 
               <!-- 2. SERVICES SECTION EDITOR -->

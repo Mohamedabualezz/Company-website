@@ -457,6 +457,11 @@ app.UseStaticFiles(new StaticFileOptions
         {
             ctx.Context.Response.Headers.CacheControl = "public, max-age=86400";
         }
+        else if (path.StartsWith("/uploads/hero/", StringComparison.OrdinalIgnoreCase))
+        {
+            // Uploaded hero assets use unique timestamp + GUID filenames and are never overwritten
+            ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        }
         else if (path.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
         {
             ctx.Context.Response.Headers.CacheControl = "public, max-age=2592000";

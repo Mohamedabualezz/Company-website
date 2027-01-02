@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { HomeMethodologyComponent } from './home-methodology.component';
+import { SiteHeroService } from '../../../../../core/services/site-hero.service';
 
 describe('HomeMethodologyComponent', () => {
   let fixture: ComponentFixture<HomeMethodologyComponent>;
@@ -12,6 +13,28 @@ describe('HomeMethodologyComponent', () => {
       imports: [HomeMethodologyComponent],
       providers: [provideHttpClient(), provideHttpClientTesting()]
     }).compileComponents();
+
+    const siteHero = TestBed.inject(SiteHeroService);
+    siteHero.heroSettings.set({
+      ...siteHero.heroSettings(),
+      homeSectionsJson: JSON.stringify({
+        methodologyStages: ['01', '02', '03', '04', '05'].map(step => ({
+          step,
+          phaseAr: `مرحلة ${step}`,
+          phaseEn: `Stage ${step}`,
+          titleAr: `عنوان ${step}`,
+          titleEn: `Title ${step}`,
+          descAr: `وصف ${step}`,
+          descEn: `Desc ${step}`,
+          deliverableAr: `مخرج ${step}`,
+          deliverableEn: `Deliverable ${step}`,
+          calloutAr: `ملاحظة ${step}`,
+          calloutEn: `Callout ${step}`,
+          deliverableIcon: 'doc',
+          calloutIcon: 'target'
+        }))
+      })
+    });
 
     fixture = TestBed.createComponent(HomeMethodologyComponent);
     component = fixture.componentInstance;

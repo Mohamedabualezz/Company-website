@@ -20,10 +20,10 @@ public class FoundersController : ApiControllerBase
     }
 
     [HttpGet]
-    [ResponseCache(Duration = 60)]
     [ProducesResponseType(typeof(IReadOnlyList<FounderProfileDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPublished(CancellationToken cancellationToken)
     {
+        Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
         return Ok(await _service.GetPublishedAsync(cancellationToken));
     }
 }

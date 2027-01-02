@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, NgZone, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LocalizationService } from '../../../../../core/services/localization.service';
@@ -19,20 +19,26 @@ export class HomeHeroComponent implements OnInit {
   readonly startModal = inject(StartProjectModalService);
   readonly siteHero = inject(SiteHeroService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly ngZone = inject(NgZone);
 
   private readonly heroSectionEl = viewChild<ElementRef<HTMLElement>>('heroSection');
   private readonly heroVideoEl = viewChild<ElementRef<HTMLVideoElement>>('heroVideo');
+  private readonly hangingEl = viewChild<ElementRef<HTMLElement>>('hangingBanner');
   private heroObserver: IntersectionObserver | null = null;
   private isHeroVisible = true;
   private readonly onVisibilityChange = (): void => {
     this.syncVideoPlayback();
   };
 
+  readonly activeVideoUrl = computed(() =>
+    (this.siteHero.heroSettings().backgroundVideoUrl || '').trim()
+  );
+
   readonly heroBgVideoUrl = computed(() => {
     if (!this.siteHero.hasBackgroundReady() || this.videoFailed() || this.reducedMotion) {
       return null;
     }
-    const raw = (this.siteHero.heroSettings().backgroundVideoUrl || '').trim();
+    const raw = this.activeVideoUrl();
     if (!raw) return null;
     const normalized = raw.startsWith('/') || /^https?:\/\//i.test(raw) ? raw : `/${raw}`;
     if (!/^(\/|https?:\/\/)/i.test(normalized)) return null;
@@ -55,6 +61,9 @@ export class HomeHeroComponent implements OnInit {
   readonly videoFailed = signal<boolean>(false);
   readonly videoReady = signal<boolean>(false);
   private reducedMotion = false;
+  private readonly onScrollOrResize = (): void => {
+    this.updateHangingGeometry();
+  };
 
   readonly heroBgImageCss = computed(() => {
     const normalized = this.heroBgPosterUrl();
@@ -114,6 +123,31 @@ export class HomeHeroComponent implements OnInit {
     return this.loc.isRtl() ? sections.heroMicrocopyAr : sections.heroMicrocopyEn;
   });
 
+  readonly heroBanner = computed(() => {
+    const sections = this.siteHero.homeSections();
+    const rawColor = (sections.heroBannerColor || '').trim();
+    const bgColor = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : '#E63946';
+    const text = (this.loc.isRtl() ? sections.heroBannerTextAr : sections.heroBannerTextEn)?.trim() || '';
+    const textColor = this.getContrastingTextColor(bgColor);
+    return {
+      enabled: sections.heroBannerEnabled === true && text.length > 0,
+      text,
+      bgColor,
+      textColor,
+      isLightBg: textColor === '#0F1F35'
+    };
+  });
+
+  private getContrastingTextColor(hex: string): string {
+    const clean = hex.replace('#', '');
+    if (clean.length !== 6) return '#FFFFFF';
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.64 ? '#0F1F35' : '#FFFFFF';
+  }
+
   readonly highlights = computed(() => {
     const s = this.siteHero.heroSettings();
     return this.loc.isRtl()
@@ -134,8 +168,8 @@ export class HomeHeroComponent implements OnInit {
     });
 
     effect(() => {
-      // Reset error/ready state whenever admin updates the video URL
-      this.siteHero.heroSettings().backgroundVideoUrl;
+      // Reset error/ready state only when the video URL actually changes (avoid flicker when API confirms cached URL)
+      this.activeVideoUrl();
       this.videoFailed.set(false);
       this.videoReady.set(false);
     });
@@ -155,12 +189,29 @@ export class HomeHeroComponent implements OnInit {
       }
     });
 
+    effect(() => {
+      // Re-measure badge & rope anchor whenever banner toggles on/off or its text changes
+      const banner = this.heroBanner();
+      if (banner.enabled && this.hangingEl()) {
+        queueMicrotask(() => this.updateHangingGeometry());
+      } else {
+        const heroEl = this.heroSectionEl()?.nativeElement;
+        if (heroEl) {
+          heroEl.style.removeProperty('--hero-banner-clearance');
+        }
+      }
+    });
+
     this.destroyRef.onDestroy(() => {
       this.clearTimers();
       this.heroObserver?.disconnect();
       this.heroObserver = null;
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', this.onVisibilityChange);
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('scroll', this.onScrollOrResize);
+        window.removeEventListener('resize', this.onScrollOrResize);
       }
     });
   }
@@ -173,7 +224,46 @@ export class HomeHeroComponent implements OnInit {
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', this.onVisibilityChange);
     }
+    if (typeof window !== 'undefined') {
+      // Run scroll updates directly outside Angular zone so the rope stays welded to the navbar with zero frame lag
+      this.ngZone.runOutsideAngular(() => {
+        window.addEventListener('scroll', this.onScrollOrResize, { passive: true });
+        window.addEventListener('resize', this.onScrollOrResize, { passive: true });
+        if (typeof document !== 'undefined' && 'fonts' in document) {
+          document.fonts.ready.then(() => this.updateHangingGeometry()).catch(() => {});
+        }
+      });
+    }
     this.siteHero.ensureLoaded();
+  }
+
+  private updateHangingGeometry(): void {
+    const heroEl = this.heroSectionEl()?.nativeElement;
+    const hanging = this.hangingEl()?.nativeElement;
+    if (!heroEl || !hanging || typeof window === 'undefined') return;
+
+    const headerEl = document.querySelector('header.site-header') as HTMLElement | null;
+    const navRect = headerEl ? headerEl.getBoundingClientRect() : null;
+    const navTop = navRect ? navRect.top : (window.innerWidth <= 767 ? 12 : 16);
+    const navBottom = navRect ? navRect.bottom : (window.innerWidth <= 767 ? 70 : 82);
+    // Anchor rope center vertically INSIDE the solid navbar pill so there is zero gap and nothing sticks above
+    const navAnchorY = Math.round((navTop + navBottom) / 2);
+
+    const badgeEl = hanging.querySelector('.invox-hanging-badge-wrap') as HTMLElement | null;
+    const badgeHeight = badgeEl ? badgeEl.offsetHeight : 76;
+    const visibleCord = window.innerWidth <= 767 ? 24 : 36;
+    // Place the badge dynamically BELOW the navbar + rope so ANY text length grows downward cleanly
+    const badgeBottomInHero = Math.round(navBottom + visibleCord + badgeHeight);
+    heroEl.style.setProperty('--hero-banner-clearance', `${badgeBottomInHero + 26}px`);
+
+    const heroRect = heroEl.getBoundingClientRect();
+    const topInHero = Math.max(navAnchorY, Math.round(navAnchorY - heroRect.top));
+    const slotHeight = Math.max(0, badgeBottomInHero - topInHero);
+    hanging.style.top = `${topInHero}px`;
+    hanging.style.height = `${slotHeight}px`;
+
+    // Hide cleanly once the badge reaches the navbar bottom edge
+    hanging.classList.toggle('is-hidden', slotHeight <= badgeHeight - 8);
   }
 
   private syncVideoPlayback(): void {

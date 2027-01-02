@@ -2,7 +2,7 @@ import { Component, HostListener, OnInit, computed, inject, signal } from '@angu
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { SiteHeroService, DEFAULT_HERO_SETTINGS } from '../../../core/services/site-hero.service';
+import { SiteHeroService, EMPTY_HERO_SETTINGS } from '../../../core/services/site-hero.service';
 import { AdminI18nService } from '../../../core/services/admin-i18n.service';
 import { SiteHeroSettings, UpdateSiteHeroSettingsDto } from '../../../core/models/site-hero.model';
 import {
@@ -10,12 +10,13 @@ import {
   EditableAssuranceItem,
   EditableErpModuleItem,
   HomeSectionsContent,
-  cloneDefaultHomeSections,
+  cloneEmptyHomeSections,
   parseHomeSectionsJson
 } from '../../../core/models/home-sections.model';
 
 export type HomeSectionKey =
   | 'hero'
+  | 'features-marquee'
   | 'services'
   | 'services-page'
   | 'projects'
@@ -64,11 +65,21 @@ export class AdminHeroSettingsComponent implements OnInit {
   readonly previewLang = signal<'ar' | 'en'>('ar');
 
   readonly activeSection = signal<HomeSectionKey | null>(null);
-  readonly sectionsDraft = signal<HomeSectionsContent>(cloneDefaultHomeSections());
+  readonly sectionsDraft = signal<HomeSectionsContent>(cloneEmptyHomeSections());
   readonly sectionsDirty = signal<boolean>(false);
   readonly armedServiceDragIndex = signal<number | null>(null);
   readonly draggedServiceIndex = signal<number | null>(null);
   readonly dragOverServiceIndex = signal<number | null>(null);
+
+  readonly bannerColorPresets = [
+    { labelAr: 'أحمر إنفوكس', labelEn: 'INVOX Red', hex: '#E63946' },
+    { labelAr: 'كحلي', labelEn: 'Navy', hex: '#1D3557' },
+    { labelAr: 'أزرق', labelEn: 'Blue', hex: '#2563EB' },
+    { labelAr: 'أخضر', labelEn: 'Emerald', hex: '#059669' },
+    { labelAr: 'كهرماني', labelEn: 'Amber', hex: '#D97706' },
+    { labelAr: 'بنفسجي', labelEn: 'Purple', hex: '#7C3AED' },
+    { labelAr: 'فيروزي فاتح', labelEn: 'Mint', hex: '#A8DADC' }
+  ];
 
   private lastSavedSnapshot: SiteHeroSettings | null = null;
 
@@ -114,6 +125,15 @@ export class AdminHeroSettingsComponent implements OnInit {
       quickLink: '/admin/portfolio',
       quickLinkAr: 'إدارة المشاريع',
       quickLinkEn: 'Manage Projects'
+    },
+    {
+      key: 'features-marquee',
+      order: '05',
+      icon: 'features-marquee',
+      titleAr: 'شريط المميزات المتحرك',
+      titleEn: 'Features Marquee Strip',
+      descAr: 'شريط رفيع بين سكشن المشاريع والخدمات يعرض مميزات تلف باستمرار — إظهار/إخفاء وإضافة وحذف وتعديل.',
+      descEn: 'Slim scrolling ticker strip between Projects and Services with editable rotating highlights.'
     },
     {
       key: 'methodology',
@@ -232,67 +252,67 @@ export class AdminHeroSettingsComponent implements OnInit {
   });
 
   form: FormGroup = this.fb.group({
-    backgroundImageUrl: [DEFAULT_HERO_SETTINGS.backgroundImageUrl, [Validators.required, Validators.maxLength(600)]],
-    backgroundVideoUrl: [DEFAULT_HERO_SETTINGS.backgroundVideoUrl, [Validators.maxLength(600)]],
-    overlayOpacity: [DEFAULT_HERO_SETTINGS.overlayOpacity, [Validators.required, Validators.min(20), Validators.max(92)]],
-    eyebrowAr: [DEFAULT_HERO_SETTINGS.eyebrowAr, [Validators.required, Validators.maxLength(160)]],
-    eyebrowEn: [DEFAULT_HERO_SETTINGS.eyebrowEn, [Validators.required, Validators.maxLength(160)]],
-    titleAr: [DEFAULT_HERO_SETTINGS.titleAr, [Validators.required, Validators.maxLength(200)]],
-    titleEn: [DEFAULT_HERO_SETTINGS.titleEn, [Validators.required, Validators.maxLength(200)]],
-    subtitleAr: [DEFAULT_HERO_SETTINGS.subtitleAr, [Validators.required, Validators.maxLength(600)]],
-    subtitleEn: [DEFAULT_HERO_SETTINGS.subtitleEn, [Validators.required, Validators.maxLength(600)]],
-    primaryCtaAr: [DEFAULT_HERO_SETTINGS.primaryCtaAr, [Validators.required, Validators.maxLength(80)]],
-    primaryCtaEn: [DEFAULT_HERO_SETTINGS.primaryCtaEn, [Validators.required, Validators.maxLength(80)]],
-    secondaryCtaAr: [DEFAULT_HERO_SETTINGS.secondaryCtaAr, [Validators.required, Validators.maxLength(80)]],
-    secondaryCtaEn: [DEFAULT_HERO_SETTINGS.secondaryCtaEn, [Validators.required, Validators.maxLength(80)]],
-    highlight1Ar: [DEFAULT_HERO_SETTINGS.highlight1Ar, [Validators.required, Validators.maxLength(120)]],
-    highlight1En: [DEFAULT_HERO_SETTINGS.highlight1En, [Validators.required, Validators.maxLength(120)]],
-    highlight2Ar: [DEFAULT_HERO_SETTINGS.highlight2Ar, [Validators.required, Validators.maxLength(120)]],
-    highlight2En: [DEFAULT_HERO_SETTINGS.highlight2En, [Validators.required, Validators.maxLength(120)]],
-    highlight3Ar: [DEFAULT_HERO_SETTINGS.highlight3Ar, [Validators.required, Validators.maxLength(120)]],
-    highlight3En: [DEFAULT_HERO_SETTINGS.highlight3En, [Validators.required, Validators.maxLength(120)]],
-    highlight4Ar: [DEFAULT_HERO_SETTINGS.highlight4Ar, [Validators.required, Validators.maxLength(120)]],
-    highlight4En: [DEFAULT_HERO_SETTINGS.highlight4En, [Validators.required, Validators.maxLength(120)]],
-    servicesTagAr: [DEFAULT_HERO_SETTINGS.servicesTagAr, [Validators.maxLength(120)]],
-    servicesTagEn: [DEFAULT_HERO_SETTINGS.servicesTagEn, [Validators.maxLength(120)]],
-    servicesTitleAr: [DEFAULT_HERO_SETTINGS.servicesTitleAr, [Validators.maxLength(200)]],
-    servicesTitleEn: [DEFAULT_HERO_SETTINGS.servicesTitleEn, [Validators.maxLength(200)]],
-    servicesTitleHighlightAr: [DEFAULT_HERO_SETTINGS.servicesTitleHighlightAr, [Validators.maxLength(120)]],
-    servicesTitleHighlightEn: [DEFAULT_HERO_SETTINGS.servicesTitleHighlightEn, [Validators.maxLength(120)]],
-    servicesSubtitleAr: [DEFAULT_HERO_SETTINGS.servicesSubtitleAr, [Validators.maxLength(500)]],
-    servicesSubtitleEn: [DEFAULT_HERO_SETTINGS.servicesSubtitleEn, [Validators.maxLength(500)]],
-    methodologyTagAr: [DEFAULT_HERO_SETTINGS.methodologyTagAr, [Validators.maxLength(120)]],
-    methodologyTagEn: [DEFAULT_HERO_SETTINGS.methodologyTagEn, [Validators.maxLength(120)]],
-    methodologyTitleAr: [DEFAULT_HERO_SETTINGS.methodologyTitleAr, [Validators.maxLength(200)]],
-    methodologyTitleEn: [DEFAULT_HERO_SETTINGS.methodologyTitleEn, [Validators.maxLength(200)]],
-    methodologyTitleHighlightAr: [DEFAULT_HERO_SETTINGS.methodologyTitleHighlightAr, [Validators.maxLength(120)]],
-    methodologyTitleHighlightEn: [DEFAULT_HERO_SETTINGS.methodologyTitleHighlightEn, [Validators.maxLength(120)]],
-    methodologySubtitleAr: [DEFAULT_HERO_SETTINGS.methodologySubtitleAr, [Validators.maxLength(500)]],
-    methodologySubtitleEn: [DEFAULT_HERO_SETTINGS.methodologySubtitleEn, [Validators.maxLength(500)]],
-    projectsTagAr: [DEFAULT_HERO_SETTINGS.projectsTagAr, [Validators.maxLength(120)]],
-    projectsTagEn: [DEFAULT_HERO_SETTINGS.projectsTagEn, [Validators.maxLength(120)]],
-    projectsTitleAr: [DEFAULT_HERO_SETTINGS.projectsTitleAr, [Validators.maxLength(200)]],
-    projectsTitleEn: [DEFAULT_HERO_SETTINGS.projectsTitleEn, [Validators.maxLength(200)]],
-    projectsSubtitleAr: [DEFAULT_HERO_SETTINGS.projectsSubtitleAr, [Validators.maxLength(500)]],
-    projectsSubtitleEn: [DEFAULT_HERO_SETTINGS.projectsSubtitleEn, [Validators.maxLength(500)]],
-    aboutTagAr: [DEFAULT_HERO_SETTINGS.aboutTagAr, [Validators.maxLength(120)]],
-    aboutTagEn: [DEFAULT_HERO_SETTINGS.aboutTagEn, [Validators.maxLength(120)]],
-    aboutTitleAr: [DEFAULT_HERO_SETTINGS.aboutTitleAr, [Validators.maxLength(200)]],
-    aboutTitleEn: [DEFAULT_HERO_SETTINGS.aboutTitleEn, [Validators.maxLength(200)]],
-    aboutSubtitleAr: [DEFAULT_HERO_SETTINGS.aboutSubtitleAr, [Validators.maxLength(600)]],
-    aboutSubtitleEn: [DEFAULT_HERO_SETTINGS.aboutSubtitleEn, [Validators.maxLength(600)]],
-    ctaTitleAr: [DEFAULT_HERO_SETTINGS.ctaTitleAr, [Validators.maxLength(200)]],
-    ctaTitleEn: [DEFAULT_HERO_SETTINGS.ctaTitleEn, [Validators.maxLength(200)]],
-    ctaSubtitleAr: [DEFAULT_HERO_SETTINGS.ctaSubtitleAr, [Validators.maxLength(500)]],
-    ctaSubtitleEn: [DEFAULT_HERO_SETTINGS.ctaSubtitleEn, [Validators.maxLength(500)]],
-    ctaButtonAr: [DEFAULT_HERO_SETTINGS.ctaButtonAr, [Validators.maxLength(80)]],
-    ctaButtonEn: [DEFAULT_HERO_SETTINGS.ctaButtonEn, [Validators.maxLength(80)]],
-    showServices: [DEFAULT_HERO_SETTINGS.showServices],
-    showProjects: [DEFAULT_HERO_SETTINGS.showProjects],
-    showClients: [DEFAULT_HERO_SETTINGS.showClients],
-    showPartners: [DEFAULT_HERO_SETTINGS.showPartners],
-    showFounders: [DEFAULT_HERO_SETTINGS.showFounders],
-    showContact: [DEFAULT_HERO_SETTINGS.showContact]
+    backgroundImageUrl: ['', [Validators.maxLength(600)]],
+    backgroundVideoUrl: [null, [Validators.maxLength(600)]],
+    overlayOpacity: [EMPTY_HERO_SETTINGS.overlayOpacity, [Validators.required, Validators.min(20), Validators.max(92)]],
+    eyebrowAr: ['', [Validators.maxLength(160)]],
+    eyebrowEn: ['', [Validators.maxLength(160)]],
+    titleAr: ['', [Validators.maxLength(200)]],
+    titleEn: ['', [Validators.maxLength(200)]],
+    subtitleAr: ['', [Validators.maxLength(600)]],
+    subtitleEn: ['', [Validators.maxLength(600)]],
+    primaryCtaAr: ['', [Validators.maxLength(80)]],
+    primaryCtaEn: ['', [Validators.maxLength(80)]],
+    secondaryCtaAr: ['', [Validators.maxLength(80)]],
+    secondaryCtaEn: ['', [Validators.maxLength(80)]],
+    highlight1Ar: ['', [Validators.maxLength(120)]],
+    highlight1En: ['', [Validators.maxLength(120)]],
+    highlight2Ar: ['', [Validators.maxLength(120)]],
+    highlight2En: ['', [Validators.maxLength(120)]],
+    highlight3Ar: ['', [Validators.maxLength(120)]],
+    highlight3En: ['', [Validators.maxLength(120)]],
+    highlight4Ar: ['', [Validators.maxLength(120)]],
+    highlight4En: ['', [Validators.maxLength(120)]],
+    servicesTagAr: ['', [Validators.maxLength(120)]],
+    servicesTagEn: ['', [Validators.maxLength(120)]],
+    servicesTitleAr: ['', [Validators.maxLength(200)]],
+    servicesTitleEn: ['', [Validators.maxLength(200)]],
+    servicesTitleHighlightAr: ['', [Validators.maxLength(120)]],
+    servicesTitleHighlightEn: ['', [Validators.maxLength(120)]],
+    servicesSubtitleAr: ['', [Validators.maxLength(500)]],
+    servicesSubtitleEn: ['', [Validators.maxLength(500)]],
+    methodologyTagAr: ['', [Validators.maxLength(120)]],
+    methodologyTagEn: ['', [Validators.maxLength(120)]],
+    methodologyTitleAr: ['', [Validators.maxLength(200)]],
+    methodologyTitleEn: ['', [Validators.maxLength(200)]],
+    methodologyTitleHighlightAr: ['', [Validators.maxLength(120)]],
+    methodologyTitleHighlightEn: ['', [Validators.maxLength(120)]],
+    methodologySubtitleAr: ['', [Validators.maxLength(500)]],
+    methodologySubtitleEn: ['', [Validators.maxLength(500)]],
+    projectsTagAr: ['', [Validators.maxLength(120)]],
+    projectsTagEn: ['', [Validators.maxLength(120)]],
+    projectsTitleAr: ['', [Validators.maxLength(200)]],
+    projectsTitleEn: ['', [Validators.maxLength(200)]],
+    projectsSubtitleAr: ['', [Validators.maxLength(500)]],
+    projectsSubtitleEn: ['', [Validators.maxLength(500)]],
+    aboutTagAr: ['', [Validators.maxLength(120)]],
+    aboutTagEn: ['', [Validators.maxLength(120)]],
+    aboutTitleAr: ['', [Validators.maxLength(200)]],
+    aboutTitleEn: ['', [Validators.maxLength(200)]],
+    aboutSubtitleAr: ['', [Validators.maxLength(600)]],
+    aboutSubtitleEn: ['', [Validators.maxLength(600)]],
+    ctaTitleAr: ['', [Validators.maxLength(200)]],
+    ctaTitleEn: ['', [Validators.maxLength(200)]],
+    ctaSubtitleAr: ['', [Validators.maxLength(500)]],
+    ctaSubtitleEn: ['', [Validators.maxLength(500)]],
+    ctaButtonAr: ['', [Validators.maxLength(80)]],
+    ctaButtonEn: ['', [Validators.maxLength(80)]],
+    showServices: [true],
+    showProjects: [true],
+    showClients: [true],
+    showPartners: [true],
+    showFounders: [true],
+    showContact: [true]
   });
 
   ngOnInit(): void {
@@ -340,6 +360,7 @@ export class AdminHeroSettingsComponent implements OnInit {
       case 'founders-page': return v.showFounders !== false;
       case 'contact-page': return v.showContact !== false;
       case 'partners': return v.showPartners !== false;
+      case 'features-marquee': return this.sectionsDraft().featuresMarqueeEnabled !== false;
       default: return null;
     }
   }
@@ -353,6 +374,10 @@ export class AdminHeroSettingsComponent implements OnInit {
       case 'services': return (ar ? v.servicesTitleAr : v.servicesTitleEn) || '';
       case 'services-page': return (ar ? s.servicesPageTitleAr : s.servicesPageTitleEn) || '';
       case 'projects': return (ar ? v.projectsTitleAr : v.projectsTitleEn) || '';
+      case 'features-marquee': {
+        const count = s.featuresMarqueeItems.length;
+        return ar ? `${count} ميزة تتحرك باستمرار` : `${count} rotating highlights`;
+      }
       case 'projects-page': return (ar ? s.projectsPageTitleAr : s.projectsPageTitleEn) || '';
       case 'clients-page': return (ar ? s.clientsPageTitleAr : s.clientsPageTitleEn) || '';
       case 'founders-page': return (ar ? s.foundersPageTitleAr : s.foundersPageTitleEn) || '';
@@ -391,6 +416,8 @@ export class AdminHeroSettingsComponent implements OnInit {
       }
       case 'projects':
         return ar ? 'عناوين السكشن + رابط إدارة المشاريع' : 'Headings + portfolio link';
+      case 'features-marquee':
+        return ar ? 'شريط رفيع بين المشاريع والخدمات' : 'Slim strip between Projects & Services';
       case 'projects-page':
         return ar ? 'عنوان الصفحة • الفلاتر • رابط إدارة المشاريع' : 'Header • Filters • Portfolio link';
       case 'clients-page':
@@ -604,15 +631,14 @@ export class AdminHeroSettingsComponent implements OnInit {
   }
 
   addErpModule(): void {
-    const nextIdx = this.sectionsDraft().servicesPageErpModules.length + 1;
     const nextMod: EditableErpModuleItem = {
-      code: `MOD${nextIdx}`,
-      titleAr: 'وحدة جديدة',
-      titleEn: 'New Module',
-      subtitleAr: 'وصف مختصر',
-      subtitleEn: 'Short subtitle',
-      descAr: 'وصف تفاصيل الوحدة وفائدتها التشغيلية.',
-      descEn: 'Description of this module and its operational value.',
+      code: '',
+      titleAr: '',
+      titleEn: '',
+      subtitleAr: '',
+      subtitleEn: '',
+      descAr: '',
+      descEn: '',
       isVisible: true
     };
     this.sectionsDraft.update(s => ({
@@ -637,8 +663,8 @@ export class AdminHeroSettingsComponent implements OnInit {
   addAssurance(): void {
     const nextItem: EditableAssuranceItem = {
       icon: 'shield',
-      titleAr: 'ضمان جديد',
-      titleEn: 'New Guarantee'
+      titleAr: '',
+      titleEn: ''
     };
     this.sectionsDraft.update(s => ({
       ...s,
@@ -656,14 +682,13 @@ export class AdminHeroSettingsComponent implements OnInit {
   }
 
   addPillar(): void {
-    const nextNum = String(this.sectionsDraft().aboutPillars.length + 1).padStart(2, '0');
     const nextItem: EditableAboutPillar = {
-      num: nextNum,
+      num: '',
       icon: 'compass',
-      titleAr: 'عنوان الركيزة',
-      titleEn: 'Pillar Title',
-      descAr: 'وصف مختصر يوضح القيمة المضافة للعميل.',
-      descEn: 'Brief description highlighting client value.'
+      titleAr: '',
+      titleEn: '',
+      descAr: '',
+      descEn: ''
     };
     this.sectionsDraft.update(s => ({
       ...s,
@@ -681,7 +706,8 @@ export class AdminHeroSettingsComponent implements OnInit {
   }
 
   get previewBgCss(): string {
-    const url = (this.form.get('backgroundImageUrl')?.value || DEFAULT_HERO_SETTINGS.backgroundImageUrl).trim();
+    const url = (this.form.get('backgroundImageUrl')?.value || '').trim();
+    if (!url) return 'none';
     const safeUrl = url.replace(/"/g, '%22').replace(/'/g, '%27');
     return `url("${safeUrl}")`;
   }
@@ -694,7 +720,7 @@ export class AdminHeroSettingsComponent implements OnInit {
   }
 
   get previewOverlayRgba(): string {
-    const raw = Number(this.form.get('overlayOpacity')?.value ?? DEFAULT_HERO_SETTINGS.overlayOpacity);
+    const raw = Number(this.form.get('overlayOpacity')?.value ?? EMPTY_HERO_SETTINGS.overlayOpacity);
     const alpha = Math.min(92, Math.max(20, raw)) / 100;
     return `rgba(15, 31, 53, ${alpha.toFixed(2)})`;
   }
@@ -704,7 +730,7 @@ export class AdminHeroSettingsComponent implements OnInit {
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    this.heroService.getPublicSettings().subscribe({
+    this.heroService.getPublicSettings(true).subscribe({
       next: (data) => {
         this.lastSavedSnapshot = { ...data };
         this.patchAll(data);
@@ -747,8 +773,8 @@ export class AdminHeroSettingsComponent implements OnInit {
     });
   }
 
-  resetBackgroundToDefault(): void {
-    this.form.patchValue({ backgroundImageUrl: DEFAULT_HERO_SETTINGS.backgroundImageUrl });
+  clearBackgroundImage(): void {
+    this.form.patchValue({ backgroundImageUrl: '' });
     this.form.markAsDirty();
   }
 
@@ -793,280 +819,42 @@ export class AdminHeroSettingsComponent implements OnInit {
     if (video.volume !== 0) video.volume = 0;
   }
 
-  resetActiveSection(): void {
-    const key = this.activeSection();
-    if (!key) return;
-    const defaults = cloneDefaultHomeSections();
+  getBannerTextColor(hex?: string | null): string {
+    const clean = (hex || '#E63946').trim().replace('#', '');
+    if (clean.length !== 6) return '#FFFFFF';
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    if ([r, g, b].some(n => Number.isNaN(n))) return '#FFFFFF';
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.64 ? '#0F1F35' : '#FFFFFF';
+  }
 
-    switch (key) {
-      case 'hero':
-        this.form.patchValue({
-          eyebrowAr: DEFAULT_HERO_SETTINGS.eyebrowAr,
-          eyebrowEn: DEFAULT_HERO_SETTINGS.eyebrowEn,
-          titleAr: DEFAULT_HERO_SETTINGS.titleAr,
-          titleEn: DEFAULT_HERO_SETTINGS.titleEn,
-          subtitleAr: DEFAULT_HERO_SETTINGS.subtitleAr,
-          subtitleEn: DEFAULT_HERO_SETTINGS.subtitleEn,
-          primaryCtaAr: DEFAULT_HERO_SETTINGS.primaryCtaAr,
-          primaryCtaEn: DEFAULT_HERO_SETTINGS.primaryCtaEn,
-          secondaryCtaAr: DEFAULT_HERO_SETTINGS.secondaryCtaAr,
-          secondaryCtaEn: DEFAULT_HERO_SETTINGS.secondaryCtaEn,
-          highlight1Ar: DEFAULT_HERO_SETTINGS.highlight1Ar,
-          highlight1En: DEFAULT_HERO_SETTINGS.highlight1En,
-          highlight2Ar: DEFAULT_HERO_SETTINGS.highlight2Ar,
-          highlight2En: DEFAULT_HERO_SETTINGS.highlight2En,
-          highlight3Ar: DEFAULT_HERO_SETTINGS.highlight3Ar,
-          highlight3En: DEFAULT_HERO_SETTINGS.highlight3En,
-          highlight4Ar: DEFAULT_HERO_SETTINGS.highlight4Ar,
-          highlight4En: DEFAULT_HERO_SETTINGS.highlight4En
-        });
-        this.sectionsDraft.update(s => ({
-          ...s,
-          heroMicrocopyAr: defaults.heroMicrocopyAr,
-          heroMicrocopyEn: defaults.heroMicrocopyEn
-        }));
-        break;
+  setHeroBannerColor(hex: string): void {
+    const normalized = (hex || '').trim();
+    this.sectionsDraft.update(s => ({
+      ...s,
+      heroBannerColor: normalized
+    }));
+    this.markSectionsDirty();
+  }
 
-      case 'services':
-        this.form.patchValue({
-          servicesTagAr: DEFAULT_HERO_SETTINGS.servicesTagAr,
-          servicesTagEn: DEFAULT_HERO_SETTINGS.servicesTagEn,
-          servicesTitleAr: DEFAULT_HERO_SETTINGS.servicesTitleAr,
-          servicesTitleEn: DEFAULT_HERO_SETTINGS.servicesTitleEn,
-          servicesTitleHighlightAr: DEFAULT_HERO_SETTINGS.servicesTitleHighlightAr,
-          servicesTitleHighlightEn: DEFAULT_HERO_SETTINGS.servicesTitleHighlightEn,
-          servicesSubtitleAr: DEFAULT_HERO_SETTINGS.servicesSubtitleAr,
-          servicesSubtitleEn: DEFAULT_HERO_SETTINGS.servicesSubtitleEn
-        });
-        this.sectionsDraft.update(s => ({
-          ...s,
-          servicesCards: defaults.servicesCards,
-          servicesCustomCtaAr: defaults.servicesCustomCtaAr,
-          servicesCustomCtaEn: defaults.servicesCustomCtaEn,
-          servicesCustomBtnAr: defaults.servicesCustomBtnAr,
-          servicesCustomBtnEn: defaults.servicesCustomBtnEn
-        }));
-        break;
+  addMarqueeItem(): void {
+    this.sectionsDraft.update(s => ({
+      ...s,
+      featuresMarqueeItems: [
+        ...s.featuresMarqueeItems,
+        { textAr: '', textEn: '' }
+      ]
+    }));
+    this.markSectionsDirty();
+  }
 
-      case 'services-page':
-        this.sectionsDraft.update(s => ({
-          ...s,
-          servicesPageTagAr: defaults.servicesPageTagAr,
-          servicesPageTagEn: defaults.servicesPageTagEn,
-          servicesPageTitleAr: defaults.servicesPageTitleAr,
-          servicesPageTitleEn: defaults.servicesPageTitleEn,
-          servicesPageSubtitleAr: defaults.servicesPageSubtitleAr,
-          servicesPageSubtitleEn: defaults.servicesPageSubtitleEn,
-          servicesPageItems: defaults.servicesPageItems,
-          servicesPageShowErpModules: defaults.servicesPageShowErpModules,
-          servicesPageErpBadgeAr: defaults.servicesPageErpBadgeAr,
-          servicesPageErpBadgeEn: defaults.servicesPageErpBadgeEn,
-          servicesPageErpTitleAr: defaults.servicesPageErpTitleAr,
-          servicesPageErpTitleEn: defaults.servicesPageErpTitleEn,
-          servicesPageErpSubtitleAr: defaults.servicesPageErpSubtitleAr,
-          servicesPageErpSubtitleEn: defaults.servicesPageErpSubtitleEn,
-          servicesPageErpModules: defaults.servicesPageErpModules,
-          servicesPageCtaTitleAr: defaults.servicesPageCtaTitleAr,
-          servicesPageCtaTitleEn: defaults.servicesPageCtaTitleEn,
-          servicesPageCtaSubtitleAr: defaults.servicesPageCtaSubtitleAr,
-          servicesPageCtaSubtitleEn: defaults.servicesPageCtaSubtitleEn,
-          servicesPageCtaBtnAr: defaults.servicesPageCtaBtnAr,
-          servicesPageCtaBtnEn: defaults.servicesPageCtaBtnEn,
-          servicesCards: s.servicesCards.map(c => ({ ...c, isVisible: true }))
-        }));
-        break;
-
-      case 'projects':
-        this.form.patchValue({
-          projectsTagAr: DEFAULT_HERO_SETTINGS.projectsTagAr,
-          projectsTagEn: DEFAULT_HERO_SETTINGS.projectsTagEn,
-          projectsTitleAr: DEFAULT_HERO_SETTINGS.projectsTitleAr,
-          projectsTitleEn: DEFAULT_HERO_SETTINGS.projectsTitleEn,
-          projectsSubtitleAr: DEFAULT_HERO_SETTINGS.projectsSubtitleAr,
-          projectsSubtitleEn: DEFAULT_HERO_SETTINGS.projectsSubtitleEn
-        });
-        break;
-
-      case 'methodology':
-        this.form.patchValue({
-          methodologyTagAr: DEFAULT_HERO_SETTINGS.methodologyTagAr,
-          methodologyTagEn: DEFAULT_HERO_SETTINGS.methodologyTagEn,
-          methodologyTitleAr: DEFAULT_HERO_SETTINGS.methodologyTitleAr,
-          methodologyTitleEn: DEFAULT_HERO_SETTINGS.methodologyTitleEn,
-          methodologyTitleHighlightAr: DEFAULT_HERO_SETTINGS.methodologyTitleHighlightAr,
-          methodologyTitleHighlightEn: DEFAULT_HERO_SETTINGS.methodologyTitleHighlightEn,
-          methodologySubtitleAr: DEFAULT_HERO_SETTINGS.methodologySubtitleAr,
-          methodologySubtitleEn: DEFAULT_HERO_SETTINGS.methodologySubtitleEn
-        });
-        this.sectionsDraft.update(s => ({
-          ...s,
-          methodologyStages: defaults.methodologyStages
-        }));
-        break;
-
-      case 'about':
-        this.form.patchValue({
-          aboutTagAr: DEFAULT_HERO_SETTINGS.aboutTagAr,
-          aboutTagEn: DEFAULT_HERO_SETTINGS.aboutTagEn,
-          aboutTitleAr: DEFAULT_HERO_SETTINGS.aboutTitleAr,
-          aboutTitleEn: DEFAULT_HERO_SETTINGS.aboutTitleEn,
-          aboutSubtitleAr: DEFAULT_HERO_SETTINGS.aboutSubtitleAr,
-          aboutSubtitleEn: DEFAULT_HERO_SETTINGS.aboutSubtitleEn
-        });
-        this.sectionsDraft.update(s => ({
-          ...s,
-          aboutAssurancesHeadingAr: defaults.aboutAssurancesHeadingAr,
-          aboutAssurancesHeadingEn: defaults.aboutAssurancesHeadingEn,
-          aboutAssurances: defaults.aboutAssurances,
-          aboutPillars: defaults.aboutPillars
-        }));
-        break;
-
-      case 'partners':
-        this.sectionsDraft.update(s => ({
-          ...s,
-          partnersTitleAr: defaults.partnersTitleAr,
-          partnersTitleHighlightAr: defaults.partnersTitleHighlightAr,
-          partnersTitleEn: defaults.partnersTitleEn,
-          partnersTitleHighlightEn: defaults.partnersTitleHighlightEn,
-          partnersSubtitleAr: defaults.partnersSubtitleAr,
-          partnersSubtitleEn: defaults.partnersSubtitleEn
-        }));
-        break;
-
-      case 'cta':
-        this.form.patchValue({
-          ctaTitleAr: DEFAULT_HERO_SETTINGS.ctaTitleAr,
-          ctaTitleEn: DEFAULT_HERO_SETTINGS.ctaTitleEn,
-          ctaSubtitleAr: DEFAULT_HERO_SETTINGS.ctaSubtitleAr,
-          ctaSubtitleEn: DEFAULT_HERO_SETTINGS.ctaSubtitleEn,
-          ctaButtonAr: DEFAULT_HERO_SETTINGS.ctaButtonAr,
-          ctaButtonEn: DEFAULT_HERO_SETTINGS.ctaButtonEn
-        });
-        this.sectionsDraft.update(s => ({
-          ...s,
-          ctaMicrocopyAr: defaults.ctaMicrocopyAr,
-          ctaMicrocopyEn: defaults.ctaMicrocopyEn
-        }));
-        break;
-
-      case 'projects-page':
-        this.sectionsDraft.update(s => ({
-          ...s,
-          projectsPageTagAr: defaults.projectsPageTagAr,
-          projectsPageTagEn: defaults.projectsPageTagEn,
-          projectsPageTitleAr: defaults.projectsPageTitleAr,
-          projectsPageTitleEn: defaults.projectsPageTitleEn,
-          projectsPageSubtitleAr: defaults.projectsPageSubtitleAr,
-          projectsPageSubtitleEn: defaults.projectsPageSubtitleEn,
-          projectsPageFilterAllAr: defaults.projectsPageFilterAllAr,
-          projectsPageFilterAllEn: defaults.projectsPageFilterAllEn,
-          projectsPageFilterWebAr: defaults.projectsPageFilterWebAr,
-          projectsPageFilterWebEn: defaults.projectsPageFilterWebEn,
-          projectsPageFilterMobileAr: defaults.projectsPageFilterMobileAr,
-          projectsPageFilterMobileEn: defaults.projectsPageFilterMobileEn,
-          projectsPageFilterAiAr: defaults.projectsPageFilterAiAr,
-          projectsPageFilterAiEn: defaults.projectsPageFilterAiEn,
-          projectsPageFilterSaasAr: defaults.projectsPageFilterSaasAr,
-          projectsPageFilterSaasEn: defaults.projectsPageFilterSaasEn,
-          projectsPageFilterErpAr: defaults.projectsPageFilterErpAr,
-          projectsPageFilterErpEn: defaults.projectsPageFilterErpEn,
-          projectsPageViewBtnAr: defaults.projectsPageViewBtnAr,
-          projectsPageViewBtnEn: defaults.projectsPageViewBtnEn,
-          projectsPageEmptyTitleAr: defaults.projectsPageEmptyTitleAr,
-          projectsPageEmptyTitleEn: defaults.projectsPageEmptyTitleEn,
-          projectsPageEmptyDescAr: defaults.projectsPageEmptyDescAr,
-          projectsPageEmptyDescEn: defaults.projectsPageEmptyDescEn
-        }));
-        break;
-
-      case 'clients-page':
-        this.sectionsDraft.update(s => ({
-          ...s,
-          clientsPageTagAr: defaults.clientsPageTagAr,
-          clientsPageTagEn: defaults.clientsPageTagEn,
-          clientsPageTitleAr: defaults.clientsPageTitleAr,
-          clientsPageTitleEn: defaults.clientsPageTitleEn,
-          clientsPageSubtitleAr: defaults.clientsPageSubtitleAr,
-          clientsPageSubtitleEn: defaults.clientsPageSubtitleEn,
-          clientsPageEmptyTitleAr: defaults.clientsPageEmptyTitleAr,
-          clientsPageEmptyTitleEn: defaults.clientsPageEmptyTitleEn,
-          clientsPageEmptyDescAr: defaults.clientsPageEmptyDescAr,
-          clientsPageEmptyDescEn: defaults.clientsPageEmptyDescEn,
-          clientsPageVisitBtnAr: defaults.clientsPageVisitBtnAr,
-          clientsPageVisitBtnEn: defaults.clientsPageVisitBtnEn
-        }));
-        break;
-
-      case 'founders-page':
-        this.sectionsDraft.update(s => ({
-          ...s,
-          foundersPageTagAr: defaults.foundersPageTagAr,
-          foundersPageTagEn: defaults.foundersPageTagEn,
-          foundersPageTitleAr: defaults.foundersPageTitleAr,
-          foundersPageTitleEn: defaults.foundersPageTitleEn,
-          foundersPageSubtitleAr: defaults.foundersPageSubtitleAr,
-          foundersPageSubtitleEn: defaults.foundersPageSubtitleEn,
-          foundersPageEmptyTitleAr: defaults.foundersPageEmptyTitleAr,
-          foundersPageEmptyTitleEn: defaults.foundersPageEmptyTitleEn,
-          foundersPageEmptyDescAr: defaults.foundersPageEmptyDescAr,
-          foundersPageEmptyDescEn: defaults.foundersPageEmptyDescEn,
-          foundersPageEducationLabelAr: defaults.foundersPageEducationLabelAr,
-          foundersPageEducationLabelEn: defaults.foundersPageEducationLabelEn,
-          foundersPagePortfolioBtnAr: defaults.foundersPagePortfolioBtnAr,
-          foundersPagePortfolioBtnEn: defaults.foundersPagePortfolioBtnEn
-        }));
-        break;
-
-      case 'contact-page':
-        this.sectionsDraft.update(s => ({
-          ...s,
-          contactPageTagAr: defaults.contactPageTagAr,
-          contactPageTagEn: defaults.contactPageTagEn,
-          contactPageTitleAr: defaults.contactPageTitleAr,
-          contactPageTitleEn: defaults.contactPageTitleEn,
-          contactPageSubtitleAr: defaults.contactPageSubtitleAr,
-          contactPageSubtitleEn: defaults.contactPageSubtitleEn,
-          contactPageChannelsTitleAr: defaults.contactPageChannelsTitleAr,
-          contactPageChannelsTitleEn: defaults.contactPageChannelsTitleEn,
-          contactPageChannelsDescAr: defaults.contactPageChannelsDescAr,
-          contactPageChannelsDescEn: defaults.contactPageChannelsDescEn,
-          contactPageConsultBadgeAr: defaults.contactPageConsultBadgeAr,
-          contactPageConsultBadgeEn: defaults.contactPageConsultBadgeEn,
-          contactPageConsultTitleAr: defaults.contactPageConsultTitleAr,
-          contactPageConsultTitleEn: defaults.contactPageConsultTitleEn,
-          contactPageConsultDescAr: defaults.contactPageConsultDescAr,
-          contactPageConsultDescEn: defaults.contactPageConsultDescEn,
-          contactPageBuilderBadgeAr: defaults.contactPageBuilderBadgeAr,
-          contactPageBuilderBadgeEn: defaults.contactPageBuilderBadgeEn,
-          contactPageBuilderTitleAr: defaults.contactPageBuilderTitleAr,
-          contactPageBuilderTitleEn: defaults.contactPageBuilderTitleEn,
-          contactPageBuilderDescAr: defaults.contactPageBuilderDescAr,
-          contactPageBuilderDescEn: defaults.contactPageBuilderDescEn,
-          contactPageBuilderBtnAr: defaults.contactPageBuilderBtnAr,
-          contactPageBuilderBtnEn: defaults.contactPageBuilderBtnEn,
-          contactPageFormTitleAr: defaults.contactPageFormTitleAr,
-          contactPageFormTitleEn: defaults.contactPageFormTitleEn,
-          contactPageFormDescAr: defaults.contactPageFormDescAr,
-          contactPageFormDescEn: defaults.contactPageFormDescEn,
-          contactPageFormBtnAr: defaults.contactPageFormBtnAr,
-          contactPageFormBtnEn: defaults.contactPageFormBtnEn
-        }));
-        break;
-
-      case 'visibility':
-        this.form.patchValue({
-          showServices: true,
-          showProjects: true,
-          showClients: true,
-          showPartners: true,
-          showFounders: true,
-          showContact: true
-        });
-        break;
-    }
-
-    this.form.markAsDirty();
+  removeMarqueeItem(index: number): void {
+    this.sectionsDraft.update(s => ({
+      ...s,
+      featuresMarqueeItems: s.featuresMarqueeItems.filter((_, i) => i !== index)
+    }));
     this.markSectionsDirty();
   }
 

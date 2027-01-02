@@ -4,19 +4,19 @@ import { Observable, map, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { SiteContactSettings, UpdateSiteContactSettingsDto } from '../models/site-contact.model';
 
-const DEFAULT_CONTACT_SETTINGS: SiteContactSettings = {
-  email: 'invox.solutions@gmail.com',
-  phone: '+20 100 091 3380',
-  emails: ['invox.solutions@gmail.com'],
-  phones: ['+20 100 091 3380'],
-  workingHoursAr: 'الأحد – الخميس، 09:00 – 20:00 بتوقيت القاهرة',
-  workingHoursEn: 'Sun – Thu, 09:00 – 20:00 Cairo Time',
-  whatsAppUrl: 'https://wa.me/201000913380',
+export const EMPTY_CONTACT_SETTINGS: SiteContactSettings = {
+  email: '',
+  phone: '',
+  emails: [],
+  phones: [],
+  workingHoursAr: '',
+  workingHoursEn: '',
+  whatsAppUrl: null,
   facebookUrl: null,
-  instagramUrl: 'https://www.instagram.com/invox.eg',
-  whatsAppUrls: ['https://wa.me/201000913380'],
+  instagramUrl: null,
+  whatsAppUrls: [],
   facebookUrls: [],
-  instagramUrls: ['https://www.instagram.com/invox.eg'],
+  instagramUrls: [],
   updatedAtUtc: null
 };
 
@@ -28,7 +28,8 @@ export class SiteContactService {
   private readonly publicUrl = `${environment.apiUrl}/site-settings/contact`;
   private readonly adminUrl = `${environment.apiUrl}/admin/site-settings/contact`;
 
-  readonly contactInfo = signal<SiteContactSettings>(DEFAULT_CONTACT_SETTINGS);
+  readonly contactInfo = signal<SiteContactSettings>({ ...EMPTY_CONTACT_SETTINGS });
+  readonly initialLoaded = signal<boolean>(false);
   private loaded = false;
 
   ensureLoaded(): void {
@@ -40,15 +41,23 @@ export class SiteContactService {
       next: () => {},
       error: () => {
         this.loaded = false;
+        this.initialLoaded.set(true);
       }
     });
   }
 
   getPublicSettings(): Observable<SiteContactSettings> {
-    return this.http.get<Partial<SiteContactSettings>>(this.publicUrl).pipe(
+    const url = `${this.publicUrl}?_=${Date.now()}`;
+    return this.http.get<Partial<SiteContactSettings>>(url, {
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        Pragma: 'no-cache'
+      }
+    }).pipe(
       map(raw => this.normalize(raw)),
       tap(data => {
         this.contactInfo.set(data);
+        this.initialLoaded.set(true);
         this.loaded = true;
       })
     );
@@ -59,6 +68,7 @@ export class SiteContactService {
       map(raw => this.normalize(raw)),
       tap(data => {
         this.contactInfo.set(data);
+        this.initialLoaded.set(true);
         this.loaded = true;
       })
     );
@@ -101,29 +111,27 @@ export class SiteContactService {
   }
 
   private normalize(raw: Partial<SiteContactSettings>): SiteContactSettings {
-    const emails = Array.isArray(raw.emails) && raw.emails.length > 0
-      ? raw.emails
-      : (raw.email ? [raw.email] : []);
-    const phones = Array.isArray(raw.phones) && raw.phones.length > 0
-      ? raw.phones
-      : (raw.phone ? [raw.phone] : []);
-    const whatsAppUrls = Array.isArray(raw.whatsAppUrls)
-      ? raw.whatsAppUrls
-      : (raw.whatsAppUrl ? [raw.whatsAppUrl] : []);
-    const facebookUrls = Array.isArray(raw.facebookUrls)
-      ? raw.facebookUrls
-      : (raw.facebookUrl ? [raw.facebookUrl] : []);
-    const instagramUrls = Array.isArray(raw.instagramUrls)
-      ? raw.instagramUrls
-      : (raw.instagramUrl ? [raw.instagramUrl] : []);
+    const cleanList = (arr: unknown, single?: string | null): string[] => {
+      if (Array.isArray(arr)) {
+        return arr.filter((v): v is string => typeof v === 'string').map(v => v.trim()).filter(Boolean);
+      }
+      const trimmed = typeof single === 'string' ? single.trim() : '';
+      return trimmed ? [trimmed] : [];
+    };
+
+    const emails = cleanList(raw.emails, raw.email);
+    const phones = cleanList(raw.phones, raw.phone);
+    const whatsAppUrls = cleanList(raw.whatsAppUrls, raw.whatsAppUrl);
+    const facebookUrls = cleanList(raw.facebookUrls, raw.facebookUrl);
+    const instagramUrls = cleanList(raw.instagramUrls, raw.instagramUrl);
 
     return {
-      email: emails[0] || DEFAULT_CONTACT_SETTINGS.email,
-      phone: phones[0] || DEFAULT_CONTACT_SETTINGS.phone,
-      emails: emails.length > 0 ? emails : DEFAULT_CONTACT_SETTINGS.emails,
-      phones: phones.length > 0 ? phones : DEFAULT_CONTACT_SETTINGS.phones,
-      workingHoursAr: raw.workingHoursAr || DEFAULT_CONTACT_SETTINGS.workingHoursAr,
-      workingHoursEn: raw.workingHoursEn || DEFAULT_CONTACT_SETTINGS.workingHoursEn,
+      email: emails[0] ?? '',
+      phone: phones[0] ?? '',
+      emails,
+      phones,
+      workingHoursAr: typeof raw.workingHoursAr === 'string' ? raw.workingHoursAr.trim() : '',
+      workingHoursEn: typeof raw.workingHoursEn === 'string' ? raw.workingHoursEn.trim() : '',
       whatsAppUrl: whatsAppUrls[0] ?? null,
       facebookUrl: facebookUrls[0] ?? null,
       instagramUrl: instagramUrls[0] ?? null,

@@ -75,6 +75,262 @@
   gap: $space-8;
 }
 
+// --- Admin-controlled Centered Hanging Zigzag Box (dynamically sizes to fit any text length) ---
+.invox-hero-stage.has-hero-banner {
+  padding-top: var(--hero-banner-clearance, 240px);
+}
+
+.invox-hero-hanging-slot {
+  position: absolute;
+  top: 49px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  pointer-events: auto;
+  transition: opacity 160ms ease;
+
+  &.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @include mobile {
+    top: 41px;
+  }
+}
+
+.invox-hero-hanging {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  transform-origin: 50% 0;
+  animation: hangingSway 2.4s ease-in-out infinite;
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+.invox-hanging-rope {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-height: 8px;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+
+  .invox-rope-cord {
+    display: block;
+    width: 3px;
+    flex: 1;
+    min-height: 4px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.92) 0px,
+      rgba(255, 255, 255, 0.92) 4px,
+      rgba(15, 31, 53, 0.32) 4px,
+      rgba(15, 31, 53, 0.32) 6px
+    );
+  }
+}
+
+// Rope knot / tie (ربطة) fastened right onto the top edge of the zigzag box
+.invox-rope-tie {
+  position: relative;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 16px;
+  margin-top: -5px;
+  margin-bottom: -11px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+
+  .tie-knot {
+    position: relative;
+    z-index: 3;
+    width: 11px;
+    height: 9px;
+    border-radius: 4px;
+    background-color: #FFFFFF;
+    border: 1.5px solid rgba(15, 31, 53, 0.38);
+  }
+
+  .tie-loop {
+    position: absolute;
+    top: 0;
+    width: 14px;
+    height: 10px;
+    border: 2.5px solid rgba(255, 255, 255, 0.94);
+    border-radius: 999px;
+    background: transparent;
+    z-index: 2;
+
+    &.tie-left {
+      left: 1px;
+      transform: rotate(-18deg);
+    }
+
+    &.tie-right {
+      right: 1px;
+      transform: rotate(18deg);
+    }
+  }
+
+  .tie-tail {
+    position: absolute;
+    top: 8px;
+    width: 3px;
+    height: 12px;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 0.5px solid rgba(15, 31, 53, 0.25);
+    z-index: 1;
+
+    &.tail-left {
+      left: 11px;
+      transform: rotate(22deg);
+    }
+
+    &.tail-right {
+      right: 11px;
+      transform: rotate(-22deg);
+    }
+  }
+
+  @include mobile {
+    transform: scale(0.86);
+    margin-bottom: -10px;
+  }
+}
+
+// Wrapper holds drop-shadow so it hugs every single zigzag tooth automatically
+.invox-hanging-badge-wrap {
+  position: relative;
+  z-index: 2;
+  padding: 7px;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.48));
+  flex-shrink: 0;
+}
+
+.invox-hanging-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-width: 0;
+  max-width: min(460px, calc(100vw - 44px));
+  background-color: var(--hero-banner-bg, #E63946);
+  padding: 5px;
+
+  @include mobile {
+    min-width: 0;
+    max-width: calc(100vw - 48px);
+    padding: 4px;
+  }
+}
+
+// Pure CSS serrated zigzag edges on all 4 sides using conic-gradient (razor-sharp at ANY width/height)
+.zigzag-edge {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.zigzag-top {
+  left: 0;
+  right: 0;
+  top: -6.5px;
+  height: 7px;
+  background: conic-gradient(from 135deg at 50% 0%, var(--hero-banner-bg, #E63946) 90deg, transparent 0) 0 0 / 14px 7px repeat-x;
+}
+
+.zigzag-bottom {
+  left: 0;
+  right: 0;
+  bottom: -6.5px;
+  height: 7px;
+  background: conic-gradient(from -45deg at 50% 100%, var(--hero-banner-bg, #E63946) 90deg, transparent 0) 0 0 / 14px 7px repeat-x;
+}
+
+.zigzag-left {
+  top: 0;
+  bottom: 0;
+  left: -6.5px;
+  width: 7px;
+  background: conic-gradient(from 45deg at 0% 50%, var(--hero-banner-bg, #E63946) 90deg, transparent 0) 0 0 / 7px 14px repeat-y;
+}
+
+.zigzag-right {
+  top: 0;
+  bottom: 0;
+  right: -6.5px;
+  width: 7px;
+  background: conic-gradient(from 225deg at 100% 50%, var(--hero-banner-bg, #E63946) 90deg, transparent 0) 0 0 / 7px 14px repeat-y;
+}
+
+.invox-hanging-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 13px 22px 12px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.42);
+  border-radius: 6px;
+  text-align: center;
+  color: var(--hero-banner-text, #FFFFFF);
+
+  .invox-hero-hanging-slot.is-light-bg & {
+    border-color: rgba(15, 31, 53, 0.28);
+  }
+
+  @include mobile {
+    padding: 9px 18px 8px;
+  }
+}
+
+.invox-hanging-text {
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.48;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+
+  @media (max-width: 1023px) {
+    font-size: 0.84rem;
+    line-height: 1.44;
+  }
+
+  @include mobile {
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+}
+
+@keyframes hangingSway {
+  0%, 100% {
+    transform: rotate(-1.8deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
 // ==============================================================================
 // 2. HERO PITCH (Headlines & Description)
 // ==============================================================================

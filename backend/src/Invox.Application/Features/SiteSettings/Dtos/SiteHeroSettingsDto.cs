@@ -97,59 +97,59 @@ public class UpdateSiteHeroSettingsDto
     [Range(20, 92)]
     public int OverlayOpacity { get; set; } = 72;
 
-    [Required, MaxLength(160)]
-    public string EyebrowAr { get; set; } = string.Empty;
+    [MaxLength(160)]
+    public string? EyebrowAr { get; set; }
 
-    [Required, MaxLength(160)]
-    public string EyebrowEn { get; set; } = string.Empty;
+    [MaxLength(160)]
+    public string? EyebrowEn { get; set; }
 
-    [Required, MaxLength(200)]
-    public string TitleAr { get; set; } = string.Empty;
+    [MaxLength(200)]
+    public string? TitleAr { get; set; }
 
-    [Required, MaxLength(200)]
-    public string TitleEn { get; set; } = string.Empty;
+    [MaxLength(200)]
+    public string? TitleEn { get; set; }
 
-    [Required, MaxLength(600)]
-    public string SubtitleAr { get; set; } = string.Empty;
+    [MaxLength(600)]
+    public string? SubtitleAr { get; set; }
 
-    [Required, MaxLength(600)]
-    public string SubtitleEn { get; set; } = string.Empty;
+    [MaxLength(600)]
+    public string? SubtitleEn { get; set; }
 
-    [Required, MaxLength(80)]
-    public string PrimaryCtaAr { get; set; } = string.Empty;
+    [MaxLength(80)]
+    public string? PrimaryCtaAr { get; set; }
 
-    [Required, MaxLength(80)]
-    public string PrimaryCtaEn { get; set; } = string.Empty;
+    [MaxLength(80)]
+    public string? PrimaryCtaEn { get; set; }
 
-    [Required, MaxLength(80)]
-    public string SecondaryCtaAr { get; set; } = string.Empty;
+    [MaxLength(80)]
+    public string? SecondaryCtaAr { get; set; }
 
-    [Required, MaxLength(80)]
-    public string SecondaryCtaEn { get; set; } = string.Empty;
+    [MaxLength(80)]
+    public string? SecondaryCtaEn { get; set; }
 
-    [Required, MaxLength(120)]
-    public string Highlight1Ar { get; set; } = string.Empty;
+    [MaxLength(120)]
+    public string? Highlight1Ar { get; set; }
 
-    [Required, MaxLength(120)]
-    public string Highlight1En { get; set; } = string.Empty;
+    [MaxLength(120)]
+    public string? Highlight1En { get; set; }
 
-    [Required, MaxLength(120)]
-    public string Highlight2Ar { get; set; } = string.Empty;
+    [MaxLength(120)]
+    public string? Highlight2Ar { get; set; }
 
-    [Required, MaxLength(120)]
-    public string Highlight2En { get; set; } = string.Empty;
+    [MaxLength(120)]
+    public string? Highlight2En { get; set; }
 
-    [Required, MaxLength(120)]
-    public string Highlight3Ar { get; set; } = string.Empty;
+    [MaxLength(120)]
+    public string? Highlight3Ar { get; set; }
 
-    [Required, MaxLength(120)]
-    public string Highlight3En { get; set; } = string.Empty;
+    [MaxLength(120)]
+    public string? Highlight3En { get; set; }
 
-    [Required, MaxLength(120)]
-    public string Highlight4Ar { get; set; } = string.Empty;
+    [MaxLength(120)]
+    public string? Highlight4Ar { get; set; }
 
-    [Required, MaxLength(120)]
-    public string Highlight4En { get; set; } = string.Empty;
+    [MaxLength(120)]
+    public string? Highlight4En { get; set; }
 
     [MaxLength(120)] public string? ServicesTagAr { get; set; }
     [MaxLength(120)] public string? ServicesTagEn { get; set; }

@@ -114,6 +114,35 @@
     @include focus-ring;
   }
 
+  .brand-wordmark-ar {
+    font-family: 'Alexandria', 'Cairo', sans-serif;
+    font-size: 1.48rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #0B1320;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: baseline;
+    user-select: none;
+    transition: color 0.25s ease;
+
+    @include mobile {
+      font-size: 1.25rem;
+    }
+
+    :host-context([data-theme="dark"]) &,
+    :host-context(.theme-dark) & {
+      color: #FFFFFF;
+    }
+  }
+
+  .brand-wordmark-dot {
+    color: #E63946;
+    font-weight: 900;
+    margin-inline-start: 1px;
+  }
+
   .brand-logo-img {
     height: 34px;
     width: auto;
@@ -593,6 +622,10 @@
       height: 30px;
       width: auto;
       display: block;
+    }
+
+    .brand-wordmark-ar {
+      font-size: 1.32rem;
     }
 
     .mobile-drawer-close {

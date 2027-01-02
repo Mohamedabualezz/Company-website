@@ -1,40 +1,52 @@
 <!-- ========================================================================= -->
 <!-- 4. SERVICES OVERVIEW (3 Primary Cards + Compact Row / Mobile Accordion)   -->
 <!-- ========================================================================= -->
+@let hs = siteHero.heroSettings();
+@let sTag = loc.isRtl() ? hs.servicesTagAr : hs.servicesTagEn;
+@let sTitle = loc.isRtl() ? hs.servicesTitleAr : hs.servicesTitleEn;
+@let sHighlight = loc.isRtl() ? hs.servicesTitleHighlightAr : hs.servicesTitleHighlightEn;
+@let sSub = loc.isRtl() ? hs.servicesSubtitleAr : hs.servicesSubtitleEn;
+@let cStripText = loc.isRtl() ? siteHero.homeSections().servicesCustomCtaAr : siteHero.homeSections().servicesCustomCtaEn;
+@let cStripBtn = loc.isRtl() ? siteHero.homeSections().servicesCustomBtnAr : siteHero.homeSections().servicesCustomBtnEn;
+@if (services().length > 0 || sTag || sTitle || sHighlight || sSub || cStripText || cStripBtn) {
 <section class="services-section section-padding" id="services">
   <div class="services-wave-bg" aria-hidden="true"></div>
   <div class="container services-container">
+    @if (sTag || sTitle || sHighlight || sSub) {
     <div class="section-header-split">
+      @if (sTag || sTitle || sHighlight) {
       <div class="header-left">
-        @let hs = siteHero.heroSettings();
-        <span class="services-eyebrow-pill">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pill-svg" aria-hidden="true">
-            <polyline points="16 18 22 12 16 6"></polyline>
-            <polyline points="8 6 2 12 8 18"></polyline>
-          </svg>
-          <span>{{ loc.isRtl() ? hs.servicesTagAr : hs.servicesTagEn }}</span>
-        </span>
-        <h2 class="services-main-title">
-          @if (loc.isRtl()) {
-            <span>{{ hs.servicesTitleAr }}</span>
-            @if (hs.servicesTitleHighlightAr) {
-              <span class="title-highlight"> {{ hs.servicesTitleHighlightAr }}</span>
+        @if (sTag) {
+          <span class="services-eyebrow-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pill-svg" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+            <span>{{ sTag }}</span>
+          </span>
+        }
+        @if (sTitle || sHighlight) {
+          <h2 class="services-main-title">
+            @if (sTitle) {
+              <span>{{ sTitle }}</span>
             }
-          } @else {
-            <span>{{ hs.servicesTitleEn }}</span>
-            @if (hs.servicesTitleHighlightEn) {
-              <span class="title-highlight"> {{ hs.servicesTitleHighlightEn }}</span>
+            @if (sHighlight) {
+              <span class="title-highlight"> {{ sHighlight }}</span>
             }
-          }
-        </h2>
-        <span class="title-accent-bar" aria-hidden="true"></span>
+          </h2>
+          <span class="title-accent-bar" aria-hidden="true"></span>
+        }
       </div>
-      <div class="header-right">
-        <p class="text-body-lg header-desc">
-          {{ loc.isRtl() ? hs.servicesSubtitleAr : hs.servicesSubtitleEn }}
-        </p>
-      </div>
+      }
+      @if (sSub) {
+        <div class="header-right">
+          <p class="text-body-lg header-desc">
+            {{ sSub }}
+          </p>
+        </div>
+      }
     </div>
+    }
 
     <!-- Reusable Service Icon Template -->
     <ng-template #serviceIcon let-id="id">
@@ -207,7 +219,9 @@
     </div>
 
     <!-- Custom Project CTA Strip -->
+    @if (cStripText || cStripBtn) {
     <div class="services-custom-cta">
+      @if (cStripText) {
       <div class="custom-cta-content">
         <span class="custom-cta-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-svg">
@@ -223,13 +237,18 @@
           </svg>
         </span>
         <p class="custom-cta-text">
-          {{ loc.isRtl() ? siteHero.homeSections().servicesCustomCtaAr : siteHero.homeSections().servicesCustomCtaEn }}
+          {{ cStripText }}
         </p>
       </div>
+      }
+      @if (cStripBtn) {
       <button type="button" (click)="startModal.open()" class="btn btn-primary custom-cta-btn">
-        <span>{{ loc.isRtl() ? siteHero.homeSections().servicesCustomBtnAr : siteHero.homeSections().servicesCustomBtnEn }}</span>
+        <span>{{ cStripBtn }}</span>
         <span class="btn-arrow" aria-hidden="true">→</span>
       </button>
+      }
     </div>
+    }
   </div>
 </section>
+}

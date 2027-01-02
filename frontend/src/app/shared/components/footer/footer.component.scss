@@ -82,6 +82,25 @@
     margin-bottom: $space-4;
     text-decoration: none;
 
+    .brand-wordmark-ar {
+      font-family: 'Alexandria', 'Cairo', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: baseline;
+      user-select: none;
+    }
+
+    .brand-wordmark-dot {
+      color: #E63946;
+      font-weight: 900;
+      margin-inline-start: 1px;
+    }
+
     .brand-logo-img {
       height: 36px;
       width: auto;

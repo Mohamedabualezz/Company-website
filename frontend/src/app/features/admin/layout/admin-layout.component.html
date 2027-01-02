@@ -14,15 +14,19 @@
     [attr.role]="isMobileMenuOpen() ? 'dialog' : null"
     [attr.aria-modal]="isMobileMenuOpen() ? 'true' : null">
     <div class="sidebar-header">
-      <a routerLink="/admin" (click)="closeMobileMenu()" class="brand-link" [attr.title]="isSidebarCollapsed() ? 'INVOX' : null">
-        <img
-          src="assets/images/logo/invox-logo.png"
-          alt="INVOX"
-          class="brand-logo-img"
-          width="72"
-          height="28"
-          loading="eager"
-        />
+      <a routerLink="/admin" (click)="closeMobileMenu()" class="brand-link" [attr.title]="isSidebarCollapsed() ? (i18n.isRtl() ? 'إنڤوكس' : 'INVOX') : null">
+        @if (i18n.isRtl()) {
+          <span class="brand-wordmark-ar" dir="rtl">إنڤوكس<span class="brand-wordmark-dot" aria-hidden="true">.</span></span>
+        } @else {
+          <img
+            src="assets/images/logo/invox-logo.png"
+            alt="INVOX"
+            class="brand-logo-img"
+            width="72"
+            height="28"
+            loading="eager"
+          />
+        }
         <span class="brand-tag">{{ i18n.t('brandTag') }}</span>
       </a>
       <button

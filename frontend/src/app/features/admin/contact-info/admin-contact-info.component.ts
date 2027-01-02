@@ -32,8 +32,8 @@ export class AdminContactInfoComponent implements OnInit {
   readonly form = this.fb.group({
     emails: this.fb.array<FormControl<string>>([]),
     phones: this.fb.array<FormControl<string>>([]),
-    workingHoursAr: ['', [Validators.required, Validators.maxLength(200)]],
-    workingHoursEn: ['', [Validators.required, Validators.maxLength(200)]],
+    workingHoursAr: ['', [Validators.maxLength(200)]],
+    workingHoursEn: ['', [Validators.maxLength(200)]],
     whatsAppUrls: this.fb.array<FormControl<string>>([]),
     facebookUrls: this.fb.array<FormControl<string>>([]),
     instagramUrls: this.fb.array<FormControl<string>>([])
@@ -68,8 +68,8 @@ export class AdminContactInfoComponent implements OnInit {
 
     this.siteContact.getPublicSettings().subscribe({
       next: (data) => {
-        this.populateArray(this.emails, data.emails?.length ? data.emails : [data.email], 'email');
-        this.populateArray(this.phones, data.phones?.length ? data.phones : [data.phone], 'phone');
+        this.populateArray(this.emails, data.emails ?? [], 'email');
+        this.populateArray(this.phones, data.phones ?? [], 'phone');
         this.populateArray(this.whatsAppUrls, data.whatsAppUrls ?? [], 'url');
         this.populateArray(this.facebookUrls, data.facebookUrls ?? [], 'url');
         this.populateArray(this.instagramUrls, data.instagramUrls ?? [], 'url');
@@ -100,9 +100,6 @@ export class AdminContactInfoComponent implements OnInit {
 
   removeItem(field: ListFieldKey, index: number): void {
     const arr = this.form.controls[field];
-    if ((field === 'emails' || field === 'phones') && arr.length <= 1) {
-      return;
-    }
     arr.removeAt(index);
     this.form.markAsDirty();
   }
@@ -113,19 +110,20 @@ export class AdminContactInfoComponent implements OnInit {
 
   private createControl(value: string, kind: 'email' | 'phone' | 'url'): FormControl<string> {
     if (kind === 'email') {
-      return this.fb.nonNullable.control(value, [Validators.required, Validators.email, Validators.maxLength(256)]);
+      return this.fb.nonNullable.control(value, [Validators.email, Validators.maxLength(256)]);
     }
     if (kind === 'phone') {
-      return this.fb.nonNullable.control(value, [Validators.required, phoneValidator, Validators.maxLength(32)]);
+      return this.fb.nonNullable.control(value, [phoneValidator, Validators.maxLength(32)]);
     }
     return this.fb.nonNullable.control(value, [Validators.maxLength(500)]);
   }
 
   private populateArray(arr: FormArray<FormControl<string>>, values: string[], kind: 'email' | 'phone' | 'url'): void {
     arr.clear();
-    const source = values && values.length > 0 ? values : (kind === 'url' ? [] : ['']);
-    for (const val of source) {
-      arr.push(this.createControl(val, kind));
+    for (const val of values ?? []) {
+      if (val && val.trim()) {
+        arr.push(this.createControl(val, kind));
+      }
     }
   }
 
@@ -164,21 +162,19 @@ export class AdminContactInfoComponent implements OnInit {
 
     if (
       this.form.invalid ||
-      Object.keys(errMap).length > 0 ||
-      emails.length === 0 ||
-      phones.length === 0
+      Object.keys(errMap).length > 0
     ) {
       this.errorMessage.set(this.i18n.t('contactInfoSaveError'));
       return;
     }
 
     const dto: UpdateSiteContactSettingsDto = {
-      email: emails[0],
-      phone: phones[0],
+      email: emails[0] ?? '',
+      phone: phones[0] ?? '',
       emails,
       phones,
-      workingHoursAr: this.form.controls.workingHoursAr.value!.trim(),
-      workingHoursEn: this.form.controls.workingHoursEn.value!.trim(),
+      workingHoursAr: (this.form.controls.workingHoursAr.value || '').trim(),
+      workingHoursEn: (this.form.controls.workingHoursEn.value || '').trim(),
       whatsAppUrl: wa[0] ?? null,
       facebookUrl: fb[0] ?? null,
       instagramUrl: ig[0] ?? null,

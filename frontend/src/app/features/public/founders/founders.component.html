@@ -1,14 +1,25 @@
 <div class="founders-page" [dir]="loc.isRtl() ? 'rtl' : 'ltr'">
   @let cfg = siteHero.homeSections();
+  @let fTag = loc.isRtl() ? cfg.foundersPageTagAr : cfg.foundersPageTagEn;
+  @let fTitle = loc.isRtl() ? cfg.foundersPageTitleAr : cfg.foundersPageTitleEn;
+  @let fSub = loc.isRtl() ? cfg.foundersPageSubtitleAr : cfg.foundersPageSubtitleEn;
+  @if (fTag || fTitle || fSub) {
   <section class="page-hero">
     <div class="container text-center">
-      <span class="section-tag">{{ loc.isRtl() ? cfg.foundersPageTagAr : cfg.foundersPageTagEn }}</span>
-      <h1 class="text-h1 page-title">{{ loc.isRtl() ? cfg.foundersPageTitleAr : cfg.foundersPageTitleEn }}</h1>
-      <p class="text-body-lg page-sub">
-        {{ loc.isRtl() ? cfg.foundersPageSubtitleAr : cfg.foundersPageSubtitleEn }}
-      </p>
+      @if (fTag) {
+        <span class="section-tag">{{ fTag }}</span>
+      }
+      @if (fTitle) {
+        <h1 class="text-h1 page-title">{{ fTitle }}</h1>
+      }
+      @if (fSub) {
+        <p class="text-body-lg page-sub">
+          {{ fSub }}
+        </p>
+      }
     </div>
   </section>
+  }
 
   <section class="founders-grid-section">
     <div class="container">
